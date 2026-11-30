@@ -364,6 +364,10 @@ body.app .walk-help{top:96px !important}
 @media(min-width:901px) and (max-width:1679px){.dock .solar{gap:8px}.dock .solar label{min-width:0}.dock .solar input{width:clamp(110px,10vw,150px)}#sunPeriod{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media(min-width:901px) and (max-width:1279px){body.app .dock .controls{display:none}body.app .app-dock{left:14px;transform:none}body.app .app-dock button{padding:12px 12px}.dock .solar input{width:clamp(90px,10vw,150px)}}
 @media(max-width:900px){.views .solar{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:2px 0 0;padding:9px 2px 1px;border:0;border-top:1px solid rgba(255,255,255,.16);background:none;color:#fff;--sun:hsl(36 100% 72%)}.views .solar label{display:flex;align-items:center;gap:6px;font:650 13px/1 system-ui;white-space:nowrap;min-width:5.6em}.views .solar svg{width:19px;height:19px;color:var(--sun);filter:drop-shadow(0 0 6px var(--sun))}.views .solar input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:auto;height:28px;margin:0;background:transparent}.views .solar output{font:700 14px/1 system-ui;min-width:3.4em;text-align:right}.views .solar small{display:none}}
+/* fit values in the payment cards; keep the views panel above the bottom bar */
+.central .sim-results div{container-type:inline-size;min-width:0}
+.central .sim-results strong{font-size:clamp(19px,14.5cqi,30px);overflow-wrap:anywhere}
+@media(min-width:901px){.views{max-height:calc(100% - 96px - 88px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end}.sheet[hidden]{display:none}
 .sheet-back{position:absolute;inset:0;background:rgba(14,6,13,.5);backdrop-filter:blur(3px);animation:fadeIn .3s}
