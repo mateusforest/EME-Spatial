@@ -342,6 +342,10 @@ body.app .walk-help{top:96px !important}
 .app-film{pointer-events:auto;margin-top:20px;display:inline-flex;align-items:center;gap:11px;border:1px solid rgba(255,255,255,.4);background:rgba(20,10,19,.34);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:7px 18px 7px 7px;font:600 13px/1 var(--sans);text-shadow:none}
 .app-film i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--plum)}.app-film i svg{width:12px;height:12px;margin-left:2px}
 .app-film:hover{background:rgba(255,255,255,.16)}.viewer.explored .app-film,.walking .app-film{pointer-events:none}
+/* click to walk */
+.walk-dot{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.12);pointer-events:none;z-index:3;animation:walkdot .65s ease-out forwards}
+@keyframes walkdot{from{transform:scale(.35);opacity:1}to{transform:scale(1.35);opacity:0}}
+.walking canvas{cursor:pointer}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end}.sheet[hidden]{display:none}
 .sheet-back{position:absolute;inset:0;background:rgba(14,6,13,.5);backdrop-filter:blur(3px);animation:fadeIn .3s}
@@ -370,7 +374,7 @@ body.app .dock .solar,body.app .dock .controls{display:none}body.app .walking .d
 <div class="viewer-loading" aria-hidden="true"><span></span>Preparando a visita 3D…</div>
 <p class="viewer-hint" id="viewer-hint" aria-hidden="true">Arraste para girar a casa</p>
 <div class="mode-switch" id="mode-switch" role="group" aria-label="Escolher o modelo 3D"><button type="button" data-mode="casa" aria-pressed="true">Casa</button><button type="button" data-mode="geminadas" aria-pressed="false">Geminadas</button></div>
-<div class="walk-help">Arraste para olhar · caminhe com W A S D, setas ou os botões</div>
+<div class="walk-help">Toque no chão para ir até lá · arraste para olhar · W A S D ou setas</div>
 <div class="dock">
 <div class="dock-left"><div class="controls"><button data-action="left" aria-label="Girar à esquerda">←</button><button data-action="right" aria-label="Girar à direita">→</button><button data-action="minus" aria-label="Afastar">−</button><button data-action="plus" aria-label="Aproximar">+</button><button data-action="reset">Vista inicial</button></div><div class="pad" aria-label="Movimento"><button data-step="left" aria-label="Deslocar para a esquerda">←</button><button data-step="up" aria-label="Caminhar para frente">↑</button><button data-step="down" aria-label="Caminhar para trás">↓</button><button data-step="right" aria-label="Deslocar para a direita">→</button></div></div>
 <div class="walkbar"><button class="pill" hidden id="startWalk">Caminhar pela casa →</button><div class="walk-ui"><span id="place">Calçada</span><select id="unit" aria-label="Unidade" hidden><option value="1">Unidade 1</option><option value="2">Unidade 2</option></select><select id="rooms" aria-label="Ir para um ambiente"><option value="street">Calçada</option><option value="living">Sala e cozinha</option><option value="hall">Circulação</option><option value="office">Gabinete</option><option value="bath">Banheiro</option><option value="bed">Dormitório</option></select><button id="leaveWalk">Vista externa</button></div></div>
@@ -5209,13 +5213,48 @@ function room(){const x=pz*120+610,y=400-px*120;
  if(x>=455&&x<662&&y>=338&&y<=474)return 'hall';
  return 'street'}
 function updatePlace(){const here=room();get('place').textContent=here==='street'?(twin?'Pátio':pz<4.6?'Jardim':'Calçada'):stops[here][3];get('rooms').value=here}
-function clearMotion(){keys.clear();cancelAnimationFrame(frame);frame=0;previous=0}
+let kvx=0,kvz=0,route=null,rv=0,tap=null;
+function clearMotion(){keys.clear();cancelAnimationFrame(frame);frame=0;previous=0;kvx=kvz=0;route=null;rv=0}
 const TWB=[[-9.3,-3.24,-4.1,3.6],[-3.36,-3.12,-7.05,-3.45],[4.3,4.6,-3.6,7.2],[2.95,4.45,-3.6,-3.35],[2.68,3.02,-3.6,3.55]];function canStand(x,z){const r=.135;return x>-9&&x<9&&z>-12&&z<12&&!(twin&&TWB.some(([a,b,c,d])=>x>a-r&&x<b+r&&z>c-r&&z<d+r))&&!boundaries.concat(fixtures).some(([a,b,c,d])=>x>a-r&&x<b+r&&z>c-r&&z<d+r)}
 function step(dx,dz){if(canStand(px+dx,pz))px+=dx;if(canStand(px,pz+dz))pz+=dz;updatePlace()}
-function tick(now){frame=0;if(!walk||!keys.size){previous=0;return}const dt=Math.min(.045,(now-(previous||now-16))/1000);previous=now;
- const fw=Number(keys.has('up'))-Number(keys.has('down')),strafe=(Number(keys.has('right'))-Number(keys.has('left')))*(mir()?-1:1);
- const speed=dt*1.9/Math.max(1,Math.hypot(fw,strafe));step((-Math.sin(heading)*fw+Math.cos(heading)*strafe)*speed,(-Math.cos(heading)*fw-Math.sin(heading)*strafe)*speed);
+const angTo=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+function tick(now){frame=0;if(!walk||(!keys.size&&!route&&Math.hypot(kvx,kvz)<.03)){previous=0;kvx=kvz=0;return}const dt=Math.min(.045,(now-(previous||now-16))/1000);previous=now;
+ if(keys.size)route=null;
+ if(route){const r=route,p=r.pts[0],dx=p[0]-px,dz=p[1]-pz,d=Math.hypot(dx,dz);
+  if(d<.03){if(canStand(p[0],p[1])){px=p[0];pz=p[1]}r.pts.shift();if(!r.pts.length){route=null;rv=0}}
+  else{let rest=d;for(let i=1;i<r.pts.length;i++)rest+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);
+   const want=Math.min(1.6,.22+rest*1.5);rv+=(want-rv)*Math.min(1,dt*(want>rv?3.2:9));
+   const s=Math.min(d,rv*dt),ox=px,oz=pz;step(dx/d*s,dz/d*s);
+   if(Math.hypot(px-ox,pz-oz)<s*.25){if(++r.stuck>14){route=null;rv=0}}else r.stuck=0;
+   if(d>.12)heading+=angTo(heading,Math.atan2(-dx,-dz))*Math.min(1,dt*4.2);
+   tilt+=(-.04-tilt)*Math.min(1,dt*2.4)}}
+ else{const fw=Number(keys.has('up'))-Number(keys.has('down')),strafe=(Number(keys.has('right'))-Number(keys.has('left')))*(mir()?-1:1),n=Math.max(1,Math.hypot(fw,strafe));
+  const vx=(-Math.sin(heading)*fw+Math.cos(heading)*strafe)*1.9/n,vz=(-Math.cos(heading)*fw-Math.sin(heading)*strafe)*1.9/n,k=Math.min(1,dt*(keys.size?9:7));
+  kvx+=(vx-kvx)*k;kvz+=(vz-kvz)*k;step(kvx*dt,kvz*dt)}
  draw();frame=requestAnimationFrame(tick)}
+/* click to walk: floor point under the pointer, a grid route around walls and furniture, then a smooth glide */
+const GX=-9,GZ=-12,GS=.1,NX=180,NZ=240,N8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function clearLine(ax,az,bx,bz){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.05);for(let k=1;k<=n;k++){const q=k/n;if(!canStand(ax+(bx-ax)*q,az+(bz-az)*q))return false}return true}
+function plan(tx,tz){if(clearLine(px,pz,tx,tz))return[[tx,tz]];
+ const ci=x=>Math.max(0,Math.min(NX-1,Math.floor((x-GX)/GS))),cj=z=>Math.max(0,Math.min(NZ-1,Math.floor((z-GZ)/GS))),cx=c=>GX+(c%NX+.5)*GS,cz=c=>GZ+(Math.floor(c/NX)+.5)*GS;
+ const s=cj(pz)*NX+ci(px),ti=ci(tx),tj=cj(tz),prev=new Int32Array(NX*NZ).fill(-2),q=new Int32Array(NX*NZ);let h=0,e=0,best=s,bd=1e9;prev[s]=-1;q[e++]=s;
+ while(h<e){const c=q[h++],i=c%NX,j=(c-i)/NX,dd=Math.hypot(i-ti,j-tj);if(dd<bd&&(!dd||seen(cx(c),cz(c),tx,tz)===1)){bd=dd;best=c;if(!dd)break}
+  for(const[a,b]of N8){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=NX||jj>=NZ)continue;const n=jj*NX+ii;if(prev[n]!==-2)continue;
+   if(canStand(GX+(ii+.5)*GS,GZ+(jj+.5)*GS)){prev[n]=c;q[e++]=n}else prev[n]=-3}}
+ if(best===s)return[];
+ const raw=[];for(let c=best;c!==-1;c=prev[c])raw.push([cx(c),cz(c)]);raw.reverse();raw[0]=[px,pz];
+ if(!bd&&canStand(tx,tz)&&clearLine(raw[raw.length-1][0],raw[raw.length-1][1],tx,tz))raw.push([tx,tz]);
+ const out=[];let k=0;while(k<raw.length-1){let m=k+1;while(m<raw.length-1&&clearLine(raw[k][0],raw[k][1],raw[m+1][0],raw[m+1][1]))m++;out.push(raw[m]);k=m}
+ return out}
+function seen(ax,az,bx,bz){const L=twin?boundaries.concat(TWB):boundaries,n=Math.ceil(Math.hypot(bx-ax,bz-az)/.04);for(let k=1;k<=n;k++){const q=k/n,x=ax+(bx-ax)*q,z=az+(bz-az)*q;if(L.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d))return(k-1)/n}return 1}
+function toLocal(X,Z){return[house==='casa'?X-XS:house==='gem1'?-X-3.24+XT:X-3.24-XT,house==='casa'?Z:-Z-2.5]}
+function ripple(x,y){const host=canvas.parentElement,b=host.getBoundingClientRect();if(getComputedStyle(host).position==='static')host.style.position='relative';const d=document.createElement('i');d.className='walk-dot';d.style.left=(x-b.left)+'px';d.style.top=(y-b.top)+'px';host.append(d);setTimeout(()=>d.remove(),700)}
+function goTo(x,y){const r=canvas.getBoundingClientRect();if(r.width<1||r.height<1)return;const a=r.width/r.height,nx=(x-r.left)/r.width*2-1,ny=1-(y-r.top)/r.height*2;
+ const th=physical?Math.tan(Math.min(100,Math.max(74,2*Math.atan(Math.tan(.8)/a)*57.2958))*Math.PI/360):1/1.39;
+ const H=room()==='street'?1.6:1.75,f=[-Math.sin(heading)*Math.cos(tilt)*(twin&&unitN===1?-1:1),Math.sin(tilt),-Math.cos(heading)*Math.cos(tilt)*(twin?-1:1)],R=unit(cross(f,[0,1,0])),U=cross(R,f),d=[0,1,2].map(i=>f[i]+R[i]*nx*th*a+U[i]*ny*th);
+ let X,Z;if(d[1]<-.03){const k=Math.min(1.6/-d[1],30);X=wx(px)+d[0]*k;Z=wz(pz)+d[2]*k}else{const l=Math.hypot(d[0],d[2])||1;X=wx(px)+d[0]/l*4;Z=wz(pz)+d[2]/l*4}
+ let[tx,tz]=toLocal(X,Z);const vis=seen(px,pz,tx,tz);if(vis<1){const l=Math.hypot(tx-px,tz-pz),k=Math.max(0,(vis*l-.35)/l);tx=px+(tx-px)*k;tz=pz+(tz-pz)*k}tx=Math.max(-8.9,Math.min(8.9,tx));tz=Math.max(-11.9,Math.min(11.9,tz));const pts=plan(tx,tz);
+ ripple(x,y);if(!pts.length)return;keys.clear();route={pts,stuck:0};if(!frame)frame=requestAnimationFrame(tick)}
 function moveKey(k,on){if(on){keys.add(k);if(!frame)frame=requestAnimationFrame(tick)}else keys.delete(k)}
 function enter(id){const point=twin&&id==='street'?[-1.1,-5.9,Math.PI]:stops[id]||stops.street;clearMotion();walk=true;[px,pz,heading]=point;tilt=-.035;get('visita').classList.add('walking');get('rooms').value=id;updatePlace();draw();canvas.focus({preventScroll:true})}
 function exitWalk(){clearMotion();walk=false;get('visita').classList.remove('walking');draw();canvas.focus({preventScroll:true})}
@@ -5238,7 +5277,8 @@ const lens=walk?1.39:2.2;gl.uniform2f(loc('lens'),lens/aspect,lens);gl.uniform1f
 if(lastHour!==hour){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,size,size);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc('pass'),1);gl.drawArrays(gl.TRIANGLES,0,data.length/9);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,shadow);lastHour=hour}
 gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(loc('pass'),0);gl.drawArrays(gl.TRIANGLES,0,data.length/9)}
 function act(cmd){cancelAnimationFrame(fly);if(cmd==='reset'){flyTo(curView);return}else if(cmd==='left'||cmd==='right')yaw+=(cmd==='left'?-1:1)*.2;else zoom=Math.max(.65,Math.min(1.9,zoom+(cmd==='plus'?.12:-.12)));draw()}
-canvas.onpointerdown=e=>{if(drag)return;cancelAnimationFrame(fly);drag=[e.pointerId,e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointerdown=e=>{if(drag)return;cancelAnimationFrame(fly);drag=[e.pointerId,e.clientX,e.clientY];tap=[e.clientX,e.clientY,performance.now(),e.button];route=null;canvas.setPointerCapture(e.pointerId)};
+canvas.addEventListener('pointerup',e=>{const p=tap;tap=null;if(walk&&p&&p[3]===0&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<9&&performance.now()-p[2]<500)goTo(e.clientX,e.clientY)});
 canvas.onpointermove=e=>{if(!drag||drag[0]!==e.pointerId)return;if(walk){heading-=(e.clientX-drag[1])*.006*(mir()?-1:1);tilt=Math.max(-1.05,Math.min(.99,tilt+(e.clientY-drag[2])*.005))}else{yaw-=(e.clientX-drag[1])*.008;pitch=Math.min(1.22,Math.max(.10,pitch+(e.clientY-drag[2])*.006))}drag=[e.pointerId,e.clientX,e.clientY];draw()};canvas.onlostpointercapture=()=>drag=null;
 canvas.onkeydown=e=>{if(walk){if(e.key==='Escape'){exitWalk();return}const k=keyMap[e.key]||keyMap[e.key.toLowerCase()];if(k){e.preventDefault();moveKey(k,true)}return}const cmd={ArrowLeft:'left',ArrowRight:'right','+':'plus','=':'plus','-':'minus',Home:'reset'}[e.key];if(cmd){e.preventDefault();act(cmd)}};
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>act(b.dataset.action));
