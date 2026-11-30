@@ -154,18 +154,32 @@ const VISTAS = [
     texto: 'Jardins em todos os andares, na Prainha de Torres.' },
   { id: 'hall', nome: 'Hall de entrada', curto: 'Madeira e luz',
     texto: 'Recepção revestida em madeira, com luz baixa e quente.' },
+  { id: 'piscina', nome: 'Piscina', curto: 'O lazer sob o prédio',
+    texto: 'Raia de pastilha verde, deck em travertino e jardim tropical, com o prédio em balanço por cima.' },
+  { id: 'deck', nome: 'Gourmet e deck', curto: 'Aberto para a piscina',
+    texto: 'Ilha em pedra, mesas redondas e vidro do piso ao teto voltado para o deck.' },
   { id: 'gourmet', nome: 'Espaço gourmet', curto: 'Madeira, pedra e luz',
     texto: 'Cozinha aberta, mesas para receber e a parede de pedra iluminada.' },
   { id: 'living', nome: 'Living', curto: 'Vista para o mar',
     texto: 'Sala integrada à varanda, com vidro do piso ao teto.' },
+  { id: 'sala', nome: 'Sala com sacada', curto: 'Apartamento 302',
+    texto: 'Living e cozinha integrados, abertos para a sacada com floreiras.' },
   { id: 'suite', nome: 'Suíte', curto: 'Descanso com vista',
     texto: 'Closet, cama de casal e janela para o mar.' },
+  { id: 'jardim', nome: 'Suíte com jardim', curto: 'Apartamento 201',
+    texto: 'Luz da manhã, cabeceira em madeira e a sacada com jardim na ponta do quarto.' },
+  { id: 'terraco', nome: 'Terraço do 301', curto: 'Piscina privativa',
+    texto: 'O duplex 301 tem no 4º pavimento um terraço de 68 m² com piscina e gourmet.' },
+  { id: 'cobertura', nome: 'Cobertura 403', curto: 'Pôr do sol na piscina',
+    texto: 'Piscina privativa, deck e mesa para receber no alto do prédio, com o mar de Torres ao fundo.' },
   { id: 'rooftop', nome: 'Rooftop', curto: 'O mar de cima',
     texto: 'Lounge no último andar, com o mar no horizonte.' },
 ];
 // passagens geradas (cada uma existe nos dois sentidos: a volta é o vídeo invertido)
 const PARES = ['aerea-fachada', 'fachada-hall', 'hall-gourmet', 'gourmet-living', 'living-suite', 'suite-rooftop',
-               'rooftop-aerea', 'fachada-rooftop', 'rooftop-gourmet', 'gourmet-fachada'];
+               'rooftop-aerea', 'fachada-rooftop', 'rooftop-gourmet', 'gourmet-fachada',
+               'hall-piscina', 'piscina-deck', 'deck-gourmet', 'living-sala', 'sala-suite', 'suite-jardim',
+               'jardim-terraco', 'terraco-cobertura', 'cobertura-rooftop'];
 const TEM = new Set(PARES.flatMap(p => { const [a, b] = p.split('-'); return [`${a}-${b}`, `${b}-${a}`]; }));
 
 const $ = id => document.getElementById(id);
