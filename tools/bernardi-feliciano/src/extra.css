@@ -92,3 +92,14 @@ body.app .walking .walk-help{display:block;left:50% !important;right:auto;top:au
 .sheet-body .film{min-height:100%}
 .sheet[data-kind=cond] .sheet-x,.sheet[data-kind=projeto] .sheet-x{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#f3e9dc;box-shadow:none;backdrop-filter:blur(8px)}
 .sheet[data-kind=cond] .sheet-x:hover,.sheet[data-kind=projeto] .sheet-x:hover{background:rgba(255,255,255,.16)}
+
+/* gradação: um pouco mais de contraste e cor, com vinheta suave */
+#model{filter:contrast(1.08) saturate(1.1)}
+.viewer::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 45%,transparent 55%,rgba(10,6,12,.28))}
+/* etiquetas dos ambientes na planta por dentro */
+.room-tag{position:absolute;left:0;top:0;z-index:3;display:grid;justify-items:center;gap:1px;padding:6px 10px;border-radius:10px;background:rgba(24,12,23,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;pointer-events:none;white-space:nowrap;will-change:transform}
+.room-tag[hidden]{display:none}
+.room-tag b{font:650 12px/1.2 var(--sans,system-ui)}
+.room-tag span{font:600 11px/1.2 var(--sans,system-ui);color:#f3dfc3}
+#visita.cutaway .app-hero{opacity:0;transform:translateY(10px)}
+@media(max-width:900px){.room-tag{padding:3px 7px;border-radius:8px}.room-tag b{font-size:10px}.room-tag span,.room-tag[data-room=circulacao]{display:none}}

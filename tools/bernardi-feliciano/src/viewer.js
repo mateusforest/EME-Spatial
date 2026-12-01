@@ -7,7 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { LOT, MIRROR_X, SALA, QUARTOS, FLOOR_Y, ROOMS, RIDGE_X } from './plan.js';
+import { LOT, MIRROR_X, SALA, QUARTOS, FLOOR_Y, CEIL_Y, ROOMS, RIDGE_X } from './plan.js';
 import { MeshBuilder, buildHouse, toWorld, ORIGIN } from './build-houses.js';
 import { SITE, sunPosition, sunTimes, localToUtcMs, compassName, formatHour } from './solar.js';
 import { createSunPath, createSunMap, createContactShadows } from './solar-study.js';
@@ -44,9 +44,9 @@ export function startViewer(canvas) {
       composer = new EffectComposer(renderer, rt);
       composer.addPass(new RenderPass(scene, camera));
       gtao = new GTAOPass(scene, camera, 2, 2);
-      gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.6, thickness: 1.0, scale: 1.0, samples: 16 });
+      gtao.updateGtaoMaterial({ radius: 0.75, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 16 });
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 16 });
-      gtao.blendIntensity = 0.9;
+      gtao.blendIntensity = 1.0;
       composer.addPass(gtao);
       composer.addPass(new OutputPass());
     } catch (e) { console.warn('sem oclusão de ambiente', e); composer = null; gtao = null; }
@@ -170,7 +170,7 @@ export function startViewer(canvas) {
   // ------------------------------------------------------------------ materiais
   const std = o => new THREE.MeshStandardMaterial(o);
   const M = {
-    plaster: std({ color: 0xc9b39a, roughness: 0.93, normalMap: plasterN, normalScale: new THREE.Vector2(0.35, 0.35) }),
+    plaster: std({ color: 0xbaa083, roughness: 0.93, normalMap: plasterN, normalScale: new THREE.Vector2(0.35, 0.35) }),
     interior: std({ color: 0xf3eee6, roughness: 0.9, normalMap: plasterN, normalScale: new THREE.Vector2(0.12, 0.12), envMapIntensity: 0.3 }),
     foundation: std({ color: 0xbdb5a8, roughness: 0.95 }),
     floor: std({ map: porcelain, roughness: 0.28, metalness: 0, envMapIntensity: 0.6 }),
@@ -208,7 +208,7 @@ export function startViewer(canvas) {
     paving: std({ map: pavC, normalMap: pavN, roughnessMap: pavR, color: 0xd6d1c6, roughness: 0.95 }),
     curb: std({ color: 0xa9a59c, roughness: 0.9, normalMap: limeN }),
     street: std({ map: cobble, roughness: 0.85, color: 0xa9a7a2 }),
-    siteWall: std({ color: 0xc9b39a, roughness: 0.93, normalMap: plasterN, normalScale: new THREE.Vector2(0.35, 0.35) }),
+    siteWall: std({ color: 0xc2ab90, roughness: 0.93, normalMap: plasterN, normalScale: new THREE.Vector2(0.35, 0.35) }),
     concretePole: std({ color: 0xb4b1aa, roughness: 0.9 }),
   };
   // pé das paredes um pouco mais escuro (respingo de chuva e terra), com leve variação
@@ -233,6 +233,7 @@ export function startViewer(canvas) {
   const world = new THREE.Group();
   scene.add(world);
   const builder = new MeshBuilder();
+  const TREES = [];
   const ctx = { builder, group: world, materials: M, colliders: [], doors: [], sconces: [], plants: [], plantLights: [], roofSlopes: [], ridges: [] };
   buildHouse(1, M, ctx);
   buildHouse(-1, M, ctx);
@@ -300,11 +301,11 @@ export function startViewer(canvas) {
     sunState.night = 1 - smooth(-5, 3, p.elevation);
     sun.position.copy(sunDir).multiplyScalar(60).add(new THREE.Vector3(0, 0, 0));
     sun.target.position.set(0, 0, 0);
-    sun.intensity = 3.4 * day * (0.55 + 0.45 * smooth(2, 25, p.elevation));
+    sun.intensity = 4.3 * day * (0.55 + 0.45 * smooth(2, 25, p.elevation));
     sun.color.setRGB(1, 0.93 - 0.22 * low, 0.84 - 0.42 * low);
     sun.castShadow = p.elevation > -0.5;
     const tw = smooth(-9, 1, p.elevation); // claridade do crepúsculo
-    hemi.intensity = 0.06 + 0.8 * tw * (1 - day) + 0.55 * day;
+    hemi.intensity = 0.06 + 0.8 * tw * (1 - day) + 0.3 * day;
     hemi.color.setRGB(0.85 - 0.1 * low - 0.25 * (1 - day), 0.9 - 0.15 * low - 0.12 * (1 - day), 1 - 0.25 * low + 0.0 * (1 - day));
     scene.fog.color.setRGB(0.79 - 0.5 * sunState.night + 0.1 * low, 0.84 - 0.55 * sunState.night - 0.02 * low, 0.88 - 0.6 * sunState.night - 0.12 * low);
     sky.material.uniforms.rayleigh.value = envSky.material.uniforms.rayleigh.value = 2.1 + 1.0 * low;
@@ -366,6 +367,7 @@ export function startViewer(canvas) {
     fundos: { t: [0.4, 1.0, -1.6], d: 27, yaw: 2.78, pitch: 0.66 },
     sol: { t: [0, 7.5, 0], d: 76, yaw: -0.5, pitch: 0.36 },
     mapa: { t: [0.6, 0, 0.6], d: 41, yaw: -0.3, pitch: 1.22 },
+    planta: { t: [0.0, 0.6, 0.4], d: 21, yaw: -0.42, pitch: 1.0 },
   };
   const cam = { t: new THREE.Vector3(...VIEWS.geral.t), d: VIEWS.geral.d, yaw: VIEWS.geral.yaw, pitch: VIEWS.geral.pitch, zoom: 1, zt: 1, tt: new THREE.Vector3(...VIEWS.geral.t), vyaw: 0, vpitch: 0 };
   let cine = null; // entrada animada pela porta
@@ -407,6 +409,7 @@ export function startViewer(canvas) {
   function flyTo(name, instant) {
     const v = VIEWS[name]; if (!v) return;
     curView = name;
+    setCutaway(name === 'planta');
     if (walk.on) exitWalk(true);
     const a = { t: cam.t.clone(), d: cam.d, yaw: cam.yaw, pitch: cam.pitch, zoom: cam.zoom };
     const wide = innerWidth > 900 ? 1 : 0;
@@ -512,7 +515,7 @@ export function startViewer(canvas) {
     const unit = $('unit'); if (unit) unit.value = String(walk.house);
   }
   function enter(house, room) {
-    fly = null;
+    fly = null; setCutaway(false);
     const s = house === 2 ? -1 : 1;
     const X = v => (s > 0 ? v : MIRROR_X - v);
     let lx, ly, head;
@@ -679,7 +682,7 @@ export function startViewer(canvas) {
   });
   const tmpV = new THREE.Vector3();
   function updateDoorCtas() {
-    const hidden = walk.on || cine || sunPath.group.visible || sunMap.plane.visible;
+    const hidden = walk.on || cine || cutaway || sunPath.group.visible || sunMap.plane.visible;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     for (const d of entryDoors) {
       let show = !hidden;
@@ -725,6 +728,57 @@ export function startViewer(canvas) {
     const a = toWorld(c.X(2.70), 5.35), b = toWorld(c.X(2.40), 6.35);
     walk.route = { pts: [[a.x, a.z], [b.x, b.z]], stuck: 0 };
     updatePlace(); invalidate();
+  }
+
+  // ------------------------------------------------------------------ planta por dentro
+  let cutaway = false;
+  const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), CEIL_Y - 0.03);
+  renderer.localClippingEnabled = true;
+  const houseMats = [...new Set([...Object.values(M), tileMat, capMat])].filter(m => m && m.isMaterial && m !== M.lawn && m !== M.groundGrass && m !== M.paving && m !== M.street && m !== M.curb && m !== M.siteWall && m !== M.concretePole);
+  const roomLabels = [];
+  for (const s of [1, -1]) {
+    const X = v => (s > 0 ? v : MIRROR_X - v);
+    for (const r of ROOMS) {
+      const el = document.createElement('div'); el.className = 'room-tag'; el.hidden = true; el.dataset.room = r.id;
+      el.innerHTML = `<b>${r.name}</b><span>${r.area}</span>`;
+      host.append(el);
+      roomLabels.push({ el, p: toWorld(X((r.x0 + r.x1) / 2), (r.y0 + r.y1) / 2, FLOOR_Y + 0.9) });
+    }
+  }
+  function setCutaway(on) {
+    if (on === cutaway) return;
+    cutaway = on;
+    for (const m of houseMats) { m.clippingPlanes = on ? [cutPlane] : null; m.clipShadows = true; m.needsUpdate = true; }
+    M.plaster.side = M.interior.side = on ? THREE.DoubleSide : THREE.FrontSide;
+    world.traverse(o => { if (o.isMesh && o.name === 'ceiling') o.visible = !on; });
+    $('visita')?.classList.toggle('cutaway', on);
+    renderer.shadowMap.needsUpdate = true;
+    invalidate();
+  }
+  function updateRoomLabels() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (const r of roomLabels) {
+      let show = cutaway && !walk.on && !cine;
+      if (show) {
+        tmpV.copy(r.p).project(camera);
+        show = tmpV.z < 1 && Math.abs(tmpV.x) < 0.98 && Math.abs(tmpV.y) < 0.98;
+        if (show) r.el.style.transform = `translate(${((tmpV.x + 1) / 2 * w).toFixed(1)}px, ${((1 - tmpV.y) / 2 * h).toFixed(1)}px) translate(-50%, -50%)`;
+      }
+      r.el.hidden = !show;
+    }
+  }
+  // árvores que ficam entre a câmera e o alvo (ou muito perto da câmera) somem
+  function updateTrees() {
+    if (!TREES.length) return;
+    const cx = camera.position.x, cz = camera.position.z, tx = walk.on ? cx : cam.t.x, tz = walk.on ? cz : cam.t.z;
+    const dx = tx - cx, dz = tz - cz, L2 = dx * dx + dz * dz || 1;
+    for (const t of TREES) {
+      const k = Math.max(0, Math.min(1, ((t.x - cx) * dx + (t.z - cz) * dz) / L2));
+      const px = cx + dx * k - t.x, pz = cz + dz * k - t.z;
+      const nearCam = Math.hypot(t.x - cx, t.z - cz) < t.r + 2.5;
+      const blocks = !walk.on && k > 0.02 && k < 0.98 && Math.hypot(px, pz) < t.r + 0.6 && camera.position.y < 14;
+      t.obj.visible = !(nearCam || blocks);
+    }
   }
 
   // ------------------------------------------------------------------ portas automáticas, bússola, laço
@@ -782,12 +836,14 @@ export function startViewer(canvas) {
     if (!resize()) { raf = requestAnimationFrame(frame); return; }
     if (envDirty && now - envTimer > 180) { updateEnv(); envTimer = now; renderer.shadowMap.needsUpdate = true; }
     if (cine) { stepCine(now); active = true; } else placeCamera();
-    const exposure = (walk.on && insideHouse(walk.x, walk.z) ? 1.55 : 1.0) + 1.2 * sunState.night;
+    updateTrees();
+    const exposure = (walk.on && insideHouse(walk.x, walk.z) ? 1.55 : (cutaway ? 1.05 : 0.95)) + 1.2 * sunState.night;
     renderer.toneMappingExposure += (exposure - renderer.toneMappingExposure) * (walk.on ? 0.12 : 1);
     if (Math.abs(renderer.toneMappingExposure - exposure) > 0.01) active = true;
-    if (composer) { gtao.enabled = !sunPath.group.visible; composer.render(); } else renderer.render(scene, camera);
+    if (composer) { gtao.enabled = !sunPath.group.visible && !cutaway; composer.render(); } else renderer.render(scene, camera);
     updateCompass();
     updateDoorCtas();
+    updateRoomLabels();
     if (!shadowsReady) { shadowsReady = true; canvas.dataset.renderer = 'spatial-pbr'; }
     if (envDirty) active = true;
     if (active || --needs > 0) raf = requestAnimationFrame(frame);
@@ -910,9 +966,11 @@ export function startViewer(canvas) {
       if (box.isEmpty()) return;
       const h = box.max.y - box.min.y;
       // árvore de calçada junto à esquina (foto do terreno) e árvores nos quintais vizinhos
-      for (const [x, y, size, rot] of [[-2.0, 13.5, 7.0, 0.4], [-13.5, 13.0, 6.5, 1.9], [30.0, 24.0, 7.0, 2.4], [-6.5, 30.0, 8.0, 0.8], [14.0, -12.4, 6.0, 2.0], [26.0, -12.3, 6.5, 1.1], [33.0, 2.0, 5.5, 2.8], [-16.0, 30.0, 7.5, 1.3]]) {
+      // só árvores atrás e ao lado do lote, longe do caminho da câmera pela rua
+      for (const [x, y, size, rot] of [[-2.0, 13.5, 7.0, 0.4], [-13.5, 13.0, 6.5, 1.9], [30.0, 24.0, 7.0, 2.4], [-6.5, 30.0, 8.0, 0.8], [-16.0, 30.0, 7.5, 1.3]]) {
         const t = near.clone(); t.scale.setScalar(size / h); t.rotation.y = rot;
         const p = toWorld(x, y, 0); t.position.set(p.x, -box.min.y * size / h, p.z); target.add(t);
+        TREES.push({ obj: t, x: p.x, z: p.z, r: size * 0.42 });
       }
       const ring = [];
       for (let i = 0; i < 46; i++) { const a = i * 0.1366, r = 70 + 50 * (0.5 + 0.5 * Math.sin(i * 7.16)); ring.push([Math.cos(a * 4.6) * r, Math.sin(a * 4.6) * r, 6 + 3 * (0.5 + 0.5 * Math.sin(2.71 * i)), a * 4]); }

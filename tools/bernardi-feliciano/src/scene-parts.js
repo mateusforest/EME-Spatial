@@ -67,6 +67,7 @@ export function buildTiles(ctx, target, mat, capMat, rnd) {
     count += s.rows * s.cols;
   }
   const mesh = new THREE.InstancedMesh(g, mat, count);
+  mesh.name = 'tiles';
   mesh.castShadow = mesh.receiveShadow = true;
   const m4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), tilt = new THREE.Matrix4().makeRotationX(Math.atan2(0.022, L));
   const col = new THREE.Color(), jit = new THREE.Matrix4(), eul = new THREE.Euler();
@@ -106,6 +107,7 @@ export function buildTiles(ctx, target, mat, capMat, rnd) {
   const capCount = r => Math.floor((r.y1 - r.y0 - 0.42) / 0.36) + 1; // cumeeira não passa da empena
   let nc = 0; for (const r of ctx.ridges) nc += capCount(r);
   const caps = new THREE.InstancedMesh(capG, capMat, nc);
+  caps.name = 'ridgecaps';
   caps.castShadow = caps.receiveShadow = true;
   let j = 0;
   for (const r of ctx.ridges) {
