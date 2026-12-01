@@ -1,0 +1,311 @@
+<body>
+<header class="top" id="top">
+<a class="top-brand" href="#inicio" aria-label="Início"><img src="{{LOGO}}" alt="Bernardi e Feliciano Negócios Imobiliários"></a>
+<nav aria-label="Navegação">
+<a href="#visita">Visita 3D</a>
+<a href="#projeto">Projeto</a>
+<a href="#terreno">O terreno</a>
+<a href="#condicoes" data-open="loc">Localização</a>
+<a href="#condicoes" data-open="cond">Condições</a>
+</nav>
+<a class="top-cta" id="top-cta" href="https://wa.me/5554992298585">Agendar visita</a>
+</header>
+<main>
+<section class="hero2" id="inicio">
+<figure id="fachada">
+<img id="facade-photo" fetchpriority="high" src="{{A}}/projeto-fachada.webp" alt="Perspectiva da casa 1, na esquina, com porta e janelas em alumínio branco e telhado de telha de barro">
+</figure>
+<div class="hero2-copy rv">
+<span class="label">Bernardi e Feliciano · Vacaria, RS</span>
+<h1>Duas casas<br><em>35 m² cada</em></h1>
+<p>Sala e cozinha integradas, dois dormitórios e banheiro, no lote de esquina da Rua Taquari com a Rua Carlos Schuler, no Bairro Municipal.</p>
+<div class="hero2-cta">
+<a class="btn btn-light" href="#visita">Visita em 3D</a>
+<a class="btn btn-line" href="#condicoes" data-open="cond">Valores e condições</a>
+</div>
+</div>
+<dl class="hero2-facts">
+<div><dt>Área construída</dt><dd>35 m² cada</dd></div>
+<div><dt>Dormitórios</dt><dd>2</dd></div>
+<div><dt>Sala e cozinha</dt><dd>10,80 m²</dd></div>
+<div><dt>Terreno</dt><dd>216,40 m² · esquina</dd></div>
+</dl>
+</section>
+
+<section id="visita" class="section">
+<div class="row">
+<div><span class="label"><b>01</b>Visita interativa</span><h2>As duas casas em 3D</h2></div>
+<p>Comece na calçada e entre nas casas seguindo a planta de 35 m². O sol segue a posição real para o endereço, no dia e na hora que você escolher.</p>
+</div>
+<dialog class="viewer-shell" id="viewer-shell" aria-label="Visita 3D em tela cheia"></dialog>
+<div class="viewer">
+<button type="button" id="expand-view" class="view-size" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>Tela cheia</span></button>
+<div class="app-top">
+<img src="{{LOGO}}" alt="Bernardi e Feliciano Negócios Imobiliários">
+<span class="app-place">Bairro Municipal · Vacaria, RS</span>
+<a class="app-cta" href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20das%20casas%20na%20esquina%20da%20Rua%20Taquari%2C%20no%20Bairro%20Municipal%2C%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es.">Falar com a imobiliária</a>
+</div>
+<div class="app-hero" id="app-hero">
+<span class="app-k">Rua Taquari com Rua Carlos Schuler · 35 m² cada</span>
+<h1>Duas casas,<br><em>uma esquina.</em></h1>
+<p>O projeto no lote 132, com o sol na posição real do endereço. Escolha uma vista ou entre nas casas.</p>
+<button type="button" class="app-film" data-sheet="projeto"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i>Ver as imagens do projeto</button>
+</div>
+<aside class="views" id="views" aria-label="Escolha sua vista">
+<span class="views-k">Escolha sua vista</span>
+<div class="views-list" role="group">
+<button type="button" data-view="geral" aria-pressed="true">Visão da esquina<i>01</i></button>
+<button type="button" data-view="aerea" aria-pressed="false">Vista aérea<i>02</i></button>
+<button type="button" data-view="casa1" aria-pressed="false">Casa 1 · esquina<i>03</i></button>
+<button type="button" data-view="casa2" aria-pressed="false">Casa 2<i>04</i></button>
+<button type="button" data-view="fundos" aria-pressed="false">Fundos e quintais<i>05</i></button>
+</div>
+<div class="hcards">
+<article class="hcard" data-for="casa1">
+<span>Casa 1 · esquina</span>
+<b>R$ 179.900</b>
+<small>35 m² · 2 dormitórios · frente para as duas ruas</small>
+<button type="button" data-enter="casa1">Entrar na casa <span aria-hidden="true">→</span></button>
+</article>
+<article class="hcard" data-for="casa2">
+<span>Casa 2</span>
+<b>R$ 179.900</b>
+<small>35 m² · 2 dormitórios · quintal nos fundos</small>
+<button type="button" data-enter="casa2">Entrar na casa <span aria-hidden="true">→</span></button>
+</article>
+</div>
+<small class="views-note">Valores ilustrativos</small>
+</aside>
+<nav class="app-dock" aria-label="Mais informações">
+<button type="button" data-sheet="projeto">Imagens do projeto</button>
+<button type="button" data-sheet="terreno">O terreno e o sol</button>
+<button type="button" data-sheet="cond">Valores e condições</button>
+<button type="button" data-sheet="loc">Localização</button>
+<button type="button" data-sheet="docs">Plantas</button>
+</nav>
+<canvas id="model" tabindex="0" aria-label="Visita 3D das duas casas. Arraste ou use as setas para girar e as teclas mais e menos para aproximar ou afastar."></canvas>
+<div class="viewer-loading" aria-hidden="true"><span></span>Preparando a visita 3D…</div>
+<p class="viewer-hint" id="viewer-hint" aria-hidden="true">Arraste para girar · role para aproximar</p>
+<div class="compass" title="Norte verdadeiro" aria-hidden="true"><div id="compass-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M24 6l5 18h-10z" fill="#ffcf7a"/><path d="M24 42l5-18h-10z" fill="currentColor" fill-opacity=".55"/><text x="24" y="5" text-anchor="middle" font-size="9" font-weight="700" fill="#ffcf7a" dy="-1">N</text></svg></div></div>
+<p class="sun-info" id="sunInfo" aria-live="polite"></p>
+<div class="walk-help">Toque no chão para ir até lá · arraste para olhar · W A S D ou setas</div>
+<div class="dock">
+<div class="dock-left">
+<div class="controls">
+<button data-action="left" aria-label="Girar à esquerda">←</button>
+<button data-action="right" aria-label="Girar à direita">→</button>
+<button data-action="minus" aria-label="Afastar">−</button>
+<button data-action="plus" aria-label="Aproximar">+</button>
+<button data-action="reset">Vista inicial</button>
+</div>
+<div class="pad" aria-label="Movimento">
+<button data-step="left" aria-label="Deslocar para a esquerda">←</button>
+<button data-step="up" aria-label="Caminhar para frente">↑</button>
+<button data-step="down" aria-label="Caminhar para trás">↓</button>
+<button data-step="right" aria-label="Deslocar para a direita">→</button>
+</div>
+</div>
+<div class="walkbar">
+<button class="pill" hidden id="startWalk">Caminhar pelas casas →</button>
+<div class="walk-ui">
+<span id="place">Calçada</span>
+<select id="unit" aria-label="Casa"><option value="1">Casa 1</option><option value="2">Casa 2</option></select>
+<select id="rooms" aria-label="Ir para um ambiente">
+<option value="rua">Calçada</option>
+<option value="jardim">Jardim da frente</option>
+<option value="sala">Sala e cozinha</option>
+<option value="circulacao">Circulação</option>
+<option value="dorm1">Dormitório · 9,10 m²</option>
+<option value="banho">Banheiro</option>
+<option value="dorm2">Dormitório · 5,90 m²</option>
+<option value="quintal">Quintal</option>
+</select>
+<button id="leaveWalk">Vista externa</button>
+</div>
+</div>
+<div class="solar">
+<label for="hour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="sunPeriod">Tarde</span></label>
+<select id="sunDate" aria-label="Dia do ano para a posição do sol"></select>
+<input id="hour" type="range" min="5" max="20" step="0.0833333" value="15.5" aria-describedby="solar-note">
+<output id="timeLabel" for="hour">15h30</output>
+<button type="button" class="sun-play" id="sunPlay" aria-pressed="false" aria-label="Ver o dia passar" title="Ver o dia passar"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0l11 7-11 7z" fill="currentColor"/></svg></button>
+</div>
+</div>
+</div>
+<p class="viewer-note" id="solar-note">Posição do sol calculada para o endereço (28,4857° S · 50,9365° O) no horário de Brasília, com o lote orientado pelo traçado real das ruas. Casas conforme a planta e o modelo do projeto; entorno, vegetação e mobiliário são representações.</p>
+</section>
+
+<section id="projeto" class="section film" aria-labelledby="projeto-title">
+<div class="row"><div><span class="label"><b>02</b>Imagens do projeto</span><h2 id="projeto-title">Como vão ficar</h2></div></div>
+<figure class="project-hero"><img src="{{A}}/projeto-frente.webp" alt="As duas casas vistas da Rua Taquari, lado a lado, com os quartos voltados um para o outro" loading="lazy"></figure>
+<div class="renders" id="renders" role="list" aria-label="Imagens do projeto"></div>
+<p class="disclosure">Perspectivas do projeto. Iluminação, paisagismo e entorno são ilustrativos e podem variar na obra.</p>
+</section>
+
+<section id="condicoes" class="central" aria-labelledby="central-title">
+<div class="central-box rv">
+<header class="central-head">
+<img src="{{LOGO}}" alt="Bernardi e Feliciano Negócios Imobiliários">
+<div><span class="c-eyebrow">Duas casas · Bairro Municipal · Vacaria, RS</span><h2 id="central-title">Viver perto do que importa.</h2></div>
+<a class="c-pill" id="whatsapp" href="https://wa.me/5554992298585">Enviar simulação pelo WhatsApp</a>
+</header>
+<div class="central-tabs" role="tablist" aria-label="Seções da apresentação">
+<button type="button" role="tab" id="tab-cond" aria-controls="p-cond" aria-selected="true" data-tab="cond">Condições</button>
+<button type="button" role="tab" id="tab-loc" aria-controls="p-loc" aria-selected="false" data-tab="loc">Localização</button>
+<button type="button" role="tab" id="tab-docs" aria-controls="p-docs" aria-selected="false" data-tab="docs">Plantas e documentos</button>
+<button type="button" role="tab" id="tab-imob" aria-controls="p-imob" aria-selected="false" data-tab="imob">Imobiliária</button>
+</div>
+<div class="central-body">
+<div class="c-panel" role="tabpanel" id="p-cond" aria-labelledby="tab-cond">
+<div class="c-intro">
+<div><span class="c-eyebrow">Planeje sua compra · simulação</span><h3>Sua casa. Suas condições.</h3></div>
+<div class="cond-units" id="cond-units" role="group" aria-label="Escolha a casa"></div>
+</div>
+<div class="c-layout">
+<div class="c-main">
+<section class="cond-price">
+<div><span class="label" id="cond-price-label">Valor ilustrativo</span><strong id="cond-price">Sob consulta</strong><span id="cond-price-note"></span></div>
+<span class="cond-status"><i></i><span id="cond-status">Lançamento</span></span>
+</section>
+<section class="cond-plans" id="cond-plans" hidden>
+<span class="label">Formas de pagamento</span>
+<div class="cond-plan-tabs" id="cond-plan-tabs" role="group" aria-label="Formas de pagamento"></div>
+<div class="cond-plan-result" id="cond-plan-result" aria-live="polite"></div>
+<p class="cond-plan-note" id="cond-plan-note"></p>
+</section>
+<section class="sim" aria-label="Simulação personalizada">
+<header><h3>Simulação personalizada</h3><button type="button" id="sim-reset">Restaurar</button></header>
+<div class="sim-fields">
+<label id="sim-price-wrap">Valor do imóvel (R$)<input id="sim-price" type="number" min="0" step="1000" inputmode="decimal" placeholder="Informe o valor"></label>
+<label>Entrada (%)<input id="sim-down" type="number" min="0" max="100" step="1" inputmode="decimal"></label>
+<label>Parcelas mensais<input id="sim-months" type="number" min="1" max="420" step="1" inputmode="numeric"></label>
+<label>Juros (% ao mês)<input id="sim-rate" type="number" min="0" max="5" step=".05" inputmode="decimal"></label>
+<label>Correção monetária<select id="sim-index"><option value="none">Sem correção</option><option value="custom">Índice estimado</option></select></label>
+<label id="sim-corr-wrap" hidden>Correção estimada (% ao mês)<input id="sim-corr" type="number" min="0" max="3" step=".05" inputmode="decimal"><small>Taxa definida por você. Não consultamos índices oficiais.</small></label>
+<label>Valor de cada reforço (R$)<input id="sim-balloon" type="number" min="0" step="500" inputmode="decimal"></label>
+<label>Reforços a cada<select id="sim-freq"><option value="6">6 meses</option><option value="12">12 meses</option><option value="24">24 meses</option></select></label>
+</div>
+</section>
+<p class="sim-error" id="sim-error" role="alert" hidden></p>
+<section class="sim-results" id="sim-results" aria-label="Resultado da simulação" aria-live="polite">
+<div><span id="r-down-label">Entrada</span><strong id="r-down">—</strong><small>No início</small></div>
+<div class="hl"><span id="r-months-label">Parcelas</span><strong id="r-first">—</strong><small id="r-last">Mensais, com ajuste de centavos na última</small></div>
+<div><span id="r-balloon-label">Reforços</span><strong id="r-balloon">Sem reforços</strong><small id="r-balloon-note">Você pode incluir acima</small></div>
+</section>
+<div class="sim-total"><span>Total projetado, incluindo entrada<small>Parcelas + reforços + juros e correção simulados</small></span><strong id="r-total">—</strong></div>
+<details class="sim-schedule">
+<summary>Ver cronograma de pagamentos <span id="r-count"></span></summary>
+<div class="sched-scroll"><table><caption>Valores projetados</caption><thead><tr><th>Mês</th><th>Parcela</th><th>Reforço</th><th>Total</th></tr></thead><tbody id="r-rows"></tbody></table></div>
+<button type="button" class="btn btn-ghost" id="sim-csv">Baixar simulação</button>
+</details>
+<p class="cond-note" id="cond-note">Valores e formas de pagamento ilustrativos, criados para demonstração com base em referências de mercado em Vacaria. Não são oferta nem tabela da Bernardi e Feliciano. Simulação sem validade de oferta. Entrada no início, parcelas a partir do mês 1 e reforços nos meses múltiplos do intervalo escolhido. Valores, disponibilidade e condições são confirmados pela Bernardi e Feliciano.</p>
+<details class="sim-method"><summary>Como calculamos</summary><p>Parcelas pelo sistema Price, descontando do saldo o valor presente dos reforços. A correção estimada, quando escolhida, incide mensalmente sobre os pagamentos futuros e o saldo desde o primeiro mês. Não inclui taxas, seguros, tributos, avaliação bancária ou regras de contrato.</p><a href="https://www3.bcb.gov.br/CALCIDADAO/publico/exibirMetodologiaFinanciamentoPrestacoesFixas.do?method=exibirMetodologiaFinanciamentoPrestacoesFixas" target="_blank" rel="noreferrer">Referência da fórmula de prestações · Banco Central ↗</a></details>
+</div>
+<aside class="c-card c-locate" aria-label="Localize sua escolha">
+<span class="c-eyebrow">Localize sua escolha</span>
+<h4 id="loc-title">Casa 1 · esquina</h4>
+<p id="loc-hint">Implantação no lote 132 · 216,40 m²</p>
+<div class="c-visual is-lot" id="loc-visual">
+{{LOTSVG}}
+</div>
+<div class="c-legend" id="loc-legend"><span><i class="wait"></i>Lançamento</span></div>
+<small>Implantação conforme a planta do lote</small>
+</aside>
+</div>
+</div>
+<div class="c-panel" role="tabpanel" id="p-loc" aria-labelledby="tab-loc" hidden>
+<div class="c-intro">
+<div><span class="c-eyebrow">Localização e contexto</span><h3>Bairro Municipal, em Vacaria.</h3></div>
+<a class="c-line" href="https://www.google.com/maps?q=-28.485676,-50.936501&amp;z=18" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Abrir no Google Maps</a>
+</div>
+<div class="c-loc-grid">
+<figure class="c-card c-map">
+<iframe id="c-map" title="Mapa do terreno na esquina da Rua Taquari com a Rua Carlos Schuler, em Vacaria" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?q=-28.485676,-50.936501&amp;z=17&amp;output=embed"></iframe>
+<figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>O pino marca o terreno, na esquina da Rua Taquari com a Rua Carlos Schuler.</figcaption>
+</figure>
+<figure class="c-card c-photo">
+<img src="{{A}}/terreno-mini.webp" alt="O terreno hoje: gramado, árvore junto à esquina e a rua de paralelepípedos" loading="lazy">
+<figcaption><b>O terreno hoje</b><span>Lote 132 · 216,40 m² com 15,30 m de frente para a Rua Taquari e 14,15 m para a Rua Carlos Schuler.</span></figcaption>
+</figure>
+</div>
+<div class="c-cards">
+<article class="c-card"><h4>Vacaria, RS</h4><p>Cidade dos Campos de Cima da Serra, conhecida pelo clima de altitude, pelos pomares e pela tradição gaúcha.</p></article>
+<article class="c-card"><h4>Acessos rodoviários</h4><p>A cidade é cortada pelas rodovias BR-116 e BR-285, que a ligam à Serra Gaúcha, ao planalto e a Santa Catarina.</p></article>
+<article class="c-card"><h4>Distâncias de referência</h4><p>Caxias do Sul ≈ 100 km · Porto Alegre ≈ 240 km · Lages (SC) ≈ 140 km, a partir do centro de Vacaria.</p></article>
+</div>
+</div>
+<div class="c-panel" role="tabpanel" id="p-docs" aria-labelledby="tab-docs" hidden>
+<div class="c-intro"><div><span class="c-eyebrow">Plantas e documentos</span><h3>Consulte o projeto.</h3></div></div>
+<div class="c-docs">
+<a class="c-card c-doc" href="{{A}}/planta-casas.webp" target="_blank" rel="noreferrer"><img src="{{A}}/planta-casas-mini.webp" alt="" loading="lazy"><span class="c-eyebrow">Duas casas · 35 m² cada</span><b>Planta baixa mobiliada</b><small>Sala e cozinha 10,80 m² · dormitórios 9,10 e 5,90 m² · banheiro 2,45 m²</small><em>Abrir ↗</em></a>
+<a class="c-card c-doc" href="{{A}}/implantacao.webp" target="_blank" rel="noreferrer"><img src="{{A}}/implantacao-mini.webp" alt="" loading="lazy"><span class="c-eyebrow">Lote 132</span><b>Implantação no lote</b><small>216,40 m² · recuo de 5,00 m na Rua Taquari · 1,90 m entre as casas</small><em>Abrir ↗</em></a>
+<div class="c-card c-doc c-doc-lot">{{LOTSVG_STATIC}}<span class="c-eyebrow">Esquina</span><b>As duas unidades no lote</b><small>7,50 m + 7,80 m de frente · conforme a planta</small></div>
+</div>
+<p class="c-note">Documentos para consulta. Medidas, áreas e implantação devem ser confirmadas no projeto aprovado e na matrícula do imóvel.</p>
+</div>
+<div class="c-panel" role="tabpanel" id="p-imob" aria-labelledby="tab-imob" hidden>
+<div class="c-intro"><div><span class="c-eyebrow">A imobiliária</span><h3>Bernardi e Feliciano Negócios Imobiliários.</h3></div></div>
+<div class="c-imob">
+<div class="c-card c-imob-brand">
+<img src="{{LOGO}}" alt="Bernardi e Feliciano">
+<p>Compra, venda e locação de imóveis em Vacaria e região. Atendimento para conhecer o terreno pessoalmente, confirmar valores e acompanhar a documentação.</p>
+<div class="c-actions"><a class="c-pill" href="https://wa.me/5554992298585">Falar pelo WhatsApp</a><a class="c-line" href="https://www.bernardiefelicianoimoveis.com.br" target="_blank" rel="noreferrer">Site da imobiliária ↗</a></div>
+</div>
+<dl class="c-card c-imob-info">
+<div><dt>Endereço</dt><dd>Rua Nossa Senhora de Fátima, 977<br>Cristal · Vacaria, RS · CEP 95200-000</dd></div>
+<div><dt>Telefone</dt><dd><a href="tel:+555430580950">(54) 3058-0950</a></dd></div>
+<div><dt>WhatsApp</dt><dd><a href="https://wa.me/5554992298585">(54) 99229-8585</a> · <a href="https://wa.me/5554997032062">(54) 99703-2062</a></dd></div>
+<div><dt>E-mail</dt><dd><a href="mailto:contato@bernardiefelicianoimoveis.com.br">contato@bernardiefelicianoimoveis.com.br</a></dd></div>
+<div><dt>Instagram</dt><dd><a href="https://www.instagram.com/bernardiefelicianoimoveis" target="_blank" rel="noreferrer">@bernardiefelicianoimoveis</a></dd></div>
+</dl>
+</div>
+</div>
+</div>
+<footer class="central-foot"><span>Bernardi e Feliciano · apresentação ilustrativa</span><a class="c-pill" href="#visita">Voltar ao 3D <span aria-hidden="true">→</span></a></footer>
+</div>
+</section>
+
+<section class="section twins" id="terreno" aria-labelledby="terreno-title">
+<div class="twins-head">
+<div><span class="label"><b>03</b>O terreno e o sol</span><h2 id="terreno-title">Quintais voltados<br>para o lado do sol</h2></div>
+<p>As frentes das casas olham para o sul-sudoeste, para a Rua Taquari. Os fundos olham para o norte-nordeste, o lado do sol no hemisfério sul. Por isso o quintal e o dormitório dos fundos recebem sol direto o ano inteiro. A casa 1 ainda tem a lateral voltada para o noroeste, que pega o sol da tarde.</p>
+</div>
+<div class="twins-body">
+<div>
+<figure><img src="{{A}}/terreno.webp" width="1599" height="899" loading="lazy" alt="Foto do terreno hoje, com gramado, árvore junto à esquina e a rua de paralelepípedos"><figcaption>O terreno hoje, visto de dentro do lote.</figcaption></figure>
+<div class="sun-facts" id="sun-facts"></div>
+</div>
+<aside>
+<h3>O terreno</h3>
+<address>Rua Taquari com Rua Carlos Schuler<br>Lote 132 · Bairro Municipal · Vacaria, RS</address>
+<dl>
+<div><dt>Área do lote</dt><dd>216,40 m²</dd></div>
+<div><dt>Frente para a Rua Taquari</dt><dd>15,30 m</dd></div>
+<div><dt>Lateral na Rua Carlos Schuler</dt><dd>14,15 m</dd></div>
+<div><dt>Casas</dt><dd>2 de 35 m²</dd></div>
+<div><dt>Frente das casas</dt><dd>213° · sul-sudoeste</dd></div>
+</dl>
+<a class="pill" href="https://wa.me/5554992298585?text=Ol%C3%A1%21%20Vi%20o%20projeto%20das%20duas%20casas%20na%20esquina%20da%20Rua%20Taquari%20com%20a%20Rua%20Carlos%20Schuler%20e%20gostaria%20de%20saber%20mais.">Consultar sobre as casas ↗</a>
+<a class="pill pill-ghost" href="#visita" data-sun-view>Ver o sol em 3D</a>
+</aside>
+</div>
+</section>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+<div class="sheet-back" data-close></div>
+<div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Informações">
+<button type="button" class="sheet-x" data-close aria-label="Fechar">×</button>
+<div class="sheet-body" id="sheet-body"></div>
+</div>
+</div>
+<dialog class="render-dialog" id="render-dialog" aria-label="Imagens do projeto ampliadas">
+<img id="rd-img" alt="">
+<div class="rd-bar"><strong id="rd-cap" aria-live="polite"></strong><small id="rd-count"></small><button type="button" id="rd-prev" aria-label="Imagem anterior">←</button><button type="button" id="rd-next" aria-label="Próxima imagem">→</button><button type="button" id="rd-close">Fechar ×</button></div>
+</dialog>
+<footer>
+<div class="foot-brand"><img src="{{LOGO}}" alt="Bernardi e Feliciano"><p>Negócios imobiliários em Vacaria e região.</p></div>
+<address><small>Endereço da imobiliária</small>Rua Nossa Senhora de Fátima, 977<br>Cristal · Vacaria, RS · CEP 95200-000</address>
+<div><small>Contato</small><a href="tel:+555430580950">(54) 3058-0950</a><a href="https://wa.me/5554992298585">(54) 99229-8585</a><a href="https://wa.me/5554997032062">(54) 99703-2062</a><a href="mailto:contato@bernardiefelicianoimoveis.com.br">contato@bernardiefelicianoimoveis.com.br</a></div>
+<div class="credit">Experiência digital por EME Spatial</div>
+</footer>

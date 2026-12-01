@@ -1,0 +1,31 @@
+/* ---- projeto oficial: bússola, sol real, terreno ---- */
+.compass{position:absolute;z-index:3;left:clamp(18px,3vw,40px);top:88px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(24,12,23,.5);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;pointer-events:none}
+.compass>div{width:44px;height:44px;transition:transform .08s linear}
+.compass svg{width:100%;height:100%;display:block;overflow:visible}
+.sun-info{position:absolute;z-index:3;left:calc(clamp(18px,3vw,40px) + 62px);top:96px;max-width:min(520px,calc(100% - 460px));margin:0;padding:8px 13px;border-radius:12px;background:rgba(24,12,23,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 12.5px/1.35 var(--sans,system-ui);pointer-events:none}
+.sun-info:empty{display:none}
+.walking .compass,.walking .sun-info{top:88px}
+.walking .walk-help{top:148px !important;left:clamp(18px,3vw,40px)}
+.dock .solar select{border:0;border-radius:30px;background:rgba(255,255,255,.12);color:#fff;font:600 12.5px/1 var(--sans,system-ui);padding:8px 10px;min-height:34px;max-width:170px}
+.dock .solar select option{color:#222}
+.solar label svg{color:var(--sun,#ffd58a)}
+.app-film i svg{width:16px;height:16px;margin:0}
+.project-hero{margin:4px 0 0;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.project-hero img{display:block;width:100%;height:auto}
+#terreno .twins-body figure img{aspect-ratio:auto;object-fit:cover}
+.sun-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.sun-facts article{background:#fff;border:1px solid var(--line,#ddd3d6);border-radius:10px;padding:13px 14px;font-size:13px;line-height:1.5;color:#5b4e57}
+.sun-facts b{display:block;font:500 19px/1.2 var(--serif,Georgia,serif);color:#2a1027;margin-bottom:6px}
+.c-lot .lot-street{fill:#5c4458}
+.c-lot .lot-land{fill:#33402f;stroke:#6f8366;stroke-width:1.5}
+.c-lot text{font-family:Manrope,system-ui,sans-serif}
+.c-lot-static .lot-street{fill:#4a3346}
+@media(max-width:900px){
+  .sun-facts{grid-template-columns:minmax(0,1fr)}
+  .compass{top:66px;right:12px;left:auto;bottom:auto;width:44px;height:44px}
+  .compass>div{width:36px;height:36px}
+  .views .solar{flex-wrap:wrap}
+  .views .solar select{order:9;flex:1 1 100%;max-width:none;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:600 13px/1 var(--sans,system-ui);padding:10px 12px;min-height:40px}
+  .views .solar select option{color:#222}
+  .solar .sun-info{order:10;position:static;flex:1 1 100%;max-width:none;margin:0;padding:2px 2px 0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;font:600 11.5px/1.4 var(--sans,system-ui);color:rgba(255,255,255,.82)}
+}
