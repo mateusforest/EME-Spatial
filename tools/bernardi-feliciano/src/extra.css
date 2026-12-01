@@ -20,12 +20,40 @@
 .c-lot .lot-land{fill:#33402f;stroke:#6f8366;stroke-width:1.5}
 .c-lot text{font-family:Manrope,system-ui,sans-serif}
 .c-lot-static .lot-street{fill:#4a3346}
+/* estudo solar */
+.study{display:grid;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+.study-k{font:600 11px/1.3 var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:0 4px 4px}
+.study button{display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:12px;padding:11px 14px;background:rgba(255,255,255,.06);color:#fff;font:600 14px/1 var(--sans,system-ui);text-align:left}
+.study button svg{width:20px;height:20px;flex:none;color:#ffcf7a}
+.study button:hover{background:rgba(255,255,255,.12)}
+.study button[aria-pressed=true]{border-color:rgba(255,207,122,.7);background:rgba(255,207,122,.16)}
+.sunmap-legend{position:absolute;z-index:3;left:clamp(18px,3vw,40px);top:146px;width:min(340px,calc(100% - 420px));padding:12px 14px;border-radius:14px;background:rgba(24,12,23,.62);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;display:grid;gap:7px;font:500 12px/1.4 var(--sans,system-ui)}
+.sunmap-legend[hidden]{display:none}
+.sunmap-legend b{font:650 13px/1.3 var(--sans,system-ui)}
+.sml-bar{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,rgb(40,62,120),rgb(52,118,170) 25%,rgb(92,176,140) 50%,rgb(250,206,84) 75%,rgb(255,124,52))}
+.sml-scale{display:flex;justify-content:space-between;color:rgba(255,255,255,.75);font-size:11px}
+.sml-stats{color:#f3dfc3}
+.sunmap-legend small{color:rgba(255,255,255,.6);font-size:10.5px}
+.viewer.studying .app-hero{opacity:0;transform:translateY(10px)}
+.dock .solar .sun-now{border:0;border-radius:30px;background:rgba(255,207,122,.18);color:#ffe2ad;font:650 12.5px/1 var(--sans,system-ui);padding:8px 11px;min-height:34px}
+.dock .solar .sun-now:hover{background:rgba(255,207,122,.3)}
+@media(min-width:901px) and (max-width:1320px){
+  .dock .solar label span{display:none}
+  .dock .solar select{max-width:132px}
+  .dock .solar input{width:clamp(80px,9vw,150px)}
+}
 @media(max-width:900px){
   .sun-facts{grid-template-columns:minmax(0,1fr)}
   .compass{top:66px;right:12px;left:auto;bottom:auto;width:44px;height:44px}
   .compass>div{width:36px;height:36px}
   .views .solar{flex-wrap:wrap}
-  .views .solar select{order:9;flex:1 1 100%;max-width:none;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:600 13px/1 var(--sans,system-ui);padding:10px 12px;min-height:40px}
+  .sunmap-legend{left:10px;right:64px;width:auto;top:62px;padding:9px 11px;gap:5px}
+  .sunmap-legend small{display:none}
+  .sml-stats{font-size:11px}
+  .study{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}
+  .study-k{display:none}
+  .views .solar .sun-now{order:9;border:0;border-radius:12px;background:rgba(255,207,122,.18);color:#ffe2ad;font:650 13px/1 var(--sans,system-ui);padding:10px 12px;min-height:40px}
+  .views .solar select{order:9;flex:1 1 auto;max-width:none;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:600 13px/1 var(--sans,system-ui);padding:10px 12px;min-height:40px}
   .views .solar select option{color:#222}
   .solar .sun-info{order:10;position:static;flex:1 1 100%;max-width:none;margin:0;padding:2px 2px 0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;font:600 11.5px/1.4 var(--sans,system-ui);color:rgba(255,255,255,.82)}
 }

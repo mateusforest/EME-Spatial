@@ -212,6 +212,24 @@ const CONDICOES = {
   new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
 
+/* ---- estudo solar: trajetória do sol e horas de sol no lote ---- */
+(() => {
+  const legend = get('sunmap-legend');
+  document.querySelectorAll('[data-study]').forEach(b => b.addEventListener('click', () => window.bf && window.bf.study(b.dataset.study, b.getAttribute('aria-pressed') !== 'true')));
+  document.addEventListener('bf-study', e => {
+    document.querySelectorAll('[data-study]').forEach(b => b.setAttribute('aria-pressed', String(!!e.detail[b.dataset.study])));
+    if (legend) legend.hidden = !e.detail.mapa;
+    document.querySelector('.viewer').classList.toggle('studying', e.detail.mapa || e.detail.trajetoria);
+  });
+  const fmt = h => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, '0')}`.replace('h60', 'h59');
+  document.addEventListener('bf-sunmap', e => {
+    const d = e.detail;
+    get('sml-date').textContent = d.label.replace(/^Hoje · /, 'hoje, ');
+    get('sml-max').textContent = `sol o dia todo · ${fmt(d.dayLen)}`;
+    get('sml-stats').textContent = `Média na faixa da frente: ${fmt(d.front)} · nos quintais dos fundos: ${fmt(d.back)}`;
+  });
+})();
+
 /* ---- o sol ao longo do ano (texto da seção do terreno) ---- */
 function sunFacts(api) {
   const box = get('sun-facts'); if (!box || !api.facts) return;

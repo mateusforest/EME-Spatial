@@ -60,6 +60,11 @@
 <button type="button" data-view="casa2" aria-pressed="false">Casa 2<i>04</i></button>
 <button type="button" data-view="fundos" aria-pressed="false">Fundos e quintais<i>05</i></button>
 </div>
+<div class="study" role="group" aria-label="Estudo solar">
+<span class="study-k">Estudo solar do endereço</span>
+<button type="button" data-study="trajetoria" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><circle cx="15.5" cy="10.5" r="2.6" fill="currentColor"/><path d="M2 20h20" stroke="currentColor" stroke-width="1.8"/></svg>Trajetória do sol</button>
+<button type="button" data-study="mapa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 15l5-4 4 3 4-5 5 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Horas de sol no lote</button>
+</div>
 <div class="hcards">
 <article class="hcard" data-for="casa1">
 <span>Casa 1 · esquina</span>
@@ -88,6 +93,13 @@
 <p class="viewer-hint" id="viewer-hint" aria-hidden="true">Arraste para girar · role para aproximar</p>
 <div class="compass" title="Norte verdadeiro" aria-hidden="true"><div id="compass-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-opacity=".35"/><path d="M24 6l5 18h-10z" fill="#ffcf7a"/><path d="M24 42l5-18h-10z" fill="currentColor" fill-opacity=".55"/><text x="24" y="5" text-anchor="middle" font-size="9" font-weight="700" fill="#ffcf7a" dy="-1">N</text></svg></div></div>
 <p class="sun-info" id="sunInfo" aria-live="polite"></p>
+<div class="sunmap-legend" id="sunmap-legend" hidden>
+<b>Horas de sol direto · <span id="sml-date"></span></b>
+<i class="sml-bar" aria-hidden="true"></i>
+<span class="sml-scale"><span>sombra o dia todo</span><span id="sml-max">sol o dia todo</span></span>
+<span class="sml-stats" id="sml-stats"></span>
+<small>Considera as duas casas e os muros do projeto. Não considera vizinhos nem árvores.</small>
+</div>
 <div class="walk-help">Toque no chão para ir até lá · arraste para olhar · W A S D ou setas</div>
 <div class="dock">
 <div class="dock-left">
@@ -132,7 +144,7 @@
 </div>
 </div>
 </div>
-<p class="viewer-note" id="solar-note">Posição do sol calculada para o endereço (28,4857° S · 50,9365° O) no horário de Brasília, com o lote orientado pelo traçado real das ruas. Casas conforme a planta e o modelo do projeto; entorno, vegetação e mobiliário são representações.</p>
+<p class="viewer-note" id="solar-note">Posição do sol calculada para o endereço (28,4857° S · 50,9365° O) no horário de Brasília, com o lote orientado pelo traçado real das ruas. Casas conforme a planta e o modelo do projeto; entorno simplificado, sem as construções vizinhas. Vegetação e mobiliário são representações.</p>
 </section>
 
 <section id="projeto" class="section film" aria-labelledby="projeto-title">
