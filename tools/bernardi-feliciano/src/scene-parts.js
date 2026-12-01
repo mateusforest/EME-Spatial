@@ -69,7 +69,7 @@ export function buildTiles(ctx, target, mat, capMat, rnd) {
   const mesh = new THREE.InstancedMesh(g, mat, count);
   mesh.castShadow = mesh.receiveShadow = true;
   const m4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), tilt = new THREE.Matrix4().makeRotationX(Math.atan2(0.022, L));
-  const col = new THREE.Color();
+  const col = new THREE.Color(), jit = new THREE.Matrix4(), eul = new THREE.Euler();
   let k = 0;
   for (const s of slopes) {
     const dirW = s.dir; // sentido do caimento em X do mundo
@@ -88,7 +88,8 @@ export function buildTiles(ctx, target, mat, capMat, rnd) {
         // ajusta a coluna para o eixo "across" (que aponta em ±Z)
         const shift = across.z > 0 ? 0 : 0;
         void shift;
-        m4.copy(rot).multiply(tilt).setPosition(base.x, base.y, across.z > 0 ? zWorld - w : zWorld);
+        jit.makeRotationFromEuler(eul.set((rnd() - 0.5) * 0.018, (rnd() - 0.5) * 0.012, (rnd() - 0.5) * 0.02));
+        m4.copy(rot).multiply(tilt).multiply(jit).setPosition(base.x, base.y + (rnd() - 0.5) * 0.004, across.z > 0 ? zWorld - w : zWorld);
         mesh.setMatrixAt(k, m4);
         const t = 0.9 + 0.16 * rnd(), warm = rnd();
         col.setRGB((0.70 + 0.07 * warm) * t, (0.31 + 0.05 * warm) * t, (0.19 + 0.03 * warm) * t, THREE.SRGBColorSpace);

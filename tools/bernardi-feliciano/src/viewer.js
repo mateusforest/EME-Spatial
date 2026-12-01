@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { LOT, MIRROR_X, SALA, QUARTOS, FLOOR_Y, ROOMS, RIDGE_X } from './plan.js';
 import { MeshBuilder, buildHouse, toWorld, ORIGIN } from './build-houses.js';
 import { SITE, sunPosition, sunTimes, localToUtcMs, compassName, formatHour } from './solar.js';
@@ -24,22 +28,37 @@ export function startViewer(canvas) {
   // ------------------------------------------------------------------ renderer e cena
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
+  // pós-processamento: oclusão de ambiente (cantos, beirais, encontro com o chão) no desktop
+  let composer = null, gtao = null;
+  if (!coarse) {
+    try {
+      const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
+      composer = new EffectComposer(renderer, rt);
+      composer.addPass(new RenderPass(scene, camera));
+      gtao = new GTAOPass(scene, camera, 2, 2);
+      gtao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.6, thickness: 1.0, scale: 1.0, samples: 16 });
+      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 16 });
+      gtao.blendIntensity = 0.9;
+      composer.addPass(gtao);
+      composer.addPass(new OutputPass());
+    } catch (e) { console.warn('sem oclusão de ambiente', e); composer = null; gtao = null; }
+  }
   scene.fog = new THREE.Fog(0xc9d6df, 180, 700);
 
   // céu físico com o sol na posição calculada
   const sky = new Sky();
   sky.scale.setScalar(1500);
-  Object.assign(sky.material.uniforms.turbidity, { value: 2.2 });
-  sky.material.uniforms.rayleigh.value = 1.6;
-  sky.material.uniforms.mieCoefficient.value = 0.0045;
+  Object.assign(sky.material.uniforms.turbidity, { value: 1.8 });
+  sky.material.uniforms.rayleigh.value = 2.1;
+  sky.material.uniforms.mieCoefficient.value = 0.003;
   sky.material.uniforms.mieDirectionalG.value = 0.82;
   scene.add(sky);
   const envScene = new THREE.Scene();
@@ -152,7 +171,7 @@ export function startViewer(canvas) {
   const std = o => new THREE.MeshStandardMaterial(o);
   const M = {
     plaster: std({ color: 0xc9b39a, roughness: 0.93, normalMap: plasterN, normalScale: new THREE.Vector2(0.35, 0.35) }),
-    interior: std({ color: 0xf1ede6, roughness: 0.9, normalMap: plasterN, normalScale: new THREE.Vector2(0.12, 0.12), envMapIntensity: 0.55 }),
+    interior: std({ color: 0xf3eee6, roughness: 0.9, normalMap: plasterN, normalScale: new THREE.Vector2(0.12, 0.12), envMapIntensity: 0.3 }),
     foundation: std({ color: 0xbdb5a8, roughness: 0.95 }),
     floor: std({ map: porcelain, roughness: 0.28, metalness: 0, envMapIntensity: 0.6 }),
     ceiling: std({ color: 0xf6f4f0, roughness: 0.85, envMapIntensity: 0.5 }),
@@ -174,7 +193,7 @@ export function startViewer(canvas) {
     wood: std({ map: oakC, roughnessMap: oakR, color: 0xd8c3a5, roughness: 0.7, envMapIntensity: 0.6 }),
     tv: std({ color: 0x0d0d0f, roughness: 0.18, metalness: 0.4 }),
     cabinet: std({ color: 0xece9e3, roughness: 0.5, envMapIntensity: 0.6 }),
-    counter: std({ color: 0x3b3a39, roughness: 0.3, normalMap: limeN, normalScale: new THREE.Vector2(0.2, 0.2) }),
+    counter: std({ color: 0x5a524b, roughness: 0.45, normalMap: limeN, normalScale: new THREE.Vector2(0.2, 0.2) }),
     steel: std({ color: 0xc9ccce, roughness: 0.3, metalness: 0.85 }),
     steelDark: std({ color: 0x3c3d3f, roughness: 0.4, metalness: 0.7 }),
     linen: std({ color: 0xf1ede5, roughness: 0.95, normalMap: linenN, normalScale: new THREE.Vector2(0.6, 0.6), envMapIntensity: 0.5 }),
@@ -184,7 +203,7 @@ export function startViewer(canvas) {
     ceramic: std({ color: 0xfbfbfa, roughness: 0.15, envMapIntensity: 0.8 }),
     wallTile: std({ color: 0xe9e7e2, roughness: 0.2 }),
     mirror: std({ color: 0xdfe6ea, roughness: 0.02, metalness: 1 }),
-    lawn: std({ map: grassC, normalMap: grassN, roughnessMap: grassR, color: 0x9fb37d, roughness: 1 }),
+    lawn: std({ map: grassC, normalMap: grassN, roughnessMap: grassR, color: 0x86b052, roughness: 1 }),
     groundGrass: std({ map: grassC, normalMap: grassN, color: 0x8e9b72, roughness: 1 }),
     paving: std({ map: pavC, normalMap: pavN, roughnessMap: pavR, color: 0xd6d1c6, roughness: 0.95 }),
     curb: std({ color: 0xa9a59c, roughness: 0.9, normalMap: limeN }),
@@ -192,12 +211,22 @@ export function startViewer(canvas) {
     siteWall: std({ color: 0xc9b39a, roughness: 0.93, normalMap: plasterN, normalScale: new THREE.Vector2(0.35, 0.35) }),
     concretePole: std({ color: 0xb4b1aa, roughness: 0.9 }),
   };
+  // pé das paredes um pouco mais escuro (respingo de chuva e terra), com leve variação
+  const grime = sh => {
+    sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'varying vec3 vWp;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      float gn = fract(sin(dot(floor(vWp.xz * 2.3 + vWp.y * 1.7), vec2(12.9898, 78.233))) * 43758.5453);
+      float foot = 1.0 - 0.16 * (1.0 - smoothstep(0.02, 0.5, vWp.y));
+      float soft = 0.975 + 0.025 * sin(vWp.x * 0.9 + vWp.z * 1.3) * cos(vWp.y * 2.1);
+      diffuseColor.rgb *= foot * soft * (0.985 + 0.015 * gn);`);
+  };
+  M.plaster.onBeforeCompile = grime; M.siteWall.onBeforeCompile = grime;
   M.doorAlu = std({ map: doorTex, roughness: 0.38, metalness: 0.2 });
   M.doorWood = std({ color: 0xf5f3ee, roughness: 0.55 });
   M.handle = std({ color: 0x2b2b2d, roughness: 0.35, metalness: 0.8 });
   const tileMat = std({ color: 0xffffff, roughness: 0.72, vertexColors: false });
-  const INTERIOR = [[M.interior, 0.16], [M.ceiling, 0.2], [M.floor, 0.06], [M.wood, 0.05], [M.fabric, 0.05], [M.cushion, 0.05], [M.linen, 0.07], [M.pillow, 0.07], [M.wardrobe, 0.06], [M.cabinet, 0.07], [M.ceramic, 0.06], [M.doorWood, 0.12], [M.doorFrame, 0.12], [M.throw, 0.04]];
-  for (const [m] of INTERIOR) m.emissive = new THREE.Color(0xfff0dc);
+  const INTERIOR = [[M.interior, 0.24], [M.ceiling, 0.26], [M.floor, 0.08], [M.counter, 0.03], [M.wood, 0.05], [M.fabric, 0.05], [M.cushion, 0.05], [M.linen, 0.07], [M.pillow, 0.07], [M.wardrobe, 0.06], [M.cabinet, 0.07], [M.ceramic, 0.06], [M.doorWood, 0.12], [M.doorFrame, 0.12], [M.throw, 0.04]];
+  for (const [m] of INTERIOR) { m.emissive = new THREE.Color(0xffe6c4); m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, 0.35); }
   const capMat = std({ color: new THREE.Color().setRGB(0.66, 0.29, 0.17, THREE.SRGBColorSpace), roughness: 0.75, side: THREE.DoubleSide });
 
   // ------------------------------------------------------------------ construção
@@ -278,10 +307,10 @@ export function startViewer(canvas) {
     hemi.intensity = 0.06 + 0.8 * tw * (1 - day) + 0.55 * day;
     hemi.color.setRGB(0.85 - 0.1 * low - 0.25 * (1 - day), 0.9 - 0.15 * low - 0.12 * (1 - day), 1 - 0.25 * low + 0.0 * (1 - day));
     scene.fog.color.setRGB(0.79 - 0.5 * sunState.night + 0.1 * low, 0.84 - 0.55 * sunState.night - 0.02 * low, 0.88 - 0.6 * sunState.night - 0.12 * low);
-    sky.material.uniforms.rayleigh.value = envSky.material.uniforms.rayleigh.value = 1.6 + 1.2 * low;
+    sky.material.uniforms.rayleigh.value = envSky.material.uniforms.rayleigh.value = 2.1 + 1.0 * low;
     const n = sunState.night;
     M.sconce.emissiveIntensity = 2.5 * n;
-    for (const gl of glows.planes) gl.material.opacity = 0.9 * n;
+    for (const gl of glows.planes) { gl.material.opacity = 0.9 * n; gl.visible = n > 0.01; } // invisíveis de dia (não entram na oclusão)
     for (const l of glows.lights) l.intensity = l.userData.base * n;
     // luz rebatida dos ambientes (sem vazar para fora): suave de dia, lâmpadas acesas à noite
     for (const [m, k] of INTERIOR) { m.emissiveIntensity = k * (0.55 + 1.6 * n); }
@@ -338,7 +367,8 @@ export function startViewer(canvas) {
     sol: { t: [0, 7.5, 0], d: 76, yaw: -0.5, pitch: 0.36 },
     mapa: { t: [0.6, 0, 0.6], d: 41, yaw: -0.3, pitch: 1.22 },
   };
-  const cam = { t: new THREE.Vector3(...VIEWS.geral.t), d: VIEWS.geral.d, yaw: VIEWS.geral.yaw, pitch: VIEWS.geral.pitch, zoom: 1 };
+  const cam = { t: new THREE.Vector3(...VIEWS.geral.t), d: VIEWS.geral.d, yaw: VIEWS.geral.yaw, pitch: VIEWS.geral.pitch, zoom: 1, zt: 1, tt: new THREE.Vector3(...VIEWS.geral.t), vyaw: 0, vpitch: 0 };
+  let cine = null; // entrada animada pela porta
   let curView = 'geral', fly = null;
   const walk = { on: false, x: 0, z: 0, heading: 0, tilt: -0.04, house: 1, keys: new Set(), vx: 0, vz: 0, route: null, rv: 0 };
 
@@ -397,6 +427,7 @@ export function startViewer(canvas) {
     cam.pitch = fly.a.pitch + (fly.pitch - fly.a.pitch) * e;
     cam.zoom = fly.a.zoom + (1 - fly.a.zoom) * e;
     if (k >= 1) fly = null;
+    cam.tt.copy(cam.t); cam.zt = cam.zoom; cam.vyaw = cam.vpitch = 0;
     return true;
   }
 
@@ -516,8 +547,9 @@ export function startViewer(canvas) {
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     canvas.setPointerCapture(e.pointerId);
     fly = null;
-    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; drag = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]), zoom: cam.zoom }; tap = null; return; }
-    drag = { x: e.clientX, y: e.clientY };
+    cam.vyaw = cam.vpitch = 0; cine = null;
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; drag = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]), zoom: cam.zoom, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; tap = null; return; }
+    drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey, t: performance.now() };
     tap = [e.clientX, e.clientY, performance.now(), e.button];
     if (walk.on) walk.route = null;
   });
@@ -527,13 +559,21 @@ export function startViewer(canvas) {
     if (!drag) return;
     if (drag.pinch != null && pointers.size === 2) {
       const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (!walk.on) cam.zoom = Math.max(0.55, Math.min(2.6, drag.zoom * d / drag.pinch));
+      if (!walk.on) {
+        cam.zoom = cam.zt = Math.max(0.55, Math.min(2.8, drag.zoom * d / drag.pinch));
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; panBy(mx - drag.mx, my - drag.my); drag.mx = mx; drag.my = my;
+      }
       invalidate(); return;
     }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY;
+    const nowT = performance.now(), mdt = Math.max(8, nowT - (drag.t || nowT)); drag.t = nowT;
     if (walk.on) { walk.heading -= dx * 0.005; walk.tilt = Math.max(-1.0, Math.min(0.95, walk.tilt + dy * 0.004)); }
-    else { cam.yaw -= dx * 0.006; cam.pitch = Math.min(1.35, Math.max(0.03, cam.pitch + dy * 0.005)); }
+    else if (drag.pan) panBy(dx, dy);
+    else {
+      cam.yaw -= dx * 0.006; cam.pitch = Math.min(1.35, Math.max(0.03, cam.pitch + dy * 0.005));
+      cam.vyaw = -dx * 0.006 * 16 / mdt; cam.vpitch = dy * 0.005 * 16 / mdt; // velocidade para a inércia
+    }
     invalidate();
   });
   const endPointer = e => {
@@ -546,9 +586,29 @@ export function startViewer(canvas) {
     if (walk.on && p && p[3] === 0 && Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 9 && performance.now() - p[2] < 500) goTo(e.clientX, e.clientY);
   });
   canvas.addEventListener('pointercancel', endPointer);
-  canvas.addEventListener('wheel', e => { if (walk.on) return; e.preventDefault(); fly = null; cam.zoom = Math.max(0.55, Math.min(2.6, cam.zoom * Math.exp(-e.deltaY * 0.0012))); invalidate(); }, { passive: false });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
   const ray = new THREE.Raycaster();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  // zoom em direção ao ponto sob o cursor
+  canvas.addEventListener('wheel', e => {
+    if (walk.on) return; e.preventDefault(); fly = null; cine = null;
+    const z0 = cam.zt, z1 = Math.max(0.55, Math.min(2.8, z0 * Math.exp(-e.deltaY * 0.0012)));
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+    ground.constant = 0; const hit = new THREE.Vector3();
+    if (ray.ray.intersectPlane(ground, hit) && hit.length() < 60) {
+      const k = (1 - z0 / z1) * 0.75; hit.y = cam.tt.y;
+      cam.tt.addScaledVector(hit.sub(cam.tt), k); clampTarget(cam.tt);
+    }
+    cam.zt = z1; invalidate();
+  }, { passive: false });
+  function clampTarget(v) { const l = Math.hypot(v.x, v.z); if (l > 40) { v.x *= 40 / l; v.z *= 40 / l; } v.y = Math.max(0, Math.min(8, v.y)); }
+  function panBy(dx, dy) {
+    const s = cam.d / cam.zoom * 0.0017;
+    const right = new THREE.Vector3(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)), fwd = new THREE.Vector3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
+    cam.t.addScaledVector(right, -dx * s).addScaledVector(fwd, dy * s * (1 + Math.sin(cam.pitch)));
+    clampTarget(cam.t); cam.tt.copy(cam.t);
+  }
   function goTo(cx, cy) {
     const r = canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
@@ -591,7 +651,7 @@ export function startViewer(canvas) {
     fly = null;
     if (cmd === 'reset') { flyTo(curView); return; }
     if (cmd === 'left' || cmd === 'right') cam.yaw += (cmd === 'left' ? -1 : 1) * 0.22;
-    else cam.zoom = Math.max(0.55, Math.min(2.6, cam.zoom * (cmd === 'plus' ? 1.15 : 1 / 1.15)));
+    else cam.zt = Math.max(0.55, Math.min(2.8, cam.zt * (cmd === 'plus' ? 1.2 : 1 / 1.2)));
     invalidate();
   }
   document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => act(b.dataset.action)));
@@ -604,6 +664,68 @@ export function startViewer(canvas) {
     b.addEventListener('blur', off);
   }
   addEventListener('blur', () => walk.keys.clear());
+
+  // ------------------------------------------------------------------ "Entrar na casa": etiqueta na porta e entrada animada
+  const host = canvas.parentElement;
+  const entryDoors = ctx.doors.filter(d => d.userData.auto).map(d => {
+    const c = d.userData.center, house = c.x < 0 ? 1 : 2;
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'door-cta'; el.hidden = true;
+    el.setAttribute('aria-label', `Entrar na casa ${house}`);
+    el.innerHTML = '<span class="door-cta-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16M14.5 12.5h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Entrar na casa</span><i class="door-cta-pin" aria-hidden="true"></i>';
+    el.addEventListener('click', e => { e.stopPropagation(); enterAnimated(house); });
+    host.append(el);
+    return { el, house, p: new THREE.Vector3(c.x, FLOOR_Y + 1.05, c.z + 0.08) };
+  });
+  const tmpV = new THREE.Vector3();
+  function updateDoorCtas() {
+    const hidden = walk.on || cine || sunPath.group.visible || sunMap.plane.visible;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    for (const d of entryDoors) {
+      let show = !hidden;
+      if (show) {
+        const toCam = tmpV.copy(camera.position).sub(d.p), dist = toCam.length();
+        show = toCam.z / dist > 0.18 && dist < 48;
+        if (show) {
+          tmpV.copy(d.p).project(camera);
+          show = tmpV.z < 1 && Math.abs(tmpV.x) < 0.95 && Math.abs(tmpV.y) < 0.95;
+          if (show) {
+            d.el.style.transform = `translate(${((tmpV.x + 1) / 2 * w).toFixed(1)}px, ${((1 - tmpV.y) / 2 * h).toFixed(1)}px)`;
+            d.el.style.setProperty('--fade', String(Math.max(0.55, Math.min(1, 1.4 - dist / 40))));
+          }
+        }
+      }
+      d.el.hidden = !show;
+    }
+  }
+  function enterAnimated(house) {
+    const s = house === 2 ? -1 : 1, X = v => (s > 0 ? v : MIRROR_X - v);
+    fly = null; cam.vyaw = cam.vpitch = 0;
+    if (walk.on) { walk.on = false; $('visita')?.classList.remove('walking'); }
+    const step = toWorld(X(2.70), 3.55);
+    const p1 = new THREE.Vector3(step.x, 1.62, step.z);
+    const look = new THREE.Vector3(step.x, 1.62 + Math.tan(-0.04) * 3, step.z - 3);
+    const q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p1, look, new THREE.Vector3(0, 1, 0)));
+    const fov1 = Math.min(88, Math.max(66, 2 * Math.atan(Math.tan(0.62) / Math.min(1, camera.aspect)) * 180 / Math.PI));
+    cine = { p0: camera.position.clone(), q0: camera.quaternion.clone(), fov0: camera.fov, p1, q1, fov1, t0: performance.now(), D: reduceMotion ? 1 : 1700, house, X };
+    document.dispatchEvent(new CustomEvent('bf-view', { detail: 'casa' + house }));
+    invalidate();
+  }
+  function stepCine(now) {
+    const c = cine, k = Math.min(1, (now - c.t0) / c.D), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(c.p0, c.p1, e);
+    camera.position.y += Math.sin(Math.PI * e) * 0.6 * (1 - e); // leve arco na aproximação
+    camera.quaternion.slerpQuaternions(c.q0, c.q1, e);
+    camera.fov = c.fov0 + (c.fov1 - c.fov0) * e; camera.near = 0.05; camera.aspect = canvas.clientWidth / canvas.clientHeight; camera.updateProjectionMatrix();
+    if (k < 1) return;
+    cine = null;
+    // chega à soleira e entra caminhando até a sala, de frente para o ambiente
+    enter(c.house, 'jardim');
+    walk.x = c.p1.x; walk.z = c.p1.z; walk.heading = 0; walk.tilt = -0.04;
+    const a = toWorld(c.X(2.70), 5.35), b = toWorld(c.X(2.40), 6.35);
+    walk.route = { pts: [[a.x, a.z], [b.x, b.z]], stuck: 0 };
+    updatePlace(); invalidate();
+  }
 
   // ------------------------------------------------------------------ portas automáticas, bússola, laço
   const compass = $('compass-rose');
@@ -635,24 +757,37 @@ export function startViewer(canvas) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w < 2 || h < 2) return false;
     const pr = renderer.getPixelRatio();
-    if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) renderer.setSize(w, h, false);
+    if (canvas.width !== Math.round(w * pr) || canvas.height !== Math.round(h * pr)) {
+      renderer.setSize(w, h, false);
+      if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); }
+    }
     return true;
   }
   function frame(now) {
     raf = 0;
     const dt = Math.min(0.05, (now - (last || now - 16)) / 1000); last = now;
     let active = stepFly(now);
+    if (!fly && !walk.on && !cine) {
+      if (!drag && (Math.abs(cam.vyaw) > 1e-4 || Math.abs(cam.vpitch) > 1e-4)) {
+        const f = dt * 60; cam.yaw += cam.vyaw * f; cam.pitch = Math.min(1.35, Math.max(0.03, cam.pitch + cam.vpitch * f));
+        const decay = Math.exp(-dt * 4.5); cam.vyaw *= decay; cam.vpitch *= decay; active = true;
+      }
+      const kz = Math.min(1, dt * 9);
+      if (Math.abs(cam.zt - cam.zoom) > 1e-4) { cam.zoom += (cam.zt - cam.zoom) * kz; active = true; }
+      if (cam.t.distanceToSquared(cam.tt) > 1e-6) { cam.t.lerp(cam.tt, kz); active = true; }
+    }
     active = stepWalk(dt) || active;
     active = stepDoors(dt) || active;
     if (walk.on && walk.keys.size) active = true;
     if (!resize()) { raf = requestAnimationFrame(frame); return; }
     if (envDirty && now - envTimer > 180) { updateEnv(); envTimer = now; renderer.shadowMap.needsUpdate = true; }
-    placeCamera();
-    const exposure = (walk.on && insideHouse(walk.x, walk.z) ? 1.35 : 0.85) + 1.1 * sunState.night;
+    if (cine) { stepCine(now); active = true; } else placeCamera();
+    const exposure = (walk.on && insideHouse(walk.x, walk.z) ? 1.55 : 1.0) + 1.2 * sunState.night;
     renderer.toneMappingExposure += (exposure - renderer.toneMappingExposure) * (walk.on ? 0.12 : 1);
     if (Math.abs(renderer.toneMappingExposure - exposure) > 0.01) active = true;
-    renderer.render(scene, camera);
+    if (composer) { gtao.enabled = !sunPath.group.visible; composer.render(); } else renderer.render(scene, camera);
     updateCompass();
+    updateDoorCtas();
     if (!shadowsReady) { shadowsReady = true; canvas.dataset.renderer = 'spatial-pbr'; }
     if (envDirty) active = true;
     if (active || --needs > 0) raf = requestAnimationFrame(frame);
@@ -702,10 +837,10 @@ export function startViewer(canvas) {
     enterHouse: (h, room) => enter(h === 'casa2' || h === 2 ? 2 : 1, room || 'sala'),
     leave: () => exitWalk(),
     sun: () => ({ ...sunState, label: describeSun() }),
-    setCam: (t, d, yaw, pitch) => { fly = null; if (walk.on) exitWalk(true); cam.t.set(...t); cam.d = d; cam.yaw = yaw; cam.pitch = pitch; cam.zoom = 1; invalidate(); },
+    setCam: (t, d, yaw, pitch) => { fly = null; cine = null; if (walk.on) exitWalk(true); cam.t.set(...t); cam.tt.copy(cam.t); cam.d = d; cam.yaw = yaw; cam.pitch = pitch; cam.zoom = cam.zt = 1; cam.vyaw = cam.vpitch = 0; invalidate(); },
     walkTo: (house, x, y, heading, tilt) => { enter(house, 'sala'); const X = house === 2 ? MIRROR_X - x : x; walk.x = X - ORIGIN.x; walk.z = ORIGIN.y - y; walk.heading = heading; walk.tilt = tilt || 0; updatePlace(); invalidate(); },
     facts: () => facadeFacts(DATES),
-    study, now,
+    study, now, enterAnimated,
   };
   Object.defineProperty(window.bf, '_debug', { value: { renderer, scene, sun, camera, M, sunState, invalidate } });
 
@@ -718,7 +853,7 @@ export function startViewer(canvas) {
   // Construção do entorno
   function buildGrass(target) {
     // fios de grama baixos sobre o gramado do lote (fora das casas, calçadas e canteiros)
-    const count = coarse ? 26000 : 70000;
+    const count = coarse ? 34000 : 110000;
     const excl = [];
     for (const s of [1, -1]) {
       const X = v => (s > 0 ? v : MIRROR_X - v);
@@ -732,11 +867,11 @@ export function startViewer(canvas) {
       if (excl.some(([a, b, cc, d]) => x > a && x < b && y > cc && y < d)) continue;
       if (Math.abs(x - LOT.divide) < 0.06) continue;
       const wpt = toWorld(x, y, 0.006);
-      const f = rnd() * Math.PI * 2, h = 0.035 + rnd() * 0.05, wd = 0.006 + rnd() * 0.004, lean = h * 0.4;
+      const f = rnd() * Math.PI * 2, h = 0.028 + rnd() * 0.034, wd = 0.005 + rnd() * 0.003, lean = h * 0.35;
       const dx = Math.cos(f), dz = Math.sin(f);
       pos.push(wpt.x - dz * wd, wpt.y, wpt.z + dx * wd, wpt.x + dz * wd, wpt.y, wpt.z - dx * wd, wpt.x + dx * lean, wpt.y + h, wpt.z + dz * lean);
-      c.setHSL(0.2 + rnd() * 0.07, 0.32 + rnd() * 0.2, 0.17 + rnd() * 0.13);
-      for (const sh of [0.8, 0.88, 1.18]) colr.push(c.r * sh, c.g * sh, c.b * sh);
+      c.setHSL(0.21 + rnd() * 0.05, 0.42 + rnd() * 0.18, 0.16 + rnd() * 0.07);
+      for (const sh of [0.72, 0.78, 1.02]) colr.push(c.r * sh, c.g * sh, c.b * sh);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

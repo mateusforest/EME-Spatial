@@ -4,8 +4,6 @@
 .compass svg{width:100%;height:100%;display:block;overflow:visible}
 .sun-info{position:absolute;z-index:3;left:calc(clamp(18px,3vw,40px) + 62px);top:96px;max-width:min(520px,calc(100% - 460px));margin:0;padding:8px 13px;border-radius:12px;background:rgba(24,12,23,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 12.5px/1.35 var(--sans,system-ui);pointer-events:none}
 .sun-info:empty{display:none}
-.walking .compass,.walking .sun-info{top:88px}
-.walking .walk-help{top:148px !important;left:clamp(18px,3vw,40px)}
 .dock .solar select{border:0;border-radius:30px;background:rgba(255,255,255,.12);color:#fff;font:600 12.5px/1 var(--sans,system-ui);padding:8px 10px;min-height:34px;max-width:170px}
 .dock .solar select option{color:#222}
 .solar label svg{color:var(--sun,#ffd58a)}
@@ -27,7 +25,7 @@
 .study button svg{width:20px;height:20px;flex:none;color:#ffcf7a}
 .study button:hover{background:rgba(255,255,255,.12)}
 .study button[aria-pressed=true]{border-color:rgba(255,207,122,.7);background:rgba(255,207,122,.16)}
-.sunmap-legend{position:absolute;z-index:3;left:clamp(18px,3vw,40px);top:146px;width:min(340px,calc(100% - 420px));padding:12px 14px;border-radius:14px;background:rgba(24,12,23,.62);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;display:grid;gap:7px;font:500 12px/1.4 var(--sans,system-ui)}
+.sunmap-legend{position:absolute;z-index:3;left:clamp(18px,3vw,40px);top:236px;width:min(340px,calc(100% - 420px));padding:12px 14px;border-radius:14px;background:rgba(24,12,23,.62);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;display:grid;gap:7px;font:500 12px/1.4 var(--sans,system-ui)}
 .sunmap-legend[hidden]{display:none}
 .sunmap-legend b{font:650 13px/1.3 var(--sans,system-ui)}
 .sml-bar{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,rgb(40,62,120),rgb(52,118,170) 25%,rgb(92,176,140) 50%,rgb(250,206,84) 75%,rgb(255,124,52))}
@@ -37,15 +35,42 @@
 .viewer.studying .app-hero{opacity:0;transform:translateY(10px)}
 .dock .solar .sun-now{border:0;border-radius:30px;background:rgba(255,207,122,.18);color:#ffe2ad;font:650 12.5px/1 var(--sans,system-ui);padding:8px 11px;min-height:34px}
 .dock .solar .sun-now:hover{background:rgba(255,207,122,.3)}
-@media(min-width:901px) and (max-width:1320px){
-  .dock .solar label span{display:none}
-  .dock .solar select{max-width:132px}
-  .dock .solar input{width:clamp(80px,9vw,150px)}
-}
+
+/* painel do sol no alto à esquerda (bússola, data, hora e posição) */
+.sun-panel{position:absolute;z-index:3;left:clamp(18px,3vw,40px);top:88px;width:min(440px,calc(100% - 420px));display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 14px 10px 10px;border-radius:16px;background:rgba(24,12,23,.56);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);color:#fff;--sun:hsl(40 100% 74%)}
+.sun-panel .compass{position:relative;left:auto;top:auto;grid-row:1;width:48px;height:48px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);backdrop-filter:none}
+.sun-panel .compass>div{width:40px;height:40px}
+.sun-panel .solar{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;padding:0;border:0;background:none;color:#fff}
+.sun-panel .solar label{display:flex;align-items:center;gap:6px;font:650 13px/1 var(--sans,system-ui);white-space:nowrap}
+.sun-panel .solar svg{width:17px;height:17px;color:var(--sun);filter:drop-shadow(0 0 6px var(--sun))}
+.sun-panel .solar select{border:0;border-radius:30px;background:rgba(255,255,255,.12);color:#fff;font:600 12.5px/1 var(--sans,system-ui);padding:7px 9px;min-height:30px;max-width:190px}
+.sun-panel .solar select option{color:#222}
+.sun-panel .solar input{-webkit-appearance:none;appearance:none;flex:1 1 150px;min-width:110px;height:26px;margin:0;background:transparent}
+.sun-panel .solar input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#d9744e,#ffc580 16%,#fff0cc 50%,#ffc580 84%,#d9744e)}
+.sun-panel .solar input::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#d9744e,#ffc580 16%,#fff0cc 50%,#ffc580 84%,#d9744e)}
+.sun-panel .solar input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#fffaf0 32%,var(--sun) 72%);border:2px solid #fff;box-shadow:0 0 0 5px rgba(255,214,140,.25),0 0 16px 4px rgba(255,196,110,.5)}
+.sun-panel .solar input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fffaf0 32%,var(--sun) 72%);border:2px solid #fff;box-shadow:0 0 0 5px rgba(255,214,140,.25),0 0 16px 4px rgba(255,196,110,.5)}
+.sun-panel .solar output{font:700 13px/1 var(--sans,system-ui);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.sun-panel .sun-info{grid-column:1/-1;position:static;max-width:none;margin:0;padding:6px 2px 0;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font:600 12px/1.4 var(--sans,system-ui);color:rgba(255,255,255,.86)}
+/* ajuda da caminhada: embaixo, acima da barra, e some sozinha */
+.walking .walk-help{display:block;left:50% !important;right:auto;top:auto !important;bottom:86px;transform:translateX(-50%);max-width:min(560px,80%);text-align:center;animation:wh-fade 9s forwards}
+@keyframes wh-fade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* "Entrar na casa" preso à porta */
+.door-cta{position:absolute;left:0;top:0;z-index:3;margin:0;padding:0;border:0;background:none;cursor:pointer;opacity:var(--fade,1);transition:opacity .35s ease;will-change:transform}
+.door-cta[hidden]{display:none}
+.door-cta-pill{position:absolute;left:0;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 13px 7px 10px;border-radius:999px;background:rgba(255,255,255,.9);color:#2a1027;font:650 12.5px/1 var(--sans,system-ui);letter-spacing:.01em;box-shadow:0 10px 26px -12px rgba(20,8,18,.65);transition:background .2s,transform .2s}
+.door-cta-pill::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:12px;background:rgba(255,255,255,.9)}
+.door-cta-pill svg{width:16px;height:16px;color:#7a3f6f}
+.door-cta:hover .door-cta-pill,.door-cta:focus-visible .door-cta-pill{background:#fff;transform:translateX(-50%) translateY(-2px)}
+.door-cta-pin{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;animation:door-pulse 2.4s ease-out infinite}
+@keyframes door-pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.65)}100%{box-shadow:0 0 0 13px rgba(255,255,255,0)}}
+@media(prefers-reduced-motion:reduce){.door-cta-pin{animation:none}.walking .walk-help{animation:none}}
 @media(max-width:900px){
   .sun-facts{grid-template-columns:minmax(0,1fr)}
-  .compass{top:66px;right:12px;left:auto;bottom:auto;width:44px;height:44px}
-  .compass>div{width:36px;height:36px}
+  .sun-panel{left:auto;right:12px;top:66px;width:auto;display:block;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .sun-panel .compass{width:44px;height:44px;background:rgba(24,12,23,.5);border-color:rgba(255,255,255,.18);backdrop-filter:blur(12px)}
+  .walking .walk-help{display:none !important}
+  .sun-panel .compass>div{width:36px;height:36px}
   .views .solar{flex-wrap:wrap}
   .sunmap-legend{left:10px;right:64px;width:auto;top:62px;padding:9px 11px;gap:5px}
   .sunmap-legend small{display:none}

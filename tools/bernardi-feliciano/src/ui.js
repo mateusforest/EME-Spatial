@@ -268,7 +268,7 @@ function sunFacts(api) {
   addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden && !document.querySelector('dialog[open]')) closeSheet(); });
   document.querySelectorAll('[data-sun-view],a[href="#visita"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closeSheet(); window.bf && window.bf.flyTo(a.hasAttribute('data-sun-view') ? 'fundos' : 'geral'); }));
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => window.bf && window.bf.flyTo(b.dataset.view));
-  document.querySelectorAll('[data-enter]').forEach(b => b.onclick = () => window.bf && window.bf.enterHouse(b.dataset.enter));
+  document.querySelectorAll('[data-enter]').forEach(b => b.onclick = () => window.bf && (window.bf.enterAnimated ? window.bf.enterAnimated(b.dataset.enter === 'casa2' ? 2 : 1) : window.bf.enterHouse(b.dataset.enter)));
   document.addEventListener('bf-view', e => {
     const n = e.detail;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === n)));
