@@ -278,7 +278,7 @@ function buildRoof(side, X, W, roofUnder, ctx) {
     for (const [yy, nz] of [[s.y0, 1], [s.y1, -1]]) {
       const zOff = nz * 0.0; // face externa da testeira
       const q0 = W(s.from, yy, under(s.from) - 0.07), q1 = W(s.to, yy, under(s.to) - 0.07);
-      const q2 = new THREE.Vector3(q1.x, under(s.to) + T + 0.06, q1.z), q3 = new THREE.Vector3(q0.x, under(s.from) + T + 0.06, q0.z);
+      const q2 = new THREE.Vector3(q1.x, under(s.to) + T + 0.11, q1.z), q3 = new THREE.Vector3(q0.x, under(s.from) + T + 0.13, q0.z); // cobre o perfil das telhas na empena
       for (const q of [q0, q1, q2, q3]) q.z += zOff;
       B.quad('fascia', q0, q1, q2, q3, new THREE.Vector3(0, 0, nz));
       const back = new THREE.Vector3(0, 0, -nz * 0.025);
