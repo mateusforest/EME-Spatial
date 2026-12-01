@@ -6,6 +6,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { LOT, MIRROR_X, SALA, QUARTOS, FLOOR_Y, ROOMS, RIDGE_X } from './plan.js';
 import { MeshBuilder, buildHouse, toWorld, ORIGIN } from './build-houses.js';
 import { SITE, sunPosition, sunTimes, localToUtcMs, compassName, formatHour } from './solar.js';
+import { createSunPath, createSunMap, createContactShadows } from './solar-study.js';
 
 // Orientação real do lote (OpenStreetMap): a Rua Taquari segue a 123,2° e a Rua Carlos Schuler sai a 33,1°.
 // Mundo +X = ao longo da Rua Taquari (azimute 123,2°); mundo -Z = para dentro do lote (azimute 33,1°).
@@ -210,8 +211,11 @@ export function startViewer(canvas) {
   buildTiles(ctx, world, tileMat, capMat);
   buildPlants(ctx, world);
   buildGrass(world);
-  buildNeighbours(world, M);
-  buildPoles(world, M);
+  world.add(createContactShadows());
+  const sunPath = createSunPath({ NORTH, EAST });
+  scene.add(sunPath.group);
+  const sunMap = createSunMap({ NORTH, EAST });
+  world.add(sunMap.plane);
   const glows = buildNightLights(ctx, world, glowTex);
   loadTrees(world);
 
@@ -282,8 +286,33 @@ export function startViewer(canvas) {
     for (const [m, k] of INTERIOR) { m.emissiveIntensity = k * (0.55 + 1.6 * n); }
     renderer.shadowMap.needsUpdate = true;
     envDirty = true;
+    if (sunPath.group.visible) sunPath.update(DATES[sunState.dateKey], sunState.hour, sunDir);
+    if (sunMap.plane.visible) scheduleMap();
     document.dispatchEvent(new CustomEvent('bf-sun', { detail: { ...sunState, label: describeSun() } }));
     invalidate();
+  }
+  let mapTimer = 0;
+  function scheduleMap() {
+    clearTimeout(mapTimer);
+    mapTimer = setTimeout(() => {
+      const D = DATES[sunState.dateKey], st = sunMap.compute(D);
+      document.dispatchEvent(new CustomEvent('bf-sunmap', { detail: { ...st, label: D.label } }));
+      invalidate();
+    }, 60);
+  }
+  function study(kind, on) {
+    if (kind === 'trajetoria') { sunPath.group.visible = on; if (on) { sunPath.update(DATES[sunState.dateKey], sunState.hour, sunDir); flyTo('sol'); } }
+    if (kind === 'mapa') { sunMap.plane.visible = on; if (on) { scheduleMap(); flyTo('mapa'); } }
+    document.dispatchEvent(new CustomEvent('bf-study', { detail: { trajetoria: sunPath.group.visible, mapa: sunMap.plane.visible } }));
+    invalidate();
+  }
+  function now() {
+    const d = new Date(Date.now() + SITE.utcOffset * 3600000);
+    sunState.dateKey = 'hoje'; if (dateSel) dateSel.value = 'hoje';
+    syncRange();
+    const h = d.getUTCHours() + d.getUTCMinutes() / 60;
+    const v = Math.max(+hourInput.min, Math.min(+hourInput.max, h));
+    hourInput.value = v; setHour(v);
   }
   function describeSun() {
     const t = sunState.times;
@@ -305,6 +334,8 @@ export function startViewer(canvas) {
     casa1: { t: [-3.9, 1.7, 0.2], d: 13.5, yaw: -0.5, pitch: 0.12 },
     casa2: { t: [3.6, 1.7, 0.4], d: 13.5, yaw: 0.2, pitch: 0.12 },
     fundos: { t: [0.4, 1.0, -1.6], d: 27, yaw: 2.78, pitch: 0.66 },
+    sol: { t: [0, 7.5, 0], d: 76, yaw: -0.5, pitch: 0.36 },
+    mapa: { t: [0.6, 0, 0.6], d: 41, yaw: -0.3, pitch: 1.22 },
   };
   const cam = { t: new THREE.Vector3(...VIEWS.geral.t), d: VIEWS.geral.d, yaw: VIEWS.geral.yaw, pitch: VIEWS.geral.pitch, zoom: 1 };
   let curView = 'geral', fly = null;
@@ -350,6 +381,7 @@ export function startViewer(canvas) {
     const wide = innerWidth > 900 ? 1 : 0;
     const T = new THREE.Vector3(...v.t);
     if (wide) T.add(new THREE.Vector3(Math.cos(v.yaw), 0, -Math.sin(v.yaw)).multiplyScalar(v.d * 0.11)); // painel à direita
+    else T.add(new THREE.Vector3(Math.sin(v.yaw) * Math.sin(v.pitch), -Math.cos(v.pitch), Math.cos(v.yaw) * Math.sin(v.pitch)).multiplyScalar(v.d * 0.2)); // celular: cena na metade de cima
     const dy = ((v.yaw - cam.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     fly = { a, T, d: v.d, yaw: a.yaw + dy, pitch: v.pitch, t0: performance.now(), D: instant || reduceMotion ? 1 : 1600 };
     document.dispatchEvent(new CustomEvent('bf-view', { detail: name }));
@@ -652,8 +684,8 @@ export function startViewer(canvas) {
     setHour(sunState.hour);
   }
   if (dateSel) {
-    dateSel.innerHTML = Object.entries(DATES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
-    dateSel.addEventListener('change', () => setDate(dateSel.value));
+    dateSel.innerHTML = Object.entries(DATES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('') + '<option value="agora">Agora · sol deste momento</option>';
+    dateSel.addEventListener('change', () => dateSel.value === 'agora' ? now() : setDate(dateSel.value));
   }
   hourInput?.addEventListener('input', () => setHour(hourInput.value));
   document.addEventListener('bf-sun', e => { if (info) info.textContent = e.detail.label; });
@@ -672,6 +704,7 @@ export function startViewer(canvas) {
     setCam: (t, d, yaw, pitch) => { fly = null; if (walk.on) exitWalk(true); cam.t.set(...t); cam.d = d; cam.yaw = yaw; cam.pitch = pitch; cam.zoom = 1; invalidate(); },
     walkTo: (house, x, y, heading, tilt) => { enter(house, 'sala'); const X = house === 2 ? MIRROR_X - x : x; walk.x = X - ORIGIN.x; walk.z = ORIGIN.y - y; walk.heading = heading; walk.tilt = tilt || 0; updatePlace(); invalidate(); },
     facts: () => facadeFacts(DATES),
+    study, now,
   };
   Object.defineProperty(window.bf, '_debug', { value: { renderer, scene, sun, camera, M, sunState, invalidate } });
 
@@ -862,99 +895,7 @@ export function startViewer(canvas) {
     target.add(m);
   }
 
-  function buildNeighbours(target, M) {
-    // casas térreas do entorno, simples e neutras (o foco é o projeto)
-    const B = new MeshBuilder();
-    const palette = [0xb9ab98, 0xa9a59c, 0xc1b29f, 0x9fa8a3, 0xb7a291, 0xa7a3b0];
-    const roofs = { barro: 0x8a432c, fibro: 0x6f716f };
-    const mats = {};
-    palette.forEach((c, i) => { mats['n' + i] = std({ color: c, roughness: 0.92 }); });
-    mats.barro = std({ color: roofs.barro, roughness: 0.8 });
-    mats.fibro = std({ color: roofs.fibro, roughness: 0.75 });
-    mats.win = std({ color: 0x2f3438, roughness: 0.2, metalness: 0.3 });
-    mats.wall = std({ color: 0x9c968b, roughness: 0.95 });
-    let i = 0;
-    const house = (x0, x1, y0, y1, roof, facing) => {
-      const name = 'n' + (i++ % palette.length);
-      const a = toWorld(x0, y0, 0), b = toWorld(x1, y1, 0);
-      const minX = Math.min(a.x, b.x), maxX = Math.max(a.x, b.x), minZ = Math.min(a.z, b.z), maxZ = Math.max(a.z, b.z), H = 2.75;
-      B.box(name, new THREE.Vector3(minX, 0, minZ), new THREE.Vector3(maxX, H, maxZ));
-      // janelas escuras na fachada voltada para a rua
-      const fz = facing === 'taquari-n' ? maxZ : facing === 'taquari-s' ? minZ : null;
-      if (fz != null) for (let k = 0; k < 2; k++) {
-        const wx = minX + (maxX - minX) * (0.25 + k * 0.45);
-        B.box('win', new THREE.Vector3(wx - 0.5, 1.0, fz - 0.02), new THREE.Vector3(wx + 0.5, 2.1, fz + 0.02));
-      }
-      for (const zz of [minZ, maxZ]) if (zz !== fz) for (let k = 0; k < 2; k++) {
-        const wx = minX + (maxX - minX) * (0.3 + k * 0.4);
-        B.box('win', new THREE.Vector3(wx - 0.45, 1.05, zz - 0.02), new THREE.Vector3(wx + 0.45, 2.05, zz + 0.02));
-      }
-      for (const xx of [minX, maxX]) for (let k = 0; k < 2; k++) {
-        const wz = minZ + (maxZ - minZ) * (0.3 + k * 0.4);
-        B.box('win', new THREE.Vector3(xx - 0.02, 1.05, wz - 0.45), new THREE.Vector3(xx + 0.02, 2.05, wz + 0.45));
-      }
-      if (facing === 'schuler') for (let k = 0; k < 2; k++) {
-        const wz = minZ + (maxZ - minZ) * (0.25 + k * 0.45);
-        B.box('win', new THREE.Vector3(minX - 0.02, 1.0, wz - 0.5), new THREE.Vector3(minX + 0.02, 2.1, wz + 0.5));
-      }
-      // telhado de duas águas ao longo do maior lado
-      const alongX = (maxX - minX) > (maxZ - minZ), ov = 0.4, rise = 0.32 * (alongX ? (maxZ - minZ) : (maxX - minX)) / 2 + 0.2;
-      const x0w = minX - ov, x1w = maxX + ov, z0w = minZ - ov, z1w = maxZ + ov, top = H + rise;
-      const V = (x, y, z) => new THREE.Vector3(x, y, z);
-      if (alongX) {
-        const zm = (z0w + z1w) / 2;
-        B.quad(roof, V(x0w, H - 0.1, z0w), V(x1w, H - 0.1, z0w), V(x1w, top, zm), V(x0w, top, zm), V(0, 1, -0.6).normalize());
-        B.quad(roof, V(x0w, H - 0.1, z1w), V(x0w, top, zm), V(x1w, top, zm), V(x1w, H - 0.1, z1w), V(0, 1, 0.6).normalize());
-        for (const x of [minX, maxX]) B.tri(name, V(x, H, minZ), V(x, H, maxZ), V(x, top - 0.1, (minZ + maxZ) / 2), V(Math.sign(x - (minX + maxX) / 2), 0, 0));
-      } else {
-        const xm = (x0w + x1w) / 2;
-        B.quad(roof, V(x0w, H - 0.1, z0w), V(xm, top, z0w), V(xm, top, z1w), V(x0w, H - 0.1, z1w), V(-0.6, 1, 0).normalize());
-        B.quad(roof, V(x1w, H - 0.1, z0w), V(x1w, H - 0.1, z1w), V(xm, top, z1w), V(xm, top, z0w), V(0.6, 1, 0).normalize());
-        for (const z of [minZ, maxZ]) B.tri(name, V(minX, H, z), V(maxX, H, z), V((minX + maxX) / 2, top - 0.1, z), V(0, 0, Math.sign(z - (minZ + maxZ) / 2)));
-      }
-    };
-    // vizinho à direita (lote 133) e seguintes na Rua Taquari
-    house(17.2, 25.6, 4.0, 11.5, 'fibro', 'taquari-s');
-    house(29.5, 37.0, 5.0, 12.0, 'barro', 'taquari-s');
-    house(40.5, 48.0, 4.5, 12.5, 'fibro', 'taquari-s');
-    // fundos (casas voltadas para a outra rua)
-    house(1.0, 9.0, 19.0, 26.0, 'barro', null);
-    house(11.0, 19.0, 18.5, 25.5, 'fibro', null);
-    // Rua Carlos Schuler, lado do lote
-    house(0.8, 8.2, 31.0, 38.5, 'fibro', null);
-    // do outro lado da Rua Taquari
-    house(-8.0, 0.5, -24.0, -16.0, 'barro', 'taquari-n');
-    house(4.0, 12.5, -23.5, -16.5, 'fibro', 'taquari-n');
-    house(16.0, 24.0, -24.5, -16.0, 'barro', 'taquari-n');
-    house(28.0, 36.0, -23.0, -16.5, 'fibro', 'taquari-n');
-    house(-20.0, -12.5, -23.5, -16.0, 'fibro', 'taquari-n');
-    // do outro lado da Rua Carlos Schuler
-    house(-24.0, -16.0, 3.0, 10.0, 'barro', 'schuler');
-    house(-23.5, -16.5, 14.0, 21.5, 'fibro', 'schuler');
-    house(-24.0, -16.0, 26.0, 33.0, 'barro', 'schuler');
-    // muros e grades baixas
-    const mur = (x0, x1, y0, y1, h) => { const a = toWorld(x0, y0, 0), b = toWorld(x1, y1, 0); B.box('wall', new THREE.Vector3(Math.min(a.x, b.x), 0, Math.min(a.z, b.z)), new THREE.Vector3(Math.max(a.x, b.x), h, Math.max(a.z, b.z))); };
-    mur(15.3, 27.0, 0.0, 0.12, 0.9);
-    mur(-70, 60, -11.52, -11.4, 0.8);
-    mur(-12.32, -12.2, -2.5, 60, 0.8);
-    B.build(mats, target, { cast: () => true });
-  }
 
-  function buildPoles(target, M) {
-    // postes de concreto e fiação, como na foto do terreno
-    const poles = [[-14.5, -1.2], [22.0, -1.2], [46.0, -1.2], [-1.2, 26.0]].map(([x, y]) => toWorld(x, y, 0));
-    const pg = new THREE.CylinderGeometry(0.11, 0.17, 9, 10);
-    for (const p of poles) {
-      const m = new THREE.Mesh(pg, M.concretePole); m.position.set(p.x, 4.5, p.z); m.castShadow = true; target.add(m);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 0.1), M.concretePole); arm.position.set(p.x, 8.4, p.z); arm.castShadow = true; target.add(arm);
-    }
-    const lineMat = new THREE.LineBasicMaterial({ color: 0x222222, transparent: true, opacity: 0.75 });
-    const wire = (a, b, h, sag, off) => {
-      const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new THREE.Vector3(a.x + (b.x - a.x) * t + off, h - sag * 4 * t * (1 - t), a.z + (b.z - a.z) * t)); }
-      target.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
-    };
-    for (const h of [8.45, 7.6]) { wire(poles[0], poles[1], h, 0.6, 0); wire(poles[1], poles[2], h, 0.7, 0); }
-  }
 
   function buildNightLights(ctx, target, tex) {
     const planes = [], lights = [];
