@@ -438,7 +438,7 @@ body.app .dock .controls{display:none}body.app .walking .dock{top:auto;bottom:10
 .sun-panel .solar output{font:700 13px/1 var(--sans,system-ui);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 .sun-panel .sun-info{grid-column:1/-1;position:static;max-width:none;margin:0;padding:6px 2px 0;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font:600 12px/1.4 var(--sans,system-ui);color:rgba(255,255,255,.86)}
 /* ajuda da caminhada: embaixo, acima da barra, e some sozinha */
-.walking .walk-help{display:block;left:50% !important;right:auto;top:auto !important;bottom:86px;transform:translateX(-50%);max-width:min(560px,80%);text-align:center;animation:wh-fade 9s forwards}
+body.app .walking .walk-help{display:block;left:50% !important;right:auto;top:auto !important;bottom:86px;height:auto;transform:translateX(-50%);max-width:min(560px,80%);text-align:center;animation:wh-fade 9s forwards}
 @keyframes wh-fade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
 /* "Entrar na casa" preso à porta */
 .door-cta{position:absolute;left:0;top:0;z-index:3;margin:0;padding:0;border:0;background:none;cursor:pointer;opacity:var(--fade,1);transition:opacity .35s ease;will-change:transform}
@@ -467,6 +467,16 @@ body.app .dock .controls{display:none}body.app .walking .dock{top:auto;bottom:10
   .views .solar select option{color:#222}
   .solar .sun-info{order:10;position:static;flex:1 1 100%;max-width:none;margin:0;padding:2px 2px 0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;font:600 11.5px/1.4 var(--sans,system-ui);color:rgba(255,255,255,.82)}
 }
+
+/* painel lateral (imagens, condições, terreno) sem faixas: o fundo acompanha o conteúdo */
+.sheet[data-kind=cond] .sheet-panel{background:#1f0e1d}
+.sheet[data-kind=projeto] .sheet-panel{background:#1b1519}
+.sheet-body .central{padding:0;background:transparent;min-height:100%}
+.sheet-body .central-box{max-width:none;min-height:100%;border:0;border-radius:0;box-shadow:none}
+.sheet-body .central-head{padding-right:84px}
+.sheet-body .film{min-height:100%}
+.sheet[data-kind=cond] .sheet-x,.sheet[data-kind=projeto] .sheet-x{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#f3e9dc;box-shadow:none;backdrop-filter:blur(8px)}
+.sheet[data-kind=cond] .sheet-x:hover,.sheet[data-kind=projeto] .sheet-x:hover{background:rgba(255,255,255,.16)}
 </style></head>
 <body>
 <header class="top" id="top">
@@ -6056,6 +6066,7 @@ function sunFacts(api) {
   function openSheet(k) {
     const key = k === 'loc' || k === 'docs' || k === 'cond' ? 'cond' : k;
     for (const n in parts) parts[n] && (parts[n].hidden = n !== key);
+    sheet.dataset.kind = key;
     if (key === 'cond') { const tab = { cond: 'tab-cond', loc: 'tab-loc', docs: 'tab-docs' }[k]; $(tab) && $(tab).click(); }
     last = document.activeElement; sheet.hidden = false; document.body.classList.add('sheet-open'); body.scrollTop = 0;
     sheet.querySelector('.sheet-x').focus({ preventScroll: true });

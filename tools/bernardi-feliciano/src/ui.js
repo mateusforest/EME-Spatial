@@ -256,6 +256,7 @@ function sunFacts(api) {
   function openSheet(k) {
     const key = k === 'loc' || k === 'docs' || k === 'cond' ? 'cond' : k;
     for (const n in parts) parts[n] && (parts[n].hidden = n !== key);
+    sheet.dataset.kind = key;
     if (key === 'cond') { const tab = { cond: 'tab-cond', loc: 'tab-loc', docs: 'tab-docs' }[k]; $(tab) && $(tab).click(); }
     last = document.activeElement; sheet.hidden = false; document.body.classList.add('sheet-open'); body.scrollTop = 0;
     sheet.querySelector('.sheet-x').focus({ preventScroll: true });
