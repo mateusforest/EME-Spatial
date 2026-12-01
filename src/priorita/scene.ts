@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {areas,areaById,plan,canWalk, containsPoint, lotById, lots, solarPosition, statusInfo, terrainHeight} from './model';
+import {brandName,insideDistance,areas,areaById,plan,canWalk, containsPoint, lotById, lots, solarPosition, statusInfo, terrainHeight} from './model';
 import type {LotStatus, ViewMode} from './model';
 import {createAnnotations} from './annotations';
 import {frameBounds} from './camera-layout';
@@ -16,12 +16,21 @@ import {openingHour} from './visual-profile';
 import {createStreetLighting,streetLampLayout} from './street-lighting';
 import {createSurfaceFinish} from './surface-finish';
 import {projectLotAnchor,walkFieldOfView} from './walk-view';
+import {createSerraContext,reliefGeometry} from './serra';
+import {createSerraLook,installSerraGrade} from './serra-look';
+import {blocksMouth,createSerraRoads} from './serra-roads';
+import {createSerraCity} from './serra-city';
+import {amenityBenches,amenityShrubs,amenityTrees,clearings,createSerraAmenities} from './serra-amenities';
 
 export type WalkState='idle'|'choosing'|'moving';
 type Events = {onSelect: (id:string)=>void;onArea:(id:string)=>void;onWalkState:(state:WalkState)=>void;onNotice:(message:string)=>void; onBlock:(block:string)=>void; onMode:(mode:ViewMode)=>void; onReady:()=>void; onError:(message:string)=>void};
 type Transition={start:number;duration:number;from:T.Vector3;to:T.Vector3;fromTarget:T.Vector3;toTarget:T.Vector3;done?:()=>void};
 
-export function createPrioritaScene(host:HTMLDivElement, events:Events) {
+export function createPrioritaScene(host:HTMLDivElement, events:Events, options:{serra?:boolean}={}) {
+  const serra=Boolean(options.serra);
+  /** Janela da máscara do gramado dos lotes (x0, largura, z do topo, profundidade). A rota Serra cobre o traçado ampliado. */
+  const MASK=serra?{x0:-220,w:440,z1:230,d:460}:{x0:-150,w:300,z1:180,d:360};
+  const siteMaterials:T.MeshStandardMaterial[]=[];
   let disposed=false,dirty=true,mode:ViewMode='aerial',selected='',hovered='',showStock=true,showLabels=true;
   let focusedBlock='',paused=false;
   let filtered:Set<string>|null=null;
@@ -33,16 +42,18 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
   const scene=new T.Scene();
   const solarGuide=createSolarGuide(scene,host);
   const draco=new DRACOLoader().setDecoderPath('/assets/priorita/draco/').setWorkerLimit(2);
-  scene.fog=new T.Fog('#9ebccc',900,10500);
+  scene.fog=serra?new T.Fog('#9ebccc',260,11500):new T.Fog('#9ebccc',900,10500);
+  let serraContext:ReturnType<typeof createSerraContext>|undefined;
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.16;
+  if(serra)installSerraGrade(renderer);
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
   renderer.shadowMap.autoUpdate=false;
-  renderer.domElement.setAttribute('aria-label','Cenário 3D do loteamento Priorità. Use a lista de lotes para selecionar pelo teclado.');
+  renderer.domElement.setAttribute('aria-label','Cenário 3D do loteamento '+brandName+'. Use a lista de lotes para selecionar pelo teclado.');
   renderer.domElement.tabIndex=0;
   host.append(renderer.domElement);
   const camera=new T.PerspectiveCamera(47,1,1.5,30000);
@@ -50,7 +61,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
   camera.position.set(132,103,182);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.target.set(8,0,23);controls.enableDamping=true;controls.dampingFactor=.085;
-  controls.minDistance=16;controls.maxDistance=550;controls.maxPolarAngle=Math.PI*.47;
+  controls.minDistance=16;controls.maxDistance=serra?900:550;controls.maxPolarAngle=Math.PI*.47;
   controls.screenSpacePanning=false;
   controls.addEventListener('change',invalidate);
   let environment:T.WebGLRenderTarget|undefined;
@@ -61,7 +72,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
     hdr.dispose();pmrem.dispose();invalidate();
   },undefined,()=>pmrem.dispose());
   scene.environmentIntensity=.24;
-  const sky=createHorizonSky(),skyMaterial=sky.material;scene.add(sky);
+  const sky=createHorizonSky(serra),skyMaterial=sky.material;scene.add(sky);
   const hemi=new T.HemisphereLight('#c2d6e6','#8a805f',.6);scene.add(hemi);
   const sun=new T.DirectionalLight('#fff3db',3.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
   const sunDirection=new T.Vector3(),shadowFocus=new T.Vector3(9999,9999,9999);
@@ -69,7 +80,9 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
   Object.assign(sun.shadow.camera,{left:-190,right:190,top:210,bottom:-210,near:1,far:850});
   sun.shadow.bias=-.00012;sun.shadow.normalBias=.07;sun.shadow.radius=2;scene.add(sun,sun.target);
   const textures:T.Texture[]=[];
-  const lampLayout=streetLampLayout(plan.roads);
+  // Émera: vias novas do traçado ampliado (materiais definitivos chegam com o site.glb).
+  const newRoads=serra?createSerraRoads({asphalt:new T.MeshStandardMaterial({color:'#55585a',roughness:.85}),sidewalk:new T.MeshStandardMaterial({color:'#c9c3b8',roughness:.85}),curb:new T.MeshStandardMaterial({color:'#d5d0c6',roughness:.8})},(polygon,offset)=>surface(polygon,offset),terrainHeight):undefined;
+  const lampLayout=[...streetLampLayout(plan.roads.filter(r=>!('generated' in r))),...(newRoads?.lamps||[])];
   const streetLighting=createStreetLighting(lampLayout,terrainHeight);
   textures.push(streetLighting.texture);
   let streetLevel=0;
@@ -98,21 +111,22 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
   }
   // One tiny shared mask confines the new lawn finish to the actual parcels
   // and common areas. No extra geometry or changes to the outer landscape.
-  const lawnMaskCanvas=document.createElement('canvas');lawnMaskCanvas.width=256;lawnMaskCanvas.height=384;
+  const lawnMaskCanvas=document.createElement('canvas');lawnMaskCanvas.width=serra?384:256;lawnMaskCanvas.height=serra?400:384;
   const lawnMaskContext=lawnMaskCanvas.getContext('2d')!;
   lawnMaskContext.fillStyle='#000';lawnMaskContext.fillRect(0,0,256,384);lawnMaskContext.fillStyle='#fff';
-  for(const item of [...lots,...areas]){lawnMaskContext.beginPath();item.polygon.forEach(([x,z],i)=>{const u=(x+150)/300*256,v=(180-z)/360*384;i?lawnMaskContext.lineTo(u,v):lawnMaskContext.moveTo(u,v);});lawnMaskContext.closePath();lawnMaskContext.fill();}
+  for(const item of [...lots,...areas]){lawnMaskContext.beginPath();item.polygon.forEach(([x,z],i)=>{const u=(x-MASK.x0)/MASK.w*lawnMaskCanvas.width,v=(MASK.z1-z)/MASK.d*lawnMaskCanvas.height;i?lawnMaskContext.lineTo(u,v):lawnMaskContext.moveTo(u,v);});lawnMaskContext.closePath();lawnMaskContext.fill();}
   const lawnMask=new T.CanvasTexture(lawnMaskCanvas);lawnMask.generateMipmaps=false;lawnMask.minFilter=T.LinearFilter;textures.push(lawnMask);
   // A shared photographic detail map adds grass fibers and tonal variation,
   // masked to the subdivision. It does not add geometry or another render pass.
   const lawnDetail=new T.TextureLoader().load('/assets/priorita/production-v10/grass-detail.webp',invalidate);
   lawnDetail.wrapS=lawnDetail.wrapT=T.RepeatWrapping;lawnDetail.colorSpace=T.SRGBColorSpace;lawnDetail.anisotropy=4;textures.push(lawnDetail);
+  const serraLook=serra?createSerraLook(lawnDetail):undefined;
   function horizon(material:T.Material){
     const lawn=material.name.startsWith('Grama');
     if(!lawn)return material;
     material.onBeforeCompile=shader=>{
       shader.uniforms.prLawnMask={value:lawnMask};
-      shader.uniforms.prLawnDetail={value:lawnDetail};
+      shader.uniforms.prLawnDetail={value:lawnDetail};serraLook?.bind(shader);
       shader.vertexShader='varying vec2 prWorldXZ;\n'+shader.vertexShader;
       shader.vertexShader=shader.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
         vec4 prPosition=vec4(transformed,1.0);
@@ -120,12 +134,12 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
           prPosition=instanceMatrix*prPosition;
         #endif
         prWorldXZ=(modelMatrix*prPosition).xz;`);
-      shader.fragmentShader='uniform sampler2D prLawnMask;uniform sampler2D prLawnDetail;varying vec2 prWorldXZ;\n'+shader.fragmentShader;
+      shader.fragmentShader='uniform sampler2D prLawnMask;uniform sampler2D prLawnDetail;varying vec2 prWorldXZ;\n'+(serraLook?.lawnHeader||'')+shader.fragmentShader;
       if(lawn)shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
         vec4 lawnA=texture2D(map,vMapUv);
         vec4 lawnB=texture2D(map,mat2(.8,-.6,.6,.8)*vMapUv*.731+vec2(.173,.371));
         vec4 lawnMix=mix(lawnA,lawnB,.42);
-        float siteMask=texture2D(prLawnMask,(prWorldXZ+vec2(150.0,180.0))/vec2(300.0,360.0)).r;
+        float siteMask=texture2D(prLawnMask,(prWorldXZ-vec2(${MASK.x0.toFixed(1)},${(MASK.z1-MASK.d).toFixed(1)}))/vec2(${MASK.w.toFixed(1)},${MASK.d.toFixed(1)})).r;
         vec3 grassPhoto=texture2D(prLawnDetail,prWorldXZ/3.2).rgb;
         float detail=dot(grassPhoto,vec3(.2126,.7152,.0722));
         float lawnPatch=dot(texture2D(prLawnDetail,mat2(.8,-.6,.6,.8)*prWorldXZ/31.0).rgb,vec3(.2126,.7152,.0722));
@@ -134,12 +148,12 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
         float mowing=.5+.5*sin(prWorldXZ.x*.46+prWorldXZ.y*.12);
         // Photographic fine ground replaces the oversized painted patches.
         // Reuse the already-loaded texture: no new texture or render pass.
-        vec3 livingGrass=grassPhoto*vec3(.77,1.28,.62);
+        vec3 livingGrass=grassPhoto*${serra?'vec3(.81,1.20,.86)':'vec3(.77,1.28,.62)'};
         vec3 lawnFinish=mix(vec3(.96,1.025,.93),vec3(1.04,1.015,.95),smoothstep(.09,.16,lawnPatch));
         // Quiet, dry meadow outside; layered living grass only inside the development.
         float meadow=dot(lawnMix.rgb,vec3(.2126,.7152,.0722));
-        vec3 contextGrass=mix(vec3(meadow),lawnMix.rgb,.34)*vec3(.91,.85,.70);
-        lawnMix.rgb=mix(contextGrass,mix(lawnMix.rgb,livingGrass,.76)*lawnFinish*fibers*variation*(.985+mowing*.03),siteMask);
+        vec3 contextGrass=${serra?'srGround(prWorldXZ,max(length(dFdx(prWorldXZ)),length(dFdy(prWorldXZ))))/max(diffuseColor.rgb,vec3(.001))+meadow*0.':'mix(vec3(meadow),lawnMix.rgb,.34)*vec3(.91,.85,.70)'};
+        lawnMix.rgb=mix(contextGrass,mix(lawnMix.rgb,livingGrass,.76)*lawnFinish*fibers*variation*(.985+mowing*.03)${serra?'*(.80+.30*srFbm(prWorldXZ*.085))*mix(vec3(.98,1.0,.96),vec3(1.10,1.0,.86),srNoise(prWorldXZ*.42+5.))':''},siteMask);
         diffuseColor*=lawnMix;
       #endif`);
     };
@@ -149,14 +163,14 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
       shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
         float grassFootprint=max(length(dFdx(prWorldXZ)),length(dFdy(prWorldXZ)));
         float grassDetailFade=1.0-smoothstep(.035,.18,grassFootprint);
-        float bladeHeight=dot(texture2D(prLawnDetail,prWorldXZ/3.2).rgb,vec3(.2126,.7152,.0722))*.025*grassDetailFade*texture2D(prLawnMask,vec2((prWorldXZ.x+150.0)/300.0,(prWorldXZ.y+180.0)/360.0)).r;
+        float bladeHeight=dot(texture2D(prLawnDetail,prWorldXZ/3.2).rgb,vec3(.2126,.7152,.0722))*.025*grassDetailFade*texture2D(prLawnMask,(prWorldXZ-vec2(${MASK.x0.toFixed(1)},${(MASK.z1-MASK.d).toFixed(1)}))/vec2(${MASK.w.toFixed(1)},${MASK.d.toFixed(1)})).r;
         vec3 dpdx=dFdx(-vViewPosition),dpdy=dFdy(-vViewPosition);
         vec3 rx=cross(dpdy,normal),ry=cross(normal,dpdx);
         float det=dot(dpdx,rx);
         normal=normalize(abs(det)*normal-sign(det)*(dFdx(bladeHeight)*rx+dFdy(bladeHeight)*ry));
       `);
     };
-    material.customProgramCacheKey=()=> 'priorita-lawn-v20';
+    material.customProgramCacheKey=()=> serra?'priorita-lawn-v24-serra':'priorita-lawn-v20';
     return material;
   }
   const grassMat=new T.MeshBasicMaterial(); // CPU picking only; no duplicate texture download.
@@ -173,6 +187,20 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
   const raycaster=new T.Raycaster(),pointer=new T.Vector2();
   const drag={active:false,x:0,y:0,lastX:0,lastY:0,moved:false,id:-1};
   function invalidate(){dirty=true;}
+  if((import.meta as any).env?.DEV)(window as any).__pr={scene,renderer,camera,controls,T,lighting:(h:number,d:string)=>lighting(h,d)};
+  if(serra)serraContext=createSerraContext(scene,draco,invalidate,()=>{renderer.shadowMap.needsUpdate=true;invalidate();},serraLook);
+  const city=serra?createSerraCity(scene):undefined;
+  const amenities=serra?createSerraAmenities(scene,serraLook,()=>{renderer.shadowMap.needsUpdate=true;invalidate();}):undefined;
+  /** Remove triângulos cujo centro fica mais de `inset` metros para dentro do polígono (caminho e canteiros antigos da Recreação 01). */
+  function dropInside(source:T.BufferGeometry,polygon:number[][],inset:number){return dropWhere(source,(x,z)=>insideDistance(x,z,polygon)>=inset);}
+  /** Remove os triângulos cujo centro satisfaz drop. */
+  function dropWhere(source:T.BufferGeometry,drop:(x:number,z:number)=>boolean){
+    const flat=source.index?source.toNonIndexed():source,pos=flat.attributes.position,keep:number[]=[];
+    for(let i=0;i<pos.count;i+=3){const x=(pos.getX(i)+pos.getX(i+1)+pos.getX(i+2))/3,z=(pos.getZ(i)+pos.getZ(i+1)+pos.getZ(i+2))/3;if(!drop(x,z))keep.push(i);}
+    const out=new T.BufferGeometry();
+    for(const [name,attr] of Object.entries(flat.attributes)){const size=attr.itemSize,data=new Float32Array(keep.length*3*size);keep.forEach((i,k)=>{for(let v=0;v<3;v++)for(let c=0;c<size;c++)data[(k*3+v)*size+c]=attr.getComponent(i+v,c);});out.setAttribute(name,new T.BufferAttribute(data,size));}
+    if(flat!==source)flat.dispose();source.dispose();return out;
+  }
 
   function surface(polygon:number[][],offset=0,holes:number[][][]=[]){
     const contour=polygon.map(([x,z])=>new T.Vector2(x,z));
@@ -181,11 +209,11 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
     const faces=T.ShapeUtils.triangulateShape(contour,hh);
     const positions:number[]=[],uv:number[]=[];
     const triangle=(a:T.Vector2,b:T.Vector2,c:T.Vector2,depth:number)=>{
-      if(depth<7&&Math.max(a.distanceTo(b),a.distanceTo(c),b.distanceTo(c))>5){
+      if(depth<7&&Math.max(a.distanceTo(b),a.distanceTo(c),b.distanceTo(c))>(serra?2.5:5)){
         const ab=a.clone().add(b).multiplyScalar(.5),bc=b.clone().add(c).multiplyScalar(.5),ca=c.clone().add(a).multiplyScalar(.5);
         triangle(a,ab,ca,depth+1);triangle(ab,b,bc,depth+1);triangle(ca,bc,c,depth+1);triangle(ab,bc,ca,depth+1);return;
       }
-      for(const p of [a,c,b]){positions.push(p.x,terrainHeight(p.x,p.y)+offset,p.y);uv.push(p.x/6,p.y/6);}
+      for(const p of [a,c,b]){positions.push(p.x,terrainHeight(p.x,p.y)+offset+(serra?.05:0),p.y);uv.push(p.x/6,p.y/6);}
     };
     for(const [a,b,c] of faces)triangle(verts[a],verts[b],verts[c],0);
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();return geo;
@@ -209,18 +237,33 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
       horizon(material);
       for(const value of Object.values(material))if(value instanceof T.Texture)value.anisotropy=4;
       if(material.name.startsWith('Grama')){
-        material.color.set('#d0d7b8');material.roughness=.90;material.normalScale.set(.42,.42);
+        material.color.set(serra?'#d2dfc9':'#d0d7b8');material.roughness=.90;material.normalScale.set(.42,.42);
         const contextMaterial=material.clone();contextMaterial.vertexColors=true;horizon(contextMaterial);streetLighting.apply(contextMaterial);
-        const context=new T.Mesh(createContextGeometry(terrainHeight,geometries),contextMaterial);
-        context.name='Horizonte ilustrativo · colinas contínuas';scene.add(context);
+        if(!serra){const context=new T.Mesh(createContextGeometry(terrainHeight,geometries),contextMaterial);
+        context.name='Horizonte ilustrativo · colinas contínuas';scene.add(context);}
       }
       if(material.name.startsWith('Asfalto')){material.color.set('#9ca2a4');material.roughness=.72;material.roughnessMap=null;material.envMapIntensity=.65;material.normalScale.set(.25,.25);}
       if(material.name.startsWith('Calçada')){material.color.set('#d3cdc1');material.roughness=.82;material.envMapIntensity=.5;material.normalScale.set(.18,.18);}
       if(material.name.startsWith('Sinalização')){material.color.set('#c6bfa4');material.roughness=.92;}
       streetLighting.apply(material);surfaceFinish.apply(material);
-      const geometry=mergeGeometries(geometries);
+      if(serraLook&&material.name.startsWith('Asfalto'))serraLook.wear(material,'asphalt');
+      if(serraLook&&material.name.startsWith('Calçada'))serraLook.wear(material,'sidewalk');
+      let geometry=mergeGeometries(geometries);
+      if(serra&&geometry&&/^(Calçada|Canteiro|Concreto|Metal)/.test(material.name))geometry=dropInside(geometry,areas[0].polygon,material.name.startsWith('Canteiro')?.05:1.5);
+      if(serra&&geometry&&/^(Calçada|Concreto)/.test(material.name))geometry=dropWhere(geometry,blocksMouth);
+      if(serra)siteMaterials.push(material);
+      if(serra&&geometry){const flat=geometry;geometry=reliefGeometry(flat,/^(Grama|Asfalto|Calçada|Sinalização|Canteiro)/.test(material.name));flat.dispose();}
       if(geometry){const object=mesh(geometry,material);object.castShadow=/Concreto|Metal|Banco/.test(material.name);}
       geometries.forEach(g=>g.dispose());
+    }
+    if(newRoads){
+      // as vias novas usam os mesmos materiais do site (asfalto, calçada e meio-fio da prancha)
+      const find=(re:RegExp)=>siteMaterials.find(m=>re.test(m.name));
+      const [asphalt,walk,kerb]=newRoads.group.children as T.Mesh[];
+      if(asphalt)asphalt.material=find(/^Asfalto/)||asphalt.material;
+      if(walk)walk.material=find(/^Calçada/)||walk.material;
+      if(kerb)kerb.material=find(/^Concreto/)||kerb.material;
+      scene.add(newRoads.group);
     }
     renderer.shadowMap.needsUpdate=true;invalidate();events.onReady();
   },undefined,()=>events.onError('Não foi possível carregar o cenário. Tente reabrir a visita.'));
@@ -314,6 +357,12 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
   });
   const plantingLayout=(file:string)=>fetch(`/assets/priorita/production-v4/${file}.json`).then(r=>{if(!r.ok)throw new Error('planting layout');return r.json() as Promise<number[][]>;});
   Promise.all([plantingLayout('trees'),plantingLayout('gardens')]).then(([trees,gardens])=>{
+    if(serra){
+      // Recreação 01 e área institucional redesenhadas: tira plantas do caminho antigo e dos equipamentos novos.
+      const cleared=(x:number,z:number)=>clearings.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d);
+      trees=trees.filter(([x,z])=>!cleared(x,z)).concat(amenityTrees,newRoads?.trees||[]);
+      gardens=gardens.filter(([x,z])=>insideDistance(x,z,areas[0].polygon)<0&&!cleared(x,z)).concat(amenityShrubs);
+    }
     if(disposed)return;
     surfaceFinish.contacts([
       ...trees.map(([x,z,h])=>({x,z,radius:Math.min(3.3,h*.28),strength:.8})),
@@ -325,7 +374,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
       shade:trees.filter((_,i)=>i%3===1).map(([x,z,h,a])=>[x,z,h,a]),
       shrub0:gardens.filter((_,i)=>i%3===0).map(([x,z,h,a])=>[x,z,h*(.79+.08*Math.sin(x+z)),a]),
       shrub1:gardens.filter((_,i)=>i%3!==0).map(([x,z,h,a])=>[x,z,h*(.52+.07*Math.sin(x-z)),a]),
-      bench:[[-48,-80,1,0],[-64,-47,1,0],[-40,-68,1,0],[-88,56,1,Math.PI/2],[-87,74,1,Math.PI/2]],
+      bench:serra?[...amenityBenches,[-88,56,1,Math.PI/2],[-87,74,1,Math.PI/2]]:[[-48,-80,1,0],[-64,-47,1,0],[-40,-68,1,0],[-88,56,1,Math.PI/2],[-87,74,1,Math.PI/2]],
       lamp:lampLayout.map(({x,z,rotation})=>[x,z,1,rotation]),
     };
     // Low planting at the existing street-tree beds, reusing the small v7
@@ -364,7 +413,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
                 prCrownDepth=smoothstep(.30,.95,position.y);
               `);
               shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-                diffuseColor.rgb*=mix(vec3(.74,.79,.65),vec3(1.03,1.03,.92),prCrownDepth);
+                diffuseColor.rgb*=mix(${serra?'vec3(.74,.85,.80),vec3(1.16,1.10,.89)':'vec3(.74,.79,.65),vec3(1.03,1.03,.92)'},prCrownDepth);
               `);
               shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
                 void RE_Direct_Leaf(const in IncidentLight light, const in vec3 position, const in vec3 normal, const in vec3 viewDir, const in vec3 coatNormal, const in PhysicalMaterial material, inout ReflectedLight reflected) {
@@ -376,7 +425,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
                 #undef RE_Direct
                 #define RE_Direct RE_Direct_Leaf`);
             };
-            mat.customProgramCacheKey=()=> 'priorita-leaf-v20';
+            mat.customProgramCacheKey=()=>serra?'emera-leaf-v1':'priorita-leaf-v20';
             mat.emissiveMap=mat.map;mat.emissive.set('#82956b');mat.emissiveIntensity=.065*sunlightAmount;foliageMaterials.push(mat);
           }
           if(mat.emissiveIntensity>0&&!/folh|leaf|leav|forra/i.test(mat.name)){mat.emissiveIntensity=streetLevel*3;fixtureMaterials.push(mat);}
@@ -415,7 +464,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
         if(states[i]!==level)return;
         const isTree=kind==='tree'||kind==='shade';
         const crownWidth=isTree?1.08+(.5+.5*Math.sin(x*.73+z*.41))*.18:1;
-        dummy.position.set(x,terrainHeight(x,z)+(isTree?0:.06),z);dummy.scale.set(h*crownWidth,h,h*crownWidth);dummy.rotation.set(0,a,0);dummy.updateMatrix();inst.setMatrixAt(count,dummy.matrix);
+        dummy.position.set(x,terrainHeight(x,z)+(isTree?0:.06),z);const aspect=serra&&isTree?1+.14*Math.sin(a*3+x*.53):1;dummy.scale.set(h*crownWidth*aspect,h,h*crownWidth/aspect);dummy.rotation.set(0,a,0);dummy.updateMatrix();inst.setMatrixAt(count,dummy.matrix);
         const tint=.5+.5*Math.sin(x*1.71+z*.83);
         const color=new T.Color().setRGB(.86+tint*.14,.91+tint*.09,.78+tint*.18);
         inst.setColorAt(count,color);count++;
@@ -433,7 +482,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
 
   // 1 m illustrative contours, computed from the exact displayed height field.
   const contourPoints:number[]=[];
-  for(let level=-7;level<=7;level++)for(let x=-115;x<100;x+=3)for(let z=-135;z<135;z+=3){
+  for(let level=-13;level<=13;level++)for(let x=-115;x<100;x+=3)for(let z=-135;z<135;z+=3){
     const corners=[[x,z],[x+3,z],[x+3,z+3],[x,z+3]],crossings:number[][]=[];
     for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4],ha=terrainHeight(...a as [number,number]),hb=terrainHeight(...b as [number,number]);if((ha<=level&&hb>level)||(hb<=level&&ha>level)){const t=(level-ha)/(hb-ha);crossings.push([T.MathUtils.lerp(a[0],b[0],t),level+.12,T.MathUtils.lerp(a[1],b[1],t)]);}}
     if(crossings.length===2)contourPoints.push(...crossings[0],...crossings[1]);
@@ -475,6 +524,14 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
     skyMaterial.uniforms.sunDirection.value.copy(dir);skyMaterial.uniforms.sunColor.value.set('#fff1ce').lerp(new T.Color('#ffbb77'),gold);
     skyMaterial.uniforms.daylight.value=T.MathUtils.smoothstep(solar.elevation,-1,3);
     streetLevel=streetLighting.setSun(solar.elevation);
+    if(serraLook){
+      serraLook.setSun(dir,T.MathUtils.smoothstep(solar.elevation,-1,9),streetLevel,skyMaterial.uniforms.bottomColor.value,skyMaterial.uniforms.topColor.value);
+      amenities?.setNight(streetLevel);city?.setNight(streetLevel);
+      // Serra: sol um pouco mais quente e sombras mais frias dão volume ao relevo e às casas.
+      sun.intensity*=1.05;
+      hemi.color.set('#d1e1ec');hemi.groundColor.set('#a29a83');hemi.intensity=.22+daylight*.80;
+      scene.environmentIntensity=.10+daylight*.62;
+    }
     for(const mat of fixtureMaterials)mat.emissiveIntensity=streetLevel*3;
     localLamp.shadow.needsUpdate=!localLamp.shadow.map||streetLevel>.01;
     host.dataset.streetLights=JSON.stringify({count:lampLayout.length,level:+streetLevel.toFixed(3),elevation:+solar.elevation.toFixed(2)});
@@ -648,6 +705,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
       updateLocalLamp(nearView);
       parcelOutlines.visible=(mode==='aerial'||mode==='plan')&&camera.position.y>35;
       for(const chunk of grassChunks){grassViewer.copy(chunk.boundingSphere!.center);chunk.visible=!lightQuality&&camera.position.distanceTo(grassViewer)<62;}
+      serraContext?.update(camera.position);
       camera.updateMatrixWorld();annotations.update(camera,mode,selected,focusedBlock,showLabels,selectedArea,filtered);solarGuide.project(camera);
       const lotPreview=host.parentElement!.querySelector<HTMLElement>('.pr-walk-lot'),previewLot=lotById.get(selected);
       if(lotPreview&&previewLot&&mode==='walk'){
@@ -696,7 +754,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
     setStock(show:boolean){showStock=show;updateLotColors();},
     setLabels(show:boolean){showLabels=show;invalidate();},
     setContours(show:boolean){contours.visible=show;invalidate();},
-    setQuality(light:boolean){lightQuality=light;vegetationDirty=true;renderer.setPixelRatio(light?1:Math.min(devicePixelRatio,1.5));sun.shadow.mapSize.setScalar(light?1024:2048);sun.shadow.map?.dispose();sun.shadow.map=null;renderer.shadowMap.needsUpdate=true;resize();},
+    setQuality(light:boolean){lightQuality=light;serraContext?.setQuality(light);vegetationDirty=true;renderer.setPixelRatio(light?1:Math.min(devicePixelRatio,1.5));sun.shadow.mapSize.setScalar(light?1024:2048);sun.shadow.map?.dispose();sun.shadow.map=null;renderer.shadowMap.needsUpdate=true;resize();},
     hold(key:string,value:boolean){if(value&&mode==='walk'){if(route.length)stopWalk();held.add(key);}else held.delete(key);},
     zoom(direction:number){if(['walk','lot','area'].includes(mode)){const next=walkFieldOfView(camera.aspect,walkZoom)+(direction>0?-7:7);walkZoom=T.MathUtils.clamp(next,45,96)-walkFieldOfView(camera.aspect);camera.fov=walkFieldOfView(camera.aspect,walkZoom);camera.updateProjectionMatrix();invalidate();return;}if(!controls.enabled)return;camera.position.sub(controls.target).multiplyScalar(direction>0?.8:1.25).add(controls.target);controls.update();invalidate();},
     screenshot(){
@@ -705,7 +763,7 @@ export function createPrioritaScene(host:HTMLDivElement, events:Events) {
       const context=output.getContext('2d')!;context.drawImage(renderer.domElement,0,0);context.scale(output.width/host.clientWidth,output.height/host.clientHeight);annotations.draw(context);
       return output.toDataURL('image/png');
     },
-    dispose(){disposed=true;cancelAnimationFrame(raf);resizeObserver.disconnect();uiObserver.disconnect();annotations.dispose();solarGuide.dispose();walkTarget.remove();controls.dispose();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',blur);renderer.domElement.removeEventListener('webglcontextlost',contextLost);localLamp.shadow.map?.dispose();disposeObject(scene);pickables.forEach(m=>m.geometry.dispose());grassMat.dispose();textures.forEach(t=>t.dispose());environment?.dispose();pmrem.dispose();draco.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();},
+    dispose(){disposed=true;serraContext?.dispose();amenities?.dispose();city?.dispose();serraLook?.dispose();cancelAnimationFrame(raf);resizeObserver.disconnect();uiObserver.disconnect();annotations.dispose();solarGuide.dispose();walkTarget.remove();controls.dispose();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',blur);renderer.domElement.removeEventListener('webglcontextlost',contextLost);localLamp.shadow.map?.dispose();disposeObject(scene);pickables.forEach(m=>m.geometry.dispose());grassMat.dispose();textures.forEach(t=>t.dispose());environment?.dispose();pmrem.dispose();draco.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();},
   };
 }
 export type PrioritaScene=ReturnType<typeof createPrioritaScene>;
