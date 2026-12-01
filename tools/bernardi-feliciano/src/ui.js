@@ -36,8 +36,8 @@ const A = '/assets/bernardi-feliciano/oficial/';
    Planos: {nome, desconto(%), entrada(%), entradaVezes, parcelas, juros(% a.m.), nota} */
 const CONDICOES = {
   imoveis: [
-    { id: 'casa1', nome: 'Casa 1 · esquina', preco: 179900, status: 'Lançamento', nota: '35 m² · 2 dormitórios · lote de esquina · Rua Taquari com Rua Carlos Schuler' },
-    { id: 'casa2', nome: 'Casa 2', preco: 179900, status: 'Lançamento', nota: '35 m² · 2 dormitórios · Rua Taquari · Bairro Municipal' },
+    { id: 'casa1', nome: 'Casa 1 · esquina', preco: 195000, status: 'Lançamento', nota: '35 m² · 2 dormitórios · lote de esquina · Rua Taquari com Rua Carlos Schuler' },
+    { id: 'casa2', nome: 'Casa 2', preco: 195000, status: 'Lançamento', nota: '35 m² · 2 dormitórios · Rua Taquari · Bairro Municipal' },
   ],
   padrao: { entrada: 10, parcelas: 120, juros: 0, reforco: 0, intervalo: 12 },
   planos: [
