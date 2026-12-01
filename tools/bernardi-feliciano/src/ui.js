@@ -156,7 +156,18 @@ const CONDICOES = {
 
 /* ---- imagens do projeto ---- */
 (() => {
-  const L = [['projeto-fachada', 'Casa 1 · fachada na esquina'], ['projeto-aerea', 'Vista aérea das duas casas'], ['projeto-frente', 'As duas casas vistas da Rua Taquari'], ['terreno', 'O terreno hoje']];
+  const L = [
+    ['render-entardecer', 'Fim de tarde · arandelas e janelas acesas'],
+    ['render-esquina', 'Casa 1 na esquina · 8 de dezembro, 17h'],
+    ['render-frente', 'As duas casas vistas da Rua Taquari · 16h12'],
+    ['render-aerea', 'Vista aérea · 10h18, sol vindo do leste'],
+    ['render-quintal', 'Fundos e quintais · manhã de outono'],
+    ['render-sala', 'Sala e cozinha integradas'],
+    ['projeto-fachada', 'Perspectiva do projeto · casa 1'],
+    ['projeto-aerea', 'Perspectiva do projeto · vista aérea'],
+    ['projeto-frente', 'Perspectiva do projeto · as duas casas'],
+    ['terreno', 'O terreno hoje'],
+  ];
   const grid = get('renders'), dlg = get('render-dialog'), img = get('rd-img');
   if (!grid || !dlg) return;
   let k = 0;
