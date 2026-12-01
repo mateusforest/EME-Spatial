@@ -41,9 +41,9 @@ const CONDICOES = {
   ],
   padrao: { entrada: 10, parcelas: 120, juros: 0, reforco: 0, intervalo: 12 },
   planos: [
-    { nome: 'Direto com a imobiliária', entrada: 10, entradaVezes: 6, parcelas: 120, juros: 0, nota: 'Entrada de 10% em até 6x e saldo em 120 parcelas. Valores base, antes de reajuste anual pelo IPCA. Modelo ilustrativo.' },
-    { nome: 'Financiamento bancário', entrada: 20, parcelas: 360, juros: .75, nota: 'Entrada de 20% e saldo em 360 meses a 0,75% ao mês, sem seguros e taxas. Sujeito à aprovação de crédito. Modelo ilustrativo.' },
-    { nome: 'À vista', desconto: 5, entrada: 100, nota: 'Pagamento único com 5% de desconto. Modelo ilustrativo.' },
+    { nome: 'Direto com a imobiliária', entrada: 10, entradaVezes: 6, parcelas: 120, juros: 0, nota: 'Entrada de 10% em até 6x e saldo em 120 parcelas. Valores base, antes de reajuste anual pelo IPCA. Exemplo para simulação.' },
+    { nome: 'Financiamento bancário', entrada: 20, parcelas: 360, juros: .75, nota: 'Entrada de 20% e saldo em 360 meses a 0,75% ao mês, sem seguros e taxas. Sujeito à aprovação de crédito. Exemplo para simulação.' },
+    { nome: 'À vista', desconto: 5, entrada: 100, nota: 'Pagamento único com 5% de desconto. Exemplo para simulação.' },
   ],
 };
 
@@ -112,7 +112,7 @@ const CONDICOES = {
     document.dispatchEvent(new CustomEvent('bf-item', { detail: x }));
     $('cond-units').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === x.id)));
     $('cond-price').textContent = x.preco != null ? money(x.preco) : 'Sob consulta';
-    $('cond-price-label').textContent = 'Valor ilustrativo · ' + x.nome;
+    $('cond-price-label').textContent = 'Valor · ' + x.nome;
     $('cond-price-note').textContent = x.preco != null ? x.nota : 'Consulte o valor com a imobiliária ou simule abaixo com o valor informado.';
     $('cond-status').textContent = x.status;
     $('cond-status').parentElement.dataset.state = x.status === 'Disponível' ? 'ok' : 'wait';
@@ -125,7 +125,7 @@ const CONDICOES = {
   $('sim-csv').onclick = () => {
     if (!last || last.r.error) return;
     const { r, inp } = last, f = v => v.toFixed(2).replace('.', ',');
-    const csv = ['SIMULAÇÃO ILUSTRATIVA - SEM VALIDADE DE OFERTA', `Imóvel;${item.nome}`, `Valor;${f(price())}`, `Entrada;${f(r.down)}`, `Juros ao mês (%);${f(inp.rate)}`, `Correção ao mês (%);${f(inp.index === 'none' ? 0 : inp.corr)}`, `Reforço base;${f(inp.balloon)}`, `Intervalo dos reforços (meses);${inp.freq}`, 'Mês;Parcela;Reforço;Pagamento total', ...r.rows.map(x => [x.m, f(x.mi), f(x.ad), f(x.t)].join(';')), `Total com entrada;${f(r.total)}`].join('\r\n');
+    const csv = ['SIMULAÇÃO DE PAGAMENTO - SEM VALIDADE DE PROPOSTA', `Imóvel;${item.nome}`, `Valor;${f(price())}`, `Entrada;${f(r.down)}`, `Juros ao mês (%);${f(inp.rate)}`, `Correção ao mês (%);${f(inp.index === 'none' ? 0 : inp.corr)}`, `Reforço base;${f(inp.balloon)}`, `Intervalo dos reforços (meses);${inp.freq}`, 'Mês;Parcela;Reforço;Pagamento total', ...r.rows.map(x => [x.m, f(x.mi), f(x.ad), f(x.t)].join(';')), `Total com entrada;${f(r.total)}`].join('\r\n');
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
     a.href = url; a.download = 'bernardi-feliciano-simulacao.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
