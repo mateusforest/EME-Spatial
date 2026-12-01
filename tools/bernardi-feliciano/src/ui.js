@@ -272,6 +272,8 @@ function sunFacts(api) {
   document.querySelectorAll('[data-enter]').forEach(b => b.onclick = () => window.bf && (window.bf.enterAnimated ? window.bf.enterAnimated(b.dataset.enter === 'casa2' ? 2 : 1) : window.bf.enterHouse(b.dataset.enter)));
   document.addEventListener('bf-view', e => {
     const n = e.detail;
+    const vb = document.querySelector(`.views-list [data-view="${n}"]`), now = get('views-now');
+    if (now) now.textContent = vb ? vb.firstChild.textContent.trim() : n === 'casa1' ? 'Casa 1 · esquina' : n === 'casa2' ? 'Casa 2' : now.textContent;
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === n)));
     document.querySelectorAll('.hcard').forEach(c => c.classList.toggle('on', c.dataset.for === n));
     document.querySelector('.viewer').classList.toggle('explored', n !== 'geral');
@@ -304,4 +306,29 @@ function sunFacts(api) {
     console.error(e);
     const l = document.querySelector('.viewer-loading'); if (l) l.lastChild.textContent = 'Não foi possível abrir a visita 3D neste aparelho.';
   }
+})();
+
+/* ---- celular: painel de vistas recolhível (abre pela alça, por toque ou deslizando) ---- */
+(() => {
+  const views = get('views'), hd = get('views-handle'), vis = get('visita');
+  if (!views || !hd) return;
+  const mq = matchMedia('(max-width:900px)');
+  const set = open => {
+    views.classList.toggle('open', open);
+    hd.setAttribute('aria-expanded', String(open));
+    vis && vis.classList.toggle('views-open', open && mq.matches);
+    if (open) views.scrollTop = 0;
+  };
+  hd.addEventListener('click', () => set(!views.classList.contains('open')));
+  let y0 = null;
+  hd.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  hd.addEventListener('touchend', e => {
+    if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    if (Math.abs(dy) > 24) { e.preventDefault(); set(dy < 0); }
+  });
+  // ao escolher algo no painel, ele recolhe para a cena aparecer
+  views.addEventListener('click', e => { if (mq.matches && e.target.closest('[data-view],[data-enter],[data-study]')) set(false); });
+  document.addEventListener('bf-walk', () => set(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && views.classList.contains('open')) set(false); });
+  mq.addEventListener('change', () => set(false));
 })();

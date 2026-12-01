@@ -52,6 +52,7 @@
 <button type="button" class="app-film" data-sheet="projeto"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i>Ver as imagens do projeto</button>
 </div>
 <aside class="views" id="views" aria-label="Escolha sua vista">
+<button type="button" class="views-handle" id="views-handle" aria-expanded="false" aria-controls="views"><span class="vh-label"><small>Você está vendo</small><b id="views-now">Visão da esquina</b></span><span class="vh-more"><span class="vh-open">Vistas e casas</span><span class="vh-close">Fechar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></span></button>
 <span class="views-k">Escolha sua vista</span>
 <div class="views-list" role="group">
 <button type="button" data-view="geral" aria-pressed="true">Visão da esquina<i>01</i></button>
@@ -82,11 +83,11 @@
 </div>
 </aside>
 <nav class="app-dock" aria-label="Mais informações">
-<button type="button" data-sheet="projeto">Imagens do projeto</button>
-<button type="button" data-sheet="terreno">O terreno e o sol</button>
-<button type="button" data-sheet="cond">Valores e condições</button>
-<button type="button" data-sheet="loc">Localização</button>
-<button type="button" data-sheet="docs">Plantas</button>
+<button type="button" data-sheet="projeto"><span class="l">Imagens do projeto</span><span class="s" aria-hidden="true">Imagens</span></button>
+<button type="button" data-sheet="terreno"><span class="l">O terreno e o sol</span><span class="s" aria-hidden="true">Terreno</span></button>
+<button type="button" data-sheet="cond"><span class="l">Valores e condições</span><span class="s" aria-hidden="true">Valores</span></button>
+<button type="button" data-sheet="loc"><span class="l">Localização</span><span class="s" aria-hidden="true">Local</span></button>
+<button type="button" data-sheet="docs"><span class="l">Plantas</span><span class="s" aria-hidden="true">Plantas</span></button>
 </nav>
 <canvas id="model" tabindex="0" aria-label="Visita 3D das duas casas. Arraste ou use as setas para girar e as teclas mais e menos para aproximar ou afastar."></canvas>
 <div class="viewer-loading" aria-hidden="true"><span></span>Preparando a visita 3D…</div>

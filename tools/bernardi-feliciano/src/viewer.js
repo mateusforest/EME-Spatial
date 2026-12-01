@@ -415,7 +415,7 @@ export function startViewer(canvas) {
     const wide = innerWidth > 900 ? 1 : 0;
     const T = new THREE.Vector3(...v.t);
     if (wide) T.add(new THREE.Vector3(Math.cos(v.yaw), 0, -Math.sin(v.yaw)).multiplyScalar(v.d * 0.11)); // painel à direita
-    else T.add(new THREE.Vector3(Math.sin(v.yaw) * Math.sin(v.pitch), -Math.cos(v.pitch), Math.cos(v.yaw) * Math.sin(v.pitch)).multiplyScalar(v.d * 0.2)); // celular: cena na metade de cima
+    else T.add(new THREE.Vector3(Math.sin(v.yaw) * Math.sin(v.pitch), -Math.cos(v.pitch), Math.cos(v.yaw) * Math.sin(v.pitch)).multiplyScalar(v.d * 0.1)); // celular: cena acima do painel recolhido
     const dy = ((v.yaw - cam.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     fly = { a, T, d: v.d, yaw: a.yaw + dy, pitch: v.pitch, t0: performance.now(), D: instant || reduceMotion ? 1 : 1600 };
     document.dispatchEvent(new CustomEvent('bf-view', { detail: name }));
