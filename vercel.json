@@ -4,6 +4,11 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/pomar",
+      "destination": "/pomar/",
+      "permanent": false
+    },
+    {
       "source": "/apresentar/priorita",
       "destination": "/apresentar/priorita-serra",
       "permanent": false
@@ -65,6 +70,14 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/pomar/",
+      "destination": "https://eme-spatial-pomar.vercel.app/"
+    },
+    {
+      "source": "/pomar/:path*",
+      "destination": "https://eme-spatial-pomar.vercel.app/:path*"
+    },
     {
       "source": "/visitar/:slug",
       "destination": "/visitar/:slug/index.html"
