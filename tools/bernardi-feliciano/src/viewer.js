@@ -307,7 +307,10 @@ export function startViewer(canvas) {
     const tw = smooth(-9, 1, p.elevation); // claridade do crepúsculo
     hemi.intensity = 0.06 + 0.8 * tw * (1 - day) + 0.3 * day;
     hemi.color.setRGB(0.85 - 0.1 * low - 0.25 * (1 - day), 0.9 - 0.15 * low - 0.12 * (1 - day), 1 - 0.25 * low + 0.0 * (1 - day));
-    scene.fog.color.setRGB(0.79 - 0.5 * sunState.night + 0.1 * low, 0.84 - 0.55 * sunState.night - 0.02 * low, 0.88 - 0.6 * sunState.night - 0.12 * low);
+    // a neblina das colinas acompanha o céu perto do horizonte: clara de dia, quente no crepúsculo, quase preta à noite
+    // (antes ficava cinza-clara à noite e as colinas viravam uma faixa bege acima do lote)
+    const fogK = 0.035 + 0.965 * Math.pow(smooth(-8, 3, p.elevation), 1.6), dusk = 1 - day;
+    scene.fog.color.setRGB((0.79 + 0.1 * low) * fogK * (1 + 0.35 * dusk), (0.84 - 0.02 * low) * fogK * (1 + 0.02 * dusk), (0.88 - 0.12 * low) * fogK * (1 - 0.3 * dusk));
     sky.material.uniforms.rayleigh.value = envSky.material.uniforms.rayleigh.value = 2.1 + 1.0 * low;
     const n = sunState.night;
     M.sconce.emissiveIntensity = 2.5 * n;
