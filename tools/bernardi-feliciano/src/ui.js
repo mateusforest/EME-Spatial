@@ -2,15 +2,36 @@
 const get = id => document.getElementById(id);
 const A = '/assets/bernardi-feliciano/oficial/';
 
-/* ---- destino dos leads: cada visitante fica com um dos dois WhatsApp da imobiliária, alternando entre eles ---- */
-const LEAD = (() => {
-  const nums = ['5554992298585', '5554997032062'];
-  let i = -1;
-  try { const v = localStorage.getItem('bf-lead'); if (v === '0' || v === '1') i = +v; } catch {}
-  if (!(i in nums)) { i = Math.random() < .5 ? 0 : 1; try { localStorage.setItem('bf-lead', i); } catch {} }
-  const wa = 'https://wa.me/' + nums[i];
-  document.querySelectorAll('a[data-lead]').forEach(a => { a.href = a.href.replace(/https:\/\/wa\.me\/\d+/, wa); });
-  return wa;
+/* ---- destino dos leads: os corretores da imobiliária recebem um clique cada, em ordem, sem repetir ----
+   A vez de cada um fica num contador no Supabase (função spatial_proximo_lead), igual para todos os visitantes.
+   Sem resposta em 1,5 s, segue um rodízio guardado no próprio aparelho para o clique nunca se perder. */
+const LEADS = ['5554992298585', '5554997032062', '5554996106993'];
+const LEAD = 'https://wa.me/' + LEADS[0];
+(() => {
+  const SB = 'https://vjoajqrwqdeujqaognac.supabase.co', KEY = 'sb_publishable_YAKkQdkU6Ek7aAq-XwHBpg_4J7qxc63';
+  async function proximo() {
+    try {
+      const r = await fetch(SB + '/rest/v1/rpc/spatial_proximo_lead', {
+        method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({ p_chave: 'bernardi-feliciano', p_total: LEADS.length }), signal: AbortSignal.timeout(1500),
+      });
+      const i = await r.json();
+      if (r.ok && Number.isInteger(i) && i >= 0 && i < LEADS.length) return i;
+    } catch {}
+    let i = 0;
+    try { i = ((+localStorage.getItem('bf-lead-vez') || 0) + 1) % LEADS.length; localStorage.setItem('bf-lead-vez', i); } catch {}
+    return i;
+  }
+  document.addEventListener('click', async e => {
+    const a = e.target.closest && e.target.closest('a[data-lead]');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (a.dataset.indo) return;
+    a.dataset.indo = '1';
+    const url = a.href.replace(/https:\/\/wa\.me\/\d+/, 'https://wa.me/' + LEADS[await proximo()]);
+    delete a.dataset.indo;
+    if (a.target === '_blank') window.open(url, '_blank', 'noopener'); else location.href = url;
+  });
 })();
 
 /* ---- tela cheia do visualizador (fora do modo app) ---- */
