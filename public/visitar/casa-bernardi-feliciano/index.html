@@ -554,7 +554,7 @@ body.app .walking .walk-help{display:block;left:50% !important;right:auto;top:au
 <a href="#condicoes" data-open="loc">Localização</a>
 <a href="#condicoes" data-open="cond">Condições</a>
 </nav>
-<a class="top-cta" id="top-cta" href="https://wa.me/5554992298585">Agendar visita</a>
+<a class="top-cta" data-lead id="top-cta" href="https://wa.me/5554992298585">Agendar visita</a>
 </header>
 <main>
 <section class="hero2" id="inicio">
@@ -589,7 +589,7 @@ body.app .walking .walk-help{display:block;left:50% !important;right:auto;top:au
 <div class="app-top">
 <img src="/assets/bernardi-feliciano/oficial/logo.png" alt="Bernardi e Feliciano Negócios Imobiliários">
 <span class="app-place">Bairro Municipal · Vacaria, RS</span>
-<a class="app-cta" href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20das%20casas%20na%20esquina%20da%20Rua%20Taquari%2C%20no%20Bairro%20Municipal%2C%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es.">Falar com a imobiliária</a>
+<a class="app-cta" data-lead href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20das%20casas%20na%20esquina%20da%20Rua%20Taquari%2C%20no%20Bairro%20Municipal%2C%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es.">Falar com a imobiliária</a>
 </div>
 <div class="app-hero" id="app-hero">
 <span class="app-k">Rua Taquari com Rua Carlos Schuler · 35 m² cada</span>
@@ -708,7 +708,7 @@ body.app .walking .walk-help{display:block;left:50% !important;right:auto;top:au
 <header class="central-head">
 <img src="/assets/bernardi-feliciano/oficial/logo.png" alt="Bernardi e Feliciano Negócios Imobiliários">
 <div><span class="c-eyebrow">Duas casas · Bairro Municipal · Vacaria, RS</span><h2 id="central-title">Viver perto do que importa.</h2></div>
-<a class="c-pill" id="whatsapp" href="https://wa.me/5554992298585">Enviar simulação pelo WhatsApp</a>
+<a class="c-pill" data-lead id="whatsapp" href="https://wa.me/5554992298585">Enviar simulação pelo WhatsApp</a>
 </header>
 <div class="central-tabs" role="tablist" aria-label="Seções da apresentação">
 <button type="button" role="tab" id="tab-cond" aria-controls="p-cond" aria-selected="true" data-tab="cond">Condições</button>
@@ -852,7 +852,7 @@ body.app .walking .walk-help{display:block;left:50% !important;right:auto;top:au
 <div class="c-card c-imob-brand">
 <img src="/assets/bernardi-feliciano/oficial/logo.png" alt="Bernardi e Feliciano">
 <p>Compra, venda e locação de imóveis em Vacaria e região. Atendimento para conhecer o terreno pessoalmente, confirmar valores e acompanhar a documentação.</p>
-<div class="c-actions"><a class="c-pill" href="https://wa.me/5554992298585">Falar pelo WhatsApp</a><a class="c-line" href="https://www.bernardiefelicianoimoveis.com.br" target="_blank" rel="noreferrer">Site da imobiliária ↗</a></div>
+<div class="c-actions"><a class="c-pill" data-lead href="https://wa.me/5554992298585">Falar pelo WhatsApp</a><a class="c-line" href="https://www.bernardiefelicianoimoveis.com.br" target="_blank" rel="noreferrer">Site da imobiliária ↗</a></div>
 </div>
 <dl class="c-card c-imob-info">
 <div><dt>Endereço</dt><dd>Rua Nossa Senhora de Fátima, 977<br>Cristal · Vacaria, RS · CEP 95200-000</dd></div>
@@ -888,7 +888,7 @@ body.app .walking .walk-help{display:block;left:50% !important;right:auto;top:au
 <div><dt>Casas</dt><dd>2 de 35 m²</dd></div>
 <div><dt>Frente das casas</dt><dd>213° · sul-sudoeste</dd></div>
 </dl>
-<a class="pill" href="https://wa.me/5554992298585?text=Ol%C3%A1%21%20Vi%20o%20projeto%20das%20duas%20casas%20na%20esquina%20da%20Rua%20Taquari%20com%20a%20Rua%20Carlos%20Schuler%20e%20gostaria%20de%20saber%20mais.">Consultar sobre as casas ↗</a>
+<a class="pill" data-lead href="https://wa.me/5554992298585?text=Ol%C3%A1%21%20Vi%20o%20projeto%20das%20duas%20casas%20na%20esquina%20da%20Rua%20Taquari%20com%20a%20Rua%20Carlos%20Schuler%20e%20gostaria%20de%20saber%20mais.">Consultar sobre as casas ↗</a>
 <a class="pill pill-ghost" href="#visita" data-sun-view>Ver o sol em 3D</a>
 </aside>
 </div>
@@ -5880,6 +5880,17 @@ vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;`),e.fragmentShader=`varying ve
 const get = id => document.getElementById(id);
 const A = '/assets/bernardi-feliciano/oficial/';
 
+/* ---- destino dos leads: cada visitante fica com um dos dois WhatsApp da imobiliária, alternando entre eles ---- */
+const LEAD = (() => {
+  const nums = ['5554992298585', '5554997032062'];
+  let i = -1;
+  try { const v = localStorage.getItem('bf-lead'); if (v === '0' || v === '1') i = +v; } catch {}
+  if (!(i in nums)) { i = Math.random() < .5 ? 0 : 1; try { localStorage.setItem('bf-lead', i); } catch {} }
+  const wa = 'https://wa.me/' + nums[i];
+  document.querySelectorAll('a[data-lead]').forEach(a => { a.href = a.href.replace(/https:\/\/wa\.me\/\d+/, wa); });
+  return wa;
+})();
+
 /* ---- tela cheia do visualizador (fora do modo app) ---- */
 (() => {
   const viewerPanel = document.querySelector('#visita .viewer'), expandView = get('expand-view'), viewerShell = get('viewer-shell');
@@ -5972,8 +5983,8 @@ const CONDICOES = {
     }
     const msg = r.error ? `Olá! Vi a apresentação da ${item.nome.toLowerCase()} (Rua Taquari, Bairro Municipal) pela EME Spatial e gostaria de consultar o valor e as condições.` : `Olá! Simulei a ${item.nome.toLowerCase()} (Rua Taquari, Bairro Municipal) com entrada de ${money(r.down)} (${inp.down}%) e ${inp.months} parcelas a partir de ${money(r.first)}. Pode confirmar as condições?`;
     const link = location.protocol.startsWith('http') ? ' ' + location.href.split('#')[0] : '';
-    $('whatsapp').href = 'https://wa.me/5554992298585?text=' + encodeURIComponent(msg + link);
-    $('top-cta') && ($('top-cta').href = 'https://wa.me/5554992298585?text=' + encodeURIComponent('Olá! Gostaria de agendar uma visita ao terreno das casas na esquina da Rua Taquari com a Rua Carlos Schuler.' + link));
+    $('whatsapp').href = LEAD + '?text=' + encodeURIComponent(msg + link);
+    $('top-cta') && ($('top-cta').href = LEAD + '?text=' + encodeURIComponent('Olá! Gostaria de agendar uma visita ao terreno das casas na esquina da Rua Taquari com a Rua Carlos Schuler.' + link));
   }
   function renderPlans() {
     const box = $('cond-plans'), pl = CONDICOES.planos, p = item.preco;

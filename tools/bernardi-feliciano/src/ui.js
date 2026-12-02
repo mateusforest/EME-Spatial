@@ -2,6 +2,17 @@
 const get = id => document.getElementById(id);
 const A = '/assets/bernardi-feliciano/oficial/';
 
+/* ---- destino dos leads: cada visitante fica com um dos dois WhatsApp da imobiliária, alternando entre eles ---- */
+const LEAD = (() => {
+  const nums = ['5554992298585', '5554997032062'];
+  let i = -1;
+  try { const v = localStorage.getItem('bf-lead'); if (v === '0' || v === '1') i = +v; } catch {}
+  if (!(i in nums)) { i = Math.random() < .5 ? 0 : 1; try { localStorage.setItem('bf-lead', i); } catch {} }
+  const wa = 'https://wa.me/' + nums[i];
+  document.querySelectorAll('a[data-lead]').forEach(a => { a.href = a.href.replace(/https:\/\/wa\.me\/\d+/, wa); });
+  return wa;
+})();
+
 /* ---- tela cheia do visualizador (fora do modo app) ---- */
 (() => {
   const viewerPanel = document.querySelector('#visita .viewer'), expandView = get('expand-view'), viewerShell = get('viewer-shell');
@@ -94,8 +105,8 @@ const CONDICOES = {
     }
     const msg = r.error ? `Olá! Vi a apresentação da ${item.nome.toLowerCase()} (Rua Taquari, Bairro Municipal) pela EME Spatial e gostaria de consultar o valor e as condições.` : `Olá! Simulei a ${item.nome.toLowerCase()} (Rua Taquari, Bairro Municipal) com entrada de ${money(r.down)} (${inp.down}%) e ${inp.months} parcelas a partir de ${money(r.first)}. Pode confirmar as condições?`;
     const link = location.protocol.startsWith('http') ? ' ' + location.href.split('#')[0] : '';
-    $('whatsapp').href = 'https://wa.me/5554992298585?text=' + encodeURIComponent(msg + link);
-    $('top-cta') && ($('top-cta').href = 'https://wa.me/5554992298585?text=' + encodeURIComponent('Olá! Gostaria de agendar uma visita ao terreno das casas na esquina da Rua Taquari com a Rua Carlos Schuler.' + link));
+    $('whatsapp').href = LEAD + '?text=' + encodeURIComponent(msg + link);
+    $('top-cta') && ($('top-cta').href = LEAD + '?text=' + encodeURIComponent('Olá! Gostaria de agendar uma visita ao terreno das casas na esquina da Rua Taquari com a Rua Carlos Schuler.' + link));
   }
   function renderPlans() {
     const box = $('cond-plans'), pl = CONDICOES.planos, p = item.preco;
