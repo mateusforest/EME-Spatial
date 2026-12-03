@@ -31,7 +31,10 @@ for name, stamp in IMAGES.items():
     mini.save(out / f'{name}-mini.webp', 'WEBP', quality=78, method=6)
     print(name, full.size)
 
-# imagem de compartilhamento 1200 × 630 a partir da vista da esquina
-share = ImageOps.fit(Image.open(src / f"{W}{IMAGES['esquina']}.jpeg").convert('RGB'), (1200, 630), Image.LANCZOS, centering=(0.5, 0.42))
+# capa: perspectiva tratada enviada depois (tools/club-veneto/source/capa-original.webp), também usada no compartilhamento
+capa = Image.open(Path(__file__).parent / 'source' / 'capa-original.webp').convert('RGB')
+c = capa.copy(); c.thumbnail((2400, 2400), Image.LANCZOS); c.save(out / 'capa.webp', 'WEBP', quality=86, method=6)
+c = capa.copy(); c.thumbnail((900, 900), Image.LANCZOS); c.save(out / 'capa-mini.webp', 'WEBP', quality=80, method=6)
+share = ImageOps.fit(capa, (1200, 630), Image.LANCZOS, centering=(0.5, 0.45))
 share.save(out / 'compartilhar.jpg', 'JPEG', quality=86, optimize=True, progressive=True)
 print('ok', out)

@@ -62,6 +62,7 @@ let andar = 3, viewer = null;
         onUnit: final => { showCard(final); if (final) selectUnit(final, 'viewer'); },
       });
       window.cvViewer = viewer;
+      window.cvPushSun?.();
     } catch (e) { console.error(e); box.classList.add('ready'); }
   }
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { start(); o.disconnect(); } }, { rootMargin: '400px' }).observe(box);
