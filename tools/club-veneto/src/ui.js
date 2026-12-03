@@ -76,6 +76,7 @@ let andar = 3, viewer = null;
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     panel.hidden = b.dataset.view !== 'andar';
+    box.classList.toggle('walking', b.dataset.view === 'caminhar');
     start(); viewer?.setView(b.dataset.view);
     done();
   }));

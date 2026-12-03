@@ -188,10 +188,16 @@ function kelvin(k, out) {
 
 export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2));
+  // qualidade adaptativa: em movimento desenha com menos pixels e sem pós-processamento;
+  // parada, refaz o quadro em resolução cheia com oclusão e brilho
+  const DPR = devicePixelRatio || 1;
+  const PR_HI = Math.min(DPR, coarse ? 1.6 : 1.75), PR_LO = Math.min(DPR, coarse ? 1 : 1.15);
+  let pr = PR_HI;
+  renderer.setPixelRatio(pr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // a sombra só é refeita quando o sol ou o andar aberto mudam
   canvas.dataset.renderer = 'webgl';
 
   const scene = new THREE.Scene();
@@ -199,7 +205,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 8; controls.maxDistance = 520;
-  scene.fog = new THREE.Fog(0xcfd8de, 280, 1300);
+  scene.fog = new THREE.Fog(0xcfd8de, 130, 720);
 
   // oclusão de ambiente (cantos, encontro com o chão) no computador
   let composer = null, gtao = null, bloom = null;
@@ -208,7 +214,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
       composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
       composer.addPass(new RenderPass(scene, camera));
       gtao = new GTAOPass(scene, camera, 2, 2);
-      gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.5, thickness: 2, scale: 1.1, samples: 16 });
+      gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.5, thickness: 2, scale: 1.1, samples: 12 });
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 16 });
       gtao.blendIntensity = 0.9;
       composer.addPass(gtao);
@@ -241,17 +247,76 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   }));
   clouds.position.set(44, 520, -20); clouds.renderOrder = -1; scene.add(clouds);
 
+  // horizonte distante: campos de cima da serra, mata com araucárias e um trecho de cidade ao longe,
+  // pintado uma vez num anel a 600 m. Um só objeto no lugar das casas do entorno; a névoa dá a distância.
+  const horizon = (() => {
+    const W = 2048, Hh = 256, data = new Uint8Array(W * Hh * 4);
+    const wave = (x, parts) => parts.reduce((v, [k, a, ph]) => v + a * Math.sin(2 * Math.PI * k * x / W + ph), 0);
+    const R = () => rnd() * Math.PI * 2;
+    const far = [[2, 14, R()], [5, 9, R()], [11, 5, R()], [23, 2.5, R()]], mid = [[3, 9, R()], [7, 6, R()], [17, 3, R()], [41, 1.6, R()]];
+    const crown = [[29, 2.2, R()], [61, 1.6, R()], [131, 1.1, R()], [263, 0.7, R()]];
+    const top = new Float32Array(W), kind = new Uint8Array(W * Hh); // 0 vazio, 1 serra, 2 colinas, 3 mata, 4 cidade
+    const put = (x, y, k) => { if (x >= 0 && x < W && y >= 0 && y < Hh) { const i = y * W + x; if (kind[i] === 0 || k > kind[i]) kind[i] = k; } };
+    for (let x = 0; x < W; x++) {
+      const hf = 112 + wave(x, far) * 2.4, hm = 70 + wave(x, mid) * 2, ht = 40 + wave(x, crown) * 2.2;
+      for (let y = 0; y < hf; y++) put(x, y, 1);
+      for (let y = 0; y < hm; y++) put(x, y, 2);
+      for (let y = 0; y < ht; y++) put(x, y, 3);
+    }
+    // cidade ao longe em dois trechos do horizonte
+    for (const [c, span] of [[W * 0.18, 260], [W * 0.63, 170]]) {
+      let x = c - span / 2;
+      while (x < c + span / 2) { const w = 5 + (rnd() * 11 | 0), h = 52 + rnd() * rnd() * 60 + 24 * Math.cos((x - c) / span * Math.PI); for (let i = 0; i < w; i++) for (let y = 0; y < h; y++) put((x + i) | 0, y | 0, 4); x += w + (rnd() * 3 | 0); }
+    }
+    // araucárias: tronco fino e copa em taça, acima da mata
+    for (let n = 0; n < 150; n++) {
+      const x = (rnd() * W) | 0, base = 40 + wave(x, crown) * 2.2 - 4, h = 22 + rnd() * 40, cw = 8 + rnd() * 9;
+      for (let y = 0; y < h; y++) put(x, (base + y) | 0, 3);
+      for (let l = 0; l < 3; l++) { const yy = base + h - l * 2.2, ww = cw * (1 - l * 0.18); for (let i = -ww; i <= ww; i++) { const dy = Math.abs(i) / ww * 2.5; for (let t = 0; t < 2; t++) put((x + i) | 0, (yy - dy + t) | 0, 3); } }
+    }
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+      const k = kind[y * W + x], i = (y * W + x) * 4; if (!k) continue;
+      const haze = [0, 0.66, 0.42, 0.2, 0.5][k], shade = k === 4 ? 0.62 + 0.38 * rnd() : 0.42 + 0.3 * rnd() + 0.08 * Math.sin(x * 0.7 + y);
+      data[i] = haze * 255; data[i + 1] = (k === 4 ? 0.5 + shade * 0.5 : shade * 0.5) * 255;
+      data[i + 2] = k === 4 && rnd() < 0.09 ? 255 : 0; data[i + 3] = 255;
+    }
+    const tex = new THREE.DataTexture(data, W, Hh); tex.wrapS = THREE.RepeatWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
+    const u = { map: { value: tex }, fogCol: { value: new THREE.Color() }, veg: { value: new THREE.Color(0.2, 0.27, 0.16) }, concrete: { value: new THREE.Color(0.62, 0.6, 0.57) }, lights: { value: 0 } };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: u, side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform sampler2D map; uniform vec3 fogCol; uniform vec3 veg; uniform vec3 concrete; uniform float lights; varying vec2 vUv;
+        void main(){ vec4 t = texture2D(map, vUv); if (t.a < 0.5) discard;
+          vec3 base = t.g < 0.5 ? veg * (0.55 + t.g * 1.4) : concrete * (0.45 + (t.g - 0.5) * 1.1);
+          vec3 col = mix(base, fogCol, t.r) + vec3(1.0, 0.78, 0.48) * t.b * lights * 1.6;
+          gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(450, 450, 110, 192, 1, true), mat);
+    ring.position.set(44, 110 / 2 - 6, -22); ring.renderOrder = -1; scene.add(ring);
+    return {
+      setLight(day, golden, night) {
+        u.fogCol.value.copy(scene.fog.color);
+        u.veg.value.setRGB(0.2, 0.27, 0.16).multiplyScalar(0.15 + 0.85 * day).lerp(tmp.setRGB(0.3, 0.24, 0.14), golden * 0.35);
+        u.concrete.value.setRGB(0.62, 0.6, 0.57).multiplyScalar(0.12 + 0.88 * day);
+        u.lights.value = night;
+      },
+    };
+  })();
+
   const sun = new THREE.DirectionalLight(0xfff2de, 3);
   sun.castShadow = true;
   sun.shadow.mapSize.set(coarse ? 2048 : 4096, coarse ? 2048 : 4096);
-  Object.assign(sun.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, near: 10, far: 420 });
+  Object.assign(sun.shadow.camera, { left: -66, right: 66, top: 66, bottom: -66, near: 10, far: 420 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
   sun.target.position.set(44, 0, -22);
   scene.add(sun, sun.target);
   const hemi = new THREE.HemisphereLight(0xdfe8f2, 0x8a7864, 0.5);
   scene.add(hemi);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  let envRT = null;
+  let envRT = null, envEl = 0, envAz = 0;
 
   // ---------------------------------------------------------------- materiais
   const vc = (o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, ...o });
@@ -267,7 +332,15 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   const lobbyMat = new THREE.MeshStandardMaterial({ color: 0x3a3226, roughness: 0.1, metalness: 0.3, emissive: 0xffd9a8, emissiveIntensity: 0.9 });
   const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffe2a8, emissiveIntensity: 0 });
   const tiled = (tex, o = {}) => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, ...o });
-  const grassTex = canvasTex(512, (g, s) => { g.fillStyle = '#5d7440'; g.fillRect(0, 0, s, s); speckle(g, s, 26000, 0.55, ['#4d6634', '#6c8549', '#7b9253', '#435c2e', '#88995a']); });
+  // grama: manchas grandes de tom, depois milhares de folhinhas em tons de verde e palha
+  const grassTex = canvasTex(1024, (g, s) => {
+    g.fillStyle = '#5a7140'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 70; i++) { const r = 60 + rnd() * 160, x = rnd() * s, y = rnd() * s, gr = g.createRadialGradient(x, y, 0, x, y, r); const c = rnd() > 0.5 ? '96,124,66' : '74,96,50'; gr.addColorStop(0, `rgba(${c},.35)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    const cols = ['#4a6332', '#5f7b42', '#6f8a4d', '#3f572b', '#7f9658', '#8f9a5e', '#55703a'];
+    g.lineCap = 'round';
+    for (let i = 0; i < 52000; i++) { const x = rnd() * s, y = rnd() * s, l = 3 + rnd() * 7, a = -Math.PI / 2 + (rnd() - 0.5) * 1.1; g.strokeStyle = cols[(rnd() * cols.length) | 0]; g.globalAlpha = 0.45 + rnd() * 0.5; g.lineWidth = 0.8 + rnd() * 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    g.globalAlpha = 1;
+  });
   const asphaltTex = canvasTex(512, (g, s) => { g.fillStyle = '#3f4246'; g.fillRect(0, 0, s, s); speckle(g, s, 30000, 0.5, ['#35383c', '#4b4e52', '#2e3135', '#56595c']); });
   const paverTex = (base, line) => canvasTex(512, (g, s) => {
     g.fillStyle = base; g.fillRect(0, 0, s, s);
@@ -287,17 +360,18 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     if (tile) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tile, uv.getY(i) * d / tile); }
     const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.receiveShadow = true; world.add(m); return m;
   };
-  plane(1600, 1600, tiled(grassTex), 40, -0.05, -20, 6);
-  plane(1600, 10, tiled(asphaltTex, { roughness: 0.9 }), 40, 0.01, 7.5, 5);            // rua da frente
-  plane(10, 1600, tiled(asphaltTex, { roughness: 0.9 }), -7.5, 0.01, -20, 5);           // rua lateral
-  plane(1600, 2.6, tiled(walkPaver), 40, 0.12, 1.3, 2);                               // calçadas
-  plane(2.6, 1600, tiled(walkPaver), -1.3, 0.12, -20, 2);
-  plane(1600, 2.6, tiled(walkPaver), 40, 0.12, 13.7, 2);
+  { const g = new THREE.CircleGeometry(440, 96).rotateX(-Math.PI / 2), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 880 / 5, uv.getY(i) * 880 / 5);
+    const m = new THREE.Mesh(g, tiled(grassTex)); m.position.set(LOT_W - 44, -0.05, -22); m.receiveShadow = true; world.add(m); }
+  plane(860, 10, tiled(asphaltTex, { roughness: 0.9 }), 44, 0.01, 7.5, 5);            // rua da frente
+  plane(10, 860, tiled(asphaltTex, { roughness: 0.9 }), -7.5, 0.01, -22, 5);           // rua lateral
+  plane(860, 2.6, tiled(walkPaver), 44, 0.12, 1.3, 2);                               // calçadas
+  plane(2.6, 860, tiled(walkPaver), -1.3, 0.12, -22, 2);
+  plane(860, 2.6, tiled(walkPaver), 44, 0.12, 13.7, 2);
   plane(88, 50, tiled(lotPaver), 44, 0.06, -25, 2.4);                                  // piso intertravado interno
   const parts = [], metal = [];
   // meio-fio e faixas
-  box(parts, -1600, 1600, 0, 0.15, 2.55, 2.7, '#c9c6bf'); box(parts, -1600, 1600, 0, 0.15, 12.3, 12.45, '#c9c6bf');
-  box(parts, -2.7, -2.55, 0, 0.15, -1600, 2.6, '#c9c6bf');
+  box(parts, -386, 474, 0, 0.15, 2.55, 2.7, '#c9c6bf'); box(parts, -386, 474, 0, 0.15, 12.3, 12.45, '#c9c6bf');
+  box(parts, -2.7, -2.55, 0, 0.15, -450, 2.6, '#c9c6bf');
   for (let x = -200; x < 300; x += 6) box(parts, x, x + 3, 0.012, 0.02, 7.42, 7.58, '#e6c35a');
   for (let z = -300; z < 0; z += 6) box(parts, -7.58, -7.42, 0.012, 0.02, z, z + 3, '#e6c35a');
   // canteiro com capim ornamental na rua lateral
@@ -374,32 +448,6 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   }
   // arandelas do clube e da portaria
   for (const x of [4, 8, 12]) box(lamps, x, x + 0.15, 2.4, 2.7, -2.98, -2.9, '#fff');
-  // vizinhança: casas e prédios baixos com janelas, mais alguns prédios ao longe
-  const lit = []; for (let i = 0; i < 32; i++) lit.push(rnd() < 0.35);
-  const facadeTex = canvasTex(256, (g, s) => {
-    g.fillStyle = '#d6d1c9'; g.fillRect(0, 0, s, s);
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) { g.fillStyle = '#56606b'; g.fillRect(x * 64 + 16, y * 32 + 9, 32, 15); }
-  });
-  const facadeEmit = canvasTex(256, (g, s) => {
-    g.fillStyle = '#000'; g.fillRect(0, 0, s, s);
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) if (lit[y * 4 + x]) { g.fillStyle = '#ffd39a'; g.fillRect(x * 64 + 16, y * 32 + 9, 32, 15); }
-  });
-  const facadeMat = new THREE.MeshStandardMaterial({ map: facadeTex, emissiveMap: facadeEmit, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.9, vertexColors: true });
-  const hood = [];
-  const building = (x, z, w, d, h, tint) => {
-    const g = new THREE.BoxGeometry(w, h, d); const uv = g.attributes.uv, nrm = g.attributes.normal;
-    for (let i = 0; i < uv.count; i++) { const side = Math.abs(nrm.getX(i)) > 0.5 ? d : w; if (Math.abs(nrm.getY(i)) > 0.5) uv.setXY(i, 0.02, 0.02); else uv.setXY(i, uv.getX(i) * side / 12, uv.getY(i) * h / 22.4); }
-    g.translate(x, h / 2, z); hood.push(paint(g, tint));
-  };
-  const near = [[-34, 30, 16, 12], [-60, 70, 22, 14], [120, 60, 26, 16], [-30, -28, 14, 16], [-34, -64, 18, 22], [104, -60, 26, 18], [60, -74, 30, 18], [20, -72, 24, 16], [112, -12, 18, 24], [-60, 32, 20, 16], [-62, -22, 18, 30]];
-  for (const [x, z, w, d] of near) building(x, z, w, d, 3 + ((rnd() * 4) | 0) * 2.8, rnd() > 0.5 ? '#e3dfd8' : '#cfcac2');
-  for (let i = 0; i < 46; i++) {
-    const a = rnd() * Math.PI * 2, r = 230 + rnd() * 420;
-    const x = 44 + Math.cos(a) * r, z = -20 + Math.sin(a) * r * 0.9;
-    if (Math.abs(z - 7.5) < 14 || Math.abs(x + 7.5) < 14) continue;
-    building(x, z, 14 + rnd() * 20, 14 + rnd() * 20, 8 + rnd() * rnd() * 55, rnd() > 0.5 ? '#e9e6e0' : '#c9c5be');
-  }
-  const hoodMesh = new THREE.Mesh(merge(hood), facadeMat); hoodMesh.castShadow = hoodMesh.receiveShadow = true; world.add(hoodMesh);
   const site = new THREE.Mesh(merge(parts), solidMat); site.castShadow = site.receiveShadow = true; world.add(site);
   const metalMesh = new THREE.Mesh(merge(metal), metalMat); metalMesh.castShadow = metalMesh.receiveShadow = true; world.add(metalMesh);
   const wheelMesh = new THREE.Mesh(merge(wheels), solidMat); world.add(wheelMesh);
@@ -426,11 +474,29 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   for (let i = 0; i < 9; i++) tree(-16 - rnd() * 14, 4 - i * 14, 1 + rnd() * 0.6);
   for (let i = 0; i < 14; i++) tree(-30 + i * 9 + rnd() * 3, 17 + rnd() * 4, 1 + rnd() * 0.5);
   for (let i = 0; i < 8; i++) tree(94 + rnd() * 16, -6 - i * 9, 1.1 + rnd() * 0.6);
-  for (let i = 0; i < 30; i++) { const a = rnd() * Math.PI * 2, r = 120 + rnd() * 160; const x = 44 + Math.cos(a) * r, z = -20 + Math.sin(a) * r; if (Math.abs(z - 7.5) > 10 && Math.abs(x + 7.5) > 10) tree(x, z, 1.2 + rnd()); }
   tree(15.5, -36, 1.1); tree(2.5, -38, 0.9);
   palm(2.3, -13.3, 1); palm(16.2, -22, 1.1); palm(7.5, -23.2, 0.9); palm(16.5, -6, 0.8);
   const leafMesh = new THREE.Mesh(merge(leaves), vc({ roughness: 0.95 })); leafMesh.castShadow = true; leafMesh.receiveShadow = true; world.add(leafMesh);
   const trunkMesh = new THREE.Mesh(merge(trunks), solidMat); trunkMesh.castShadow = true; world.add(trunkMesh);
+  // tufos de grama só perto do projeto: gramado do clube e faixa de grama do outro lado da rua
+  {
+    const blade = new THREE.BufferGeometry(), pos = [], col = [];
+    for (let b = 0; b < 3; b++) { const a = b / 3 * Math.PI, c = Math.cos(a) * 0.035, sn = Math.sin(a) * 0.035, lean = (b - 1) * 0.05;
+      pos.push(-c, 0, -sn, c, 0, sn, lean, 1, lean * 0.5); col.push(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.92, 0.95, 0.85); }
+    blade.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); blade.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); blade.computeVertexNormals();
+    const areas = [[1.6, 8.4, -39.9, -24.1, 0.08, 55], [-40, 130, 15.2, 24, 0, 9], [-24, -13.2, -60, 12, 0, 9]];
+    const total = areas.reduce((n, [x0, x1, z0, z1, , d]) => n + Math.round((x1 - x0) * (z1 - z0) * d), 0);
+    const tufts = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.95 }), total);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), cc = new THREE.Color();
+    const greens = ['#5c7a3e', '#6d8a49', '#4f6a35', '#7c9452', '#8a9a5a'];
+    let i = 0;
+    for (const [x0, x1, z0, z1, y, d] of areas) for (let k = Math.round((x1 - x0) * (z1 - z0) * d); k > 0; k--) {
+      const h = 0.12 + rnd() * 0.22; v.set(x0 + rnd() * (x1 - x0), y, z0 + rnd() * (z1 - z0));
+      q.setFromEuler(e.set((rnd() - 0.5) * 0.3, rnd() * Math.PI, (rnd() - 0.5) * 0.3)); sc.set(1 + rnd(), h, 1 + rnd());
+      tufts.setMatrixAt(i, m4.compose(v, q, sc)); tufts.setColorAt(i, cc.set(greens[(rnd() * greens.length) | 0])); i++;
+    }
+    tufts.receiveShadow = true; world.add(tufts);
+  }
 
   // ---------------------------------------------------------------- torres
   const towers = [TOWER_A, TOWER_B].map(T => {
@@ -504,7 +570,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     renderer.toneMappingExposure = 0.84 - 0.04 * day_;
     glassMat.emissiveIntensity = 1.7 * night;
     lampMat.emissiveIntensity = 2.2 * (1 - S(elevation, -2, 6));
-    facadeMat.emissiveIntensity = 0.9 * (1 - S(elevation, -3, 8));
+    horizon.setLight(day_, golden, 1 - S(elevation, -3, 8));
     lobbyMat.emissiveIntensity = 0.35 + 0.75 * night;
     // nuvens: brancas de dia, douradas no fim de tarde, escuras à noite
     const u = clouds.material.uniforms;
@@ -512,12 +578,14 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     u.lit.value.setRGB(0.95, 0.96, 0.98).lerp(warm, golden).multiplyScalar(0.12 + 0.88 * day_);
     u.shade.value.setRGB(0.6, 0.63, 0.7).lerp(tmp.setRGB(0.55, 0.45, 0.5), golden).multiplyScalar(0.1 + 0.9 * day_);
     scene.fog.color.setRGB(0.8, 0.84, 0.87).lerp(tmp.setRGB(0.92, 0.8, 0.7), golden * 0.6).multiplyScalar(0.12 + 0.88 * day_).lerp(nightSky, 1 - S(elevation, -8, 0));
+    if (!envRT || Math.abs(elevation - envEl) > 1.5 || Math.abs(azimuth - envAz) > 5) { envEl = elevation; envAz = azimuth;
     if (envRT) envRT.dispose();
     const envScene = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(100);
     for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) s2.material.uniforms[k].value = sky.material.uniforms[k].value;
     s2.material.uniforms.sunPosition.value.copy(sunDir); envScene.add(s2);
     const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4c5544 })); ground.position.y = -1; envScene.add(ground);
-    envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture; scene.environmentIntensity = 0.14 + 0.1 * day_;
+    envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture; }
+    scene.environmentIntensity = 0.14 + 0.1 * day_;
     renderer.shadowMap.needsUpdate = true;
     placeSunMarker();
     onSun?.({ azimuth, elevation, name: compassName(azimuth), ...times });
@@ -561,11 +629,11 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     return [[c.x + 8 * k, c.y + 30 * k, c.z + 22 * k], [c.x, c.y, c.z]];
   }
   let anim = null;
-  function fly([p, t]) {
+  function fly([p, t], done) {
     const from = { p: camera.position.clone(), t: controls.target.clone() }, to = { p: new THREE.Vector3(...p), t: new THREE.Vector3(...t) };
-    if (reduce) { camera.position.copy(to.p); controls.target.copy(to.t); invalidate(); return; }
-    anim = { from, to, t0: performance.now(), d: 1400 };
-    invalidate();
+    if (reduce) { camera.position.copy(to.p); controls.target.copy(to.t); if (walk.on) camera.lookAt(to.t); else controls.update(); invalidate(); done?.(); return; }
+    anim = { from, to, t0: performance.now(), d: 1400, done };
+    kick();
   }
   function showFloor(on) {
     A.s.count = on ? floor + 1 : FLOORS;
@@ -593,39 +661,119 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     if (hit) { selected = hit.object.userData.final; paintUnits(); onUnit?.(selected); }
   });
 
-  // ---------------------------------------------------------------- laço de desenho sob demanda
-  let need = true, raf = 0;
-  function invalidate() { need = true; if (!raf) raf = requestAnimationFrame(loop); }
-  const fwd = new THREE.Vector3();
-  controls.addEventListener('change', () => {
-    invalidate();
-    camera.getWorldDirection(fwd); fwd.y = 0;
-    if (fwd.lengthSq() > 1e-6) onHeading?.(Math.atan2(fwd.dot(EAST), fwd.dot(NORTH)) * 180 / Math.PI);
+  // ---------------------------------------------------------------- caminhada pelo condomínio
+  // Áreas bloqueadas (coordenadas do terreno antes do espelho): torres com a portaria, salão, piscina e cerca viva.
+  const EYE = 1.65, clamp = THREE.MathUtils.clamp;
+  const BLOCKS = [[24, 42.93, -25.6, -2.7], [63, 81.93, -25.6, -2.7], [1.6, 16.4, -11.4, -2.6], [3.1, 13.9, -20.3, -14.7], [17.1, 17.9, -23, -12.5]]
+    .map(([x0, x1, z0, z1]) => [LOT_W - x1, LOT_W - x0, z0, z1]);
+  const AREA = { x0: 0.7, x1: LOT_W - 0.7, z0: -49.3, z1: -0.7 };
+  const walk = { on: false, yaw: 0, pitch: -0.04, keys: new Set(), goal: null, last: 0, drag: null };
+  function collide(p) {
+    p.x = clamp(p.x, AREA.x0, AREA.x1); p.z = clamp(p.z, AREA.z0, AREA.z1);
+    const r = 0.4;
+    for (const [x0, x1, z0, z1] of BLOCKS) {
+      const cx = clamp(p.x, x0, x1), cz = clamp(p.z, z0, z1), dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
+      if (d2 >= r * r) continue;
+      if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x = cx + dx / d * r; p.z = cz + dz / d * r; continue; }
+      const o = [[x0 - r - p.x, 0], [x1 + r - p.x, 0], [0, z0 - r - p.z], [0, z1 + r - p.z]].sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0];
+      p.x += o[0]; p.z += o[1];
+    }
+  }
+  const look = new THREE.Vector3();
+  function applyLook() {
+    camera.position.y = EYE;
+    look.set(Math.sin(walk.yaw) * Math.cos(walk.pitch), Math.sin(walk.pitch), -Math.cos(walk.yaw) * Math.cos(walk.pitch)).add(camera.position);
+    camera.lookAt(look); emitHeading();
+  }
+  function walkStep(now) {
+    const dt = Math.min(0.05, (now - (walk.last || now)) / 1000); walk.last = now;
+    const k = walk.keys, fx = Math.sin(walk.yaw), fz = -Math.cos(walk.yaw);
+    let mx = 0, mz = 0, turned = false;
+    if (k.has('w') || k.has('arrowup')) { mx += fx; mz += fz; }
+    if (k.has('s') || k.has('arrowdown')) { mx -= fx; mz -= fz; }
+    if (k.has('a')) { mx += fz; mz -= fx; }
+    if (k.has('d')) { mx -= fz; mz += fx; }
+    if (k.has('arrowleft')) { walk.yaw -= 1.7 * dt; turned = true; }
+    if (k.has('arrowright')) { walk.yaw += 1.7 * dt; turned = true; }
+    const speed = k.has('shift') ? 4.2 : 1.8;
+    if (mx || mz) { walk.goal = null; const l = Math.hypot(mx, mz); camera.position.x += mx / l * speed * dt; camera.position.z += mz / l * speed * dt; }
+    else if (walk.goal) {
+      const dx = walk.goal.x - camera.position.x, dz = walk.goal.z - camera.position.z, d = Math.hypot(dx, dz);
+      if (d < 0.12) walk.goal = null;
+      else {
+        const st = Math.min(d, 2.2 * dt); camera.position.x += dx / d * st; camera.position.z += dz / d * st;
+        const want = Math.atan2(dx, -dz); let dy = want - walk.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); walk.yaw += dy * Math.min(1, dt * 3);
+        const bx = camera.position.x, bz = camera.position.z; collide(camera.position);
+        if (Math.hypot(camera.position.x - bx, camera.position.z - bz) > st * 0.6) walk.goal = null; // encostou numa parede
+      }
+    }
+    const moved = !!(mx || mz || walk.goal || turned);
+    if (moved) { collide(camera.position); applyLook(); }
+    return moved;
+  }
+  const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3(), rc = new THREE.Raycaster(), np = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', e => { if (!walk.on) return; walk.drag = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture?.(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!walk.on || !walk.drag) return;
+    const dx = e.clientX - walk.drag.x, dy = e.clientY - walk.drag.y; walk.drag.x = e.clientX; walk.drag.y = e.clientY; walk.drag.moved += Math.abs(dx) + Math.abs(dy);
+    walk.yaw -= dx * 0.0042; walk.pitch = clamp(walk.pitch + dy * 0.0035, -1.1, 0.9); applyLook(); kick();
   });
+  canvas.addEventListener('pointerup', e => {
+    if (!walk.on || !walk.drag) return;
+    const tap = walk.drag.moved < 6; walk.drag = null;
+    if (!tap) return;
+    const r = canvas.getBoundingClientRect(); np.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    rc.setFromCamera(np, camera);
+    if (rc.ray.intersectPlane(ground, hitP) && hitP.distanceTo(camera.position) < 120) { walk.goal = hitP.clone(); collide(walk.goal); kick(); }
+  });
+  const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  addEventListener('keydown', e => {
+    if (!walk.on || typing(e)) return;
+    const k = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { walk.keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); kick(); }
+  });
+  addEventListener('keyup', e => walk.keys.delete(e.key.toLowerCase()));
+  addEventListener('blur', () => walk.keys.clear());
+
+  // ---------------------------------------------------------------- laço de desenho sob demanda, com qualidade adaptativa
+  let need = true, raf = 0, lastMove = -1e9, hq = false;
+  function invalidate() { need = true; if (!raf) raf = requestAnimationFrame(loop); }
+  function kick() { lastMove = performance.now(); invalidate(); }   // mudança contínua: desenha rápido e refina ao parar
+  const fwd = new THREE.Vector3();
+  function emitHeading() { camera.getWorldDirection(fwd); fwd.y = 0; if (fwd.lengthSq() > 1e-6) onHeading?.(Math.atan2(fwd.dot(EAST), fwd.dot(NORTH)) * 180 / Math.PI); }
+  controls.addEventListener('change', () => { kick(); emitHeading(); });
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    camera.fov = w < 640 ? 55 : 42; camera.updateProjectionMatrix();
-    if (composer) { const pr = renderer.getPixelRatio(); composer.setPixelRatio(pr); composer.setSize(w, h); }
-    invalidate();
+    camera.fov = walk.on ? 62 : w < 640 ? 55 : 42; camera.updateProjectionMatrix();
+    if (composer) { composer.setPixelRatio(PR_HI); composer.setSize(w, h); }
+    hq = false; invalidate();
   }
   new ResizeObserver(resize).observe(canvas);
+  const setPR = p => { if (p !== pr) { pr = p; renderer.setPixelRatio(p); } };
+  function drawFast() { setPR(PR_LO); renderer.render(scene, camera); hq = false; }
+  function drawFull() { setPR(PR_HI); if (composer) composer.render(); else renderer.render(scene, camera); hq = true; }
+  const draw = drawFull;
   let first = true;
   function loop(now) {
     raf = 0;
+    let active = false;
     if (anim) {
       const k = Math.min(1, (now - anim.t0) / anim.d), e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
       camera.position.lerpVectors(anim.from.p, anim.to.p, e); controls.target.lerpVectors(anim.from.t, anim.to.t, e);
-      if (k >= 1) anim = null;
-      need = true;
-    }
-    const moving = controls.update();
-    if (need || moving) {
-      if (composer) composer.render(); else renderer.render(scene, camera);
-      need = false; if (first) { first = false; onReady?.(); }
-    }
-    if (anim || moving) raf = requestAnimationFrame(loop);
+      if (walk.on) camera.lookAt(controls.target); else controls.update();
+      if (k >= 1) { const done = anim.done; anim = null; done?.(); }
+      active = true;
+    } else if (walk.on) active = walkStep(now);
+    else active = controls.update();
+    if (active) lastMove = now;
+    if (active || now - lastMove < 140) {
+      if (active || need) drawFast();
+      need = false;
+      raf = requestAnimationFrame(loop);
+    } else if (need || !hq) { drawFull(); need = false; }
+    if (first) { first = false; onReady?.(); }
   }
 
   camera.position.set(...VIEWS.geral[0]); controls.target.set(...VIEWS.geral[1]);
@@ -633,8 +781,20 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
 
   return {
     setView(v) {
+      const wasWalking = walk.on;
       mode = v;
       showFloor(v === 'andar');
+      if (wasWalking && v !== 'caminhar') {
+        walk.on = false; walk.goal = null; controls.enabled = true;
+        camera.getWorldDirection(fwd); controls.target.copy(camera.position).addScaledVector(fwd, 20); camera.near = 0.5; resize();
+      }
+      if (v === 'caminhar') {
+        // começa logo depois do portão de carros, no acesso entre as torres, olhando para dentro do condomínio
+        controls.enabled = false; walk.yaw = 0; walk.pitch = 0.02;
+        const start = [LOT_W - 49.65, EYE, -1.6], ahead = [start[0] + Math.sin(walk.yaw) * 10, EYE, start[2] - Math.cos(walk.yaw) * 10];
+        fly([start, ahead], () => { walk.on = true; camera.near = 0.15; resize(); applyLook(); invalidate(); });
+        return;
+      }
       if (v === 'andar') { paintUnits(); fly(floorView()); } else fly(VIEWS[v]);
     },
     setFloor(f) { floor = f; if (mode === 'andar') { showFloor(true); fly(floorView()); } },
@@ -643,7 +803,13 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
       if (mode !== 'andar') return;
       paintUnits();
     },
-    setTime(m, d, h) { month = m; day = d; hour = h; applySun(); },
+    setTime(m, d, h) { month = m; day = d; hour = h; applySun(); kick(); },
+    // medição: desenha n quadros com a câmera girando e devolve o tempo médio por quadro (ms)
+    bench(n = 60) {
+      const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(), base = controls.getAzimuthalAngle();
+      for (let i = 0; i < n; i++) { camera.position.sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.01).add(controls.target); camera.lookAt(controls.target); drawFull(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+      const ms = (performance.now() - t0) / n; return { ms: +ms.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, px: [renderer.domElement.width, renderer.domElement.height] };
+    },
     setSunPath(on) { pathGroup.visible = on; if (on && mode !== 'andar') fly([[44, 120, -330], [44, 45, -22]]); invalidate(); },
   };
 }
