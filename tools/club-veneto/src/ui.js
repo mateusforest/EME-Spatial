@@ -1,0 +1,224 @@
+/* Interface da apresentação do Residencial Club Vêneto: leads, 3D, apartamentos, imagens e simulação. */
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const A = '/assets/club-veneto/';
+const WA = 'Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Club%20V%C3%AAneto';
+
+/* ---- destino dos leads: um clique para cada corretor, em ordem (contador no Supabase, chave club-veneto).
+   Sem resposta em 1,5 s, segue um rodízio guardado no próprio aparelho para o clique nunca se perder. */
+const LEADS = ['5554992298585', '5554997032062', '5554996106993'];
+(() => {
+  const SB = 'https://vjoajqrwqdeujqaognac.supabase.co', KEY = 'sb_publishable_YAKkQdkU6Ek7aAq-XwHBpg_4J7qxc63';
+  async function proximo() {
+    try {
+      const r = await fetch(SB + '/rest/v1/rpc/spatial_proximo_lead', {
+        method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({ p_chave: 'club-veneto', p_total: LEADS.length }), signal: AbortSignal.timeout(1500),
+      });
+      const i = await r.json();
+      if (r.ok && Number.isInteger(i) && i >= 0 && i < LEADS.length) return i;
+    } catch {}
+    let i = 0;
+    try { i = ((+localStorage.getItem('cv-lead-vez') || 0) + 1) % LEADS.length; localStorage.setItem('cv-lead-vez', i); } catch {}
+    return i;
+  }
+  document.addEventListener('click', async e => {
+    const a = e.target.closest && e.target.closest('a[data-lead]');
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (a.dataset.indo) return;
+    a.dataset.indo = '1';
+    const url = a.href.replace(/https:\/\/wa\.me\/\d+/, 'https://wa.me/' + LEADS[await proximo()]);
+    delete a.dataset.indo;
+    location.href = url;
+  });
+})();
+
+const unitNum = (andar, final) => `${andar}${final}`;
+const unitOf = final => DATA.units.find(u => u.final === final);
+let andar = 3, viewer = null;
+
+/* ---- visita 3D ---- */
+(() => {
+  const canvas = $('model'), box = $('viewer'), shell = $('viewer-shell'), full = $('v-full');
+  const panel = $('v-unit'), card = $('v-unit-card'), hint = $('v-unit-hint');
+  const done = () => box.classList.add('used');
+  canvas.addEventListener('pointerdown', done, { once: true });
+  canvas.addEventListener('wheel', done, { once: true, passive: true });
+
+  function showCard(final) {
+    if (!final) { card.hidden = true; hint.hidden = false; return; }
+    const u = unitOf(final), t = DATA.tipos[u.tipo];
+    card.innerHTML = `<b>Apto ${unitNum(andar, final)}</b><small>${t.titulo} · ${t.nome} · ${t.area} m²</small><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul><a href="#apartamentos" data-goto="${final}">Ver na planta →</a>`;
+    card.hidden = false; hint.hidden = true;
+  }
+  card.addEventListener('click', e => { const a = e.target.closest('[data-goto]'); if (a) selectUnit(+a.dataset.goto, 'card'); });
+
+  function start() {
+    if (viewer || !window.SpatialCV) return;
+    try {
+      viewer = window.SpatialCV.startViewer(canvas, {
+        onReady: () => box.classList.add('ready'),
+        onUnit: final => { showCard(final); if (final) selectUnit(final, 'viewer'); },
+      });
+      window.cvViewer = viewer;
+    } catch (e) { console.error(e); box.classList.add('ready'); }
+  }
+  new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { start(); o.disconnect(); } }, { rootMargin: '400px' }).observe(box);
+
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    panel.hidden = b.dataset.view !== 'andar';
+    start(); viewer?.setView(b.dataset.view);
+    done();
+  }));
+  document.querySelectorAll('[data-floor]').forEach(b => b.addEventListener('click', () => {
+    andar = +b.dataset.floor;
+    document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    viewer?.setFloor(andar);
+    renderUnit(current);
+    if (!card.hidden) showCard(current);
+  }));
+  window.cvShowCard = showCard;
+
+  // horário da luz
+  const hour = $('sun-hour'), date = $('sun-date'), out = $('sun-time'), play = $('sun-play');
+  const fmt = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
+  const push = () => { out.textContent = fmt(+hour.value); const [mo, d] = date.value.split('-').map(Number); viewer?.setTime(mo, d, +hour.value); };
+  hour.addEventListener('input', push); date.addEventListener('change', push);
+  let raf = 0;
+  play.addEventListener('click', () => {
+    const on = play.getAttribute('aria-pressed') !== 'true';
+    play.setAttribute('aria-pressed', String(on));
+    cancelAnimationFrame(raf);
+    if (!on) return;
+    let last = performance.now();
+    const step = now => {
+      let h = +hour.value + (now - last) / 1000 * 1.2; last = now;
+      if (h > 21) h = 5;
+      hour.value = h; push();
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  });
+  window.cvPushSun = push;
+
+  // tela cheia
+  function sync() { const on = document.fullscreenElement === box || shell.open; box.classList.toggle('is-full', on); full.setAttribute('aria-pressed', String(on)); full.lastElementChild.textContent = on ? 'Sair da tela cheia' : 'Tela cheia'; }
+  shell.addEventListener('close', () => { shell.before(box); sync(); });
+  document.addEventListener('fullscreenchange', sync);
+  full.addEventListener('click', async () => {
+    if (shell.open) return shell.close();
+    if (document.fullscreenElement === box) return document.exitFullscreen();
+    if (box.requestFullscreen && document.fullscreenEnabled) { try { await box.requestFullscreen(); return; } catch {} }
+    shell.append(box); shell.showModal(); sync();
+  });
+})();
+
+/* ---- apartamentos: planta, ficha e modelos ---- */
+let current = 1;
+function renderUnit(final) {
+  const u = unitOf(final), t = DATA.tipos[u.tipo];
+  const msg = `${WA}.%20Tenho%20interesse%20no%20apartamento%20final%20${final}%20(${encodeURIComponent(t.titulo)}).`;
+  $('unit').innerHTML = `<span class="u-k">Final ${final} · ${t.nome}</span><h3>${t.titulo}</h3><span class="u-area">${t.area} m² · modelo de planta</span><p class="u-desc">${t.resumo}</p>
+<ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul>
+<div class="u-actions"><button type="button" data-tipo="${u.tipo}">Ver a planta</button><button type="button" data-ver3d="${final}">Ver no 3D</button><a data-lead href="https://wa.me/5554992298585?text=${msg}">Consultar valor</a></div>
+<small class="u-num">No 3º, 4º e 5º andares: aptos ${unitNum(3, final)}, ${unitNum(4, final)} e ${unitNum(5, final)}.</small>`;
+}
+function selectUnit(final, from) {
+  current = final;
+  document.querySelectorAll('.pu').forEach(g => g.classList.toggle('on', +g.dataset.final === final));
+  renderUnit(final);
+  if (from !== 'viewer') viewer?.selectUnit(final);
+  if (from === 'card') document.getElementById('apartamentos').scrollIntoView({ behavior: 'smooth' });
+}
+document.querySelectorAll('.pu').forEach(g => {
+  const go = () => selectUnit(+g.dataset.final, 'plan');
+  g.addEventListener('click', go);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+$('unit').addEventListener('click', e => {
+  const t = e.target.closest('[data-tipo]'), v = e.target.closest('[data-ver3d]');
+  if (t) openTipo(t.dataset.tipo);
+  if (v) {
+    document.querySelector('[data-view="andar"]').click();
+    viewer?.selectUnit(+v.dataset.ver3d); window.cvShowCard?.(+v.dataset.ver3d);
+    $('visita').scrollIntoView({ behavior: 'smooth' });
+  }
+});
+$('tipos').innerHTML = Object.entries(DATA.tipos).map(([k, t]) => `<button type="button" class="tipo" data-tipo="${k}"><img src="${A}${t.img}-mini.webp" alt="" loading="lazy"><div><span>${t.nome}</span><b>${t.titulo}</b><small>${t.area} m² · finais ${DATA.units.filter(u => u.tipo === k).map(u => u.final).join(', ').replace(/, (\d)$/, ' e $1')}</small></div></button>`).join('');
+$('tipos').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) openTipo(b.dataset.tipo); });
+selectUnit(1, 'init');
+
+/* ---- imagens ---- */
+const LAZER = [
+  ['lazer-aereo', 'Piscina, quadra de areia e espaço kids vistos do alto', 'w3 h2'],
+  ['piscina', 'Piscina com deck e o salão de festas', 'w3'],
+  ['piscina-salao', 'Deck da piscina junto ao salão', ''],
+  ['deck', 'Espreguiçadeiras e mesa no deck', 'w2'],
+  ['entre-torres', 'Acesso de carros entre as duas torres', 'w3'],
+  ['garagem', 'Garagem coberta', ''],
+  ['entrada', 'Entrada do Bloco A', 'w2'],
+  ['frente', 'Fachada do Bloco A', 'w2'],
+  ['salao-esquina', 'O salão de festas na esquina', 'w2'],
+  ['torres-aereo', 'As duas torres vistas do alto', 'w2'],
+  ['torres-rua', 'Bloco A e garagens', 'w2'],
+  ['rua', 'O empreendimento visto da rua', 'w2'],
+];
+const DECOR = [
+  ['sala-integrada', 'Sala e cozinha integradas'], ['cozinha', 'Cozinha'], ['sala-tv', 'Estar com bancada de refeições'], ['estar', 'Sala de estar'],
+  ['dormitorio-casal', 'Dormitório de casal'], ['dormitorio-galeria', 'Dormitório com parede de quadros'], ['dormitorio-infantil', 'Dormitório infantil'],
+  ['banheiro', 'Banheiro'], ['banheiro-suite', 'Banheiro da suíte'], ['lavanderia', 'Lavanderia e bancada'], ['bar', 'Cantinho do bar'], ['apartamento-decorado', 'Apartamento decorado visto de cima'],
+];
+const TIPO_IMGS = Object.entries(DATA.tipos).map(([k, t]) => [t.img, `${t.nome} · ${t.titulo} · ${t.area} m²`, k]);
+$('mosaic').innerHTML = LAZER.map(([f, c, cls], i) => `<button type="button" class="${cls}" data-lb="lazer" data-i="${i}"><img src="${A}${f}-mini.webp" alt="${c}" loading="lazy"><span>${c}</span></button>`).join('');
+$('strip').innerHTML = DECOR.map(([f, c], i) => `<button type="button" role="listitem" data-lb="decor" data-i="${i}"><img src="${A}${f}-mini.webp" alt="${c}" loading="lazy"><span>${c}</span></button>`).join('');
+
+const lb = $('lightbox');
+let set = LAZER, idx = 0;
+function show() { const [f, c] = set[idx]; $('lb-img').src = A + f + '.webp'; $('lb-img').alt = c; $('lb-cap').textContent = c; $('lb-count').textContent = `${idx + 1} de ${set.length}`; }
+function open(list, i) { set = list; idx = i; show(); if (!lb.open) lb.showModal(); }
+function openTipo(k) { open(TIPO_IMGS, TIPO_IMGS.findIndex(x => x[2] === k)); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if (b) open(b.dataset.lb === 'lazer' ? LAZER : DECOR, +b.dataset.i); });
+$('lb-prev').onclick = () => { idx = (idx - 1 + set.length) % set.length; show(); };
+$('lb-next').onclick = () => { idx = (idx + 1) % set.length; show(); };
+$('lb-close').onclick = () => lb.close();
+lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') $('lb-prev').click(); if (e.key === 'ArrowRight') $('lb-next').click(); });
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+
+/* ---- simulação ---- */
+(() => {
+  const money = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), cents = v => Math.round((v + Number.EPSILON) * 100) / 100;
+  let tipo = 'I';
+  $('cond-tipos').innerHTML = Object.entries(DATA.tipos).map(([k, t]) => `<button type="button" data-ct="${k}" aria-pressed="${k === tipo}">${t.titulo} · ${t.area} m²</button>`).join('');
+  $('cond-tipos').addEventListener('click', e => {
+    const b = e.target.closest('[data-ct]'); if (!b) return;
+    tipo = b.dataset.ct;
+    document.querySelectorAll('[data-ct]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const t = DATA.tipos[tipo];
+    $('cond-wa').href = `https://wa.me/${LEADS[0]}?text=${WA}.%20Gostaria%20de%20saber%20o%20valor%20do%20apartamento%20de%20${encodeURIComponent(t.titulo)}%20(${encodeURIComponent(t.area)}%20m%C2%B2).`;
+  });
+  function simulate(price, down, months, rate, balloon, freq) {
+    if (![price, down, months, rate, balloon, freq].every(Number.isFinite) || price <= 0) return { error: '' };
+    if (down < 0 || down > 100 || !Number.isInteger(months) || months < 1 || months > 420 || rate < 0 || rate > 5 || balloon < 0) return { error: 'Revise os campos: entrada de 0 a 100%, prazo de 1 a 420 meses e juros de até 5% ao mês.' };
+    const dv = cents(price * down / 100), principal = cents(price - dv), j = rate / 100;
+    if (principal === 0 && balloon > 0) return { error: 'Para pagamento à vista, remova os reforços.' };
+    let pv = 0; for (let k = freq; k <= months; k += freq) pv += balloon / Math.pow(1 + j, k);
+    if (pv > principal + .001) return { error: 'Os reforços ultrapassam o saldo. Reduza os reforços ou a entrada.' };
+    const ann = j === 0 ? months : -Math.expm1(-months * Math.log1p(j)) / j, regular = cents(Math.max(0, principal - pv) / ann);
+    const total = cents(dv + Math.max(0, principal - pv) / ann * months + balloon * Math.floor(months / freq));
+    return { down: dv, first: regular, total };
+  }
+  function update() {
+    const v = id => $(id).valueAsNumber;
+    const r = simulate(v('sim-price'), v('sim-down'), v('sim-months'), v('sim-rate'), v('sim-balloon') || 0, +$('sim-freq').value);
+    $('sim-error').hidden = !r.error; $('sim-error').textContent = r.error || '';
+    $('r-down-l').textContent = `Entrada · ${v('sim-down') || 0}%`;
+    $('r-months-l').textContent = `${v('sim-months') || 0} parcelas de`;
+    $('r-down').textContent = r.down != null ? money(r.down) : '—';
+    $('r-first').textContent = r.first != null ? money(r.first) : '—';
+    $('r-total').textContent = r.total != null ? money(r.total) : '—';
+  }
+  document.querySelectorAll('.sim input, .sim select').forEach(el => el.addEventListener('input', update));
+  update();
+})();

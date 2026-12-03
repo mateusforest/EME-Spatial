@@ -1,0 +1,173 @@
+<body>
+<header class="top" id="top">
+<a class="brand" href="#inicio" aria-label="Residencial Club Vêneto, início"><span class="brand-club">Club</span> <span class="brand-veneto">Vêneto</span><small>Residencial</small></a>
+<nav aria-label="Navegação">
+<a href="#visita">Visita 3D</a>
+<a href="#apartamentos">Apartamentos</a>
+<a href="#lazer">Lazer</a>
+<a href="#decorado">Decorado</a>
+<a href="#condicoes">Condições</a>
+</nav>
+<a class="top-cta" data-lead href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Club%20V%C3%AAneto%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es.">Falar com um corretor</a>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+<img class="hero-img" src="{{A}}/esquina.webp" alt="As duas torres do Residencial Club Vêneto vistas da esquina, com o salão de festas e o muro de entrada em primeiro plano" fetchpriority="high">
+<div class="hero-copy">
+<span class="eyebrow">Residencial · lançamento</span>
+<h1><span>Club</span> <em>Vêneto</em></h1>
+<p>Duas torres com apartamentos de 1 e 2 dormitórios e suíte, e um clube completo no térreo: piscina com deck, quadra de areia, salão de festas e garagem coberta.</p>
+<div class="hero-cta">
+<a class="btn btn-light" href="#visita">Ver em 3D</a>
+<a class="btn btn-line" href="#apartamentos">Escolher apartamento</a>
+</div>
+</div>
+<dl class="facts">
+<div><dt>Torres</dt><dd>2</dd></div>
+<div><dt>Por andar</dt><dd>7 apartamentos</dd></div>
+<div><dt>Plantas</dt><dd>32 a 56 m²</dd></div>
+<div><dt>Dormitórios</dt><dd>1, 2 ou suíte</dd></div>
+</dl>
+</section>
+
+<section class="section" id="visita" aria-labelledby="visita-t">
+<div class="head">
+<div><span class="eyebrow"><b>01</b>Visita interativa</span><h2 id="visita-t">O empreendimento em 3D</h2></div>
+<p>Gire em volta das torres, passe pelo clube e abra um andar para ver os sete apartamentos. A luz acompanha o horário que você escolher.</p>
+</div>
+<dialog class="viewer-shell" id="viewer-shell" aria-label="Visita 3D em tela cheia"></dialog>
+<div class="viewer" id="viewer">
+<canvas id="model" tabindex="0" aria-label="Visita 3D do Residencial Club Vêneto. Arraste para girar e role para aproximar."></canvas>
+<div class="v-loading" aria-hidden="true"><span></span>Preparando a visita 3D…</div>
+<button type="button" class="v-full" id="v-full" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>Tela cheia</span></button>
+<aside class="v-views" aria-label="Escolha a vista">
+<span class="v-k">Vistas</span>
+<div class="v-list" role="group">
+<button type="button" data-view="geral" aria-pressed="true">Da esquina<i>01</i></button>
+<button type="button" data-view="aerea" aria-pressed="false">Vista aérea<i>02</i></button>
+<button type="button" data-view="frente" aria-pressed="false">Entrada do Bloco A<i>03</i></button>
+<button type="button" data-view="entre" aria-pressed="false">Entre as torres<i>04</i></button>
+<button type="button" data-view="lazer" aria-pressed="false">Clube de lazer<i>05</i></button>
+<button type="button" data-view="andar" aria-pressed="false">Abrir um andar<i>06</i></button>
+</div>
+</aside>
+<div class="v-unit" id="v-unit" hidden>
+<div class="v-floor" role="group" aria-label="Andar">
+<span>Andar</span>
+<button type="button" data-floor="3" aria-pressed="true">3º</button>
+<button type="button" data-floor="4" aria-pressed="false">4º</button>
+<button type="button" data-floor="5" aria-pressed="false">5º</button>
+</div>
+<p class="v-unit-hint" id="v-unit-hint">Toque em um apartamento</p>
+<div class="v-unit-card" id="v-unit-card" hidden></div>
+</div>
+<div class="v-sun" aria-label="Horário da luz">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<select id="sun-date" aria-label="Época do ano"><option value="3-20">Outono</option><option value="6-21">Inverno</option><option value="9-22">Primavera</option><option value="12-21" selected>Verão</option></select>
+<input id="sun-hour" type="range" min="5" max="21" step="0.0833333" value="18.5" aria-label="Hora do dia">
+<output id="sun-time" for="sun-hour">18h30</output>
+<button type="button" id="sun-play" class="sun-play" aria-pressed="false" aria-label="Ver o dia passar" title="Ver o dia passar"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0l11 7-11 7z" fill="currentColor"/></svg></button>
+</div>
+<p class="v-hint" aria-hidden="true">Arraste para girar · role ou use dois dedos para aproximar</p>
+</div>
+<p class="note">Torres modeladas a partir da planta do pavimento tipo do Bloco A: paredes, janelas e peitoris conforme o projeto, com pé-direito de 2,80 m. A implantação, o clube e o entorno seguem as perspectivas do projeto de forma aproximada. A luz é calculada para Vacaria, RS, com a orientação do terreno ilustrativa.</p>
+</section>
+
+<section class="section apts" id="apartamentos" aria-labelledby="apts-t">
+<div class="head">
+<div><span class="eyebrow"><b>02</b>Apartamentos</span><h2 id="apts-t">Sete por andar,<br>três plantas</h2></div>
+<p>Esta é a planta do pavimento tipo, desenhada pelo projeto. Escolha um apartamento para ver os ambientes, as áreas e o modelo de planta.</p>
+</div>
+<div class="apts-grid">
+<figure class="plan">
+{{PLAN}}
+<figcaption><span><i style="--c:#c9a46a"></i>2 dormitórios</span><span><i style="--c:#7fa7b4"></i>1 dormitório</span><span><i style="--c:#9b8fbf"></i>Suíte + 1 dormitório</span></figcaption>
+</figure>
+<article class="unit" id="unit" aria-live="polite"></article>
+</div>
+<div class="tipos" id="tipos"></div>
+<p class="note">Áreas dos ambientes conforme a planta baixa com cotas dos 3º, 4º e 5º pavimentos do Bloco A (TBR Construções, 30/07/2025). Áreas dos modelos conforme o material de venda. Confirme medidas e disponibilidade com a imobiliária.</p>
+</section>
+
+<section class="section lazer" id="lazer" aria-labelledby="lazer-t">
+<div class="head">
+<div><span class="eyebrow"><b>03</b>Clube de lazer</span><h2 id="lazer-t">O clube fica<br>no térreo</h2></div>
+<ul class="amen">
+<li>Piscina com deck de madeira</li>
+<li>Quadra de areia</li>
+<li>Salão de festas</li>
+<li>Área verde com brinquedos</li>
+<li>Garagem coberta</li>
+<li>Hall de entrada com pé-direito duplo</li>
+</ul>
+</div>
+<div class="mosaic" id="mosaic"></div>
+</section>
+
+<section class="section decor" id="decorado" aria-labelledby="decor-t">
+<div class="head">
+<div><span class="eyebrow"><b>04</b>Apartamento decorado</span><h2 id="decor-t">Pensado para<br>morar bem</h2></div>
+<p>Sala e cozinha integradas, churrasqueira em todos os apartamentos e espaço para a lavanderia. Ambientes do projeto de interiores.</p>
+</div>
+<div class="strip" id="strip" role="list" aria-label="Imagens do apartamento decorado"></div>
+</section>
+
+<section class="section cond" id="condicoes" aria-labelledby="cond-t">
+<div class="cond-box">
+<div class="cond-head">
+<span class="eyebrow">Planeje sua compra · simulação</span>
+<h2 id="cond-t">Simule as parcelas</h2>
+<p>Os valores de cada apartamento são informados pela imobiliária. Escolha o modelo, informe o valor e veja uma estimativa de entrada e parcelas.</p>
+<div class="cond-tipos" id="cond-tipos" role="group" aria-label="Modelo de planta"></div>
+<a class="btn btn-gold" data-lead id="cond-wa" href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Gostaria%20de%20saber%20os%20valores%20do%20Residencial%20Club%20V%C3%AAneto.">Pedir valores pelo WhatsApp</a>
+</div>
+<div class="sim">
+<div class="sim-fields">
+<label class="wide">Valor do apartamento (R$)<input id="sim-price" type="number" min="0" step="1000" inputmode="decimal" placeholder="Informe o valor"></label>
+<label>Entrada (%)<input id="sim-down" type="number" min="0" max="100" step="1" value="20" inputmode="decimal"></label>
+<label>Parcelas mensais<input id="sim-months" type="number" min="1" max="420" step="1" value="120" inputmode="numeric"></label>
+<label>Juros (% ao mês)<input id="sim-rate" type="number" min="0" max="5" step=".05" value="0" inputmode="decimal"></label>
+<label>Reforço (R$)<input id="sim-balloon" type="number" min="0" step="500" value="0" inputmode="decimal"></label>
+<label>Reforços a cada<select id="sim-freq"><option value="6">6 meses</option><option value="12" selected>12 meses</option></select></label>
+</div>
+<p class="sim-error" id="sim-error" role="alert" hidden></p>
+<div class="sim-out" aria-live="polite">
+<div><span id="r-down-l">Entrada</span><strong id="r-down">—</strong></div>
+<div class="hl"><span id="r-months-l">Parcelas</span><strong id="r-first">—</strong></div>
+<div><span>Total projetado</span><strong id="r-total">—</strong></div>
+</div>
+<p class="note">Simulação pelo sistema Price, sem correção monetária, taxas, seguros ou tributos. Não é proposta de venda: valores, tabela e disponibilidade são confirmados pela imobiliária.</p>
+</div>
+</div>
+</section>
+
+<section class="section contato" id="contato" aria-labelledby="contato-t">
+<div class="contato-grid">
+<div>
+<span class="eyebrow">Atendimento</span>
+<h2 id="contato-t">Agende sua visita</h2>
+<p>Fale com a Bernardi e Feliciano para conhecer o terreno, receber a tabela de valores e reservar o seu apartamento.</p>
+<div class="contato-cta"><a class="btn btn-gold" data-lead href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Club%20V%C3%AAneto%20e%20gostaria%20de%20agendar%20uma%20visita.">Falar pelo WhatsApp</a><a class="btn btn-line-dark" href="tel:+555430580950">(54) 3058-0950</a></div>
+</div>
+<dl class="contato-info">
+<div><dt>Imobiliária</dt><dd><img src="/assets/bernardi-feliciano/oficial/logo.png" alt="Bernardi e Feliciano Negócios Imobiliários" loading="lazy"></dd></div>
+<div><dt>Endereço</dt><dd>Rua Nossa Senhora de Fátima, 977<br>Cristal · Vacaria, RS</dd></div>
+<div><dt>E-mail</dt><dd><a href="mailto:contato@bernardiefelicianoimoveis.com.br">contato@bernardiefelicianoimoveis.com.br</a></dd></div>
+<div><dt>Projeto</dt><dd>Zares Arquitetura e Urbanismo</dd></div>
+<div><dt>Construção</dt><dd>TBR Construções</dd></div>
+</dl>
+</div>
+</section>
+</main>
+
+<dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
+<img id="lb-img" alt="">
+<div class="lb-bar"><strong id="lb-cap" aria-live="polite"></strong><small id="lb-count"></small><button type="button" id="lb-prev" aria-label="Imagem anterior">←</button><button type="button" id="lb-next" aria-label="Próxima imagem">→</button><button type="button" id="lb-close">Fechar ×</button></div>
+</dialog>
+
+<footer class="foot">
+<span class="brand"><span class="brand-club">Club</span> <span class="brand-veneto">Vêneto</span><small>Residencial</small></span>
+<p>Imagens ilustrativas do projeto. Paisagismo, mobiliário, decoração e entorno podem variar na obra.</p>
+<span class="credit">Experiência digital por EME Spatial</span>
+</footer>
