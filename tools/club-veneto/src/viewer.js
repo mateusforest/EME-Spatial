@@ -416,27 +416,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
       if (along) box(metal, x0 + (x1 - x0) * k - 0.06, x0 + (x1 - x0) * k + 0.06, 0, 2.55, (z0 + z1) / 2 - 0.06, (z0 + z1) / 2 + 0.06, '#5d636b');
       else box(metal, (x0 + x1) / 2 - 0.06, (x0 + x1) / 2 + 0.06, 0, 2.55, z0 + (z1 - z0) * k - 0.06, z0 + (z1 - z0) * k + 0.06, '#5d636b');
     }
-    for (let i = 0; i < n; i++) {          // vagas sob a cobertura
-      if (rnd() < 0.35) continue;
-      const k = (i + 0.5) / n;
-      if (along) car(x0 + (x1 - x0) * k, (z0 + z1) / 2 + (rnd() > 0.5 ? 1.2 : -1.2), true);
-      else car((x0 + x1) / 2 + (rnd() > 0.5 ? 1.2 : -1.2), z0 + (z1 - z0) * k, false);
-    }
   };
-  const carColors = ['#b8282a', '#f1f1ef', '#1f2a36', '#9aa0a6', '#f1f1ef', '#2b2f35', '#c9ccd0'];
-  const wheels = [];
-  function car(x, z, across) {
-    const c = carColors[(rnd() * carColors.length) | 0], L = 2.1, W = 0.9;
-    const [lx, lz] = across ? [W, L] : [L, W];
-    box(parts, x - lx, x + lx, 0.3, 0.95, z - lz, z + lz, c);
-    const [cx, cz] = across ? [W * 0.9, L * 0.55] : [L * 0.55, W * 0.9];
-    box(parts, x - cx, x + cx, 0.95, 1.42, z - cz, z + cz, '#222a33');
-    for (const s of [-1, 1]) for (const r of [-1, 1]) {
-      const w = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 10); w.rotateZ(Math.PI / 2); if (across) w.rotateY(Math.PI / 2);
-      const [wx, wz] = across ? [x + s * (W - 0.05), z + r * L * 0.62] : [x + r * L * 0.62, z + s * (W - 0.05)];
-      w.translate(wx, 0.33, wz); wheels.push(paint(w, '#1b1b1b'));
-    }
-  }
   carport(44, 48.6, -40, -5); carport(50.7, 55.3, -40, -5); carport(57.4, 62, -40, -5);
   carport(20, 87.5, -49.5, -44.5); carport(20, 42.5, -42, -37.5); carport(63.5, 87.5, -42, -37.5);
   carport(82.5, 87.5, -36, -4);
@@ -450,7 +430,6 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   for (const x of [4, 8, 12]) box(lamps, x, x + 0.15, 2.4, 2.7, -2.98, -2.9, '#fff');
   const site = new THREE.Mesh(merge(parts), solidMat); site.castShadow = site.receiveShadow = true; world.add(site);
   const metalMesh = new THREE.Mesh(merge(metal), metalMat); metalMesh.castShadow = metalMesh.receiveShadow = true; world.add(metalMesh);
-  const wheelMesh = new THREE.Mesh(merge(wheels), solidMat); world.add(wheelMesh);
   const lampMesh = new THREE.Mesh(merge(lamps), lampMat); world.add(lampMesh);
   const clubGlassMesh = new THREE.Mesh(merge(clubGlass), lobbyMat); world.add(clubGlassMesh);
   // vegetação: árvores de copa irregular, palmeiras junto à piscina
