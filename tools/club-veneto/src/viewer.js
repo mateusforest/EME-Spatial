@@ -8,7 +8,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { sunPosition, localToUtcMs } from '../../bernardi-feliciano/src/solar.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { sunPosition, localToUtcMs, sunTimes, compassName } from '../../bernardi-feliciano/src/solar.js';
 import { PLAN, FOOT, UNITS, TIPOS, PE_DIREITO, inside } from './site.js';
 
 const LAT = -28.512, LON = -50.934; // Vacaria, RS
@@ -72,7 +73,7 @@ const WIN = (() => {
   return out;
 })();
 // cores da fachada conforme as perspectivas: cinza claro, com faixas grafite nos cantos e no eixo central
-const LIGHT = '#dcdad5', GRAPH = '#5c6169', FRAME = '#3f444b';
+const LIGHT = '#e2ded6', GRAPH = '#58575a', FRAME = '#3d3d40';
 const isDark = ([a, b]) => {
   const xs = [a[0], b[0]], ys = [a[1], b[1]], horiz = a[1] === b[1];
   if (!horiz && a[0] === 0 && Math.min(...ys) >= 6.99 && Math.max(...ys) <= 11.9) return true;            // frente, eixo da entrada
@@ -176,7 +177,16 @@ function cloudTex() {
   return t;
 }
 
-export function startViewer(canvas, { onReady, onUnit } = {}) {
+// cor da luz por temperatura de cor (aproximação de Tanner Helland), em sRGB
+function kelvin(k, out) {
+  const t = k / 100; let r, g, b;
+  if (t <= 66) { r = 255; g = 99.47 * Math.log(t) - 161.12; b = t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04; }
+  else { r = 329.7 * Math.pow(t - 60, -0.1332); g = 288.12 * Math.pow(t - 60, -0.0755); b = 255; }
+  const c = v => Math.min(255, Math.max(0, v)) / 255;
+  return out.setRGB(c(r), c(g), c(b), THREE.SRGBColorSpace);
+}
+
+export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -188,11 +198,11 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
   const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 3000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 8; controls.maxDistance = 420;
+  controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 8; controls.maxDistance = 520;
   scene.fog = new THREE.Fog(0xcfd8de, 280, 1300);
 
   // oclusão de ambiente (cantos, encontro com o chão) no computador
-  let composer = null, gtao = null;
+  let composer = null, gtao = null, bloom = null;
   if (!coarse) {
     try {
       composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
@@ -202,12 +212,15 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
       gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 16 });
       gtao.blendIntensity = 0.9;
       composer.addPass(gtao);
+      // brilho suave das janelas, postes e do sol baixo
+      bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.3, 0.6, 1.0);
+      composer.addPass(bloom);
       composer.addPass(new OutputPass());
     } catch (e) { console.warn('sem oclusão de ambiente', e); composer = null; }
   }
 
   const sky = new Sky(); sky.scale.setScalar(2500);
-  sky.material.uniforms.turbidity.value = 4; sky.material.uniforms.rayleigh.value = 1.4;
+  sky.material.uniforms.turbidity.value = 2.6; sky.material.uniforms.rayleigh.value = 1.2;
   sky.material.uniforms.mieCoefficient.value = 0.005; sky.material.uniforms.mieDirectionalG.value = 0.82;
   scene.add(sky);
   const nightSky = new THREE.Color(0x0c1422);
@@ -235,7 +248,7 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
   sun.target.position.set(44, 0, -22);
   scene.add(sun, sun.target);
-  const hemi = new THREE.HemisphereLight(0xdfe8f2, 0x7d7466, 0.5);
+  const hemi = new THREE.HemisphereLight(0xdfe8f2, 0x8a7864, 0.5);
   scene.add(hemi);
   const pmrem = new THREE.PMREMGenerator(renderer);
   let envRT = null;
@@ -245,7 +258,7 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
   const solidMat = vc();
   const metalMat = vc({ roughness: 0.32, metalness: 0.55 });
   // vidro: a cor do vértice diz o quanto aquela janela acende à noite
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x1a232d, roughness: 0.05, metalness: 0.75, emissive: 0xffd49a, emissiveIntensity: 0, vertexColors: true });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x2b333b, roughness: 0.04, metalness: 0.85, emissive: 0xffd49a, emissiveIntensity: 0, vertexColors: true });
   glassMat.onBeforeCompile = s => {
     s.fragmentShader = s.fragmentShader
       .replace('#include <color_fragment>', '')
@@ -473,6 +486,7 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
   let month = 12, day = 21, hour = 18.5;
   const sunDir = new THREE.Vector3(), warm = new THREE.Color(), tmp = new THREE.Color();
   function applySun() {
+    buildPath();
     const { azimuth, elevation } = sunPosition(localToUtcMs(2026, month, day, hour), LAT, LON);
     const az = azimuth * Math.PI / 180, el = elevation * Math.PI / 180;
     sunDir.copy(NORTH).multiplyScalar(Math.cos(el) * Math.cos(az)).addScaledVector(EAST, Math.cos(el) * Math.sin(az)).add(new THREE.Vector3(0, Math.sin(el), 0)).normalize();
@@ -481,10 +495,13 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
     sky.visible = elevation > -7; scene.background = nightSky;
     const day_ = S(elevation, -4, 8), night = 1 - S(elevation, -3, 16), golden = S(elevation, -2, 3) * (1 - S(elevation, 6, 22));
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 220);
-    sun.intensity = 2.4 * S(elevation, -1, 10);
-    sun.color.setHSL(0.08, 0.75, 0.55 + 0.35 * S(elevation, 0, 30));
-    hemi.intensity = 0.42 + 0.13 * day_; hemi.color.setRGB(0.55, 0.65, 0.9).lerp(tmp.setRGB(0.87, 0.91, 0.95), day_);
-    renderer.toneMappingExposure = 0.82 + 0.08 * day_;
+    // luz direta: avermelhada e fraca perto do horizonte (mais atmosfera no caminho), branca e forte com o sol alto
+    sun.intensity = 2.7 * S(elevation, -1, 7) * (0.8 + 0.2 * S(elevation, 7, 50));
+    kelvin(1850 + 3900 * S(elevation, -1, 38), sun.color);
+    hemi.groundColor.setRGB(0.54, 0.47, 0.39).multiplyScalar(0.35 + 0.65 * day_);
+    if (bloom) bloom.strength = 0.55 * night + 0.15 * golden;
+    hemi.intensity = 0.42 + 0.33 * day_; hemi.color.setRGB(0.55, 0.65, 0.9).lerp(tmp.setRGB(0.98, 0.96, 0.92), day_);
+    renderer.toneMappingExposure = 0.84 - 0.04 * day_;
     glassMat.emissiveIntensity = 1.7 * night;
     lampMat.emissiveIntensity = 2.2 * (1 - S(elevation, -2, 6));
     facadeMat.emissiveIntensity = 0.9 * (1 - S(elevation, -3, 8));
@@ -500,10 +517,34 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
     for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) s2.material.uniforms[k].value = sky.material.uniforms[k].value;
     s2.material.uniforms.sunPosition.value.copy(sunDir); envScene.add(s2);
     const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4c5544 })); ground.position.y = -1; envScene.add(ground);
-    envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture; scene.environmentIntensity = 0.15 + 0.4 * day_;
+    envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture; scene.environmentIntensity = 0.14 + 0.1 * day_;
     renderer.shadowMap.needsUpdate = true;
+    placeSunMarker();
+    onSun?.({ azimuth, elevation, name: compassName(azimuth), ...times });
     invalidate();
   }
+
+  // trajetória do sol no dia escolhido: arco em volta do terreno, com um ponto a cada hora
+  const pathGroup = new THREE.Group(); pathGroup.visible = false; scene.add(pathGroup);
+  const CENTER = new THREE.Vector3(44, 0, -22), R = 125;
+  const dirAt = h => { const p = sunPosition(localToUtcMs(2026, month, day, h), LAT, LON), a = p.azimuth * Math.PI / 180, e = p.elevation * Math.PI / 180;
+    return new THREE.Vector3().copy(NORTH).multiplyScalar(Math.cos(e) * Math.cos(a)).addScaledVector(EAST, Math.cos(e) * Math.sin(a)).add(new THREE.Vector3(0, Math.sin(e), 0)); };
+  const dotMat = new THREE.MeshBasicMaterial({ color: 0xffc966, fog: false });
+  const marker = new THREE.Mesh(new THREE.SphereGeometry(3.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfff1c2, fog: false })); pathGroup.add(marker);
+  let times = {}, pathKey = '';
+  function buildPath() {
+    const key = month + '-' + day; if (key === pathKey) return; pathKey = key;
+    times = sunTimes(2026, month, day);
+    for (const c of [...pathGroup.children]) if (c !== marker) { pathGroup.remove(c); c.geometry.dispose(); }
+    if (times.sunrise == null) return;
+    const pts = [];
+    for (let h = times.sunrise - 0.1; h <= times.sunset + 0.1; h += 0.05) pts.push(dirAt(h).multiplyScalar(R).add(CENTER));
+    pathGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.7, 6), dotMat));
+    const ground = []; for (let k = 0; k <= 64; k++) { const t = k / 64 * Math.PI * 2; ground.push(new THREE.Vector3(CENTER.x + Math.cos(t) * R, 0.3, CENTER.z + Math.sin(t) * R)); }
+    pathGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ground), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })));
+    for (let h = Math.ceil(times.sunrise); h <= times.sunset; h++) { const d = new THREE.Mesh(new THREE.SphereGeometry(2, 12, 8), dotMat); d.position.copy(dirAt(h).multiplyScalar(R).add(CENTER)); pathGroup.add(d); }
+  }
+  function placeSunMarker() { marker.position.copy(sunDir).multiplyScalar(R).add(CENTER); marker.visible = sunDir.y > -0.02; }
 
   // ---------------------------------------------------------------- vistas (coordenadas da cena, já espelhadas)
   let floor = 3, selected = 0, mode = 'geral';
@@ -555,7 +596,12 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
   // ---------------------------------------------------------------- laço de desenho sob demanda
   let need = true, raf = 0;
   function invalidate() { need = true; if (!raf) raf = requestAnimationFrame(loop); }
-  controls.addEventListener('change', invalidate);
+  const fwd = new THREE.Vector3();
+  controls.addEventListener('change', () => {
+    invalidate();
+    camera.getWorldDirection(fwd); fwd.y = 0;
+    if (fwd.lengthSq() > 1e-6) onHeading?.(Math.atan2(fwd.dot(EAST), fwd.dot(NORTH)) * 180 / Math.PI);
+  });
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -583,7 +629,7 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
   }
 
   camera.position.set(...VIEWS.geral[0]); controls.target.set(...VIEWS.geral[1]);
-  resize(); applySun();
+  resize(); applySun(); controls.update(); controls.dispatchEvent({ type: 'change' });
 
   return {
     setView(v) {
@@ -598,5 +644,6 @@ export function startViewer(canvas, { onReady, onUnit } = {}) {
       paintUnits();
     },
     setTime(m, d, h) { month = m; day = d; hour = h; applySun(); },
+    setSunPath(on) { pathGroup.visible = on; if (on && mode !== 'andar') fly([[44, 120, -330], [44, 45, -22]]); invalidate(); },
   };
 }

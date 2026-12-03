@@ -52,10 +52,10 @@ p{margin:0}
 .head>p{max-width:46ch;color:var(--muted)}
 
 /* visualizador */
-.viewer{position:relative;border-radius:var(--r);overflow:hidden;background:linear-gradient(#c8d3dc,#e9e6e0);height:clamp(440px,76vh,780px);isolation:isolate}
+.viewer{position:relative;overflow:hidden;background:linear-gradient(#c8d3dc,#e9e6e0);isolation:isolate;margin:0 -5vw;height:calc(100svh - 58px);min-height:520px;max-height:1100px}
 .viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .viewer canvas:active{cursor:grabbing}
-.viewer.is-full{height:100%;border-radius:0}
+.viewer.is-full{height:100%;margin:0;max-height:none}
 .viewer-shell{padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000}
 .viewer-shell::backdrop{background:#000}
 .v-loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--ink);font-size:14px;transition:opacity .5s;pointer-events:none;z-index:3}
@@ -201,6 +201,52 @@ p{margin:0}
 .lb-bar small{opacity:.6}
 .lb-bar button{border:1px solid rgba(255,255,255,.3);background:none;border-radius:99px;padding:8px 14px}
 
+
+/* marca e logos */
+.brand img{height:34px;width:auto;display:block}
+.brand{align-items:center}
+.brand small{margin-left:10px}
+.hero-logo{margin:0 0 16px;line-height:1}
+.hero-logo img{width:clamp(280px,44vw,640px);height:auto;filter:drop-shadow(0 2px 18px rgba(0,0,0,.35))}
+.hero-logo span{display:block;font:500 clamp(13px,1.3vw,18px)/1 var(--serif);letter-spacing:.62em;text-transform:uppercase;margin:6px 0 0 calc(clamp(280px,44vw,640px) * .3);color:#f3efe8}
+.contato-info .logo-cv{width:150px;background:none;padding:0;border-radius:0}
+.contato-info .logo-mr{width:190px;background:none;padding:0;border-radius:0}
+.foot .brand img{height:30px}
+.foot-logos{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.foot-logos span{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.55}
+.foot-logos img{height:72px;width:auto;opacity:.92}
+.foot-logos img[src*="michele"]{height:50px}
+.foot-logos img+span{margin-left:14px}
+/* sol: bússola e informação */
+.sun-path{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.28);background:none;border-radius:99px;padding:5px 11px 5px 8px;font-size:12.5px;flex:none}
+.sun-path svg{width:18px;color:var(--gold2)}
+.sun-path[aria-pressed=true]{background:var(--gold2);color:var(--ink);border-color:var(--gold2)}
+.sun-path[aria-pressed=true] svg{color:var(--ink)}
+.v-sun{width:min(680px,calc(100% - 32px))}
+.v-compass{position:absolute;z-index:2;right:16px;top:64px;width:52px;height:52px;pointer-events:none}
+.v-compass>div{width:100%;height:100%;transition:transform .3s}
+.v-suninfo{position:absolute;z-index:2;left:50%;bottom:66px;transform:translateX(-50%);font-size:12.5px;color:#fff;background:rgba(20,25,32,.62);backdrop-filter:blur(8px);padding:6px 12px;border-radius:99px;white-space:nowrap;margin:0}
+.v-suninfo:empty{display:none}
+.viewer.used .v-hint{opacity:0}
+.v-hint{bottom:104px}
+#visita{padding-bottom:0}
+#visita .note{margin:0 0 0;padding:14px 0 clamp(40px,5vw,70px)}
+@media (max-width:640px){
+  .viewer{margin:0 -16px;height:calc(100svh - 54px)}
+  .brand img{height:28px}
+  .hero-logo span{letter-spacing:.45em}
+  .v-compass{top:auto;bottom:118px;right:10px;width:42px;height:42px}
+  .v-suninfo{bottom:62px;font-size:11.5px;max-width:calc(100% - 20px);white-space:normal;text-align:center}
+  .v-unit{top:62px}
+  .foot-logos img{height:36px}
+  .sun-path span{display:none}
+  .sun-path{padding:5px 7px}
+  .v-sun{gap:6px;padding:8px 9px}
+  .v-sun select{max-width:88px;font-size:12px}
+  .v-sun>svg{display:none}
+  .v-sun output{min-width:40px;font-size:13px}
+}
+
 @media (max-width:980px){
   .top nav{display:none}
   .apts-grid,.cond-box,.contato-grid{grid-template-columns:1fr}
@@ -218,7 +264,7 @@ p{margin:0}
   .facts div{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
   .facts dd{font-size:22px}
   .section{padding:52px 16px}
-  .viewer{height:min(82vh,680px);border-radius:14px}
+  .viewer{margin:0 -16px;height:calc(100svh - 54px);min-height:480px}
   .v-views{left:10px;right:10px;top:10px;width:auto;padding:8px}
   .v-k{display:none}
   .v-list{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}

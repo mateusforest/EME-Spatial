@@ -1,6 +1,6 @@
 <body>
 <header class="top" id="top">
-<a class="brand" href="#inicio" aria-label="Residencial Club Vêneto, início"><span class="brand-club">Club</span> <span class="brand-veneto">Vêneto</span><small>Residencial</small></a>
+<a class="brand" href="#inicio" aria-label="Residencial Club Vêneto, início"><img src="{{A}}/logo-club-veneto-branco.png" alt="Club Vêneto" width="1335" height="405"><small>Residencial</small></a>
 <nav aria-label="Navegação">
 <a href="#visita">Visita 3D</a>
 <a href="#apartamentos">Apartamentos</a>
@@ -15,8 +15,7 @@
 <section class="hero" id="inicio">
 <img class="hero-img" src="{{A}}/capa.webp" width="1672" height="941" alt="As duas torres do Residencial Club Vêneto no fim de tarde, vistas do outro lado da rua, com as garagens cobertas e o salão de festas na esquina" fetchpriority="high">
 <div class="hero-copy">
-<span class="eyebrow">Residencial · lançamento</span>
-<h1><span>Club</span> <em>Vêneto</em></h1>
+<h1 class="hero-logo"><img src="{{A}}/logo-club-veneto-branco.png" alt="Club Vêneto" width="1335" height="405"><span>Residencial</span></h1>
 <p>Duas torres com apartamentos de 1 e 2 dormitórios e suíte, e um clube completo no térreo: piscina com deck, quadra de areia, salão de festas e garagem coberta.</p>
 <div class="hero-cta">
 <a class="btn btn-light" href="#visita">Ver em 3D</a>
@@ -64,11 +63,14 @@
 </div>
 <div class="v-sun" aria-label="Horário da luz">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-<select id="sun-date" aria-label="Época do ano"><option value="3-20">Outono</option><option value="6-21">Inverno</option><option value="9-22">Primavera</option><option value="12-21" selected>Verão</option></select>
+<select id="sun-date" aria-label="Dia do ano"><option value="1-21">21 jan</option><option value="2-21">21 fev</option><option value="3-20">20 mar · outono</option><option value="4-21">21 abr</option><option value="5-21">21 mai</option><option value="6-21">21 jun · inverno</option><option value="7-21">21 jul</option><option value="8-21">21 ago</option><option value="9-22">22 set · primavera</option><option value="10-21">21 out</option><option value="11-21">21 nov</option><option value="12-21" selected>21 dez · verão</option></select>
 <input id="sun-hour" type="range" min="5" max="21" step="0.0833333" value="18.5" aria-label="Hora do dia">
 <output id="sun-time" for="sun-hour">18h30</output>
 <button type="button" id="sun-play" class="sun-play" aria-pressed="false" aria-label="Ver o dia passar" title="Ver o dia passar"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0l11 7-11 7z" fill="currentColor"/></svg></button>
+<button type="button" id="sun-path" class="sun-path" aria-pressed="false" title="Mostrar o caminho do sol no dia escolhido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><circle cx="15.5" cy="10.5" r="2.6" fill="currentColor"/></svg><span>Trajetória</span></button>
 </div>
+<div class="v-compass" aria-hidden="true" title="Norte"><div id="v-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="rgba(20,25,32,.6)" stroke="rgba(255,255,255,.35)"/><path d="M24 6l5 18h-10z" fill="#d6b47a"/><path d="M24 42l5-18h-10z" fill="rgba(255,255,255,.55)"/><text x="24" y="15" text-anchor="middle" font-size="8" font-weight="700" fill="#1d232c">N</text></svg></div></div>
+<p class="v-suninfo" id="v-suninfo" aria-live="polite"></p>
 <p class="v-hint" aria-hidden="true">Arraste para girar · role ou use dois dedos para aproximar</p>
 </div>
 <p class="note">Torres modeladas a partir da planta do pavimento tipo do Bloco A: paredes, janelas e peitoris conforme o projeto, com pé-direito de 2,80 m. A implantação, o clube e o entorno seguem as perspectivas do projeto de forma aproximada. A luz é calculada para Vacaria, RS, com a orientação do terreno ilustrativa.</p>
@@ -87,7 +89,7 @@
 <article class="unit" id="unit" aria-live="polite"></article>
 </div>
 <div class="tipos" id="tipos"></div>
-<p class="note">Áreas dos ambientes conforme a planta baixa com cotas dos 3º, 4º e 5º pavimentos do Bloco A (TBR Construções, 30/07/2025). Áreas dos modelos conforme o material de venda. Confirme medidas e disponibilidade com a imobiliária.</p>
+<p class="note">Áreas dos ambientes conforme a planta baixa com cotas dos 3º, 4º e 5º pavimentos do Bloco A (projeto de 30/07/2025). Áreas dos modelos conforme o material de venda. Confirme medidas e disponibilidade com a imobiliária.</p>
 </section>
 
 <section class="section lazer" id="lazer" aria-labelledby="lazer-t">
@@ -155,7 +157,8 @@
 <div><dt>Endereço</dt><dd>Rua Nossa Senhora de Fátima, 977<br>Cristal · Vacaria, RS</dd></div>
 <div><dt>E-mail</dt><dd><a href="mailto:contato@bernardiefelicianoimoveis.com.br">contato@bernardiefelicianoimoveis.com.br</a></dd></div>
 <div><dt>Projeto</dt><dd>Zares Arquitetura e Urbanismo</dd></div>
-<div><dt>Construção</dt><dd>TBR Construções</dd></div>
+<div><dt>Construção</dt><dd><img class="logo-cv" src="{{A}}/construtora-vacaria.png" alt="Construtora Vacaria · Arquitetura, engenharia e construção" loading="lazy"></dd></div>
+<div><dt>Corretora</dt><dd><img class="logo-mr" src="{{A}}/michele-rossi.png" alt="Michele Rossi · Corretora de imóveis" loading="lazy"></dd></div>
 </dl>
 </div>
 </section>
@@ -167,7 +170,8 @@
 </dialog>
 
 <footer class="foot">
-<span class="brand"><span class="brand-club">Club</span> <span class="brand-veneto">Vêneto</span><small>Residencial</small></span>
+<span class="brand"><img src="{{A}}/logo-club-veneto-branco.png" alt="Club Vêneto" width="1335" height="405" loading="lazy"><small>Residencial</small></span>
+<div class="foot-logos"><span>Construção</span><img src="{{A}}/construtora-vacaria-branco.png" alt="Construtora Vacaria" loading="lazy"><span>Corretora</span><img src="{{A}}/michele-rossi-branco.png" alt="Michele Rossi, corretora de imóveis" loading="lazy"></div>
 <p>Imagens ilustrativas do projeto. Paisagismo, mobiliário, decoração e entorno podem variar na obra.</p>
 <span class="credit">Experiência digital por EME Spatial</span>
 </footer>

@@ -60,6 +60,12 @@ let andar = 3, viewer = null;
       viewer = window.SpatialCV.startViewer(canvas, {
         onReady: () => box.classList.add('ready'),
         onUnit: final => { showCard(final); if (final) selectUnit(final, 'viewer'); },
+        onSun: ({ azimuth, elevation, name, sunrise, sunset }) => {
+          const h = v => { const m = Math.round(v * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
+          const pos = elevation > 0 ? `Sol a ${Math.round(elevation)}° de altura, vindo do ${name} (${Math.round(azimuth)}°)` : 'Sol abaixo do horizonte';
+          $('v-suninfo').textContent = sunrise != null ? `${pos} · nasce ${h(sunrise)} · se põe ${h(sunset)}` : pos;
+        },
+        onHeading: deg => { $('v-rose').style.transform = `rotate(${-deg}deg)`; },
       });
       window.cvViewer = viewer;
       window.cvPushSun?.();
@@ -103,6 +109,8 @@ let andar = 3, viewer = null;
     raf = requestAnimationFrame(step);
   });
   window.cvPushSun = push;
+  const path = $('sun-path');
+  path.addEventListener('click', () => { const on = path.getAttribute('aria-pressed') !== 'true'; path.setAttribute('aria-pressed', String(on)); start(); viewer?.setSunPath(on); done(); });
 
   // tela cheia
   function sync() { const on = document.fullscreenElement === box || shell.open; box.classList.toggle('is-full', on); full.setAttribute('aria-pressed', String(on)); full.lastElementChild.textContent = on ? 'Sair da tela cheia' : 'Tela cheia'; }
