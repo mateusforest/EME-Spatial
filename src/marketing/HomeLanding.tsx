@@ -13,8 +13,8 @@ const scenes = [
 const navigation = [['experimentar','Experiência'],['possibilidades','Soluções'],['como-funciona','Processo'],['planos','Planos']];
 const steps = [
   ['Compartilhe o projeto','Envie sua ideia, planta ou modelo e indique o que precisa apresentar.'],
-  ['Defina a experiência','Alinhamos os ambientes, os materiais e os percursos que vão compor a apresentação.'],
-  ['Apresente por um link','Abra a experiência e compartilhe o projeto com quem vai percorrê-lo.'],
+  ['Defina a experiência','Escolhemos os ambientes, materiais e percursos da apresentação.'],
+  ['Apresente por um link','Compartilhe a visita com clientes e parceiros.'],
 ];
 
 function Brand() {
@@ -55,10 +55,9 @@ export default function HomeLanding() {
       <section className="sp-cover" id="experiencia" aria-labelledby="sp-title">
         <div className="sp-cover-inner">
           <div className="sp-cover-copy">
-            <p className="sp-kicker">Visualização arquitetônica · 3D</p>
             <h1 id="sp-title">O espaço,<br/><em>em primeira <br/>pessoa.</em></h1>
-            <p className="sp-intro">Percorra a arquitetura antes da obra. Explore ambientes, materiais e luz no seu próprio ritmo.</p>
-            <a className="sp-btn light" href="/visitar/torre-m">Explorar a Torre M em 3D <ArrowUpRight size={18}/></a>
+            <p className="sp-intro">Explore ambientes, materiais e luz antes da obra.</p>
+            <a className="sp-btn light" href="/visitar/torre-m">Visitar a Torre M em 3D <ArrowUpRight size={18}/></a>
           </div>
           <figure className="sp-cover-figure">
             <div className="sp-scene-image"><img key={current.file} src={'/assets/marketing/'+current.file+'.webp'} alt={current.alt} fetchPriority="high" width="1600" height="1000"/></div>
@@ -70,8 +69,7 @@ export default function HomeLanding() {
       </section>
 
       <section className="sp-experience sp-wrap" id="experimentar" aria-labelledby="sp-experience-title">
-        <div className="sp-section-heading"><div><p className="sp-kicker">Experiência imersiva</p><h2 id="sp-experience-title">Arquitetura <em>em movimento.</em></h2></div>
-          <p>Do acesso ao edifício até a escala dos interiores, acompanhe como cada ambiente se conecta ao próximo.</p></div>
+        <div className="sp-section-heading"><h2 id="sp-experience-title">Arquitetura em movimento.</h2></div>
         <div className="sp-cinema"><LandingVideo key={film} kind={film} label={film==='hero'?'Filme de arquitetura e fachadas':'Percurso por ambientes e interiores em 3D'}/></div>
         <div className="sp-film-bar"><div className="sp-film-tabs" role="group" aria-label="Filme em exibição">
           <button type="button" aria-pressed={film==='product'} onClick={()=>setFilm('product')}>Interiores</button>
@@ -80,28 +78,31 @@ export default function HomeLanding() {
       </section>
 
       <section id="possibilidades" className="sp-solutions"><div className="sp-wrap sp-columns">
-        <div><p className="sp-kicker">Soluções</p><h2>Para cada escala<br/><em>de projeto.</em></h2></div>
+        <h2>Soluções por projeto.</h2>
         <div className="sp-sol-list">{solutions.map(item=><a key={item.id} href={'/solucoes/'+item.id}>
-          <img src={'/assets/'+item.image+'.webp'} alt="" loading="lazy" width="86" height="54"/>
           <span>{item.name}</span><ArrowUpRight size={21}/></a>)}</div>
       </div></section>
 
-      <section className="sp-process sp-wrap" id="como-funciona"><div><p className="sp-kicker">Como funciona</p><h2>Do desenho <em>à visita.</em></h2></div>
+      <section className="sp-process sp-wrap" id="como-funciona"><h2>Do desenho à visita.</h2>
         <ol>{steps.map(([name,desc],i)=><li key={name}><span className="sp-step-index">0{i+1}</span><h3>{name}</h3><p>{desc}</p></li>)}</ol>
       </section>
       <section className="sp-plans" id="planos"><div className="sp-wrap" id="spatial-experience">
-        <div className="sp-section-heading"><div><p className="sp-kicker">Planos</p><h2>Escolha o <em>seu ponto de partida.</em></h2></div></div>
+        <div className="sp-section-heading"><h2>Planos.</h2></div>
         <div className="sp-plan-grid">{offerings.map(plan=><article key={plan.id}>
-          <img src={'/assets/'+plan.image+'.webp'} loading="lazy" alt={'Referência visual do plano '+plan.name} width="480" height="270"/>
-          <div className="sp-plan-body"><h3>{plan.name}</h3><p>{plan.description}</p>
-            <details><summary>O que inclui <ArrowDown size={15}/></summary><ul>{plan.features.map(f=><li key={f}>{f}</li>)}</ul></details>
-            <a className="sp-link" href={'/criar-projeto?'+new URLSearchParams({nivel:plan.id,interesse:'Spatial Experience — '+plan.name})}>Escolher {plan.name} <ArrowRight size={17}/></a>
-          </div></article>)}</div>
+          <h3>{plan.name}</h3>
+          <div className="sp-plan-body"><p>{plan.description}</p>
+            <details><summary>O que inclui <ArrowDown size={15} aria-hidden="true"/></summary>
+              <ul>{plan.features.map(f=><li key={f}>{f}</li>)}</ul>
+              <img src={'/assets/'+plan.image+'.webp'} loading="lazy" alt={'Referência visual do plano '+plan.name} width="480" height="270"/>
+            </details>
+          </div>
+          <a className="sp-link" href={'/criar-projeto?'+new URLSearchParams({nivel:plan.id,interesse:'Spatial Experience — '+plan.name})}>Escolher {plan.name} <ArrowRight size={17} aria-hidden="true"/></a>
+        </article>)}</div>
         <p className="sp-scope">Escopo, recursos e revisões definidos na proposta personalizada.</p>
       </div></section>
     </main>
     <footer className="sp-footer"><div className="sp-wrap">
-      <div className="sp-invite"><h2>Vamos entrar <em>no seu projeto?</em></h2><a className="sp-btn light" href="/criar-projeto">Começar meu projeto <ArrowUpRight size={18}/></a></div>
+      <div className="sp-invite"><h2>Seu projeto em 3D.</h2><a className="sp-btn light" href="/criar-projeto">Começar meu projeto <ArrowUpRight size={18}/></a></div>
       <div className="sp-footer-nav"><Brand/><nav aria-label="Rodapé"><a href="#experimentar">Experiência</a><a href="#planos">Planos</a><a href="/portal">Workspace <ArrowUpRight size={14}/></a></nav></div>
     </div></footer>
   </div>;
