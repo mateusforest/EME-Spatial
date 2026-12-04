@@ -51,6 +51,7 @@ export default function HomeLanding() {
           <a href="#possibilidades" onClick={() => setMenuOpen(false)}>Possibilidades</a>
           <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
           <a href="#planos" onClick={() => setMenuOpen(false)}>Planos</a>
+          <a href="/incorporadoras">Para incorporadoras</a>
           <a className="ms-header-cta ms-mobile-start" href="/criar-projeto">Começar meu projeto <ArrowUpRight size={14}/></a>
         </nav>
         <a className="ms-header-cta ms-header-start" href="/criar-projeto">Começar meu projeto <ArrowUpRight size={14}/></a>

@@ -76,6 +76,14 @@
   ],
   "rewrites": [
     {
+      "source": "/incorporadoras",
+      "destination": "/incorporadoras/index.html"
+    },
+    {
+      "source": "/proposta",
+      "destination": "/proposta/index.html"
+    },
+    {
       "source": "/pomar/",
       "destination": "https://eme-spatial-pomar.vercel.app/"
     },
