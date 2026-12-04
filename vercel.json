@@ -4,12 +4,80 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/pomar",
+      "destination": "/pomar/",
+      "permanent": false
+    },
+    {
+      "source": "/apresentar/priorita",
+      "destination": "/apresentar/priorita-serra",
+      "permanent": false
+    },
+    {
+      "source": "/apresentar/priorita/",
+      "destination": "/apresentar/priorita-serra",
+      "permanent": false
+    },
+    {
       "source": "/spatial",
       "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/apresentar/amici",
+      "destination": "/visitar/eme-circular",
+      "permanent": false
+    },
+    {
+      "source": "/visitar/amici",
+      "destination": "/visitar/eme-circular",
+      "permanent": false
+    },
+    {
+      "source": "/projetos/amici",
+      "destination": "/visitar/eme-circular",
+      "permanent": false
+    },
+    {
+      "source": "/apresentar/aminci",
+      "destination": "/visitar/eme-circular",
+      "permanent": false
+    },
+    {
+      "source": "/visitar/aminci",
+      "destination": "/visitar/eme-circular",
+      "permanent": false
+    },
+    {
+      "source": "/projetos/aminci",
+      "destination": "/visitar/eme-circular",
+      "permanent": false
+    },
+    {
+      "source": "/apresentar/apogeu",
+      "destination": "/visitar/eme-circular",
+      "permanent": false
+    },
+    {
+      "source": "/visitar/apogeu",
+      "destination": "/visitar/eme-circular",
+      "permanent": false
+    },
+    {
+      "source": "/projetos/apogeu",
+      "destination": "/visitar/eme-circular",
       "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/pomar/",
+      "destination": "https://eme-spatial-pomar.vercel.app/"
+    },
+    {
+      "source": "/pomar/:path*",
+      "destination": "https://eme-spatial-pomar.vercel.app/:path*"
+    },
     {
       "source": "/visitar/:slug",
       "destination": "/visitar/:slug/index.html"

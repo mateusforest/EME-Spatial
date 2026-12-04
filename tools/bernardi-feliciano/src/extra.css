@@ -1,0 +1,160 @@
+/* ---- projeto oficial: bússola, sol real, terreno ---- */
+.compass{position:absolute;z-index:3;left:clamp(18px,3vw,40px);top:88px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(24,12,23,.5);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;pointer-events:none}
+.compass>div{width:44px;height:44px;transition:transform .08s linear}
+.compass svg{width:100%;height:100%;display:block;overflow:visible}
+.sun-info{position:absolute;z-index:3;left:calc(clamp(18px,3vw,40px) + 62px);top:96px;max-width:min(520px,calc(100% - 460px));margin:0;padding:8px 13px;border-radius:12px;background:rgba(24,12,23,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 12.5px/1.35 var(--sans,system-ui);pointer-events:none}
+.sun-info:empty{display:none}
+.dock .solar select{border:0;border-radius:30px;background:rgba(255,255,255,.12);color:#fff;font:600 12.5px/1 var(--sans,system-ui);padding:8px 10px;min-height:34px;max-width:170px}
+.dock .solar select option{color:#222}
+.solar label svg{color:var(--sun,#ffd58a)}
+.app-film i svg{width:16px;height:16px;margin:0}
+.project-hero{margin:4px 0 0;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.project-hero img{display:block;width:100%;height:auto}
+#terreno .twins-body figure img{aspect-ratio:auto;object-fit:cover}
+.sun-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.sun-facts article{background:#fff;border:1px solid var(--line,#ddd3d6);border-radius:10px;padding:13px 14px;font-size:13px;line-height:1.5;color:#5b4e57}
+.sun-facts b{display:block;font:500 19px/1.2 var(--serif,Georgia,serif);color:#2a1027;margin-bottom:6px}
+.c-lot .lot-street{fill:#5c4458}
+.c-lot .lot-land{fill:#33402f;stroke:#6f8366;stroke-width:1.5}
+.c-lot text{font-family:Manrope,system-ui,sans-serif}
+.c-lot-static .lot-street{fill:#4a3346}
+/* estudo solar */
+.study{display:grid;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
+.study-k{font:600 11px/1.3 var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:0 4px 4px}
+.study button{display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:12px;padding:11px 14px;background:rgba(255,255,255,.06);color:#fff;font:600 14px/1 var(--sans,system-ui);text-align:left}
+.study button svg{width:20px;height:20px;flex:none;color:#ffcf7a}
+.study button:hover{background:rgba(255,255,255,.12)}
+.study button[aria-pressed=true]{border-color:rgba(255,207,122,.7);background:rgba(255,207,122,.16)}
+.sunmap-legend{position:absolute;z-index:3;left:clamp(18px,3vw,40px);top:236px;width:min(340px,calc(100% - 420px));padding:12px 14px;border-radius:14px;background:rgba(24,12,23,.62);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;display:grid;gap:7px;font:500 12px/1.4 var(--sans,system-ui)}
+.sunmap-legend[hidden]{display:none}
+.sunmap-legend b{font:650 13px/1.3 var(--sans,system-ui)}
+.sml-bar{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,rgb(40,62,120),rgb(52,118,170) 25%,rgb(92,176,140) 50%,rgb(250,206,84) 75%,rgb(255,124,52))}
+.sml-scale{display:flex;justify-content:space-between;color:rgba(255,255,255,.75);font-size:11px}
+.sml-stats{color:#f3dfc3}
+.sunmap-legend small{color:rgba(255,255,255,.6);font-size:10.5px}
+.viewer.studying .app-hero{opacity:0;transform:translateY(10px)}
+.dock .solar .sun-now{border:0;border-radius:30px;background:rgba(255,207,122,.18);color:#ffe2ad;font:650 12.5px/1 var(--sans,system-ui);padding:8px 11px;min-height:34px}
+.dock .solar .sun-now:hover{background:rgba(255,207,122,.3)}
+
+/* painel do sol no alto à esquerda (bússola, data, hora e posição) */
+.sun-panel{position:absolute;z-index:3;left:clamp(18px,3vw,40px);top:88px;width:min(440px,calc(100% - 420px));display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 14px 10px 10px;border-radius:16px;background:rgba(24,12,23,.56);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);color:#fff;--sun:hsl(40 100% 74%)}
+.sun-panel .compass{position:relative;left:auto;top:auto;grid-row:1;width:48px;height:48px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);backdrop-filter:none}
+.sun-panel .compass>div{width:40px;height:40px}
+.sun-panel .solar{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;padding:0;border:0;background:none;color:#fff}
+.sun-panel .solar label{display:flex;align-items:center;gap:6px;font:650 13px/1 var(--sans,system-ui);white-space:nowrap}
+.sun-panel .solar svg{width:17px;height:17px;color:var(--sun);filter:drop-shadow(0 0 6px var(--sun))}
+.sun-panel .solar select{border:0;border-radius:30px;background:rgba(255,255,255,.12);color:#fff;font:600 12.5px/1 var(--sans,system-ui);padding:7px 9px;min-height:30px;max-width:190px}
+.sun-panel .solar select option{color:#222}
+.sun-panel .solar input{-webkit-appearance:none;appearance:none;flex:1 1 150px;min-width:110px;height:26px;margin:0;background:transparent}
+.sun-panel .solar input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#d9744e,#ffc580 16%,#fff0cc 50%,#ffc580 84%,#d9744e)}
+.sun-panel .solar input::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#d9744e,#ffc580 16%,#fff0cc 50%,#ffc580 84%,#d9744e)}
+.sun-panel .solar input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#fffaf0 32%,var(--sun) 72%);border:2px solid #fff;box-shadow:0 0 0 5px rgba(255,214,140,.25),0 0 16px 4px rgba(255,196,110,.5)}
+.sun-panel .solar input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fffaf0 32%,var(--sun) 72%);border:2px solid #fff;box-shadow:0 0 0 5px rgba(255,214,140,.25),0 0 16px 4px rgba(255,196,110,.5)}
+.sun-panel .solar output{font:700 13px/1 var(--sans,system-ui);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.sun-panel .sun-info{grid-column:1/-1;position:static;max-width:none;margin:0;padding:6px 2px 0;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font:600 12px/1.4 var(--sans,system-ui);color:rgba(255,255,255,.86)}
+/* ajuda da caminhada: embaixo, acima da barra, e some sozinha */
+body.app .walking .walk-help{display:block;left:50% !important;right:auto;top:auto !important;bottom:86px;height:auto;transform:translateX(-50%);max-width:min(560px,80%);text-align:center;animation:wh-fade 9s forwards}
+@keyframes wh-fade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* "Entrar na casa" preso à porta */
+.door-cta{position:absolute;left:0;top:0;z-index:3;margin:0;padding:0;border:0;background:none;cursor:pointer;opacity:var(--fade,1);transition:opacity .35s ease;will-change:transform}
+.door-cta[hidden]{display:none}
+.door-cta-pill{position:absolute;left:0;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 13px 7px 10px;border-radius:999px;background:rgba(255,255,255,.9);color:#2a1027;font:650 12.5px/1 var(--sans,system-ui);letter-spacing:.01em;box-shadow:0 10px 26px -12px rgba(20,8,18,.65);transition:background .2s,transform .2s}
+.door-cta-pill::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:12px;background:rgba(255,255,255,.9)}
+.door-cta-pill svg{width:16px;height:16px;color:#7a3f6f}
+.door-cta:hover .door-cta-pill,.door-cta:focus-visible .door-cta-pill{background:#fff;transform:translateX(-50%) translateY(-2px)}
+.door-cta-pin{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;animation:door-pulse 2.4s ease-out infinite}
+@keyframes door-pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.65)}100%{box-shadow:0 0 0 13px rgba(255,255,255,0)}}
+@media(prefers-reduced-motion:reduce){.door-cta-pin{animation:none}.walking .walk-help{animation:none}}
+@media(max-width:900px){
+  .sun-facts{grid-template-columns:minmax(0,1fr)}
+  .sun-panel{left:auto;right:12px;top:66px;width:auto;display:block;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .sun-panel .compass{width:44px;height:44px;background:rgba(24,12,23,.5);border-color:rgba(255,255,255,.18);backdrop-filter:blur(12px)}
+  .walking .walk-help{display:none !important}
+  .sun-panel .compass>div{width:36px;height:36px}
+  .views .solar{flex-wrap:wrap}
+  .sunmap-legend{left:10px;right:64px;width:auto;top:62px;padding:9px 11px;gap:5px}
+  .sunmap-legend small{display:none}
+  .sml-stats{font-size:11px}
+  .study{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}
+  .study-k{display:none}
+  .views .solar .sun-now{order:9;border:0;border-radius:12px;background:rgba(255,207,122,.18);color:#ffe2ad;font:650 13px/1 var(--sans,system-ui);padding:10px 12px;min-height:40px}
+  .views .solar select{order:9;flex:1 1 auto;max-width:none;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:600 13px/1 var(--sans,system-ui);padding:10px 12px;min-height:40px}
+  .views .solar select option{color:#222}
+  .solar .sun-info{order:10;position:static;flex:1 1 100%;max-width:none;margin:0;padding:2px 2px 0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;font:600 11.5px/1.4 var(--sans,system-ui);color:rgba(255,255,255,.82)}
+}
+
+/* painel lateral (imagens, condições, terreno) sem faixas: o fundo acompanha o conteúdo */
+.sheet[data-kind=cond] .sheet-panel{background:#1f0e1d}
+.sheet[data-kind=projeto] .sheet-panel{background:#1b1519}
+.sheet-body .central{padding:0;background:transparent;min-height:100%}
+.sheet-body .central-box{max-width:none;min-height:100%;border:0;border-radius:0;box-shadow:none}
+.sheet-body .central-head{padding-right:84px}
+.sheet-body .film{min-height:100%}
+.sheet[data-kind=cond] .sheet-x,.sheet[data-kind=projeto] .sheet-x{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#f3e9dc;box-shadow:none;backdrop-filter:blur(8px)}
+.sheet[data-kind=cond] .sheet-x:hover,.sheet[data-kind=projeto] .sheet-x:hover{background:rgba(255,255,255,.16)}
+
+/* gradação: um pouco mais de contraste e cor, com vinheta suave */
+#model{filter:contrast(1.08) saturate(1.1)}
+.viewer::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 45%,transparent 55%,rgba(10,6,12,.28))}
+/* etiquetas dos ambientes na planta por dentro */
+.room-tag{position:absolute;left:0;top:0;z-index:3;display:grid;justify-items:center;gap:1px;padding:6px 10px;border-radius:10px;background:rgba(24,12,23,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;pointer-events:none;white-space:nowrap;will-change:transform}
+.room-tag[hidden]{display:none}
+.room-tag b{font:650 12px/1.2 var(--sans,system-ui)}
+.room-tag span{font:600 11px/1.2 var(--sans,system-ui);color:#f3dfc3}
+#visita.cutaway .app-hero{opacity:0;transform:translateY(10px)}
+@media(max-width:900px){.room-tag{padding:3px 7px;border-radius:8px}.room-tag b{font-size:10px}.room-tag span,.room-tag[data-room=circulacao]{display:none}}
+
+/* ---- celular: painel recolhível, título compacto e barra de baixo inteira ---- */
+.views-handle,.app-dock .s{display:none}
+@media(max-width:900px){
+  #views{top:auto;bottom:66px;left:8px;right:8px;width:auto;padding:0 12px 10px;gap:8px;grid-template-columns:minmax(0,1fr);max-height:calc(100% - 136px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:18px}
+  #views::-webkit-scrollbar{display:none}
+  .views-handle{order:-2;position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;width:auto;margin:0 -12px;padding:16px 12px 8px;border:0;border-radius:18px 18px 0 0;background:transparent;color:#fff;text-align:left;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+  #views.open .views-handle{background:rgba(30,15,28,.92)}
+  .views-handle::before{content:'';position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:rgba(255,255,255,.38)}
+  .vh-label{display:grid;gap:3px;min-width:0}
+  .vh-label small{font:600 10px/1 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.58)}
+  .vh-label b{font:650 15px/1.2 var(--sans,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vh-more{display:flex;align-items:center;gap:6px;padding:9px 12px 9px 14px;border-radius:999px;background:#f4ebdf;color:#2a1027;font:650 12.5px/1 var(--sans,system-ui);white-space:nowrap}
+  .vh-more svg{width:15px;height:15px;transition:transform .25s}
+  .vh-close,#views.open .vh-open{display:none}
+  #views.open .vh-close{display:inline}
+  #views.open .vh-more{background:rgba(255,255,255,.14);color:#fff}
+  #views.open .vh-more svg{transform:rotate(180deg)}
+  #views .solar{order:-1;margin:0;padding:8px 0 0}
+  #views:not(.open) :is(.views-list,.study,.hcards){display:none}
+  #views:not(.open) .solar :is(select,.sun-now,.sun-info){display:none}
+  #views.open>:not(.views-handle){animation:vh-in .28s ease both}
+  @keyframes vh-in{from{opacity:0;transform:translateY(8px)}}
+  .views-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;gap:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
+  .views-list button{justify-content:center;min-height:44px;padding:10px 8px;font-size:13px;text-align:center;line-height:1.2;white-space:normal}
+  #views .study{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;gap:6px;margin:0;padding-top:10px}
+  #views .study button{justify-content:center;gap:7px;min-height:44px;padding:9px 8px;font-size:12.5px;line-height:1.2;text-align:left}
+  #views .study button svg{width:18px;height:18px}
+  #views .hcards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;gap:6px;margin:0;padding-top:10px}
+  #views .hcard{min-width:0;padding:10px 11px}
+  #views .hcard span{font-size:10px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #views .hcard b{font-size:20px}
+  #views .hcard button{justify-self:stretch;margin-top:8px;padding:10px 8px;font-size:12.5px;text-align:center}
+  /* título: só a frase, pequeno, sem competir com a cena */
+  .app-hero{top:74px;left:16px;right:70px;bottom:auto}
+  .app-hero .app-k,.app-hero p,.app-hero .app-film{display:none}
+  .app-hero h1{font-size:clamp(28px,8.4vw,36px);line-height:1;margin:0}
+  #visita.views-open .app-hero{opacity:0;transform:translateY(-8px)}
+  #visita.views-open .door-cta{opacity:0;pointer-events:none}
+  /* barra de baixo: as cinco opções cabem na largura */
+  #visita .app-dock{left:8px;right:8px;bottom:10px;transform:none;max-width:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px;overflow:visible}
+  #visita .app-dock button{min-width:0;padding:12px 2px;font-size:12px;text-align:center}
+  .app-dock .l{display:none}
+  .app-dock .s{display:inline}
+  .walking #views,.walking .app-dock{transform:translateY(12px)}
+}
+@media(max-width:900px) and (max-height:640px){
+  .app-hero{display:none}
+  #views{max-height:calc(100% - 128px)}
+}
+@media(max-width:380px){
+  #visita .app-top{gap:10px}
+  #visita .app-top img{width:92px;height:auto}
+  #visita .app-cta{padding:9px 11px;font-size:10px;letter-spacing:.05em}
+}

@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {areas,lotById, lots, number, plan, terrainHeight} from './model';
+import {areas,blockNames,lotById, lots, number, plan, terrainHeight} from './model';
 import type {ViewMode} from './model';
 
 type Kind='lot'|'block'|'road'|'area'|'measure';
 type Marker={element:HTMLElement;point:T.Vector3;kind:Kind;id:string;block?:string;width:number;height:number};
 type Rect={left:number;top:number;right:number;bottom:number};
 export const overlaps=(a:Rect,b:Rect,gap=6)=>a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;
-const panelSelector='.pr-intro,.pr-lot-list,.pr-detail,.pr-top-actions,.pr-solar,.pr-legend,.pr-dock,.pr-view-controls,.pr-pan-controls,.pr-walk-banner';
+const panelSelector='.pr-search-pill,.pr-settings,.pr-solar-sheet,.pr-lot-list,.pr-detail,.pr-top-actions,.pr-solar,.pr-legend,.pr-dock,.pr-view-controls,.pr-pan-controls,.pr-walk-banner';
 
 /** Screen-space labels: constant typography, priority placement and no terrain clipping. */
 export function createAnnotations(host:HTMLDivElement,select:(id:string)=>void,focusBlock:(block:string)=>void,selectArea:(id:string)=>void){
@@ -23,14 +23,14 @@ export function createAnnotations(host:HTMLDivElement,select:(id:string)=>void,f
     markers.push(marker);return marker;
   }
   for(const lot of lots)add(lot.id,'lot',lot.id,point(...lot.center as [number,number]),lot.block,()=>select(lot.id));
-  for(const block of 'ABCDEFGH'){
+  for(const block of blockNames){
     const members=lots.filter(l=>l.block===block),x=members.reduce((n,l)=>n+l.center[0],0)/members.length,z=members.reduce((n,l)=>n+l.center[1],0)/members.length;
     add(`Quadra ${block}`,'block',block,point(x,z),block,()=>focusBlock(block));
   }
   for(const road of plan.roads)add(road.name,'road',road.name,point(...road.label as [number,number]));
   for(const area of areas)add(area.name,'area',area.id,point(...area.center as [number,number]),undefined,()=>selectArea(area.id));
   const projected=new T.Vector3(),view=new T.Vector3();
-  function update(camera:T.PerspectiveCamera,mode:ViewMode,selected:string,block:string,visible:boolean,selectedArea=''){
+  function update(camera:T.PerspectiveCamera,mode:ViewMode,selected:string,block:string,visible:boolean,selectedArea='',filtered:Set<string>|null=null){
     if(currentLot!==selected){
       dimensions.forEach(m=>{m.element.remove();markers.splice(markers.indexOf(m),1);});dimensions=[];currentLot=selected;
       const lot=lotById.get(selected);
@@ -58,16 +58,22 @@ export function createAnnotations(host:HTMLDivElement,select:(id:string)=>void,f
     let count=0;
     for(const {marker:m,distance,active} of candidates){
       m.element.hidden=true;
+      if(selected&&m.kind==='lot'&&!active)continue;
+      if(m.kind==='lot'&&filtered&&!filtered.has(m.id)&&!active)continue;
       const isBlock=m.kind==='block',near=distance<155;
       if(m.kind==='lot'&&!active&&((!near&&m.block!==block)||(block&&m.block!==block)))continue;
       if(isBlock&&near&&m.id!==block)continue;
       if(m.kind==='road'&&(distance<35||distance>380))continue;
       if(m.kind==='measure'&&distance>175)continue;
-      if(count>(w<600?12:30)&&m.kind!=='measure'&&!active)continue;
+      if(count>(w<600?9:20)&&m.kind!=='measure'&&!active)continue;
       projected.copy(m.point).project(camera);
       if(projected.z<-1||projected.z>1||m.point.clone().sub(camera.position).dot(view)<=0)continue;
       const x=(projected.x+1)*w/2,y=(1-projected.y)*h/2;
-      const rect={left:x-m.width/2,right:x+m.width/2,top:y-m.height/2,bottom:y+m.height/2};
+      let rect={left:x-m.width/2,right:x+m.width/2,top:y-m.height/2,bottom:y+m.height/2};
+      if(active&&m.kind==='lot'&&occupied.some(r=>overlaps(rect,r,7))){
+        const alternative=[-30,30,-56,56].map(offset=>({...rect,top:rect.top+offset,bottom:rect.bottom+offset})).find(candidate=>candidate.top>10&&candidate.bottom<h-12&&!occupied.some(r=>overlaps(candidate,r,7)));
+        if(alternative)rect=alternative;
+      }
       if(rect.left<8||rect.right>w-8||rect.top<10||rect.bottom>h-12||occupied.some(r=>overlaps(rect,r,m.kind==='measure'?3:7)))continue;
       m.element.hidden=false;m.element.style.transform=`translate(${Math.round(rect.left)}px,${Math.round(rect.top)}px)`;
       m.element.classList.toggle('is-selected',active||isBlock&&m.id===block);occupied.push(rect);count++;
