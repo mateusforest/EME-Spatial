@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mantiqueira · O prédio em 3D</title>
+<link rel="icon" href="midia/logo-branco.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --oliva: #77765a; --marinho: #3d4f5f; --areia: #e8e4dc; --creme: #f6f3ee; --ouro: #c8a96b;
+    --vidro: rgba(18,20,15,.46); --linha: rgba(246,243,238,.16);
+    --serifa: "Cormorant Garamond", Georgia, serif; --sem: "Jost", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #12140f; color: var(--creme); font-family: var(--sem); font-weight: 300; overflow: hidden; }
+  #cena { position: fixed; inset: 0; }
+  #cena canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .painel { background: var(--vidro); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--linha); border-radius: 6px; }
+  button { font: inherit; color: inherit; }
+
+  .topo { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 32px; z-index: 6; pointer-events: none; }
+  .topo > * { pointer-events: auto; }
+  .topo > a { all: unset; cursor: pointer; } .topo img { display: block; height: 42px; opacity: .95; filter: drop-shadow(0 1px 6px rgba(0,0,0,.35)); }
+  .topo nav { display: flex; gap: 10px; }
+  .topo nav a, .topo nav button { all: unset; cursor: pointer; font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+    padding: 11px 16px; border: 1px solid rgba(246,243,238,.4); border-radius: 2px; background: rgba(18,20,15,.3);
+    backdrop-filter: blur(8px); transition: background .3s, color .3s; }
+  .topo nav a:hover, .topo nav a:focus-visible, .topo nav button:hover, .topo nav button:focus-visible { background: var(--creme); color: #20231b; }
+
+  .titulo { position: fixed; left: 32px; top: 104px; z-index: 5; max-width: 40ch; pointer-events: none;
+    text-shadow: 0 1px 14px rgba(0,0,0,.35); }
+  .titulo .num { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; opacity: .85; }
+  .titulo h1 { font-family: var(--serifa); font-weight: 400; font-size: clamp(36px, 4.4vw, 64px); line-height: 1; margin: 8px 0 10px; }
+  .titulo p { font-size: 15px; line-height: 1.5; opacity: .92; }
+
+  /* andares */
+  .andares { position: fixed; right: 28px; top: 50%; transform: translateY(-50%); z-index: 5; width: 262px; padding: 16px 14px 12px; }
+  .andares h2, .ficha .rot { font-weight: 400; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; opacity: .75; margin: 0 4px 10px; }
+  .andar { all: unset; cursor: pointer; display: block; width: 100%; padding: 9px 6px 9px; border-top: 1px solid rgba(246,243,238,.12); box-sizing: border-box; }
+  .andar:first-of-type { border-top: 0; }
+  .andar .nome { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
+  .andar .nome small { font-size: 11px; opacity: .6; letter-spacing: .08em; }
+  .andar .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip { all: unset; cursor: pointer; font-size: 12px; letter-spacing: .06em; padding: 3px 8px; border: 1px solid rgba(246,243,238,.3); border-radius: 20px; }
+  .chip:hover, .chip:focus-visible, .chip[aria-pressed="true"] { background: var(--ouro); border-color: var(--ouro); color: #1c1d16; }
+  .andar[aria-current="true"] .nome span { font-family: var(--serifa); font-size: 21px; color: #fff; }
+  .andar:hover .nome span, .andar:focus-visible .nome span { color: #fff; }
+  .andar:focus-visible { outline: 1px solid var(--creme); }
+  .acoes-gerais { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .acoes-gerais button, .ficha button, .sol button { all: unset; cursor: pointer; text-align: center; font-size: 12px; letter-spacing: .16em;
+    text-transform: uppercase; padding: 10px 8px; border: 1px solid rgba(246,243,238,.4); border-radius: 2px; transition: background .25s, color .25s; }
+  .acoes-gerais button:hover, .acoes-gerais button:focus-visible, .ficha button:hover, .ficha button:focus-visible,
+  .sol button:hover, .sol button:focus-visible, .acoes-gerais button[aria-pressed="true"] { background: var(--creme); color: #20231b; }
+  .ficha button.forte { background: var(--ouro); border-color: var(--ouro); color: #1c1d16; }
+  .ficha button.forte:hover, .ficha button.forte:focus-visible { background: #fff; border-color: #fff; }
+
+  /* ficha da unidade */
+  .ficha { position: fixed; left: 32px; bottom: 112px; z-index: 6; width: 330px; padding: 20px 20px 16px; display: none; }
+  .ficha.aberta { display: block; animation: sobe .45s cubic-bezier(.2,.7,.2,1); }
+  @keyframes sobe { from { opacity: 0; transform: translateY(12px); } }
+  .ficha h3 { font-family: var(--serifa); font-weight: 400; font-size: 44px; line-height: 1; }
+  .ficha .tipo { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--ouro); margin-top: 6px; }
+  .ficha dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 16px 0 12px; }
+  .ficha dt { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
+  .ficha dd { font-size: 15px; margin-top: 2px; }
+  .ficha p { font-size: 14px; line-height: 1.5; opacity: .9; }
+  .ficha .botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 16px; }
+  .ficha .botoes .largo { grid-column: 1 / -1; }
+
+  /* fotos dos ambientes */
+  .amb { display: flex; gap: 6px; margin-top: 14px; }
+  .amb:empty { display: none; }
+  .amb button, .tira button { all: unset; cursor: pointer; position: relative; flex: 1; border-radius: 3px; overflow: hidden; }
+  .amb img, .tira img { display: block; width: 100%; height: 58px; object-fit: cover; transition: transform .4s; }
+  .amb button:hover img, .tira button:hover img { transform: scale(1.06); }
+  .amb span, .tira span { position: absolute; left: 6px; bottom: 4px; font-size: 10px; letter-spacing: .08em; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .amb button:focus-visible, .tira button:focus-visible { outline: 1px solid var(--creme); outline-offset: 2px; }
+  .tira { position: fixed; left: 32px; bottom: 112px; z-index: 5; width: 330px; padding: 12px; display: none; gap: 8px; }
+  .tira.aberta { display: flex; animation: sobe .45s cubic-bezier(.2,.7,.2,1); }
+  .tira img { height: 92px; }
+
+  /* sol */
+  .sol { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 14px;
+    padding: 10px 16px; width: min(640px, calc(100vw - 40px)); }
+  .sol .hora { font-family: var(--serifa); font-size: 26px; min-width: 64px; }
+  .sol input[type=range] { flex: 1; accent-color: var(--ouro); }
+  .sol select { font: inherit; font-size: 13px; color: var(--creme); background: transparent; border: 1px solid rgba(246,243,238,.35); border-radius: 2px; padding: 6px; }
+  .sol select option { color: #20231b; }
+  .sol small { font-size: 11px; opacity: .7; white-space: nowrap; min-width: 92px; }
+  .sol button { padding: 8px 12px; }
+
+  /* rótulos presos ao 3D */
+  #rotulos { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+  .rotulo { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; white-space: nowrap;
+    font-size: 13px; letter-spacing: .08em; padding: 6px 11px; border-radius: 20px; background: rgba(18,20,15,.62);
+    border: 1px solid rgba(200,169,107,.8); backdrop-filter: blur(6px); transition: background .2s, color .2s; }
+  .rotulo b { font-weight: 500; font-size: 15px; margin-right: 6px; }
+  .rotulo:hover, .rotulo.ativo { background: var(--ouro); color: #1c1d16; }
+  .rotulo.lazer { border-color: rgba(246,243,238,.6); cursor: default; font-size: 12px; }
+  .rotulo.lazer::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ouro); margin-right: 7px; vertical-align: 1px; }
+
+  /* ambientes na casa de bonecas */
+  body.em-casa .andares { opacity: 0; pointer-events: none; transform: translateX(20px); }
+  .andares { transition: opacity .4s, transform .4s; }
+  body::after { content: ""; position: fixed; inset: 0 auto 0 0; width: min(560px, 46vw); z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s;
+    background: linear-gradient(90deg, rgba(18,20,15,.62), rgba(18,20,15,.28) 55%, rgba(18,20,15,0)); }
+  body.em-casa::after { opacity: 1; }
+  .rotulo.amb { cursor: default; font-size: 12px; letter-spacing: .06em; padding: 5px 10px; border-color: rgba(246,243,238,.55); text-align: center; line-height: 1.25; }
+  .rotulo.amb small { display: block; font-size: 10px; opacity: .7; letter-spacing: .04em; }
+  .rotulo.amb.menor { font-size: 10.5px; padding: 3px 8px; background: rgba(18,20,15,.45); border-color: rgba(246,243,238,.3); }
+  .rotulo.amb.menor small { display: none; }
+  .rotulo.amb.com-foto { cursor: pointer; border-color: rgba(200,169,107,.9); }
+  .rotulo.amb.com-foto::after { content: "ver foto"; display: block; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--ouro); margin-top: 2px; }
+  .rotulo.amb.com-foto:hover::after { color: #1c1d16; }
+  .rotulo.amb:not(.com-foto):hover { background: rgba(18,20,15,.62); color: inherit; }
+
+  /* planta em tela cheia */
+  .planta { position: fixed; inset: 0; z-index: 20; background: rgba(12,13,10,.88); display: none; place-items: center; padding: 40px; }
+  .planta.aberta { display: grid; }
+  .planta figure { max-width: min(1200px, 92vw); text-align: center; }
+  .planta img { max-width: 100%; max-height: 76vh; border-radius: 4px; background: #f4f1ea; }
+  .planta figcaption { margin-top: 14px; font-size: 13px; opacity: .8; }
+  .planta button { position: absolute; top: 22px; right: 26px; all: unset; cursor: pointer; font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
+    padding: 11px 16px; border: 1px solid rgba(246,243,238,.45); }
+  .planta .fechar { position: absolute; top: 22px; right: 26px; }
+
+  /* dentro do apartamento */
+  .dentro { position: fixed; left: 50%; top: 96px; transform: translateX(-50%); z-index: 6; padding: 10px 16px; display: none;
+    align-items: center; gap: 14px; font-size: 13px; }
+  .dentro.aberta { display: flex; }
+  .dentro button { all: unset; cursor: pointer; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; padding: 8px 12px; border: 1px solid rgba(246,243,238,.45); }
+  .dentro button:hover, .dentro button:focus-visible { background: var(--creme); color: #20231b; }
+
+  .carga { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: #12140f; transition: opacity .6s; }
+  .carga.fora { opacity: 0; pointer-events: none; }
+  .carga div { text-align: center; }
+  .carga img { width: 220px; opacity: .9; }
+  .carga p { margin-top: 18px; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; opacity: .65; }
+
+  .aviso { position: fixed; left: 32px; bottom: 26px; z-index: 4; font-size: 11px; opacity: .6; max-width: 34ch; line-height: 1.4; }
+
+  @media (max-width: 860px), (orientation: portrait) {
+    .topo { padding: 14px 16px; } .topo img { height: 30px; }
+    .topo nav a, .topo nav button { padding: 9px 10px; font-size: 10px; letter-spacing: .14em; }
+    .titulo { left: 16px; top: 70px; } .titulo p { display: none; }
+    .andares { right: 10px; left: 10px; top: auto; bottom: 74px; transform: none; width: auto; padding: 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .andares h2, .andar .chips, .acoes-gerais { display: none; }
+    .andar { flex: 0 0 auto; border: 1px solid rgba(246,243,238,.2); border-radius: 3px; padding: 8px 10px; width: auto; }
+    .andar .nome small { display: none; }
+    .andar[aria-current="true"] .nome span { font-size: 16px; }
+    .ficha { left: 10px; right: 10px; width: auto; bottom: 74px; padding: 14px; }
+    .ficha h3 { font-size: 34px; } .ficha dl { margin: 10px 0 6px; } .ficha p { display: none; }
+    .sol { bottom: 10px; gap: 8px; padding: 8px 10px; } .sol small { display: none; } .sol .hora { font-size: 20px; min-width: 48px; }
+    .aviso { display: none; }
+    .tira { left: 10px; right: 10px; width: auto; bottom: 74px; } .tira img { height: 64px; } .amb img { height: 44px; }
+  }
+  body.limpo > *:not(#cena) { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .ficha.aberta { animation: none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="cena" aria-label="Modelo 3D do Mantiqueira"></div>
+<div id="rotulos"></div>
+
+<header class="topo">
+  <a href="index.html" aria-label="Voltar às vistas"><img src="midia/logo-branco.png" alt="Mantiqueira Morada Prainha"></a>
+  <nav>
+    <button id="b-geral">Prédio</button>
+    <a href="index.html">Vistas</a>
+  </nav>
+</header>
+
+<section class="titulo" aria-live="polite">
+  <div class="num" id="t-num">Prainha · Torres · RS</div>
+  <h1 id="t-h1">O prédio</h1>
+  <p id="t-p">Escolha um andar para ver as plantas e entrar nos apartamentos. Arraste para girar.</p>
+</section>
+
+<aside class="andares painel" aria-label="Escolha o andar">
+  <h2>Escolha o andar</h2>
+  <div id="lista-andares"></div>
+  <div class="acoes-gerais">
+    <button id="b-lazer">Lazer e sol</button>
+    <button id="b-dia">Animar o dia</button>
+  </div>
+</aside>
+
+<section class="ficha painel" id="ficha" aria-live="polite">
+  <div class="rot" id="f-rot">Apartamento</div>
+  <h3 id="f-cod"></h3>
+  <div class="tipo" id="f-tipo"></div>
+  <dl>
+    <div><dt>Área privativa</dt><dd id="f-area"></dd></div>
+    <div><dt>Suítes</dt><dd id="f-suites"></dd></div>
+  </dl>
+  <p id="f-extra"></p>
+  <div class="amb" id="f-amb" aria-label="Ambientes"></div>
+  <div class="botoes">
+    <button class="forte largo" id="f-entrar">Entrar no apartamento</button>
+    <button id="f-planta">Ver planta</button>
+    <button id="f-outro" hidden>Outro piso</button>
+    <button id="f-voltar">Voltar ao andar</button>
+  </div>
+</section>
+
+<div class="tira painel" id="tira-lazer" aria-label="Fotos do lazer"></div>
+
+<div class="dentro painel" id="dentro">
+  <span id="d-txt">Dentro do apartamento · arraste para olhar em volta</span>
+  <button id="d-planta">Ver planta</button>
+  <button id="d-outro" style="display:none">Outro piso</button>
+  <button id="d-sair">Sair</button>
+</div>
+
+<div class="sol painel" aria-label="Posição do sol">
+  <span class="hora" id="s-hora">16:00</span>
+  <input type="range" id="s-range" min="5.5" max="19.75" step="0.05" value="16" aria-label="Hora do dia">
+  <select id="s-data" aria-label="Época do ano">
+    <option value="hoje">Hoje</option>
+    <option value="verao">Verão (21/12)</option>
+    <option value="inverno">Inverno (21/6)</option>
+  </select>
+  <small id="s-info"></small>
+</div>
+
+<div class="planta" id="planta" role="dialog" aria-modal="true" aria-label="Planta do apartamento">
+  <button class="fechar" id="p-fechar">Fechar</button>
+  <figure><img id="p-img" alt=""><figcaption id="p-cap"></figcaption></figure>
+</div>
+
+<p class="aviso">Modelo ilustrativo montado sobre as plantas humanizadas. Sol calculado para Torres (RS).</p>
+
+<div class="carga" id="carga"><div><img src="midia/logo-branco.png" alt=""><p id="carga-txt">Montando o prédio</p></div></div>
+
+<script type="module" src="predio.js"></script>
+</body>
+</html>
