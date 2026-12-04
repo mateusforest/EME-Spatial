@@ -6,12 +6,13 @@ import './commercial-budget.css';
 import {workspace,setEditorDirty} from './cloud';
 
 import DocumentLibrary from './DocumentLibrary';
+import {realProjects,projectBudgetSeed} from '../../shared/portal-projects';
 import type {EditorDocument} from './DocumentLibrary';
 const money=(n:number)=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 function download(data:string,name:string,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function Field({label,value,onChange,min=0,max=1e9,step='any'}:{label:string;value:string;onChange:(value:string)=>void;min?:number;max?:number;step?:string}){return <label>{label}<input type="number" min={min} max={max} step={step} value={value} placeholder="A apurar" onChange={e=>onChange(e.target.value)}/></label>;}
-export default function CommercialBudget(){return <DocumentLibrary<Budget> kind="budget" label="Orçamento" copy={b=>({...b,name:b.name.slice(0,165)+' · cópia'})}>{props=><BudgetEditor {...props}/>}</DocumentLibrary>;}
+export default function CommercialBudget(){return <DocumentLibrary<Budget> kind="budget" label="Orçamento" copy={b=>({...b,name:b.name.slice(0,165)+' · cópia'})} seedFor={id=>{const p=realProjects.find(p=>p.slug===id);return p&&projectBudgetSeed(p);}}>{props=><BudgetEditor {...props}/>}</DocumentLibrary>;}
 function BudgetEditor({documentId,seed,onSaved}:EditorDocument<Budget>){
  const [budget,setBudget]=useState<Budget>(()=>seed||newBudget()),[tab,setTab]=useState('3d'),[notice,setNotice]=useState(''),[dirty,setDirty]=useState(false),[loaded,setLoaded]=useState(false),[saving,setSaving]=useState(false);
  const saved=useRef(0),file=useRef<HTMLInputElement>(null);

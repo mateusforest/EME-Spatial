@@ -5,6 +5,7 @@ import {addBusinessDays, calculateOperation, newOperation, stageDefinitions, val
 import type {LotReceipt, Operation, Stage} from '../../shared/lot-operation';
 import {operationFromBudget,copyOperationPlan} from '../../shared/commercial-links';
 import DocumentLibrary from './DocumentLibrary';
+import {realProjects,projectOperationSeed} from '../../shared/portal-projects';
 import type {EditorDocument} from './DocumentLibrary';
 import './commercial-budget.css';
 import './lot-operation.css';
@@ -21,7 +22,7 @@ function download(content: string, name: string, type = 'application/json') {
 function NumberField({label, value, onChange, max = 1e9}: {label: string; value: string; onChange: (s: string) => void; max?: number}) {
   return <label>{label}<input type="number" min="0" max={max} step="0.01" placeholder="A definir" value={value} onChange={e => onChange(e.target.value)}/></label>;
 }
-export default function LotOperation(){return <DocumentLibrary<Operation> kind="operation" label="Acompanhamento" copy={copyOperationPlan}>{props=><OperationEditor {...props}/>}</DocumentLibrary>;}
+export default function LotOperation(){return <DocumentLibrary<Operation> kind="operation" label="Acompanhamento" copy={copyOperationPlan} seedFor={id=>{const p=realProjects.find(p=>p.slug===id);return p&&projectOperationSeed(p);}}>{props=><OperationEditor {...props}/>}</DocumentLibrary>;}
 function OperationEditor({documentId,seed,onSaved}:EditorDocument<Operation>) {
   const [data, setData] = useState<Operation>(()=>seed||newOperation());
   const [ready, setReady] = useState(false), [blocked, setBlocked] = useState(false), [notice, setNotice] = useState('');

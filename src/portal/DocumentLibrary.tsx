@@ -5,10 +5,12 @@ import {workspace,canLeaveWorkspace} from './cloud';
 import './commercial-budget.css';
 
 export type EditorDocument<T>={documentId:string;seed?:T;onSaved:()=>void};
-export default function DocumentLibrary<T extends {name:string}>({kind,label,copy,children}:{kind:'budget'|'operation';label:string;copy:(value:T)=>T;children:(props:EditorDocument<T>)=>ReactNode}){
+// seedFor: rascunho inicial quando o portal abre um documento ainda não salvo pelo endereço ?doc=<id> (ex.: orçamento de um projeto).
+export default function DocumentLibrary<T extends {name:string}>({kind,label,copy,seedFor,children}:{kind:'budget'|'operation';label:string;copy:(value:T)=>T;seedFor?:(id:string)=>T|undefined;children:(props:EditorDocument<T>)=>ReactNode}){
  const [rows,setRows]=useState(()=>workspace.list(kind));
- const [selected,setSelected]=useState(()=>rows.some(r=>r.document_id==='main')?'main':rows[0]?.document_id||'main');
- const [seed,setSeed]=useState<T|undefined>();
+ const asked=new URLSearchParams(location.search).get('doc')||'',wanted=/^[\w-]{1,100}$/.test(asked)?asked:'';
+ const [selected,setSelected]=useState(()=>wanted||(rows.some(r=>r.document_id==='main')?'main':rows[0]?.document_id||'main'));
+ const [seed,setSeed]=useState<T|undefined>(()=>wanted&&!rows.some(r=>r.document_id===wanted)?seedFor?.(wanted):undefined);
  const current=rows.find(r=>r.document_id===selected);
  function open(id:string){if(!canLeaveWorkspace())return;setSeed(undefined);setSelected(id);}
  function create(duplicate=false){
