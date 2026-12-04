@@ -69,7 +69,10 @@ let andar = 3, viewer = null;
       });
       window.cvViewer = viewer;
       window.cvPushSun?.();
-    } catch (e) { console.error(e); box.classList.add('ready'); }
+    } catch (e) {
+      console.error(e); box.classList.add('failed');
+      $('v-loading').innerHTML = '<p>O 3D não abriu neste aparelho. As imagens do projeto mostram as torres e o clube.</p><a class="btn btn-lit" href="#lazer">Ver as imagens do projeto</a>';
+    }
   }
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { start(); o.disconnect(); } }, { rootMargin: '400px' }).observe(box);
 
@@ -109,12 +112,14 @@ let andar = 3, viewer = null;
     };
     raf = requestAnimationFrame(step);
   });
+  // começa no mês de hoje (dia 21, ou o equinócio de março e setembro)
+  { const m = new Date().getMonth() + 1, o = [...date.options].find(x => +x.value.split('-')[0] === m); if (o) date.value = o.value; }
   window.cvPushSun = push;
   const path = $('sun-path');
   path.addEventListener('click', () => { const on = path.getAttribute('aria-pressed') !== 'true'; path.setAttribute('aria-pressed', String(on)); start(); viewer?.setSunPath(on); done(); });
 
   // tela cheia
-  function sync() { const on = document.fullscreenElement === box || shell.open; box.classList.toggle('is-full', on); full.setAttribute('aria-pressed', String(on)); full.lastElementChild.textContent = on ? 'Sair da tela cheia' : 'Tela cheia'; }
+  function sync() { const on = document.fullscreenElement === box || shell.open; box.classList.toggle('is-full', on); full.setAttribute('aria-pressed', String(on)); const t = on ? 'Sair da tela cheia' : 'Abrir em tela cheia'; full.lastElementChild.textContent = t; full.setAttribute('aria-label', t); full.dataset.tip = t; }
   shell.addEventListener('close', () => { shell.before(box); sync(); });
   document.addEventListener('fullscreenchange', sync);
   full.addEventListener('click', async () => {
@@ -213,7 +218,7 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
   });
   function simulate(price, down, months, rate, balloon, freq) {
     if (![price, down, months, rate, balloon, freq].every(Number.isFinite) || price <= 0) return { error: '' };
-    if (down < 0 || down > 100 || !Number.isInteger(months) || months < 1 || months > 420 || rate < 0 || rate > 5 || balloon < 0) return { error: 'Revise os campos: entrada de 0 a 100%, prazo de 1 a 420 meses e juros de até 5% ao mês.' };
+    if (down < 0 || down > 100 || !Number.isInteger(months) || months < 1 || months > 420 || rate < 0 || rate > 5 || balloon < 0) return { error: 'A simulação aceita entrada de 0 a 100%, prazo de 1 a 420 meses e juros de até 5% ao mês. Ajuste o valor fora desse limite.' };
     const dv = cents(price * down / 100), principal = cents(price - dv), j = rate / 100;
     if (principal === 0 && balloon > 0) return { error: 'Para pagamento à vista, remova os reforços.' };
     let pv = 0; for (let k = freq; k <= months; k += freq) pv += balloon / Math.pow(1 + j, k);
@@ -222,16 +227,42 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
     const total = cents(dv + Math.max(0, principal - pv) / ann * months + balloon * Math.floor(months / freq));
     return { down: dv, first: regular, total };
   }
-  function update() {
+  const FIELDS = ['sim-price', 'sim-down', 'sim-months', 'sim-rate', 'sim-balloon', 'sim-freq'], KEY = 'cv-simulacao';
+  const DEF = Object.fromEntries(FIELDS.map(id => [id, $(id).value]));
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (const id of FIELDS) if (saved[id] != null) $(id).value = saved[id]; } catch {}
+  let showErr = false;
+  function update(e) {
     const v = id => $(id).valueAsNumber;
     const r = simulate(v('sim-price'), v('sim-down'), v('sim-months'), v('sim-rate'), v('sim-balloon') || 0, +$('sim-freq').value);
-    $('sim-error').hidden = !r.error; $('sim-error').textContent = r.error || '';
+    // o aviso aparece ao sair do campo e some assim que o valor fica válido
+    if (!r.error) showErr = false; else if (e && (e.type === 'blur' || e.type === 'change')) showErr = true;
+    $('sim-error').hidden = !(r.error && showErr); $('sim-error').textContent = r.error && showErr ? r.error : '';
+    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(FIELDS.map(id => [id, $(id).value])))); } catch {}
     $('r-down-l').textContent = `Entrada de ${v('sim-down') || 0}%`;
     $('r-months-l').textContent = `${v('sim-months') || 0} parcelas de`;
     $('r-down').textContent = r.down != null ? money(r.down) : '—';
     $('r-first').textContent = r.first != null ? money(r.first) : '—';
     $('r-total').textContent = r.total != null ? money(r.total) : '—';
   }
-  document.querySelectorAll('.sim input, .sim select').forEach(el => el.addEventListener('input', update));
+  document.querySelectorAll('.sim input, .sim select').forEach(el => { el.addEventListener('input', update); el.addEventListener('blur', update); el.addEventListener('change', update); });
+  $('sim-reset').addEventListener('click', () => { for (const id of FIELDS) $(id).value = DEF[id]; showErr = false; try { localStorage.removeItem(KEY); } catch {} update(); $('sim-price').focus(); });
   update();
+})();
+
+/* ---- menu no celular: abre e fecha a mesma navegação do topo ---- */
+(() => {
+  const btn = $('menu-btn'), nav = $('menu');
+  const set = on => { nav.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); const t = on ? 'Fechar o menu' : 'Abrir o menu'; btn.setAttribute('aria-label', t); btn.dataset.tip = t; };
+  btn.addEventListener('click', () => { const on = !nav.classList.contains('open'); set(on); if (on) nav.querySelector('a').focus(); });
+  nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
+  document.addEventListener('click', e => { if (nav.classList.contains('open') && !e.target.closest('#menu, #menu-btn')) set(false); });
+})();
+
+/* ---- planta: os nomes dos ambientes só aparecem quando cabem com 12 px ou mais ---- */
+(() => {
+  const fig = document.querySelector('.plan'), svg = fig.querySelector('svg');
+  const vb = svg.viewBox.baseVal.width;
+  const fit = () => fig.classList.toggle('compact', svg.getBoundingClientRect().width / vb * 9.5 < 12);
+  new ResizeObserver(fit).observe(fig); addEventListener('resize', fit); fit();
 })();

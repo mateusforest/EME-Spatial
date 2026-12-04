@@ -34,7 +34,7 @@ function planSvg() {
     const [cx, cy] = centroid(u.poly), t = TIPOS[u.tipo];
     return `<g class="pu" data-final="${u.final}" tabindex="0" role="button" aria-label="Apartamento final ${u.final}, ${t.titulo}, ${t.area} m²" style="--c:${t.cor}"><polygon points="${pts(u.poly)}"/><text class="pu-n" x="${f(cx)}" y="${f(cy)}">${u.final}</text></g>`;
   }).join('');
-  const labels = UNITS.flatMap(u => roomsOf(u).filter(r => /Sala|Dormit/.test(r.nome)).map(r => `<text x="${f(r.x)}" y="${f(r.y)}"><tspan>${roomName(u, r)}</tspan><tspan x="${f(r.x)}" dy="9">${r.area} m²</tspan></text>`)).join('');
+  const labels = UNITS.flatMap(u => roomsOf(u).filter(r => /Sala|Dormit/.test(r.nome)).map(r => `<text x="${f(r.x)}" y="${f(r.y)}"><tspan>${roomName(u, r).replace("Sala e cozinha", "Sala")}</tspan><tspan x="${f(r.x)}" dy="11">${r.area} m²</tspan></text>`)).join('');
   return `<svg class="plan-svg" viewBox="0 0 ${W} ${H}" role="group" aria-labelledby="plan-t">
 <title id="plan-t">Planta do pavimento tipo do Bloco A, com os sete apartamentos do andar. Escolha um apartamento.</title>
 <polygon class="p-foot" points="${pts(FOOT)}"/>

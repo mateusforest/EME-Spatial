@@ -1,7 +1,8 @@
 <body>
 <header class="top" id="top">
 <a class="brand" href="#inicio" aria-label="Residencial Club Vêneto, início"><img src="{{A}}/logo-club-veneto-branco.png" alt="Club Vêneto" width="1335" height="405"></a>
-<nav aria-label="Navegação">
+<button type="button" class="menu-btn tip tip-below" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir o menu" data-tip="Abrir o menu"><svg class="ico ico-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></svg><svg class="ico ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+<nav id="menu" aria-label="Navegação">
 <a href="#visita">Visita 3D</a>
 <a href="#apartamentos">Apartamentos</a>
 <a href="#lazer">Lazer</a>
@@ -32,8 +33,8 @@
 <dialog class="viewer-shell" id="viewer-shell" aria-label="Visita 3D em tela cheia"></dialog>
 <div class="viewer" id="viewer">
 <canvas id="model" tabindex="0" aria-label="Visita 3D do Residencial Club Vêneto. Arraste para girar e role para aproximar."></canvas>
-<div class="v-loading" aria-hidden="true"><span></span>Preparando a visita 3D…</div>
-<button type="button" class="v-full" id="v-full" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>Tela cheia</span></button>
+<div class="v-loading" id="v-loading" role="status"><p>Preparando a visita 3D</p></div>
+<button type="button" class="v-full tip tip-below" id="v-full" aria-pressed="false" aria-label="Abrir em tela cheia" data-tip="Abrir em tela cheia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Abrir em tela cheia</span></button>
 <aside class="v-views" aria-label="Escolha a vista">
 <span class="v-k">Vistas</span>
 <div class="v-list" role="group">
@@ -57,14 +58,14 @@
 <div class="v-unit-card" id="v-unit-card" hidden></div>
 </div>
 <div class="v-sun" aria-label="Horário da luz">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
 <select id="sun-date" aria-label="Dia do ano"><option value="1-21">21 jan</option><option value="2-21">21 fev</option><option value="3-20">20 mar, outono</option><option value="4-21">21 abr</option><option value="5-21">21 mai</option><option value="6-21">21 jun, inverno</option><option value="7-21">21 jul</option><option value="8-21">21 ago</option><option value="9-22">22 set, primavera</option><option value="10-21">21 out</option><option value="11-21">21 nov</option><option value="12-21" selected>21 dez, verão</option></select>
 <input id="sun-hour" type="range" min="5" max="21" step="0.0833333" value="18.5" aria-label="Hora do dia">
 <output id="sun-time" for="sun-hour">18h30</output>
-<button type="button" id="sun-play" class="sun-play" aria-pressed="false" aria-label="Ver o dia passar" title="Ver o dia passar"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 0l11 7-11 7z" fill="currentColor"/></svg></button>
-<button type="button" id="sun-path" class="sun-path" aria-pressed="false" title="Mostrar o caminho do sol no dia escolhido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2.5"/><circle cx="15.5" cy="10.5" r="2.6" fill="currentColor"/></svg><span>Trajetória</span></button>
+<button type="button" id="sun-play" class="sun-play tip" aria-pressed="false" aria-label="Ver o dia passar" data-tip="Ver o dia passar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button>
+<button type="button" id="sun-path" class="sun-path tip" aria-pressed="false" aria-label="Mostrar a trajetória do sol" data-tip="Mostrar a trajetória do sol"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg><span>Trajetória</span></button>
 </div>
-<div class="v-compass" aria-hidden="true" title="Norte"><div id="v-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="rgba(20,25,32,.6)" stroke="rgba(255,255,255,.35)"/><path d="M24 6l5 18h-10z" fill="#d6b47a"/><path d="M24 42l5-18h-10z" fill="rgba(255,255,255,.55)"/><text x="24" y="15" text-anchor="middle" font-size="8" font-weight="700" fill="#1d232c">N</text></svg></div></div>
+<div class="v-compass" aria-hidden="true"><div id="v-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="rgba(20,25,32,.6)" stroke="rgba(255,255,255,.35)"/><path d="M24 4l6 20h-12z" fill="#f0b35a"/><path d="M24 42l5-18h-10z" fill="rgba(255,255,255,.55)"/><text x="24" y="17" text-anchor="middle" font-size="13" font-weight="600" fill="#23272c">N</text></svg></div></div>
 <p class="v-suninfo" id="v-suninfo" aria-live="polite"></p>
 <p class="v-walk" aria-hidden="true">Toque no chão para ir até lá e arraste para olhar<span class="kb">. No teclado: W A S D ou setas, Shift para correr</span></p>
 <p class="v-hint" aria-hidden="true">Arraste para girar. Clique e role, ou use dois dedos, para aproximar</p>
@@ -116,7 +117,7 @@
 </div>
 <div class="sim">
 <div class="sim-fields">
-<label class="wide">Valor do apartamento (R$)<input id="sim-price" type="number" min="0" step="1000" inputmode="decimal" placeholder="Digite o valor"></label>
+<label class="wide">Valor do apartamento (R$)<input id="sim-price" type="number" min="0" step="1000" inputmode="decimal" placeholder="Ex.: 250000"></label>
 <label>Entrada (%)<input id="sim-down" type="number" min="0" max="100" step="1" value="20" inputmode="decimal"></label>
 <label>Parcelas mensais<input id="sim-months" type="number" min="1" max="420" step="1" value="120" inputmode="numeric"></label>
 <label>Juros (% ao mês)<input id="sim-rate" type="number" min="0" max="5" step=".05" value="0" inputmode="decimal"></label>
@@ -129,7 +130,7 @@
 <div class="hl"><span id="r-months-l">Parcelas</span><strong id="r-first">—</strong></div>
 <div><span>Total projetado</span><strong id="r-total">—</strong></div>
 </div>
-<p class="note">Cálculo pelo sistema Price, sem correção monetária, taxas, seguros ou tributos. Não é proposta de venda: valores, tabela e disponibilidade são confirmados pela imobiliária.</p>
+<div class="sim-foot"><p class="note">Cálculo pelo sistema Price, sem correção monetária, taxas, seguros ou tributos. Não é proposta de venda: valores, tabela e disponibilidade são confirmados pela imobiliária.</p><button type="button" class="btn-quiet" id="sim-reset">Limpar simulação</button></div>
 </div>
 </div>
 </section>
@@ -154,7 +155,7 @@
 
 <dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
 <img id="lb-img" alt="">
-<div class="lb-bar"><strong id="lb-cap" aria-live="polite"></strong><small id="lb-count"></small><button type="button" id="lb-prev" aria-label="Imagem anterior">‹</button><button type="button" id="lb-next" aria-label="Próxima imagem">›</button><button type="button" id="lb-close">Fechar</button></div>
+<div class="lb-bar"><strong id="lb-cap" aria-live="polite"></strong><small id="lb-count"></small><button type="button" id="lb-prev" class="tip" aria-label="Ver a imagem anterior" data-tip="Ver a imagem anterior"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" id="lb-next" class="tip" aria-label="Ver a próxima imagem" data-tip="Ver a próxima imagem"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" id="lb-close">Fechar imagem</button></div>
 </dialog>
 
 <footer class="foot">
