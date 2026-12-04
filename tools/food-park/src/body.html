@@ -1,0 +1,138 @@
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="top" id="top">
+<a class="brand" href="#inicio" aria-label="De Container, início"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 10V6h28v4M6 30v4h28v-4" fill="none" stroke="#d8382c" stroke-width="4"/></svg><span>De Container</span></a>
+<button type="button" class="menu-btn tip tip-below" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir o menu" data-tip="Abrir o menu"><svg class="ico ico-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></svg><svg class="ico ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+<nav id="menu" aria-label="Navegação">
+<a href="#visita">Visita 3D</a>
+<a href="#proposta">A proposta</a>
+<a href="#cidade">Para a cidade</a>
+<a href="#passos">Próximos passos</a>
+<a href="#quem-faz">Quem faz</a>
+</nav>
+<a class="top-cta" href="{{WA}}"><span class="long">Falar no</span>WhatsApp</a>
+</header>
+
+<main id="conteudo">
+<section class="hero" id="inicio">
+<img class="hero-img" src="{{A}}/capa.webp" width="1920" height="1080" alt="O food park ao anoitecer, visto da calçada: containers coloridos dos dois lados, o pergolado com varal de luzes no meio e o container grafite com terraço ao fundo" fetchpriority="high">
+<div class="hero-copy">
+<h1>Food park de Vacaria</h1>
+<p>Uma praça de alimentação com cinco containers marítimos: quatro para negócios da cidade e um dos idealizadores do projeto, em volta de um deck com mesas, pergolado e espaço para as crianças.</p>
+<div class="hero-cta">
+<a class="btn btn-lit" href="#visita">Ver em 3D</a>
+<a class="btn btn-ghost" href="#proposta">Ler a proposta</a>
+</div>
+<dl class="facts">
+<div><dt>Containers</dt><dd>5</dd></div>
+<div><dt>Lugares sentados</dt><dd>{{SEATS}}</dd></div>
+<div><dt>Terreno do estudo</dt><dd>{{LOT_AREA}} m²</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="section" id="visita" aria-labelledby="visita-t">
+<header class="head">
+<h2 id="visita-t">Passeie pela praça</h2>
+<p>Gire em volta do food park, toque em um container para ver o que ele tem e entre a pé pela calçada. A luz segue o dia e a hora que você escolher, com o varal aceso ao anoitecer.</p>
+</header>
+<dialog class="viewer-shell" id="viewer-shell" aria-label="Visita 3D em tela cheia"></dialog>
+<div class="viewer" id="viewer">
+<canvas id="model" tabindex="0" aria-label="Visita 3D do food park de Vacaria. Arraste para girar, role para aproximar e toque em um container para ver o que ele tem."></canvas>
+<div class="v-loading" id="v-loading" role="status"><p>Preparando a visita 3D</p></div>
+<button type="button" class="v-full tip tip-below" id="v-full" aria-pressed="false" aria-label="Abrir em tela cheia" data-tip="Abrir em tela cheia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Abrir em tela cheia</span></button>
+<aside class="v-views" aria-label="Escolha a vista">
+<span class="v-k">Vistas</span>
+<div class="v-list" role="group">
+<button type="button" data-view="geral" aria-pressed="true">Da esquina</button>
+<button type="button" data-view="aerea" aria-pressed="false">Vista aérea</button>
+<button type="button" data-view="praca" aria-pressed="false">Sob o pergolado</button>
+<button type="button" data-view="terraco" aria-pressed="false">Do terraço</button>
+<button type="button" data-view="caminhar" aria-pressed="false">Caminhar</button>
+</div>
+<span class="v-k">Containers</span>
+<div class="v-nums" role="group" aria-label="Containers">{{NUMS}}</div>
+</aside>
+<div class="v-card" id="v-card" hidden></div>
+<div class="v-sun" aria-label="Horário da luz">
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+<select id="sun-date" aria-label="Dia do ano"><option value="1-21">21 jan</option><option value="2-21">21 fev</option><option value="3-20">20 mar, outono</option><option value="4-21">21 abr</option><option value="5-21">21 mai</option><option value="6-21">21 jun, inverno</option><option value="7-21">21 jul</option><option value="8-21">21 ago</option><option value="9-22">22 set, primavera</option><option value="10-21">21 out</option><option value="11-21">21 nov</option><option value="12-21" selected>21 dez, verão</option></select>
+<input id="sun-hour" type="range" min="5" max="23" step="0.0833333" value="19.25" aria-label="Hora do dia">
+<output id="sun-time" for="sun-hour">19h15</output>
+<button type="button" id="sun-play" class="sun-play tip" aria-pressed="false" aria-label="Ver o dia passar" data-tip="Ver o dia passar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button>
+<button type="button" id="sun-path" class="sun-path tip" aria-pressed="false" aria-label="Mostrar a trajetória do sol" data-tip="Mostrar a trajetória do sol"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg><span>Trajetória</span></button>
+</div>
+<div class="v-compass" aria-hidden="true"><div id="v-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="rgba(20,21,23,.7)" stroke="rgba(255,255,255,.35)"/><path d="M24 4l6 20h-12z" fill="#f2b45a"/><path d="M24 42l5-18h-10z" fill="rgba(255,255,255,.55)"/><text x="24" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="#1c1d1f">N</text></svg></div></div>
+<p class="v-suninfo" id="v-suninfo" aria-live="polite"></p>
+<p class="v-walk" aria-hidden="true">Toque no chão para ir até lá e arraste para olhar<span class="kb">. No teclado: W A S D ou setas, Shift para correr</span></p>
+<p class="v-hint" aria-hidden="true">Arraste para girar e toque em um container</p>
+</div>
+<p class="note">Estudo ilustrativo. Os containers têm as medidas reais do padrão marítimo (20 e 40 pés); o terreno, a posição dos módulos, as cores e o mobiliário serão definidos no projeto, depois da escolha do local. A luz é calculada para Vacaria, com a frente do terreno voltada ao norte.</p>
+</section>
+
+<section class="section prop" id="proposta" aria-labelledby="prop-t">
+<header class="head">
+<h2 id="prop-t">Cinco containers, uma praça</h2>
+<p>Os quatro containers de 20 pés ficam nas laterais, com o balcão virado para o deck. O de 40 pés fecha o fundo da praça, com terraço no teto. Toque em um container na planta para ver a ficha.</p>
+</header>
+<div class="prop-grid">
+<figure class="plan">
+{{PLAN}}
+<figcaption>Planta do estudo, com a rua embaixo. Terreno de {{LOT_W}} × {{LOT_D}} m e deck de {{DECK_AREA}} m².</figcaption>
+</figure>
+<article class="ficha" id="ficha" aria-live="polite"></article>
+</div>
+<ul class="kit" aria-label="O que vem em cada container de locação">
+<li><b>Balcão com toldo</b><span>A própria chapa do container abre para cima e vira cobertura do atendimento.</span></li>
+<li><b>Bancada externa</b><span>Apoio de madeira para entregar os pedidos, na altura do balcão.</span></li>
+<li><b>Letreiro e luz</b><span>Placa no alto da fachada e iluminação sob o toldo para a noite.</span></li>
+<li><b>Cozinha para equipar</b><span>Pontos de água, esgoto, energia e exaustão conforme o cardápio de cada negócio.</span></li>
+</ul>
+</section>
+
+<section class="section cidade" id="cidade" aria-labelledby="cidade-t">
+<header class="head">
+<h2 id="cidade-t">O que Vacaria ganha</h2>
+<p>Um espaço aberto para comer, encontrar os amigos e levar as crianças, que também abre a porta para quem quer começar um negócio de comida na cidade.</p>
+</header>
+<ol class="ganhos">
+<li><h3>Um ponto de encontro</h3><p>Mesas compartilhadas sob o pergolado, varal de luzes para a noite, terraço com vista e um espaço kids na grama da entrada. São {{SEATS}} lugares sentados no estudo.</p></li>
+<li><h3>Quatro negócios locais</h3><p>Cozinhas prontas para locação, para empreendedores da cidade abrirem o seu ponto sem precisar construir um.</p></li>
+<li><h3>Obra limpa e organizada</h3><p>Os containers são preparados na oficina enquanto o terreno recebe piso, água, esgoto e energia. A montagem no local é a última etapa.</p></li>
+<li><h3>Estrutura que pode mudar</h3><p>Os módulos são removíveis. Se a cidade precisar do terreno para outro uso, a praça pode ser desmontada e levada para outro lugar.</p></li>
+</ol>
+</section>
+
+<section class="section passos" id="passos" aria-labelledby="passos-t">
+<header class="head">
+<h2 id="passos-t">Como tirar do papel</h2>
+<p>O estudo mostra a ideia. Para virar obra, o caminho passa por quatro etapas, a primeira delas junto com a Prefeitura.</p>
+</header>
+<ol class="steps">
+<li><span>1</span><h3>Escolher o terreno</h3><p>Definir com a Prefeitura o local, o acesso e as redes de água, esgoto e energia.</p></li>
+<li><span>2</span><h3>Projeto e licenças</h3><p>Ajustar a implantação ao terreno, com acessibilidade, sanitários, prevenção de incêndio e as aprovações do município.</p></li>
+<li><span>3</span><h3>Containers na oficina</h3><p>A De Container adapta os cinco containers enquanto o terreno recebe a infraestrutura.</p></li>
+<li><span>4</span><h3>Montagem e abertura</h3><p>Transporte, instalação, deck, pergolado e vistoria. Os quatro espaços são locados e a praça abre.</p></li>
+</ol>
+</section>
+
+<section class="section contato" id="quem-faz" aria-labelledby="quem-t">
+<div class="contato-grid">
+<div>
+<h2 id="quem-t">Quem faz</h2>
+<p>A De Container trabalha com containers marítimos, estruturas metálicas e projetos modulares. Os módulos deste estudo seriam adaptados na oficina da empresa, com responsabilidade técnica do engenheiro Eduardo Machado (CREA-SC 201411/9).</p>
+<div class="contato-cta"><a class="btn btn-lit" href="{{WA}}">Conversar pelo WhatsApp</a><a class="btn btn-ink" href="https://www.instagram.com/de_container/">Ver obras no Instagram</a></div>
+<address>Av. Valério Gomes, 765, Tijucas (SC)<br>WhatsApp (47) 99699-4348</address>
+</div>
+<ul class="makers" aria-label="Quem faz o estudo">
+<li><b class="mk-dc"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 10V6h28v4M6 30v4h28v-4" fill="none" stroke="#a11f17" stroke-width="4"/></svg>De Container</b><span>Containers, estruturas metálicas e projeto</span></li>
+<li><b>EME Spatial</b><span>Visita 3D e apresentação digital</span></li>
+</ul>
+</div>
+</section>
+</main>
+
+<footer class="foot">
+<p>Estudo ilustrativo para apresentação à Prefeitura de Vacaria. Terreno, implantação, cores, mobiliário e usos dependem do projeto e das aprovações do município.</p>
+<span class="credit">Experiência digital por EME Spatial</span>
+</footer>
