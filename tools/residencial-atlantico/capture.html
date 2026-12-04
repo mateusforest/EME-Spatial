@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Captura das tomadas 3D</title>
+<style>html,body{margin:0;background:#000;color:#fff;font:14px system-ui;overflow:hidden}#w{position:absolute;left:0;top:0;width:1920px;height:1080px}canvas{width:1920px;height:1080px;display:block}#s{position:fixed;right:8px;bottom:8px;background:#000c;padding:6px 10px}</style></head>
+<body><div id="w"><canvas id="c"></canvas></div><div id="s">pronto</div>
+<script type="module">
+// Grava cada tomada do roteiro (filmShots) a 30 quadros por segundo, com meio segundo de folga em cada ponta.
+import { startViewer } from './src/viewer.js';
+const v = startViewer(document.getElementById('c'), { quality: 'film' });
+window.v = v;
+const FPS = 30, PAD = 0.5, st = document.getElementById('s');
+window.capture = async (only) => {
+  let acc = 0;
+  for (const shot of v.shots) {
+    const t0 = acc; acc += shot.dur;
+    if (only && !only.includes(shot.id)) continue;
+    const n = Math.round((shot.dur + 2 * PAD) * FPS);
+    for (let i = 0; i < n; i++) {
+      // fora da tomada, a câmera segue o mesmo movimento (folga para os cortes)
+      const t = Math.min(Math.max(t0 + i / FPS - PAD, t0 + 0.0001), t0 + shot.dur - 0.0001);
+      const tt = t0 + i / FPS - PAD;
+      v.renderFilmShot(shot, (tt - t0) / shot.dur, tt);
+      const blob = await new Promise(r => v.renderer.domElement.toBlob(r, 'image/png'));
+      await fetch(`http://127.0.0.1:4199/?shot=${shot.id}&i=${i}`, { method: 'POST', body: blob });
+      st.textContent = `${shot.id} ${i + 1}/${n}`;
+    }
+  }
+  st.textContent = 'fim'; return 'fim';
+};
+</script></body></html>

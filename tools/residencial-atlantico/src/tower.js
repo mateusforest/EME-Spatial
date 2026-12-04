@@ -1,0 +1,307 @@
+// Torre do Residencial Atlântico, montada a partir da planta do pavimento tipo (finais 01 e 02).
+// Medidas em metros. x atravessa o prédio (0 = eixo de simetria entre os finais 01 e 02),
+// z vai da frente (z = 0, voltada para o mar, a leste) para os fundos; y para cima.
+// A planta foi lida da imagem divulgada (47 px por metro, aproximado): as medidas são ilustrativas.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+export const H_TERREO = 4.2, H_LAZER = 4.2, H_TIPO = 3.06, H_DUPLEX = 3.3, N_TIPO = 11;
+export const Y_LAZER = H_TERREO;
+export const Y_TIPO0 = H_TERREO + H_LAZER;
+export const Y_DUPLEX = Y_TIPO0 + N_TIPO * H_TIPO; // 42,06
+export const Y_TOPO = Y_DUPLEX + 2 * H_DUPLEX; // 48,66
+// andares: 1..11 tipo, 12 e 13 cobertura duplex (piso inferior e superior)
+export function floorY(n) { return n <= N_TIPO ? Y_TIPO0 + (n - 1) * H_TIPO : Y_DUPLEX + (n - N_TIPO - 1) * H_DUPLEX; }
+export function floorH(n) { return n <= N_TIPO ? H_TIPO : H_DUPLEX; }
+
+// curva da lateral (borda da laje), da frente para os fundos
+const SIDE = [[8.1, 0], [7.75, 3], [7.5, 6], [7.4, 9], [7.45, 12], [7.75, 15], [8.3, 17.3], [8.9, 19]];
+const sideCurve = new THREE.CatmullRomCurve3(SIDE.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+export function sideX(z) { // x da borda da laje na cota z (0..19)
+  let best = SIDE[0][0], bd = 1e9;
+  for (let i = 0; i <= 120; i++) { const p = sideCurve.getPoint(i / 120); const d = Math.abs(p.z - z); if (d < bd) { bd = d; best = p.x; } }
+  return best;
+}
+function sidePts(z0, z1, inset = 0, n = 10) { const o = []; for (let i = 0; i <= n; i++) { const z = z0 + (z1 - z0) * i / n; o.push([sideX(z) - inset, z]); } return o; }
+
+// borda da laje, metade direita (x >= 0), da frente-centro aos fundos-centro
+export function plateHalf() {
+  return [[0, 0.62], [3.6, 0.62], [3.6, 0], ...sidePts(0, 19, 0, 16), [7.6, 19], [7.6, 22.4], [4.1, 22.4], [4.1, 23.45], [2.2, 23.75], [0, 23.8]];
+}
+const mirror = half => [...half, ...half.slice().reverse().map(([x, z]) => [-x, z])].filter((p, i, a) => i === 0 || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]);
+export const PLATE = mirror(plateHalf());
+
+// vedação do pavimento tipo, metade direita; cada ponto diz o tipo do trecho que começa nele
+// curtain = pano de vidro do living; door = esquadria de piso a teto para a sacada; wall = parede com janelas; white = requadro branco
+function enclosureHalf() {
+  const side = sidePts(3, 12, 0.22, 6).map(p => ({ p, t: 'wall' }));
+  return [
+    { p: [0, 0.4], t: 'curtain' }, { p: [3.6, 0.4], t: 'white' }, { p: [3.6, 3.0], t: 'door' },
+    ...side.slice(0, -1), { p: side[side.length - 1].p, t: 'white' },
+    { p: [6.85, 12], t: 'door' }, { p: [6.85, 19], t: 'white' }, { p: [7.42, 19], t: 'wall' },
+    { p: [7.42, 22.2], t: 'wall' }, { p: [4.1, 22.2], t: 'door' }, { p: [0, 22.2], t: 'end' },
+  ];
+}
+function enclosure(half) { // contorno fechado com tipos, espelhando a metade
+  const right = half.slice(0, -1);
+  const left = half.slice(1).reverse().map((s, i, arr) => ({ p: [-s.p[0], s.p[1]], t: i + 1 < arr.length ? half[half.length - 2 - i].t : 'curtain' }));
+  // o tipo de cada trecho espelhado é o do trecho original correspondente
+  const out = [...right, ...left];
+  return out;
+}
+export const ENCLOSURE = enclosure(enclosureHalf());
+
+// ---------- utilidades de geometria ----------
+function inside(pt, poly) {
+  let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if (((zi > pt[1]) !== (zj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - zi) / (zj - zi) + xi)) c = !c;
+  } return c;
+}
+function slab(poly, y, thick) {
+  const s = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const g = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false, curveSegments: 1 });
+  g.rotateX(-Math.PI / 2); g.translate(0, y, 0);
+  return g;
+}
+// quadrilátero vertical de (x0,z0) a (x1,z1), de y0 a y1, com normal n
+function vquad(x0, z0, x1, z1, y0, y1, nx, nz, off = 0) {
+  const ox = nx * off, oz = nz * off;
+  const g = new THREE.BufferGeometry();
+  const p = [x0 + ox, y0, z0 + oz, x1 + ox, y0, z1 + oz, x1 + ox, y1, z1 + oz, x0 + ox, y1, z0 + oz];
+  const len = Math.hypot(x1 - x0, z1 - z0), h = y1 - y0;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, len, 0, len, h, 0, h], 2));
+  // ordem dos vértices conforme a normal, para a face da frente apontar para fora
+  const cross = (x1 - x0) * nz - (z1 - z0) * nx; // >0: (x0->x1) com normal à direita
+  g.setIndex(cross > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
+  return g;
+}
+function box(w, h, d, x, y, z, ry = 0) { const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; }
+function outward(a, b, poly) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1;
+  let nx = dz / L, nz = -dx / L;
+  const m = [(a[0] + b[0]) / 2 + nx * 0.05, (a[1] + b[1]) / 2 + nz * 0.05];
+  if (inside(m, poly)) { nx = -nx; nz = -nz; }
+  return [nx, nz];
+}
+
+// ---------- materiais ----------
+export function makeMaterials() {
+  const M = {
+    white: new THREE.MeshStandardMaterial({ color: 0xeee9e1, roughness: 0.62 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0x4a4039, roughness: 0.78 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x1c1e21, roughness: 0.6 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.4, metalness: 0.6 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x24333d, roughness: 0.04, metalness: 0.15, envMapIntensity: 1.5, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
+    glassLit: new THREE.MeshPhysicalMaterial({ color: 0x24333d, roughness: 0.04, metalness: 0.15, envMapIntensity: 1.5, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
+    glassWarm: new THREE.MeshPhysicalMaterial({ color: 0x24333d, roughness: 0.04, metalness: 0.15, envMapIntensity: 1.5, emissive: 0xffb877, emissiveIntensity: 0, specularIntensity: 1 }),
+    railTop: new THREE.MeshStandardMaterial({ color: 0xc9c6c0, roughness: 0.35, metalness: 0.7 }),
+    rail: new THREE.MeshPhysicalMaterial({ color: 0x9fb7bf, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.32, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide }),
+    soffit: new THREE.MeshStandardMaterial({ color: 0xece6dc, roughness: 0.7, emissive: 0xffc38a, emissiveIntensity: 0 }),
+    led: new THREE.MeshBasicMaterial({ color: 0xffe2b8 }),
+    downlight: new THREE.MeshBasicMaterial({ color: 0xfff1d6 }),
+    pool: new THREE.MeshPhysicalMaterial({ color: 0x2bb3c9, roughness: 0.05, metalness: 0, envMapIntensity: 1.0, emissive: 0x2fd0e6, emissiveIntensity: 0 }),
+    deck: new THREE.MeshStandardMaterial({ color: 0x9a7556, roughness: 0.8 }),
+    stone: new THREE.MeshStandardMaterial({ color: 0x8d877f, roughness: 0.9 }),
+    garden: new THREE.MeshStandardMaterial({ color: 0x47573a, roughness: 0.95 }),
+    highlight: new THREE.MeshBasicMaterial({ color: 0xd9b27c, transparent: true, opacity: 0.9, depthWrite: false }),
+  };
+  // vidro aceso: a luz de dentro é mais forte perto do teto e cai em direção ao piso
+  for (const m of [M.glassLit, M.glassWarm]) m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+varying float vGy; varying float vGx;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+vGy = uv.y; vGx = uv.x;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying float vGy; varying float vGx;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      float fy = fract(vGy / 3.06);
+      totalEmissiveRadiance *= (0.45 + 0.75 * smoothstep(0.1, 0.95, fy)) * (0.85 + 0.3 * sin(vGx * 1.7 + vGy * 0.3));`);
+  };
+  return M;
+}
+
+// ---------- um pavimento tipo ----------
+// devolve geometrias por material; lit = quais janelas ficam acesas à noite (por final)
+function typicalFloor(y, h, { glassAll = false, litA = true, litB = true } = {}) {
+  const G = { white: [], wall: [], glass: [], glassLit: [], glassWarm: [], frame: [], railTop: [], rail: [], soffit: [], downlight: [] };
+  const slabT = 0.32;
+  // laje (a borda branca aparece na fachada)
+  G.white.push(slab(PLATE, y + h - slabT, slabT));
+  // forro das sacadas iluminado à noite (face inferior da laje): placa fina sob a laje
+  const sof = slab(PLATE, y + h - slabT - 0.01, 0.01); G.soffit.push(sof);
+  // vedação
+  const enc = ENCLOSURE, poly = enc.map(s => s.p);
+  for (let i = 0; i < enc.length; i++) {
+    const a = enc[i].p, b = enc[(i + 1) % enc.length].p; let t = enc[i].t;
+    if (t === 'end') continue;
+    if (glassAll && (t === 'wall')) t = 'door';
+    const [nx, nz] = outward(a, b, poly);
+    const y0 = y, y1 = y + h - slabT; const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const lit = a[0] + b[0] < 0 ? litA : litB; // final 01 à esquerda (x < 0), final 02 à direita
+    const gl = lit ? 'glassLit' : 'glass';
+    if (t === 'white') { G.white.push(vquad(a[0], a[1], b[0], b[1], y0, y1, nx, nz)); continue; }
+    if (t === 'curtain') {
+      G[lit ? 'glassWarm' : 'glass'].push(vquad(a[0], a[1], b[0], b[1], y, y + h, nx, nz, 0.02));
+      const n = Math.max(1, Math.round(L / 1.2));
+      for (let k = 0; k <= n; k++) { const f = k / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; G.frame.push(box(0.06, h, 0.1, x + nx * 0.06, y + h / 2, z + nz * 0.06)); }
+      G.frame.push(box(Math.abs(b[0] - a[0]) + 0.06 || 0.06, 0.07, 0.1, (a[0] + b[0]) / 2 + nx * 0.06, y + h - 0.02, (a[1] + b[1]) / 2 + nz * 0.06));
+      continue;
+    }
+    if (t === 'door') {
+      G[gl].push(vquad(a[0], a[1], b[0], b[1], y0, y1, nx, nz, 0.01));
+      const n = Math.max(1, Math.round(L / 1.5));
+      for (let k = 0; k <= n; k++) { const f = k / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; G.frame.push(box(0.07, y1 - y0, 0.07, x + nx * 0.04, (y0 + y1) / 2, z + nz * 0.04)); }
+      continue;
+    }
+    // parede com janelas: um vão a cada ~2,6 m
+    G.wall.push(vquad(a[0], a[1], b[0], b[1], y0, y1, nx, nz));
+    const bays = Math.floor(L / 2.4);
+    for (let k = 0; k < bays; k++) {
+      const f0 = (k + 0.5) / bays, w = Math.min(1.3, L / bays - 0.6) / L;
+      if (w <= 0) continue;
+      const xa = a[0] + (b[0] - a[0]) * (f0 - w / 2), za = a[1] + (b[1] - a[1]) * (f0 - w / 2), xb = a[0] + (b[0] - a[0]) * (f0 + w / 2), zb = a[1] + (b[1] - a[1]) * (f0 + w / 2);
+      G[gl].push(vquad(xa, za, xb, zb, y + 0.95, y + 2.35, nx, nz, 0.015));
+    }
+  }
+  // guarda-corpos de vidro nas bordas das sacadas
+  const railRuns = [
+    [[3.6, 0], ...sidePts(0, 3, 0, 3)],
+    sidePts(12, 19, 0, 8),
+    [[4.1, 22.4], [4.1, 23.45], [2.2, 23.75], [0.15, 23.8]],
+  ];
+  for (const run of railRuns) for (const s of [1, -1]) for (let i = 0; i < run.length - 1; i++) {
+    const a = [run[i][0] * s, run[i][1]], b = [run[i + 1][0] * s, run[i + 1][1]];
+    const [nx, nz] = outward(a, b, PLATE);
+    G.rail.push(vquad(a[0], a[1], b[0], b[1], y + h, y + h + 1.1, nx, nz, -0.05));
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]); // perfil fino no topo do vidro
+    G.railTop.push(box(L + 0.03, 0.035, 0.05, (a[0] + b[0]) / 2 - nx * 0.05, y + h + 1.1, (a[1] + b[1]) / 2 - nz * 0.05, -Math.atan2(b[1] - a[1], b[0] - a[0])));
+  }
+  // luminárias embutidas no forro das sacadas (o forro é a laje de cima: aqui fica a luz da sacada deste andar)
+  for (const s of [1, -1]) {
+    for (const [x, z] of [[5.8, 1.5], [7.2, 13.8], [7.5, 16.2], [2.1, 22.9]]) {
+      const g = new THREE.CircleGeometry(0.11, 10); g.rotateX(Math.PI / 2); g.translate(x * s, y + h - slabT - 0.02, z); G.downlight.push(g);
+    }
+  }
+  return G;
+}
+
+// ---------- prédio completo ----------
+export function buildTower(M, { rand = mulberry(7) } = {}) {
+  const root = new THREE.Group(); root.name = 'torre';
+  const floors = []; // por andar: { n, y, h, group }
+  const norm = g => { const n = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(a)) n.deleteAttribute(a); n.clearGroups(); return n; };
+  const add = (group, G) => { for (const k in G) if (G[k].length) { const m = new THREE.Mesh(mergeGeometries(G[k].map(norm), false), M[k]); m.castShadow = k !== 'rail' && k !== 'downlight' && k !== 'soffit'; m.receiveShadow = k !== 'downlight'; group.add(m); } };
+
+  // embasamento (garagem e acesso), ocupando o lote
+  const base = new THREE.Group(); base.name = 'embasamento';
+  const GB = { dark: [], stone: [], glassWarm: [], frame: [], white: [], garden: [], deck: [], pool: [], rail: [], led: [] };
+  const LOT = [[-10.5, -0.6], [10.5, -0.6], [10.5, 31], [-10.5, 31]];
+  GB.dark.push(slab(LOT, 0, H_TERREO - 0.02));
+  // hall de entrada envidraçado e porta da garagem na frente
+  GB.glassWarm.push(vquad(-8.6, -0.62, -2.2, -0.62, 0.15, 3.1, 0, -1, 0.01));
+  for (let x = -8.6; x <= -2.15; x += 1.6) GB.frame.push(box(0.06, 2.95, 0.08, x, 1.62, -0.66));
+  GB.stone.push(box(5.2, 3.0, 0.05, 4.9, 1.6, -0.64));
+  GB.frame.push(box(4.2, 2.6, 0.06, 4.9, 1.3, -0.68));
+  GB.led.push(box(17.5, 0.05, 0.05, 0, 3.32, -0.66));
+  // laje do lazer: o pavimento de lazer ocupa a projeção da torre; o resto do lote é terraço
+  GB.white.push(slab(LOT.map(([x, z]) => [x * 1.003, z]), H_TERREO - 0.02, 0.22));
+  // deck e piscina na frente do lazer (pavimento lazer, voltado para o mar)
+  GB.deck.push(box(9.6, 0.06, 4.8, -4.9, H_TERREO + 0.23, 2.0));
+  GB.pool.push(box(6.6, 0.05, 2.6, -5.6, H_TERREO + 0.27, 1.75));
+  GB.garden.push(box(2.6, 0.5, 6.0, 9.0, H_TERREO + 0.45, 26.5), box(20.6, 0.5, 1.4, 0, H_TERREO + 0.45, 30.2), box(1.4, 0.5, 26, -9.7, H_TERREO + 0.45, 17));
+  for (const [a, b] of [[[-10.5, -0.6], [10.5, -0.6]], [[10.5, -0.6], [10.5, 31]], [[-10.5, 31], [-10.5, -0.6]]]) {
+    const [nx, nz] = outward(a, b, LOT); GB.rail.push(vquad(a[0], a[1], b[0], b[1], H_TERREO + 0.2, H_TERREO + 1.3, nx, nz, -0.05));
+  }
+  add(base, GB);
+  // letreiro
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.1), new THREE.MeshBasicMaterial({ map: signTexture(), toneMapped: false }));
+  sign.position.set(-5.4, 3.75, -0.69); sign.rotation.y = Math.PI; base.add(sign);
+  const signPanel = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.3, 0.08), M.dark); signPanel.position.set(-5.4, 3.75, -0.64); base.add(signPanel);
+  root.add(base);
+
+  // pavimento de lazer: vidro em volta, salão iluminado
+  const lazer = new THREE.Group(); lazer.name = 'lazer';
+  const GL = { white: [], glassWarm: [], frame: [], soffit: [], downlight: [] };
+  const inner = ENCLOSURE.map(s => s.p);
+  for (let i = 0; i < inner.length; i++) {
+    const a = inner[i], b = inner[(i + 1) % inner.length]; const [nx, nz] = outward(a, b, inner);
+    GL.glassWarm.push(vquad(a[0], a[1], b[0], b[1], Y_LAZER + 0.22, Y_TIPO0 - 0.32, nx, nz, 0.01));
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 1.8));
+    for (let k = 0; k < n; k++) { const f = k / n; GL.frame.push(box(0.07, H_LAZER - 0.5, 0.07, a[0] + (b[0] - a[0]) * f + nx * 0.04, Y_LAZER + 0.22 + (H_LAZER - 0.5) / 2, a[1] + (b[1] - a[1]) * f + nz * 0.04)); }
+  }
+  GL.white.push(slab(PLATE, Y_TIPO0 - 0.32, 0.32));
+  GL.soffit.push(slab(PLATE, Y_TIPO0 - 0.33, 0.01));
+  add(lazer, GL);
+  root.add(lazer);
+  floors.push({ n: 0, y: Y_LAZER, h: H_LAZER, group: lazer });
+
+  // pavimentos tipo
+  for (let n = 1; n <= N_TIPO; n++) {
+    const g = new THREE.Group(); g.name = 'andar-' + n;
+    add(g, typicalFloor(floorY(n), H_TIPO, { litA: rand() < 0.62, litB: rand() < 0.62 }));
+    root.add(g); floors.push({ n, y: floorY(n), h: H_TIPO, group: g });
+  }
+  // cobertura duplex: piso inferior todo envidraçado
+  const d1 = new THREE.Group(); d1.name = 'duplex-inferior';
+  add(d1, typicalFloor(Y_DUPLEX, H_DUPLEX, { glassAll: true, litA: true, litB: true }));
+  root.add(d1); floors.push({ n: 12, y: Y_DUPLEX, h: H_DUPLEX, group: d1 });
+  // piso superior recuado, com terraço e piscina privativa na frente de cada cobertura
+  const d2 = new THREE.Group(); d2.name = 'duplex-superior';
+  const y2 = Y_DUPLEX + H_DUPLEX, G2 = { white: [], glassWarm: [], frame: [], rail: [], pool: [], deck: [], led: [], wall: [] };
+  const UP = [[-7.2, 6.2], [7.2, 6.2], [7.2, 22.2], [-7.2, 22.2]];
+  for (let i = 0; i < 4; i++) {
+    const a = UP[i], b = UP[(i + 1) % 4]; const [nx, nz] = outward(a, b, UP);
+    if (i === 2) { G2.wall.push(vquad(a[0], a[1], b[0], b[1], y2, Y_TOPO - 0.4, nx, nz)); continue; }
+    G2.glassWarm.push(vquad(a[0], a[1], b[0], b[1], y2, Y_TOPO - 0.4, nx, nz, 0.01));
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(L / 1.6);
+    for (let k = 0; k <= n; k++) { const f = k / n; G2.frame.push(box(0.07, H_DUPLEX - 0.4, 0.07, a[0] + (b[0] - a[0]) * f + nx * 0.04, y2 + (H_DUPLEX - 0.4) / 2, a[1] + (b[1] - a[1]) * f + nz * 0.04)); }
+  }
+  G2.white.push(slab(UP.map(([x, z]) => [x * 1.06, z - 0.5 + (z > 10 ? 1 : 0)]), Y_TOPO - 0.4, 0.4));
+  // parapeito branco curvo no topo da frente (coroamento) com friso de luz
+  for (const s of [1, -1]) {
+    G2.pool.push(box(4.6, 0.05, 3.3, 4.3 * s, y2 + 0.06, 2.6));
+    G2.deck.push(box(6.6, 0.04, 5.6, 4.0 * s, y2 + 0.03, 3.2));
+  }
+  G2.white.push(box(0.35, H_DUPLEX + 0.6, 6.2, 0, y2 + (H_DUPLEX + 0.6) / 2, 3.1)); // divisa entre os terraços
+  for (const s of [1, -1]) for (const [a, b] of [[[0.2, 0.05], [3.6, 0.05]], [[3.6, 0.05], [sideX(0) - 0.05, 0.05]], [[sideX(0) - 0.05, 0.05], [sideX(6.2) - 0.05, 6.2]]]) {
+    const A = [a[0] * s, a[1]], B = [b[0] * s, b[1]]; const [nx, nz] = outward(A, B, PLATE);
+    G2.rail.push(vquad(A[0], A[1], B[0], B[1], y2, y2 + 1.15, nx, nz, -0.05));
+  }
+  G2.led.push(box(15.4, 0.05, 0.05, 0, Y_TOPO - 0.42, 5.65));
+  add(d2, G2);
+  // casa de máquinas
+  const cm = new THREE.Mesh(box(5.6, 2.6, 6.5, 0, Y_TOPO + 1.3, 15.5), M.white); cm.castShadow = true; d2.add(cm);
+  root.add(d2); floors.push({ n: 13, y: y2, h: H_DUPLEX, group: d2 });
+
+  // friso vertical de luz no eixo da fachada do mar e montantes brancos dos requadros
+  const GF = { white: [], led: [] };
+  GF.white.push(box(0.5, Y_TOPO - Y_TIPO0 + 0.4, 0.45, 0, (Y_TOPO + Y_TIPO0) / 2, 0.25));
+  GF.led.push(box(0.07, Y_TOPO - Y_TIPO0 + 0.3, 0.05, 0, (Y_TOPO + Y_TIPO0) / 2, 0.0));
+  for (const s of [1, -1]) GF.white.push(box(0.36, Y_DUPLEX - Y_TIPO0, 0.6, 3.6 * s, (Y_DUPLEX + Y_TIPO0) / 2, 0.3));
+  add(root, GF);
+
+  root.traverse(o => { if (o.isMesh && (o.material === M.led || o.material === M.downlight)) o.castShadow = false; });
+  return { root, floors };
+}
+
+// realce do andar escolhido: um friso dourado em volta da laje
+export function floorHighlight(M) {
+  const pts = PLATE.map(([x, z]) => new THREE.Vector3(x * 1.012, 0, z < 1 ? z - 0.08 : z + (z > 20 ? 0.08 : 0)));
+  pts.push(pts[0].clone());
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0);
+  const g = new THREE.TubeGeometry(curve, 240, 0.09, 6, false);
+  const m = new THREE.Mesh(g, M.highlight); m.visible = false; m.renderOrder = 5; return m;
+}
+
+function signTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 216; const x = c.getContext('2d');
+  x.fillStyle = '#16181a'; x.fillRect(0, 0, 1024, 216);
+  x.fillStyle = '#f1ebe1'; x.textAlign = 'center';
+  x.font = '300 34px "Jost", "Helvetica Neue", Arial, sans-serif'; x.fillText('R E S I D E N C I A L', 512, 70);
+  x.font = '500 104px "Jost", "Helvetica Neue", Arial, sans-serif'; x.fillText('ATLÂNTICO', 512, 178);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
+export function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
