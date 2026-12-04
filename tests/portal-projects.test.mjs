@@ -15,6 +15,8 @@ test('real projects point to published pages and are counted by the middleware',
     assert.ok(existsSync(new URL('public/visitar/'+p.slug+'/index.html',root)),p.slug);
     assert.ok(existsSync(new URL('public'+p.cover,root)),p.cover);
     assert.ok((await readFile(new URL('public/visitar/'+p.slug+'/index.html',root),'utf8')).includes("p_chave: '"+p.leadKey+"'"),p.leadKey);
+    const page=await readFile(new URL('public/visitar/'+p.slug+'/index.html',root),'utf8');
+    assert.ok(page.includes("fetch(CONTADOR, {")&&!page.includes('supabase.co')&&!page.includes('sb_publishable'),'a página não carrega endereço nem chave de banco');
   }
 });
 test('metrics: totals, today, last seven days and unavailable sources',()=>{
@@ -66,6 +68,16 @@ test('PostgreSQL: anyone can add a hit, only portal members can read the numbers
   await assert.rejects(db.query("update public.spatial_delivery_metrics set visits=0"),/permission denied/);
   await login('estranho@example.test');
   assert.equal((await db.query('select * from public.spatial_delivery_metrics')).rows.length,0);
+  await login('hub@groupmf.com.br');
+  assert.deepEqual((await db.query('select chave,cliques::int from public.spatial_lead_rotacao')).rows,[{chave:'bernardi-feliciano',cliques:12}]);
+  await db.exec('reset role; set role anon');
+  assert.deepEqual((await db.query("select public.spatial_proximo_lead('bernardi-feliciano',3) as vez")).rows,[{vez:0}]);
+  assert.deepEqual((await db.query("select public.spatial_proximo_lead('club-veneto',3) as vez")).rows,[{vez:0}]);
+  assert.deepEqual((await db.query("select public.spatial_proximo_lead('club-veneto',3) as vez")).rows,[{vez:1}]);
+  await assert.rejects(db.query("select public.spatial_proximo_lead('club-veneto',0)"),/INVALID_LEAD/);
+  await assert.rejects(db.query('select * from public.spatial_lead_rotacao'),/permission denied/);
+  await login('hub@groupmf.com.br');
+  assert.deepEqual((await db.query('select chave,cliques::int from public.spatial_lead_rotacao order by chave')).rows,[{chave:'bernardi-feliciano',cliques:13},{chave:'club-veneto',cliques:2}]);
   await db.exec('reset role');
   await db.exec("insert into public.spatial_delivery_metrics(slug,day) select 'lixo-'||n, current_date from generate_series(1,99) n");
   await db.exec('set role anon');

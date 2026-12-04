@@ -8,11 +8,11 @@ const A = '/assets/bernardi-feliciano/oficial/';
 const LEADS = ['5554992298585', '5554997032062', '5554996106993'];
 const LEAD = 'https://wa.me/' + LEADS[0];
 (() => {
-  const SB = 'https://vjoajqrwqdeujqaognac.supabase.co', KEY = 'sb_publishable_YAKkQdkU6Ek7aAq-XwHBpg_4J7qxc63';
+  const CONTADOR = '/api/lead'; // o próprio site repassa ao banco do Spatial
   async function proximo() {
     try {
-      const r = await fetch(SB + '/rest/v1/rpc/spatial_proximo_lead', {
-        method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' },
+      const r = await fetch(CONTADOR, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ p_chave: 'bernardi-feliciano', p_total: LEADS.length }), signal: AbortSignal.timeout(1500),
       });
       const i = await r.json();

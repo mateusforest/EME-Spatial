@@ -35,7 +35,7 @@ export default function Projects({go}: {go: (page: string, doc?: string) => void
     </div>
     <div className="section-head"><div><h2>Projetos reais</h2><p className="fine">Cada projeto com o link público, os acessos, os cliques, o orçamento e o que já foi repassado.</p></div><button className="text-button" onClick={refresh} disabled={loading}><RefreshCw size={14}/>Atualizar números</button></div>
     {metrics && !metrics.rows && <p className="demo-note"><span className="note-icon">i</span>A contagem de acessos ainda não está ligada. Ela começa a contar depois que a tabela de medição for criada no banco e esta versão for publicada.</p>}
-    {metrics && !metrics.leads && <p className="demo-note"><span className="note-icon">i</span>O contador de cliques das páginas ainda não está liberado para o portal.</p>}
+    {metrics && !metrics.leads && <p className="demo-note"><span className="note-icon">i</span>O contador de cliques ainda não está ligado. Ele aparece depois que a tabela de medição for criada no banco.</p>}
     <div className="real-projects">{cards.map(({project, numbers, cash}) => <article className="real-project" key={project.slug}>
       <a className="real-cover" href={project.url} target="_blank" rel="noreferrer"><img src={project.cover} alt={'Capa de ' + project.name}/><span className="image-tag">{project.stage.toUpperCase()}</span></a>
       <div className="real-body">
@@ -44,7 +44,7 @@ export default function Projects({go}: {go: (page: string, doc?: string) => void
         <div className="real-link"><a href={project.url} target="_blank" rel="noreferrer">emespatial.com{project.url} <ArrowUpRight size={13}/></a><button className="text-button" onClick={() => copy(project.slug, project.url)}>{copied === project.slug ? <><Check size={13}/>Copiado</> : <><Copy size={13}/>Copiar link</>}</button></div>
         <dl className="real-numbers">
           <div><dt>Acessos</dt><dd>{loading ? '…' : numbers.visits === null ? '—' : count(numbers.visits)}</dd><small>{numbers.visits === null ? 'Contagem ainda não ligada' : numbers.since ? 'Hoje ' + count(numbers.visitsToday) + ' · 7 dias ' + count(numbers.visitsWeek) + ' · desde ' + day(numbers.since) : 'Nenhum acesso contado ainda'}</small></div>
-          <div><dt>Cliques no WhatsApp</dt><dd>{loading ? '…' : numbers.clicks === null ? '—' : count(numbers.clicks)}</dd><small>{numbers.clicks === null ? 'Contador ainda não liberado' : numbers.lastClick ? 'Último em ' + day(numbers.lastClick) : 'Nenhum clique ainda'}</small></div>
+          <div><dt>Cliques no WhatsApp</dt><dd>{loading ? '…' : numbers.clicks === null ? '—' : count(numbers.clicks)}</dd><small>{numbers.clicks === null ? 'Contador ainda não ligado' : numbers.lastClick ? 'Último em ' + day(numbers.lastClick) : 'Nenhum clique ainda'}</small></div>
           <div><dt>Orçamento</dt><dd>{cash.quoted === null ? 'A definir' : money(cash.quoted)}</dd><button className="text-button" onClick={() => go('orcamentos', project.slug)}>{cash.hasBudget ? 'Abrir orçamento' : 'Criar orçamento'} <ArrowUpRight size={13}/></button></div>
           <div><dt>Repassado</dt><dd>{cash.received === null ? 'A registrar' : money(cash.received)}</dd><small>{cash.hasOperation && cash.due ? 'Falta receber ' + money(cash.due) : cash.hasOperation && cash.agreed ? 'Combinado ' + money(cash.agreed) : ''}</small><button className="text-button" onClick={() => go('contratos', project.slug)}>{cash.hasOperation ? 'Abrir repasses' : 'Registrar repasses'} <ArrowUpRight size={13}/></button></div>
         </dl>

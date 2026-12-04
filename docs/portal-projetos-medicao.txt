@@ -16,10 +16,12 @@ link; se a contagem falhar, a página abre normalmente. Conta aberturas da pági
 (recarregar conta de novo), não pessoas únicas. Começa do zero no dia da ativação.
 
 Cliques
-As páginas já contam cada clique de WhatsApp no banco antigo (EME Select, tabela
-spatial_lead_rotacao, usada no rodízio dos corretores). O portal só lê esse total
-pela função spatial_lead_cliques. A função spatial_delivery_hit também aceita
-'click', para páginas futuras contarem direto no banco novo.
+Cada clique de WhatsApp nas páginas chama /api/lead (api/lead.js), que soma 1 na
+tabela spatial_lead_rotacao do banco do Spatial e devolve de qual corretor é a vez
+(função spatial_proximo_lead). As páginas não carregam mais endereço nem chave de
+banco. Antes esse contador ficava no banco do EME Select; os 12 cliques da Bernardi
+& Feliciano contados lá entram junto com a criação da tabela. Só conta em produção;
+se falhar, a página usa o rodízio de reserva do próprio aparelho.
 
 Orçamento e repasses
 O orçamento e o acompanhamento de um projeto são os documentos salvos com o mesmo
@@ -27,12 +29,15 @@ identificador do projeto (o slug). Os botões do cartão abrem
 /portal/orcamentos?doc=<slug> e /portal/contratos?doc=<slug>. "Orçamento" é o valor
 total da proposta; "Repassado" é a soma dos recebimentos registrados.
 
-Para ativar (uma vez)
-1. Banco NOVO do Spatial (wsncsiccdogehkztygjx), SQL Editor: colar e rodar
+Para ativar (uma vez), nesta ordem
+1. Banco do Spatial (wsncsiccdogehkztygjx), SQL Editor: colar e rodar
    supabase/migrations/20261204120000_spatial_delivery_metrics.sql
-2. Banco ANTIGO (EME Select, vjoajqrwqdeujqaognac): rodar
-   supabase/banco-antigo-eme-select/spatial_lead_cliques.sql
-3. Publicar esta versão em produção (a contagem de acessos só roda em produção).
+2. Publicar esta versão em produção. Se publicar antes do passo 1, os cliques
+   continuam abrindo o WhatsApp, mas não são contados.
+3. Depois de conferir, as sobras do Spatial no banco do EME Select podem ser
+   apagadas: tabelas spatial_lead_rotacao, spatial_portal_documents e
+   spatial_portal_members, funções spatial_proximo_lead e spatial_portal_save e
+   a pasta spatial-portal-media (todas sem uso depois da publicação).
 
 Para incluir um projeto novo
 Adicionar uma linha em shared/portal-projects.ts e o mesmo slug em middleware.ts.
