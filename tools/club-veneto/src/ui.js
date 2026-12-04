@@ -49,7 +49,7 @@ let andar = 3, viewer = null;
   function showCard(final) {
     if (!final) { card.hidden = true; hint.hidden = false; return; }
     const u = unitOf(final), t = DATA.tipos[u.tipo];
-    card.innerHTML = `<b>Apto ${unitNum(andar, final)}</b><small>${t.titulo} · ${t.nome} · ${t.area} m²</small><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul><a href="#apartamentos" data-goto="${final}">Ver na planta →</a>`;
+    card.innerHTML = `<b>Apartamento ${unitNum(andar, final)}</b><small>${t.titulo}, ${t.area} m² (${t.nome})</small><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul><a href="#apartamentos" data-goto="${final}">Ver a ficha completa</a>`;
     card.hidden = false; hint.hidden = true;
   }
   card.addEventListener('click', e => { const a = e.target.closest('[data-goto]'); if (a) selectUnit(+a.dataset.goto, 'card'); });
@@ -62,8 +62,8 @@ let andar = 3, viewer = null;
         onUnit: final => { showCard(final); if (final) selectUnit(final, 'viewer'); },
         onSun: ({ azimuth, elevation, name, sunrise, sunset }) => {
           const h = v => { const m = Math.round(v * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
-          const pos = elevation > 0 ? `Sol a ${Math.round(elevation)}° de altura, vindo do ${name} (${Math.round(azimuth)}°)` : 'Sol abaixo do horizonte';
-          $('v-suninfo').textContent = sunrise != null ? `${pos} · nasce ${h(sunrise)} · se põe ${h(sunset)}` : pos;
+          const pos = elevation > 0 ? `Sol a ${Math.round(elevation)}° de altura, vindo do ${name}` : 'Sol abaixo do horizonte';
+          $('v-suninfo').textContent = sunrise != null ? `${pos}. Nasce às ${h(sunrise)} e se põe às ${h(sunset)}.` : pos;
         },
         onHeading: deg => { $('v-rose').style.transform = `rotate(${-deg}deg)`; },
       });
@@ -129,11 +129,12 @@ let andar = 3, viewer = null;
 let current = 1;
 function renderUnit(final) {
   const u = unitOf(final), t = DATA.tipos[u.tipo];
-  const msg = `${WA}.%20Tenho%20interesse%20no%20apartamento%20final%20${final}%20(${encodeURIComponent(t.titulo)}).`;
-  $('unit').innerHTML = `<span class="u-k">Final ${final} · ${t.nome}</span><h3>${t.titulo}</h3><span class="u-area">${t.area} m² · modelo de planta</span><p class="u-desc">${t.resumo}</p>
+  const msg = `${WA}.%20Tenho%20interesse%20no%20apartamento%20${unitNum(andar, final)}%20(${encodeURIComponent(t.titulo)}).`;
+  $('unit').innerHTML = `<div class="u-floor" role="group" aria-label="Andar"><span>Andar</span>${[3, 4, 5].map(f => `<button type="button" data-uf="${f}" aria-pressed="${f === andar}">${f}º</button>`).join('')}</div>
+<div class="u-num"><b>${unitNum(andar, final)}</b><small>Apartamento final ${final}<br>${andar}º andar, planta ${t.nome.replace('Planta ', '')}</small></div>
+<h3>${t.titulo}, ${t.area} m²</h3><p class="u-desc">${t.resumo}</p>
 <ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul>
-<div class="u-actions"><button type="button" data-tipo="${u.tipo}">Ver a planta</button><button type="button" data-ver3d="${final}">Ver no 3D</button><a data-lead href="https://wa.me/5554992298585?text=${msg}">Consultar valor</a></div>
-<small class="u-num">No 3º, 4º e 5º andares: aptos ${unitNum(3, final)}, ${unitNum(4, final)} e ${unitNum(5, final)}.</small>`;
+<div class="u-actions"><a class="btn btn-lit" data-lead href="https://wa.me/5554992298585?text=${msg}">Consultar valor</a><button type="button" data-tipo="${u.tipo}">Ver a planta</button><button type="button" data-ver3d="${final}">Ver no 3D</button></div>`;
 }
 function selectUnit(final, from) {
   current = final;
@@ -149,6 +150,8 @@ document.querySelectorAll('.pu').forEach(g => {
 });
 $('unit').addEventListener('click', e => {
   const t = e.target.closest('[data-tipo]'), v = e.target.closest('[data-ver3d]');
+  const fb = e.target.closest('[data-uf]');
+  if (fb) { andar = +fb.dataset.uf; document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.floor === andar))); viewer?.setFloor(andar); renderUnit(current); return; }
   if (t) openTipo(t.dataset.tipo);
   if (v) {
     document.querySelector('[data-view="andar"]').click();
@@ -156,32 +159,32 @@ $('unit').addEventListener('click', e => {
     $('visita').scrollIntoView({ behavior: 'smooth' });
   }
 });
-$('tipos').innerHTML = Object.entries(DATA.tipos).map(([k, t]) => `<button type="button" class="tipo" data-tipo="${k}"><img src="${A}${t.img}-mini.webp" alt="" loading="lazy"><div><span>${t.nome}</span><b>${t.titulo}</b><small>${t.area} m² · finais ${DATA.units.filter(u => u.tipo === k).map(u => u.final).join(', ').replace(/, (\d)$/, ' e $1')}</small></div></button>`).join('');
+$('tipos').innerHTML = Object.entries(DATA.tipos).map(([k, t]) => `<button type="button" class="tipo" data-tipo="${k}"><img src="${A}${t.img}-mini.webp" alt="" loading="lazy"><div><b>${t.titulo}</b><small>${t.area} m², finais ${DATA.units.filter(u => u.tipo === k).map(u => u.final).join(', ').replace(/, (\d)$/, ' e $1')}. ${t.nome}.</small></div></button>`).join('');
 $('tipos').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) openTipo(b.dataset.tipo); });
 selectUnit(1, 'init');
 
 /* ---- imagens ---- */
 const LAZER = [
-  ['lazer-aereo', 'Piscina, quadra de areia e espaço kids vistos do alto', 'w3 h2'],
-  ['piscina', 'Piscina com deck e o salão de festas', 'w3'],
-  ['piscina-salao', 'Deck da piscina junto ao salão', ''],
-  ['deck', 'Espreguiçadeiras e mesa no deck', 'w2'],
-  ['entre-torres', 'Acesso de carros entre as duas torres', 'w3'],
-  ['garagem', 'Garagem coberta', ''],
-  ['entrada', 'Entrada do Bloco A', 'w2'],
-  ['frente', 'Fachada do Bloco A', 'w2'],
-  ['salao-esquina', 'O salão de festas na esquina', 'w2'],
-  ['torres-aereo', 'As duas torres vistas do alto', 'w2'],
-  ['torres-rua', 'Bloco A e garagens', 'w2'],
-  ['rua', 'O empreendimento visto da rua', 'w2'],
+  ['lazer-aereo', 'Piscina, quadra de areia e área verde vistas do alto'],
+  ['piscina', 'Piscina com deck e o salão de festas'],
+  ['deck', 'Espreguiçadeiras e mesa no deck'],
+  ['salao-esquina', 'O salão de festas na esquina'],
+  ['entre-torres', 'Acesso de carros entre as duas torres'],
+  ['piscina-salao', 'Deck da piscina junto ao salão'],
+  ['garagem', 'Garagem coberta'],
+  ['entrada', 'Entrada do Bloco A'],
+  ['frente', 'Fachada do Bloco A'],
+  ['torres-aereo', 'As duas torres vistas do alto'],
+  ['torres-rua', 'Bloco A e garagens'],
+  ['rua', 'O condomínio visto da rua'],
 ];
 const DECOR = [
   ['sala-integrada', 'Sala e cozinha integradas'], ['cozinha', 'Cozinha'], ['sala-tv', 'Estar com bancada de refeições'], ['estar', 'Sala de estar'],
   ['dormitorio-casal', 'Dormitório de casal'], ['dormitorio-galeria', 'Dormitório com parede de quadros'], ['dormitorio-infantil', 'Dormitório infantil'],
   ['banheiro', 'Banheiro'], ['banheiro-suite', 'Banheiro da suíte'], ['lavanderia', 'Lavanderia e bancada'], ['bar', 'Cantinho do bar'], ['apartamento-decorado', 'Apartamento decorado visto de cima'],
 ];
-const TIPO_IMGS = Object.entries(DATA.tipos).map(([k, t]) => [t.img, `${t.nome} · ${t.titulo} · ${t.area} m²`, k]);
-$('mosaic').innerHTML = LAZER.map(([f, c, cls], i) => `<button type="button" class="${cls}" data-lb="lazer" data-i="${i}"><img src="${A}${f}-mini.webp" alt="${c}" loading="lazy"><span>${c}</span></button>`).join('');
+const TIPO_IMGS = Object.entries(DATA.tipos).map(([k, t]) => [t.img, `${t.titulo}, ${t.area} m² (${t.nome})`, k]);
+$('mosaic').innerHTML = LAZER.slice(0, 5).map(([f, c], i) => `<figure${i ? '' : ' class="big"'}><button type="button" data-lb="lazer" data-i="${i}" aria-label="Ampliar: ${c}"><img src="${A}${f}${i ? '-mini' : ''}.webp" alt="" loading="lazy"></button><figcaption>${c}</figcaption></figure>`).join('');
 $('strip').innerHTML = DECOR.map(([f, c], i) => `<button type="button" role="listitem" data-lb="decor" data-i="${i}"><img src="${A}${f}-mini.webp" alt="${c}" loading="lazy"><span>${c}</span></button>`).join('');
 
 const lb = $('lightbox');
@@ -200,7 +203,7 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
 (() => {
   const money = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), cents = v => Math.round((v + Number.EPSILON) * 100) / 100;
   let tipo = 'I';
-  $('cond-tipos').innerHTML = Object.entries(DATA.tipos).map(([k, t]) => `<button type="button" data-ct="${k}" aria-pressed="${k === tipo}">${t.titulo} · ${t.area} m²</button>`).join('');
+  $('cond-tipos').innerHTML = Object.entries(DATA.tipos).map(([k, t]) => `<button type="button" data-ct="${k}" aria-pressed="${k === tipo}">${t.titulo}, ${t.area} m²</button>`).join('');
   $('cond-tipos').addEventListener('click', e => {
     const b = e.target.closest('[data-ct]'); if (!b) return;
     tipo = b.dataset.ct;
@@ -223,7 +226,7 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
     const v = id => $(id).valueAsNumber;
     const r = simulate(v('sim-price'), v('sim-down'), v('sim-months'), v('sim-rate'), v('sim-balloon') || 0, +$('sim-freq').value);
     $('sim-error').hidden = !r.error; $('sim-error').textContent = r.error || '';
-    $('r-down-l').textContent = `Entrada · ${v('sim-down') || 0}%`;
+    $('r-down-l').textContent = `Entrada de ${v('sim-down') || 0}%`;
     $('r-months-l').textContent = `${v('sim-months') || 0} parcelas de`;
     $('r-down').textContent = r.down != null ? money(r.down) : '—';
     $('r-first').textContent = r.first != null ? money(r.first) : '—';

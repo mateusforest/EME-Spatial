@@ -13,9 +13,9 @@ export const FOOT = [
 
 // modelos de planta do material de venda
 export const TIPOS = {
-  I: { nome: 'Planta I', titulo: '2 dormitórios', area: '49,50', img: 'planta-i', resumo: 'Sala e cozinha integradas, churrasqueira, 2 dormitórios e banheiro. Modelo adaptável.', cor: '#c9a46a' },
-  III: { nome: 'Planta III', titulo: '1 dormitório', area: '32,71', img: 'planta-iii', resumo: 'Sala e cozinha integradas, churrasqueira, 1 dormitório e banheiro.', cor: '#7fa7b4' },
-  IV: { nome: 'Planta IV', titulo: 'Suíte + 1 dormitório', area: '55,85', img: 'planta-iv', resumo: 'Sala e cozinha integradas, churrasqueira, suíte, mais 1 dormitório e banheiro social.', cor: '#9b8fbf' },
+  I: { nome: 'Planta I', titulo: '2 dormitórios', area: '49,50', img: 'planta-i', resumo: 'Sala e cozinha integradas, churrasqueira, 2 dormitórios e banheiro. Modelo adaptável.', cor: '#d0974a' },
+  III: { nome: 'Planta III', titulo: '1 dormitório', area: '32,71', img: 'planta-iii', resumo: 'Sala e cozinha integradas, churrasqueira, 1 dormitório e banheiro.', cor: '#6f9488' },
+  IV: { nome: 'Planta IV', titulo: 'Suíte e 1 dormitório', area: '55,85', img: 'planta-iv', resumo: 'Sala e cozinha integradas, churrasqueira, suíte, mais 1 dormitório e banheiro social.', cor: '#8b7fa8' },
 };
 
 // os 7 apartamentos do andar: final, modelo de planta e contorno na planta
