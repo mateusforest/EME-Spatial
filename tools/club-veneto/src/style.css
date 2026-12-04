@@ -52,10 +52,10 @@ p{margin:0}
 .head>p{max-width:46ch;color:var(--muted)}
 
 /* visualizador */
-.viewer{position:relative;overflow:hidden;background:linear-gradient(#c8d3dc,#e9e6e0);isolation:isolate;margin:0 -5vw;height:calc(100svh - 58px);min-height:520px;max-height:1100px}
+.viewer{position:relative;border-radius:var(--r);overflow:hidden;background:linear-gradient(#c8d3dc,#e9e6e0);isolation:isolate;height:clamp(460px,74vh,780px)}
 .viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .viewer canvas:active{cursor:grabbing}
-.viewer.is-full{height:100%;margin:0;max-height:none}
+.viewer.is-full{height:100%;border-radius:0}
 .viewer-shell{padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000}
 .viewer-shell::backdrop{background:#000}
 .v-loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--ink);font-size:14px;transition:opacity .5s;pointer-events:none;z-index:3}
@@ -228,16 +228,13 @@ p{margin:0}
 .sun-path[aria-pressed=true]{background:var(--gold2);color:var(--ink);border-color:var(--gold2)}
 .sun-path[aria-pressed=true] svg{color:var(--ink)}
 .v-sun{width:min(680px,calc(100% - 32px))}
-.v-compass{position:absolute;z-index:2;right:16px;top:64px;width:52px;height:52px;pointer-events:none}
+.v-compass{position:absolute;z-index:2;right:150px;top:14px;width:40px;height:40px;pointer-events:none}
 .v-compass>div{width:100%;height:100%;transition:transform .3s}
 .v-suninfo{position:absolute;z-index:2;left:50%;bottom:66px;transform:translateX(-50%);font-size:12.5px;color:#fff;background:rgba(20,25,32,.62);backdrop-filter:blur(8px);padding:6px 12px;border-radius:99px;white-space:nowrap;margin:0}
 .v-suninfo:empty{display:none}
 .viewer.used .v-hint{opacity:0}
 .v-hint{bottom:104px}
-#visita{padding-bottom:0}
-#visita .note{margin:0 0 0;padding:14px 0 clamp(40px,5vw,70px)}
 @media (max-width:640px){
-  .viewer{margin:0 -16px;height:calc(100svh - 54px)}
   .brand img{height:28px}
   .hero-logo span{letter-spacing:.45em}
   .v-compass{top:auto;bottom:118px;right:10px;width:42px;height:42px}
@@ -269,7 +266,8 @@ p{margin:0}
   .facts div{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
   .facts dd{font-size:22px}
   .section{padding:52px 16px}
-  .viewer{margin:0 -16px;height:calc(100svh - 54px);min-height:480px}
+  .viewer{height:min(72vh,620px);border-radius:14px}
+  .viewer.is-full{height:100%;border-radius:0}
   .v-views{left:10px;right:10px;top:10px;width:auto;padding:8px}
   .v-k{display:none}
   .v-list{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}

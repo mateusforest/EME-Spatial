@@ -6,7 +6,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { sunPosition, localToUtcMs, sunTimes, compassName } from '../../bernardi-feliciano/src/solar.js';
@@ -86,7 +85,9 @@ const isDark = ([a, b]) => {
 };
 
 // fachada e laje de um pavimento; vidros à parte (um por janela, para acender em intensidades diferentes)
-function floorGeometry(T) {
+// door: trecho [py0, py1] da fachada da frente (x = 0) aberto como porta, para o térreo
+const DOOR = [7.75, 11.05];
+function floorGeometry(T, door = null) {
   const solid = [], glass = [], t = 0.2;
   const shape = new THREE.Shape(FOOT.map(([px, py]) => { const v = toLot(T, px, py); return new THREE.Vector2(v.x - T.x, -(v.z - T.z)); }));
   const slab = new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: false });
@@ -111,9 +112,13 @@ function floorGeometry(T) {
       else pbox(glass, T, f - 0.01, f + 0.01, u0, u1, y0, y1, '#ffffff');
     };
     let cur = lo;
-    const ws = WIN[i].map(w => ({ ...w, a: Math.max(lo, w.c - w.w / 2), b: Math.min(hi, w.c + w.w / 2) })).sort((p, q) => p.a - q.a);
+    let ws = WIN[i].map(w => ({ ...w, a: Math.max(lo, w.c - w.w / 2), b: Math.min(hi, w.c + w.w / 2) }));
+    const front = !horiz && a[0] === 0;
+    if (door && front) { ws = ws.filter(w => w.b < door[0] - 0.1 || w.a > door[1] + 0.1); ws.push({ a: door[0], b: door[1], sill: 0.11, h: 2.6, w: door[1] - door[0], door: true }); }
+    ws.sort((p, q) => p.a - q.a);
     for (const w of ws) {
       const top = Math.min(H - 0.2, w.sill + w.h);
+      if (w.door) { part(cur, w.a, 0, t, 0.11, H - 0.11, color); part(w.a, w.b, 0, t, top, H - 0.11, color); cur = w.b; continue; }
       part(cur, w.a, 0, t, 0.11, H - 0.11, color);
       part(w.a, w.b, 0, t, 0.11, w.sill, color);
       part(w.a, w.b, 0, t, top, H - 0.11, color);
@@ -145,9 +150,15 @@ function floorGeometry(T) {
 }
 
 // interior de um pavimento: paredes da planta
-function interiorGeometry(T) {
+const perimeter = ([x0, y0, x1, y1]) => { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, d = 0.32;
+  return !inside(FOOT, cx - d, cy) || !inside(FOOT, cx + d, cy) || !inside(FOOT, cx, cy - d) || !inside(FOOT, cx, cy + d); };
+const INNER = PLAN.walls.filter(r => !perimeter(r));
+// térreo: o apartamento final 7 vira a portaria, aberta para o hall
+const LOBBY = r => { const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2; return cx < 7.45 && cy > 7.25 && cy < 11.7; };
+const GROUND = INNER.filter(r => !LOBBY(r));
+function interiorGeometry(T, walls = INNER, top = 2.4) {
   const list = [];
-  for (const [x0, y0, x1, y1] of PLAN.walls) pbox(list, T, x0, x1, y0, y1, 0.11, 2.4, '#f1efea');
+  for (const [x0, y0, x1, y1] of walls) pbox(list, T, x0, x1, y0, y1, 0.11, top, '#f1efea');
   return merge(list);
 }
 
@@ -191,7 +202,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   // qualidade adaptativa: em movimento desenha com menos pixels e sem pós-processamento;
   // parada, refaz o quadro em resolução cheia com oclusão e brilho
   const DPR = devicePixelRatio || 1;
-  const PR_HI = Math.min(DPR, coarse ? 1.6 : 1.75), PR_LO = Math.min(DPR, coarse ? 1 : 1.15);
+  const PR_HI = Math.min(DPR, coarse ? 1.6 : 1.75);
   let pr = PR_HI;
   renderer.setPixelRatio(pr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -201,23 +212,23 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   canvas.dataset.renderer = 'webgl';
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 3000);
+  const camera = new THREE.PerspectiveCamera(42, 1, 1, 1900);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 8; controls.maxDistance = 520;
+  // a rodinha do mouse só aproxima depois de clicar no 3D (ou em tela cheia), para não prender a rolagem da página
+  const fullView = () => document.fullscreenElement === canvas.parentElement || !!canvas.closest('dialog[open]');
+  controls.enableZoom = false;
+  canvas.addEventListener('pointerdown', () => { controls.enableZoom = true; });
+  canvas.addEventListener('pointerleave', () => { controls.enableZoom = fullView(); });
   scene.fog = new THREE.Fog(0xcfd8de, 130, 720);
 
-  // oclusão de ambiente (cantos, encontro com o chão) no computador
-  let composer = null, gtao = null, bloom = null;
+  // pós-processamento só para o brilho das luzes, no computador
+  let composer = null, bloom = null;
   if (!coarse) {
     try {
       composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
       composer.addPass(new RenderPass(scene, camera));
-      gtao = new GTAOPass(scene, camera, 2, 2);
-      gtao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.5, thickness: 2, scale: 1.1, samples: 12 });
-      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 16 });
-      gtao.blendIntensity = 0.9;
-      composer.addPass(gtao);
       // brilho suave das janelas, postes e do sol baixo
       bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.3, 0.6, 1.0);
       composer.addPass(bloom);
@@ -330,6 +341,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;');
   };
   const lobbyMat = new THREE.MeshStandardMaterial({ color: 0x3a3226, roughness: 0.1, metalness: 0.3, emissive: 0xffd9a8, emissiveIntensity: 0.9 });
+  const ceilMat = new THREE.MeshBasicMaterial({ color: 0xfff1da });
   const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff3d6, emissive: 0xffe2a8, emissiveIntensity: 0 });
   const tiled = (tex, o = {}) => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, ...o });
   // grama: manchas grandes de tom, depois milhares de folhinhas em tons de verde e palha
@@ -479,16 +491,22 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
 
   // ---------------------------------------------------------------- torres
   const towers = [TOWER_A, TOWER_B].map(T => {
-    const { solid, glass } = floorGeometry(T);
+    const { solid, glass } = floorGeometry(T), ground = floorGeometry(T, DOOR);
     const g = new THREE.Group(); g.position.set(T.x, 0, T.z); world.add(g);
-    const s = new THREE.InstancedMesh(solid, solidMat, FLOORS);
-    for (let i = 0; i < FLOORS; i++) s.setMatrixAt(i, new THREE.Matrix4().makeTranslation(0, i * H, 0));
+    const s = new THREE.InstancedMesh(solid, solidMat, FLOORS - 1);
+    for (let i = 1; i < FLOORS; i++) s.setMatrixAt(i - 1, new THREE.Matrix4().makeTranslation(0, i * H, 0));
     s.castShadow = s.receiveShadow = true; g.add(s);
+    const g0 = new THREE.Mesh(ground.solid, solidMat); g0.castShadow = g0.receiveShadow = true; g.add(g0);
+    // térreo por dentro: portaria e hall abertos, paredes dos apartamentos e luz de teto
+    const inner = new THREE.Mesh(interiorGeometry(T, GROUND, H - 0.11), solidMat); inner.castShadow = inner.receiveShadow = true; g.add(inner);
+    const ceil = []; for (const [px, py] of [[2.2, 9.45], [5, 9.45], [9, 9.45], [12.5, 9.45]]) pbox(ceil, T, px - 0.5, px + 0.5, py - 0.5, py + 0.5, H - 0.14, H - 0.12, '#ffffff');
+    g.add(new THREE.Mesh(merge(ceil), ceilMat));
+    const pl = new THREE.PointLight(0xffe6c4, 14, 16, 1.6); const lp = toLot(T, 6.5, 9.45, H - 0.5); pl.position.set(lp.x - T.x, lp.y, lp.z - T.z); g.add(pl);
     // vidros por andar: cada janela acende numa intensidade e num tom
-    const per = 36, nWin = glass.attributes.position.count / per;
+    const per = 36;
     const floors = [];
     for (let f = 0; f < FLOORS; f++) {
-      const geo = glass.clone(), col = geo.attributes.color;
+      const geo = (f === 0 ? ground.glass : glass).clone(), col = geo.attributes.color, nWin = geo.attributes.position.count / per;
       for (let w = 0; w < nWin; w++) {
         const r = rnd(), k = r < 0.28 ? 0.03 : 0.45 + rnd() * 0.75, cool = rnd() < 0.25;
         for (let v = 0; v < per; v++) col.setXYZ(w * per + v, k * (cool ? 0.82 : 1), k * (cool ? 0.9 : 0.86), k * (cool ? 1.05 : 0.68));
@@ -512,7 +530,8 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     for (const py of [11.6, 11.9, 12.2]) pbox(roof, T, -0.35, 0.05, py, py + 0.16, 0, 5.6, '#f4f3f0');
     for (const py of [6.4, 12.6]) pbox(roof, T, -1.1, -0.3, py, py + 0.6, 0, 0.45, '#5b6a44');
     const rm = new THREE.Mesh(merge(roof), solidMat); rm.castShadow = rm.receiveShadow = true; g.add(rm);
-    const lobby = []; pbox(lobby, T, -0.12, -0.08, 7.7, 11.1, 0.1, 5.3, '#ffffff');
+    // portas de vidro da portaria, abertas para os lados
+    const lobby = []; pbox(lobby, T, -0.12, -0.08, 7.7, 8.35, 0.12, 2.7, '#ffffff'); pbox(lobby, T, -0.12, -0.08, 10.45, 11.1, 0.12, 2.7, '#ffffff'); pbox(lobby, T, -0.12, -0.08, 7.7, 11.1, 2.75, 5.3, '#ffffff');
     g.add(new THREE.Mesh(merge(lobby), lobbyMat));
     return { T, g, s, floors, rm };
   });
@@ -523,7 +542,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   const unitMeshes = UNITS.map(u => {
     const shape = new THREE.Shape(u.poly.map(([px, py]) => { const v = toLot(TOWER_A, px, py); return new THREE.Vector2(v.x - TOWER_A.x, -(v.z - TOWER_A.z)); }));
     const geo = new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: TIPOS[u.tipo].cor, roughness: 0.9, transparent: true, opacity: 0.55, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: TIPOS[u.tipo].cor, roughness: 0.9, transparent: true, opacity: 0.55, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, depthWrite: false }));
     m.userData.final = u.final; m.visible = false; m.receiveShadow = true; A.g.add(m); return m;
   });
 
@@ -598,7 +617,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   const VIEWS = {
     geral: [[84, 15, 44], [40, 15, -20]],
     aerea: [[44, 110, 62], [44, 0, -24]],
-    frente: [[54.5, 3.5, 20], [54.5, 9, -6]],
+    frente: [[54.5, 2.2, 15], [54.5, 6.5, -6]],
     entre: [[35, 3.2, 26], [35, 9, -30]],
     lazer: [[102, 17, -48], [78, 1, -19]],
   };
@@ -615,11 +634,11 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     kick();
   }
   function showFloor(on) {
-    A.s.count = on ? floor + 1 : FLOORS;
+    A.s.count = on ? floor : FLOORS - 1;
     A.floors.forEach((m, i) => { m.visible = !on || i <= floor; });
     A.rm.visible = !on;
     interior.visible = on; interior.position.y = floor * H;
-    unitMeshes.forEach(m => { m.visible = on; m.position.y = floor * H + 0.12; });
+    unitMeshes.forEach(m => { m.visible = on; m.position.y = floor * H + 0.16; });
     renderer.shadowMap.needsUpdate = true;
   }
   function paintUnits() {
@@ -643,13 +662,25 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   // ---------------------------------------------------------------- caminhada pelo condomínio
   // Áreas bloqueadas (coordenadas do terreno antes do espelho): torres com a portaria, salão, piscina e cerca viva.
   const EYE = 1.65, clamp = THREE.MathUtils.clamp;
-  const BLOCKS = [[24, 42.93, -25.6, -2.7], [63, 81.93, -25.6, -2.7], [1.6, 16.4, -11.4, -2.6], [3.1, 13.9, -20.3, -14.7], [17.1, 17.9, -23, -12.5]]
+  const BLOCKS = [[1.6, 16.4, -11.4, -2.6], [3.1, 13.9, -20.3, -14.7], [17.1, 17.9, -23, -12.5]]
     .map(([x0, x1, z0, z1]) => [LOT_W - x1, LOT_W - x0, z0, z1]);
+  // torres: fachada com a porta da portaria, paredes do térreo e o núcleo de escada e elevador
+  const planBox = (T, x0, y0, x1, y1) => { const a = toScene(toLot(T, x0, y0)), b = toScene(toLot(T, x1, y1)); return [Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.z, b.z), Math.max(a.z, b.z)]; };
+  for (const T of [TOWER_A, TOWER_B]) {
+    for (const [a, b] of EDGES) {
+      const horiz = a[1] === b[1], lo = Math.min(horiz ? a[0] : a[1], horiz ? b[0] : b[1]), hi = Math.max(horiz ? a[0] : a[1], horiz ? b[0] : b[1]), f = horiz ? a[1] : a[0];
+      const segs = !horiz && f === 0 ? [[lo, DOOR[0]], [DOOR[1], hi]] : [[lo, hi]];
+      for (const [u0, u1] of segs) BLOCKS.push(horiz ? planBox(T, u0, f - 0.12, u1, f + 0.12) : planBox(T, f - 0.12, u0, f + 0.12, u1));
+    }
+    for (const r of GROUND) BLOCKS.push(planBox(T, r[0], r[1], r[2], r[3]));
+    BLOCKS.push(planBox(T, 14.7, 7.05, 21.52, 11.88));
+    BLOCKS.push(planBox(T, -0.45, 7.4, 0.05, 7.7), planBox(T, -0.45, 11.1, 0.05, 12.4), planBox(T, -1.1, 6.4, -0.3, 7.0), planBox(T, -1.1, 12.6, -0.3, 13.2));
+  }
   const AREA = { x0: 0.7, x1: LOT_W - 0.7, z0: -49.3, z1: -0.7 };
   const walk = { on: false, yaw: 0, pitch: -0.04, keys: new Set(), goal: null, last: 0, drag: null };
   function collide(p) {
     p.x = clamp(p.x, AREA.x0, AREA.x1); p.z = clamp(p.z, AREA.z0, AREA.z1);
-    const r = 0.4;
+    const r = 0.22;
     for (const [x0, x1, z0, z1] of BLOCKS) {
       const cx = clamp(p.x, x0, x1), cz = clamp(p.z, z0, z1), dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
       if (d2 >= r * r) continue;
@@ -672,15 +703,15 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     if (k.has('s') || k.has('arrowdown')) { mx -= fx; mz -= fz; }
     if (k.has('a')) { mx += fz; mz -= fx; }
     if (k.has('d')) { mx -= fz; mz += fx; }
-    if (k.has('arrowleft')) { walk.yaw -= 1.7 * dt; turned = true; }
-    if (k.has('arrowright')) { walk.yaw += 1.7 * dt; turned = true; }
-    const speed = k.has('shift') ? 4.2 : 1.8;
+    if (k.has('arrowleft')) { walk.yaw -= 2.2 * dt; turned = true; }
+    if (k.has('arrowright')) { walk.yaw += 2.2 * dt; turned = true; }
+    const speed = k.has('shift') ? 8 : 4;
     if (mx || mz) { walk.goal = null; const l = Math.hypot(mx, mz); camera.position.x += mx / l * speed * dt; camera.position.z += mz / l * speed * dt; }
     else if (walk.goal) {
       const dx = walk.goal.x - camera.position.x, dz = walk.goal.z - camera.position.z, d = Math.hypot(dx, dz);
       if (d < 0.12) walk.goal = null;
       else {
-        const st = Math.min(d, 2.2 * dt); camera.position.x += dx / d * st; camera.position.z += dz / d * st;
+        const st = Math.min(d, 4.5 * dt); camera.position.x += dx / d * st; camera.position.z += dz / d * st;
         const want = Math.atan2(dx, -dz); let dy = want - walk.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); walk.yaw += dy * Math.min(1, dt * 3);
         const bx = camera.position.x, bz = camera.position.z; collide(camera.position);
         if (Math.hypot(camera.position.x - bx, camera.position.z - bz) > st * 0.6) walk.goal = null; // encostou numa parede
@@ -731,8 +762,9 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   }
   new ResizeObserver(resize).observe(canvas);
   const setPR = p => { if (p !== pr) { pr = p; renderer.setPixelRatio(p); } };
-  function drawFast() { setPR(PR_LO); renderer.render(scene, camera); hq = false; }
-  function drawFull() { setPR(PR_HI); if (composer) composer.render(); else renderer.render(scene, camera); hq = true; }
+  // brilho só quando há luz acesa (fim de tarde e noite); de dia o desenho direto é mais leve
+  function drawFull() { setPR(PR_HI); if (composer && bloom && bloom.strength > 0.03) composer.render(); else renderer.render(scene, camera); hq = true; }
+  const drawFast = drawFull;
   const draw = drawFull;
   let first = true;
   function loop(now) {
@@ -765,12 +797,12 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
       showFloor(v === 'andar');
       if (wasWalking && v !== 'caminhar') {
         walk.on = false; walk.goal = null; controls.enabled = true;
-        camera.getWorldDirection(fwd); controls.target.copy(camera.position).addScaledVector(fwd, 20); camera.near = 0.5; resize();
+        camera.getWorldDirection(fwd); controls.target.copy(camera.position).addScaledVector(fwd, 20); camera.near = 1; resize();
       }
       if (v === 'caminhar') {
-        // começa logo depois do portão de carros, no acesso entre as torres, olhando para dentro do condomínio
-        controls.enabled = false; walk.yaw = 0; walk.pitch = 0.02;
-        const start = [LOT_W - 49.65, EYE, -1.6], ahead = [start[0] + Math.sin(walk.yaw) * 10, EYE, start[2] - Math.cos(walk.yaw) * 10];
+        // começa no portão de pedestres, diante da portaria do Bloco A
+        controls.enabled = false; walk.yaw = 0; walk.pitch = 0.04;
+        const door = toScene(toLot(TOWER_A, -3, (DOOR[0] + DOOR[1]) / 2)), start = [door.x, EYE, -0.9], ahead = [start[0] + Math.sin(walk.yaw) * 10, EYE, start[2] - Math.cos(walk.yaw) * 10];
         fly([start, ahead], () => { walk.on = true; camera.near = 0.15; resize(); applyLook(); invalidate(); });
         return;
       }
