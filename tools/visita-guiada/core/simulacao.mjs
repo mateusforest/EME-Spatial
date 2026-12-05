@@ -13,13 +13,16 @@ export function mesesAte(hoje, entrega) {
   return Number.isFinite(m) ? Math.max(0, m) : 0;
 }
 
-// "R$ 300.000,50" -> 300000.5. Ponto é sempre milhar, vírgula é decimal.
+// "R$ 300.000,50" -> 300000.5. Ponto só vale como milhar (grupos de 3); vírgula é decimal (até 2 casas).
 export function lerReais(texto) {
-  if (typeof texto !== 'string' && typeof texto !== 'number') return NaN;
-  const t = String(texto).replace(/R\$/gi, '').replace(/[\s\u00a0]/g, '').replace(/\./g, '');
-  if (!/^\d+(,\d+)?$/.test(t)) return NaN;
-  return Number(t.replace(',', '.'));
+  if (typeof texto === 'number') return Number.isFinite(texto) && texto >= 0 ? centavos(texto) : NaN;
+  if (typeof texto !== 'string') return NaN;
+  const t = texto.replace(/R\$/gi, '').replace(/[\s ]/g, '');
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(t)) return NaN;
+  return centavos(Number(t.replace(/\./g, '').replace(',', '.')));
 }
+
+const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 const erro = (msg) => ({ ok: false, erro: msg });
 const plural = (n, um, varios) => (n === 1 ? um : varios);
@@ -39,6 +42,7 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
   if (entrada < minimo) return erro(`A entrada mínima é ${condicoes.entrada_min_pct}% do preço: ${reais(minimo)}.`);
   if (entrada > preco) return erro(`A entrada não pode passar do preço: ${reais(preco)}.`);
 
+  if (!MES_VALIDO.test(String(hoje)) || !MES_VALIDO.test(String(entrega))) return erro('Data inválida: use o formato AAAA-MM para hoje e para a entrega.');
   const meses = mesesAte(hoje, entrega);
   const maxParcelas = Math.min(meses, condicoes.mensais_max);
   let n = parcelas;
@@ -57,7 +61,7 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
   const obraAlvo = centavos(preco * condicoes.obra_pct / 100);
   const pagoObra = n === 0 ? centavos(entrada + reforcosTotal) : Math.max(obraAlvo, centavos(entrada + reforcosTotal));
   const mensal = n === 0 ? 0 : centavos((pagoObra - entrada - reforcosTotal) / n);
-  const saldoChaves = centavos(preco - pagoObra);
+  const saldoChaves = centavos(preco - entrada - reforcosTotal - n * mensal);
 
   let banco = null;
   if (forma === 'financiamento' && saldoChaves > 0) {

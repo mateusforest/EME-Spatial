@@ -29,7 +29,7 @@ test('parcelado: mensais, saldo e total', () => {
   assert.equal(s.mensais.quantidade, 24);
   assert.equal(s.mensais.valor, 2083.33);
   assert.equal(s.reforcos.quantidade, 4);
-  assert.equal(s.saldoChaves, 1050000);
+  assert.equal(s.saldoChaves, 1050000.08);
   assert.equal(s.total, 1500000);
   assert.equal(s.banco, null);
 });
@@ -102,4 +102,22 @@ test('lerReais: formato brasileiro e texto inválido', () => {
   assert.ok(Number.isNaN(lerReais('abc')));
   assert.ok(Number.isNaN(lerReais('1,2,3')));
   assert.ok(Number.isNaN(lerReais(null)));
+  assert.ok(Number.isNaN(lerReais('25000.5')));
+  assert.ok(Number.isNaN(lerReais('1.5')));
+  assert.ok(Number.isNaN(lerReais('300.000,555')));
+  assert.equal(lerReais(300000.5), 300000.5);
+  assert.ok(Number.isNaN(lerReais(-1)));
+  assert.ok(Number.isNaN(lerReais(Infinity)));
+});
+
+test('datas inválidas viram erro', () => {
+  for (const hoje of [null, 'x', '2026-13']) assert.equal(simularLancamento(dados({ hoje })).ok, false);
+  assert.equal(simularLancamento(dados({ entrega: '2028-00' })).ok, false);
+  assert.equal(simularLancamento(dados({ entrega: undefined })).ok, false);
+});
+
+test('as partes somam o preço, ao centavo', () => {
+  const s = simularLancamento(dados());
+  const soma = s.entrada + s.mensais.quantidade * s.mensais.valor + s.reforcos.quantidade * s.reforcos.valor + s.saldoChaves;
+  assert.equal(Math.round(soma * 100), s.preco * 100);
 });

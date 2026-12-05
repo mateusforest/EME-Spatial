@@ -29,7 +29,7 @@ test('mensagem completa', () => {
   assert.ok(m.includes('Vi: Recepção, Sala'));
   assert.ok(m.includes('Dúvidas que abri: Quantas vagas?'));
   assert.ok(m.includes('Pagamento: Financiamento'));
-  assert.ok(m.includes(`entrada ${reais(300000)}, 24 mensais de ${reais(2083.33)}, 4 reforços de ${reais(25000)}, saldo nas chaves ${reais(1050000)}`));
+  assert.ok(m.includes(`entrada ${reais(300000)}, 24 mensais de ${reais(2083.33)}, 4 reforços de ${reais(25000)}, saldo nas chaves ${reais(1050000.08)}`));
   assert.ok(m.includes(`parcela do banco de ${reais(12879.9)} a ${reais(2944.34)} (SAC, 360 meses)`));
   assert.ok(m.includes('Meu nome: Carla'));
   assert.ok(m.endsWith('(Visita de demonstração: valores de exemplo.)'));
