@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { criarVisita } from '../tools/visita-guiada/core/visita.mjs';
+import { simularLancamento, reais } from '../tools/visita-guiada/core/simulacao.mjs';
+import { mensagemLead, linkWhatsApp } from '../tools/visita-guiada/core/lead.mjs';
+
+const base = JSON.parse(readFileSync(new URL('./fixtures/visita-minima.json', import.meta.url), 'utf8'));
+const corretor = base.mesa.corretores[0];
+
+function visitaPronta(r) {
+  const v = criarVisita(r, 'a');
+  v.escolher(0);
+  v.abrirDuvida('vagas');
+  return v;
+}
+const simular = (forma) =>
+  simularLancamento({
+    preco: 1500000, forma, entrada: 300000, parcelas: 24,
+    reforcos: { quantidade: 4, valor: 25000 },
+    hoje: '2026-12', entrega: '2028-12', condicoes: base.mesa.condicoes,
+  });
+
+test('mensagem completa', () => {
+  const r = structuredClone(base);
+  const m = mensagemLead({ r, visita: visitaPronta(r), sim: simular('financiamento'), corretor, nome: 'Carla' });
+  assert.match(m, /^Olá, Ana Ribeiro! Fiz a visita guiada do Residencial Teste\./);
+  assert.ok(m.includes('Apartamento: Final 01 (156,52 m²)'));
+  assert.ok(m.includes('Vi: Recepção, Sala'));
+  assert.ok(m.includes('Dúvidas que abri: Quantas vagas?'));
+  assert.ok(m.includes('Pagamento: Financiamento'));
+  assert.ok(m.includes(`entrada ${reais(300000)}, 24 mensais de ${reais(2083.33)}, 4 reforços de ${reais(25000)}, saldo nas chaves ${reais(1050000)}`));
+  assert.ok(m.includes(`parcela do banco de ${reais(12879.9)} a ${reais(2944.34)} (SAC, 360 meses)`));
+  assert.ok(m.includes('Meu nome: Carla'));
+  assert.ok(m.endsWith('(Visita de demonstração: valores de exemplo.)'));
+});
+
+test('à vista e preferência', () => {
+  const r = structuredClone(base);
+  const v = visitaPronta(r);
+  v.preferencia = 'pronto';
+  const m = mensagemLead({ r, visita: v, sim: simular('avista'), corretor, nome: '' });
+  assert.ok(m.includes('Prefiro: imóvel pronto'));
+  assert.ok(m.includes('Pagamento: À vista'));
+  assert.ok(m.includes(`Pré-simulação (estimativa): à vista ${reais(1425000)}`));
+  assert.ok(!m.includes('mensais'));
+});
+
+test('sem simulação e sem nome: omite as linhas', () => {
+  const r = structuredClone(base);
+  r.exemplo = false;
+  const m = mensagemLead({ r, visita: visitaPronta(r), sim: null, corretor, nome: '   ' });
+  assert.ok(!m.includes('Meu nome'));
+  assert.ok(!m.includes('Pagamento:'));
+  assert.ok(!m.includes('Pré-simulação'));
+  assert.ok(!m.includes('demonstração'));
+});
+
+test('dez dúvidas: lista 8 e "e mais 2"', () => {
+  const r = structuredClone(base);
+  const v = criarVisita(r, 'a');
+  for (let i = 1; i <= 10; i++) {
+    r.duvidas[`d${i}`] = { pergunta: `Pergunta ${i}?`, fala: { texto: 'x', audio: null }, apoio: null };
+    v.abrirDuvida(`d${i}`);
+  }
+  const m = mensagemLead({ r, visita: v, sim: null, corretor, nome: '' });
+  const linha = m.split('\n').find((l) => l.startsWith('Dúvidas que abri:'));
+  assert.ok(linha.includes('Pergunta 8?'));
+  assert.ok(!linha.includes('Pergunta 9?'));
+  assert.ok(linha.endsWith('e mais 2'));
+  assert.ok(linkWhatsApp(corretor.whatsapp, m).startsWith('https://wa.me/'));
+});
+
+test('linkWhatsApp', () => {
+  assert.ok(linkWhatsApp('5554999902688', 'a b').startsWith('https://wa.me/5554999902688?text=a%20b'));
+  assert.throws(() => linkWhatsApp('54999902688', 'x'));
+});

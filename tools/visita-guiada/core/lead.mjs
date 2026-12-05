@@ -1,0 +1,54 @@
+// Mensagem do lead e link do WhatsApp: puros, sem DOM e sem Node.
+import { reais } from './simulacao.mjs';
+
+const MAX_DUVIDAS = 8;
+const FORMAS = { avista: 'À vista', parcelado: 'Entrada + parcelas', financiamento: 'Financiamento' };
+const PREFERENCIAS = { pronto: 'imóvel pronto', personalizar: 'personalizar' };
+const area = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const plural = (n, um, varios) => (n === 1 ? um : varios);
+
+function preSimulacao(sim) {
+  if (sim.forma === 'avista') return `à vista ${reais(sim.total)}`;
+  const partes = [`entrada ${reais(sim.entrada)}`];
+  const { mensais, reforcos, banco } = sim;
+  if (mensais.quantidade > 0) partes.push(`${mensais.quantidade} ${plural(mensais.quantidade, 'mensal', 'mensais')} de ${reais(mensais.valor)}`);
+  if (reforcos.quantidade > 0) partes.push(`${reforcos.quantidade} ${plural(reforcos.quantidade, 'reforço', 'reforços')} de ${reais(reforcos.valor)}`);
+  partes.push(`saldo nas chaves ${reais(sim.saldoChaves)}`);
+  let texto = partes.join(', ');
+  if (banco) texto += `; parcela do banco de ${reais(banco.primeira)} a ${reais(banco.ultima)} (SAC, ${banco.prazo} meses)`;
+  return texto;
+}
+
+export function mensagemLead({ r, visita, sim, corretor, nome }) {
+  const linhas = [`Olá, ${corretor.nome}! Fiz a visita guiada do ${r.empreendimento.nome}.`];
+
+  const tipo = visita.tipo != null ? r.mesa.tipos[visita.tipo] : null;
+  if (tipo) linhas.push(`Apartamento: ${tipo.titulo} (${area.format(tipo.area)} m²)`);
+
+  const vistas = (visita.visitadas ?? []).map((id) => r.paradas[id]?.titulo).filter(Boolean);
+  if (vistas.length) linhas.push(`Vi: ${vistas.join(', ')}`);
+
+  const perguntas = (visita.duvidas ?? []).map((id) => r.duvidas[id]?.pergunta).filter(Boolean);
+  if (perguntas.length) {
+    let t = perguntas.slice(0, MAX_DUVIDAS).join('; ');
+    if (perguntas.length > MAX_DUVIDAS) t += ` e mais ${perguntas.length - MAX_DUVIDAS}`;
+    linhas.push(`Dúvidas que abri: ${t}`);
+  }
+
+  if (PREFERENCIAS[visita.preferencia]) linhas.push(`Prefiro: ${PREFERENCIAS[visita.preferencia]}`);
+
+  if (sim?.ok) {
+    linhas.push(`Pagamento: ${FORMAS[sim.forma]}`);
+    linhas.push(`Pré-simulação (estimativa): ${preSimulacao(sim)}`);
+  }
+
+  const n = String(nome ?? '').trim();
+  if (n) linhas.push(`Meu nome: ${n}`);
+  if (r.exemplo) linhas.push('(Visita de demonstração: valores de exemplo.)');
+  return linhas.join('\n');
+}
+
+export function linkWhatsApp(numero, texto) {
+  if (!/^55\d{10,11}$/.test(String(numero))) throw new Error(`Número de WhatsApp inválido: ${numero}`);
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}
