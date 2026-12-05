@@ -1,0 +1,189 @@
+{
+  "versao": 1,
+  "slug": "visita-minima",
+  "exemplo": true,
+  "midia": "/assets/visita-minima",
+  "publicacao": {
+    "indexar": false,
+    "url": "https://example.test/visitar/visita-minima/"
+  },
+  "empreendimento": {
+    "nome": "Residencial Teste",
+    "construtora": "Construtora Teste",
+    "entrega": "2028-12"
+  },
+  "corretora": {
+    "nome": "Sofia",
+    "aviso": "Sofia é uma apresentadora virtual, criada com IA.",
+    "retrato": "corretora/sofia.webp",
+    "ouvindo": null
+  },
+  "modulos": [
+    {
+      "id": "inicio",
+      "titulo": "Início",
+      "inicio": "a"
+    },
+    {
+      "id": "mesa",
+      "titulo": "Mesa",
+      "inicio": "mesa"
+    }
+  ],
+  "paradas": {
+    "a": {
+      "titulo": "Recepção",
+      "modulo": "inicio",
+      "cena": {
+        "img": "cenas/a.webp",
+        "w": 1920,
+        "h": 1080,
+        "alt": "Recepção do residencial",
+        "foco": 0.5,
+        "giro": "zoom"
+      },
+      "sol": null,
+      "fala": {
+        "texto": "r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25",
+        "video": null,
+        "video_hevc": null,
+        "audio": null,
+        "ancora": {
+          "x": 0.6,
+          "y": 0.95,
+          "altura": 0.6
+        }
+      },
+      "duvidas": [
+        "vagas"
+      ],
+      "pergunta": "Qual apartamento você quer ver?",
+      "saidas": [
+        {
+          "rotulo": "Final 01",
+          "destino": "b",
+          "passagem": "passagens/a-b.mp4",
+          "passagem_celular": "passagens/a-b-m.mp4",
+          "define": {
+            "tipo": "final-01"
+          }
+        },
+        {
+          "rotulo": "Pular",
+          "destino": "b",
+          "passagem": null,
+          "define": {
+            "tipo": "final-01"
+          }
+        }
+      ]
+    },
+    "b": {
+      "titulo": "Sala",
+      "modulo": "inicio",
+      "cena": {
+        "img": "cenas/b.webp",
+        "w": 1920,
+        "h": 1080,
+        "alt": "Sala de estar",
+        "foco": 0.5,
+        "giro": "zoom"
+      },
+      "sol": null,
+      "fala": {
+        "texto": "s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 s22 s23 s24 s25",
+        "video": null,
+        "video_hevc": null,
+        "audio": null,
+        "ancora": {
+          "x": 0.6,
+          "y": 0.95,
+          "altura": 0.6
+        }
+      },
+      "duvidas": [],
+      "saidas": [
+        {
+          "rotulo": "Continuar",
+          "destino": "mesa",
+          "passagem": null,
+          "define": null
+        }
+      ]
+    },
+    "mesa": {
+      "titulo": "Mesa",
+      "modulo": "mesa",
+      "cena": {
+        "img": "cenas/mesa.webp",
+        "w": 1920,
+        "h": 1080,
+        "alt": "Mesa de conversa",
+        "foco": 0.5,
+        "giro": "zoom"
+      },
+      "sol": null,
+      "fala": {
+        "texto": "m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24 m25",
+        "video": null,
+        "video_hevc": null,
+        "audio": null,
+        "ancora": {
+          "x": 0.6,
+          "y": 0.95,
+          "altura": 0.6
+        }
+      },
+      "duvidas": [],
+      "saidas": []
+    }
+  },
+  "duvidas": {
+    "vagas": {
+      "pergunta": "Quantas vagas?",
+      "fala": {
+        "texto": "Duas vagas cobertas e depósito privativo.",
+        "audio": null
+      },
+      "apoio": null
+    }
+  },
+  "mesa": {
+    "parada": "mesa",
+    "falas": {
+      "gostou": "g1 g2 g3 g4 g5",
+      "pagamento": "p1 p2 p3 p4 p5",
+      "preferencia": "f1 f2 f3 f4 f5",
+      "corretor": "c1 c2 c3 c4 c5"
+    },
+    "hoje": null,
+    "tipos": {
+      "final-01": {
+        "titulo": "Final 01",
+        "area": 156.52,
+        "preco": 1500000,
+        "planta": "plantas/final-01.webp"
+      }
+    },
+    "condicoes": {
+      "entrada_min_pct": 20,
+      "obra_pct": 30,
+      "mensais_max": 60,
+      "reforco_periodicidade_meses": 6,
+      "desconto_avista_pct": 5,
+      "financiamento": {
+        "taxa_anual_pct": 12,
+        "prazo_meses": 360
+      }
+    },
+    "corretores": [
+      {
+        "nome": "Ana Ribeiro",
+        "foto": "corretores/ana.webp",
+        "jeito": "Calma, explica cada número",
+        "whatsapp": "5554999902688"
+      }
+    ],
+    "pede_nome": "opcional"
+  }
+}
