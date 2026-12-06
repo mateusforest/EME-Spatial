@@ -53,7 +53,12 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .passagem.saindo { opacity: 0; transition: opacity var(--m300) var(--sai); }
 .passagem.saindo.rapido { transition-duration: var(--m100); }
 .corretora { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }
-.corretora video { position: absolute; left: 0; bottom: 0; height: var(--alt, 300px); width: auto; max-width: none; transform: translateX(-50%); }
+.corretora video, .corretora canvas { position: absolute; left: 0; bottom: 0; height: var(--alt, 300px); width: auto; max-width: none; transform: translateX(-50%); }
+.corretora canvas { display: none; }
+/* video_alfa: o vídeo só alimenta o canvas (fica na página, invisível, para o iPhone continuar decodificando) */
+.corretora.alfa canvas { display: block; }
+.corretora.alfa video { width: 1px; height: 1px; opacity: 0; }
+.corretora.alfa .sombra { display: none; }
 .corretora .sombra { position: absolute; left: 0; top: 0; width: calc(var(--alt, 300px) * .42); height: calc(var(--alt, 300px) * .06); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0)); }
 
 /* botões */

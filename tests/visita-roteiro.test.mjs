@@ -120,6 +120,7 @@ test('pede_nome: "opcional" ou "nao"; "obrigatorio" ainda não existe', () => {
 test('fala com vídeo exige o áudio da voz', () => {
   assert.match(erros((r) => { r.paradas.a.fala.video = 'falas/a.webm'; }), /parada "a".*vídeo.*"audio"/);
   assert.match(erros((r) => { r.paradas.a.fala.video_hevc = 'falas/a.mov'; }), /parada "a".*vídeo.*"audio"/);
+  assert.match(erros((r) => { r.paradas.a.fala.video_alfa = 'falas/a-alfa.mp4'; }), /parada "a".*vídeo.*"audio"/);
   assert.equal(erros((r) => { Object.assign(r.paradas.a.fala, { video: 'falas/a.webm', audio: 'falas/a.m4a' }); }), '');
 });
 

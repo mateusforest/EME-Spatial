@@ -45,7 +45,7 @@ const ui = criarInterface(r, visita, {
 
 const fala = criarFala({
   els: {
-    video: $('corretora-video'), corretora: $('corretora'), retrato: $('retrato'), nome: $('nome-corretora'),
+    video: $('corretora-video'), tela: $('corretora-tela'), corretora: $('corretora'), retrato: $('retrato'), nome: $('nome-corretora'),
     legenda: $('legenda'), titulo: $('fala-titulo'),
     btnPausa: $('btn-pausa'), btnPausaTexto: $('btn-pausa-texto'), btnVoltar: $('btn-voltar'), btnPular: $('btn-pular'),
   },
@@ -61,20 +61,28 @@ const cena = criarCena({
   aoMover: (e) => posicionarCorretora(e),
 });
 
+// Quando a corretora aparece fora da tela (no celular, a cena mostra só um pedaço), a câmera vira até ela uma vez.
+let virarAteCorretora = false;
 function posicionarCorretora(e = cena.estado()) {
-  ui.indicador(fala.posicionar(e));
+  const info = fala.posicionar(e);
+  if (virarAteCorretora && info.ancorada) {
+    virarAteCorretora = false;
+    if (!info.visivel) { olharCorretora({ focar: false }); return; }
+  }
+  ui.indicador(info);
 }
 
-// Indicador "Olhar para a <corretora>": volta ao enquadramento inicial; se ela ainda ficar fora, vira até ela.
-function olharCorretora() {
+// Indicador "Olhar para a <corretora>": volta ao enquadramento inicial; se ela ainda ficar fora, vira até ela
+// (no celular, para o meio da tela, onde ela cabe inteira; na tela larga, um pouco à direita do meio).
+function olharCorretora({ focar = true } = {}) {
   const ancora = fala.ancora();
   if (!ancora) return;
   const { lim, dims } = cena.estado();
   let p = cena.inicial();
   const a = ancoraNaTela(ancora, p, lim, dims);
-  if (!a.visivel) p = { x: p.x + dims.telaW * 0.62 - a.left, y: p.y };
+  if (!a.visivel) p = { x: p.x + dims.telaW * (dims.telaW < 600 ? 0.5 : 0.62) - a.left, y: p.y };
   cena.irPara(p, !reduzir());
-  $('palco').focus({ preventScroll: true });
+  if (focar) $('palco').focus({ preventScroll: true });
 }
 
 // Ao chegar numa parada: imagens com <link rel="preload">, vídeos ocultos com preload="auto".
@@ -109,6 +117,7 @@ function chegar(id, { falar = true } = {}) {
 // o leitor de tela lê a fala junto com o botão.
 function falarParada() {
   const p = paradaAtual();
+  virarAteCorretora = true;
   fala.tocar(p.fala, { ancora: p.fala.ancora }, depoisDaFala);
   ui.estado('falando', { focar: true });
   ui.apoio(null);

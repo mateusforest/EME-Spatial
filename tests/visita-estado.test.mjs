@@ -141,6 +141,17 @@ test('recursosSeguintes: no Safari (hevc) pré-carrega o video_hevc, nos outros 
   assert.ok(safari.includes('/assets/visita-minima/falas/b.m4a'));
 });
 
+test('recursosSeguintes: o video_alfa vale para todo navegador e vem no lugar do WebM e do HEVC', () => {
+  const r = novo();
+  Object.assign(r.paradas.b.fala, { video: 'falas/b.webm', video_hevc: 'falas/b.mov', video_alfa: 'falas/b-alfa.mp4', audio: 'falas/b.m4a' });
+  for (const hevc of [false, true]) {
+    const l = recursosSeguintes(r, 'a', false, { hevc });
+    assert.ok(l.includes('/assets/visita-minima/falas/b-alfa.mp4'));
+    assert.ok(!l.includes('/assets/visita-minima/falas/b.webm') && !l.includes('/assets/visita-minima/falas/b.mov'));
+    assert.ok(l.includes('/assets/visita-minima/falas/b.m4a'));
+  }
+});
+
 test('recursosSeguintes: celular pode ser uma função da cena de destino', () => {
   const vistas = [];
   const lista = recursosSeguintes(novo(), 'a', (cena) => { vistas.push(cena.img); return true; });

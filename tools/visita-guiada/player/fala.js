@@ -1,7 +1,9 @@
-// Fala da corretora. Com vídeo: WebM VP9 com transparência (no Safari, só HEVC), ancorado na cena.
+// Fala da corretora. Com vídeo, ancorado na cena: o video_alfa (MP4 com a máscara ao lado, em todo navegador)
+// ou, sem ele, o WebM VP9 com transparência (no Safari, só HEVC).
 // Sem vídeo, ou se ele der erro ou não começar em 4 s: retrato circular junto da legenda.
 // A legenda sempre aparece; sem áudio nem vídeo, fica na tela até o cliente tocar em "Continuar".
 import { ancoraNaTela, ESPERA_MAX_MS } from '../core/giro.mjs';
+import { criarAlfa } from './alfa.js';
 
 const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 
@@ -15,6 +17,7 @@ export function precisaHevc(ua = navigator.userAgent, toques = navigator.maxTouc
 export function criarFala({ els, midia, corretora, aoMudar }) {
   const url = (p) => `${midia}/${p}`;
   const { video } = els;
+  let alfa; // renderizador do video_alfa, criado no primeiro uso (null: navegador sem WebGL)
   const voz = new Audio();
   voz.preload = 'auto';
   let som = true;
@@ -84,7 +87,14 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
       controles();
     };
     const tentar = () => {
-      video.src = url(lista[i++]);
+      const c = lista[i++];
+      sessao.alfa = !!c.alfa;
+      els.corretora.classList.toggle('alfa', sessao.alfa);
+      if (sessao.alfa) {
+        if (alfa === undefined) alfa = els.tela ? criarAlfa(els.tela, video) : null;
+        if (!alfa) return falhar();
+      }
+      video.src = url(c.src);
       sessao.limite = setTimeout(falhar, ESPERA_MAX_MS);
       tocarMidia(video, sessao);
     };
@@ -92,16 +102,24 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     video.muted = !ehRelogio || !som;
     if (ehRelogio) sessao.relogio = video;
     video.addEventListener('error', falhar, o);
-    video.addEventListener('playing', () => { clearTimeout(sessao.limite); if (!sessao.ancorada) mostrarAncorada(); }, o);
+    video.addEventListener('playing', () => {
+      clearTimeout(sessao.limite);
+      if (sessao.alfa) alfa.iniciar();
+      // a voz é o relógio: o vídeo, que costuma começar um pouco depois, alcança a boca na voz
+      if (sessao.relogio === voz && Math.abs(video.currentTime - voz.currentTime) > 0.15) video.currentTime = voz.currentTime;
+      if (!sessao.ancorada) mostrarAncorada();
+    }, o);
     video.addEventListener('play', controles, o);
     video.addEventListener('pause', controles, o);
     if (ehRelogio) video.addEventListener('ended', () => terminar(sessao), o);
     tentar();
   }
 
-  // Safari só mostra transparência em HEVC: lá o WebM VP9 viraria um retângulo opaco, então sem HEVC fica o retrato.
-  function candidatos({ video: webm, video_hevc: hevc } = {}) {
-    return [precisaHevc() ? hevc : webm].filter(Boolean);
+  // O video_alfa toca em todo navegador. Sem ele: o Safari só mostra transparência em HEVC (lá o WebM VP9
+  // viraria um retângulo opaco), então sem HEVC fica o retrato.
+  function candidatos({ video: webm, video_hevc: hevc, video_alfa: empilhado } = {}) {
+    if (empilhado) return [{ src: empilhado, alfa: true }];
+    return [precisaHevc() ? hevc : webm].filter(Boolean).map((src) => ({ src, alfa: false }));
   }
 
   // Interrompe a fala atual e esconde a corretora da cena (ela não anda nas passagens).
@@ -109,6 +127,7 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     if (!s) return;
     s.ctl.abort();
     clearTimeout(s.limite);
+    alfa?.parar();
     voz.pause();
     video.pause();
     if (video.getAttribute('src')) { video.removeAttribute('src'); video.load(); }
@@ -117,7 +136,7 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     aoMudar?.();
   }
 
-  // fala: { texto, audio?, video?, video_hevc? }. Nas dúvidas, o vídeo é o trecho "ouvindo" em loop.
+  // fala: { texto, audio?, video?, video_hevc?, video_alfa? }. Nas dúvidas, o vídeo é o trecho "ouvindo" em loop.
   function tocar(fala, { ancora = null, duvida = false, titulo = null } = {}, aoTerminar) {
     parar();
     const sessao = { ctl: new AbortController(), relogio: null, ancora, ancorada: false, terminar: aoTerminar, acabou: false, limite: 0 };

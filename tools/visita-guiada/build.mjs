@@ -43,7 +43,7 @@ function caminhosDeMidia(r) {
     add(p.cena?.img);
     for (const h of p.sol?.horarios || []) add(h.img);
     const f = p.fala || {};
-    add(f.video); add(f.video_hevc); add(f.audio);
+    add(f.video); add(f.video_hevc); add(f.video_alfa); add(f.audio);
     for (const s of p.saidas || []) { add(s.passagem); add(s.passagem_celular); }
   }
   for (const d of Object.values(r.duvidas || {})) {

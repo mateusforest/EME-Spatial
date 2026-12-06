@@ -91,7 +91,7 @@ export function validarRoteiro(r) {
     checarFala(onde, p.fala?.texto);
     if (p.sol != null) erros.push(`${onde}: "sol" precisa ser null. Luz por horário ainda não existe no player.`);
     const f = objeto(p.fala) ? p.fala : {};
-    if (f.video || f.video_hevc) {
+    if (f.video || f.video_hevc || f.video_alfa) {
       // a voz vai à parte: no iPhone, fora de um toque, o vídeo só toca mudo (só o áudio é destravado em "Começar")
       if (!f.audio) erros.push(`${onde}: a fala tem vídeo e falta o "audio". A voz vai num arquivo de áudio à parte, porque o iPhone não liga o som de um vídeo fora de um toque.`);
       const a = f.ancora;

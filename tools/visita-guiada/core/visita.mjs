@@ -61,6 +61,7 @@ export function criarVisita(r, inicio) {
 // das cenas de destino, depois vídeo/áudio da fala do destino.
 // `celular`: booleano, ou função da cena de destino que diz se a passagem usa o "-m".
 // `hevc`: no Safari a fala toca o video_hevc, então é ele que se pré-carrega (e não o WebM).
+// O video_alfa (MP4 com a máscara ao lado) toca em todo navegador e vem antes dos dois.
 export function recursosSeguintes(r, paradaId, celular, { hevc = false } = {}) {
   const usaCelular = typeof celular === 'function' ? celular : () => !!celular;
   const saidas = parada(r, paradaId).saidas ?? [];
@@ -72,7 +73,7 @@ export function recursosSeguintes(r, paradaId, celular, { hevc = false } = {}) {
     const p = usaCelular(destino.cena) ? (s.passagem_celular ?? s.passagem) : s.passagem;
     if (p) passagens.push(p);
     if (destino.cena?.img) imagens.push(destino.cena.img);
-    const video = hevc ? destino.fala?.video_hevc : destino.fala?.video;
+    const video = destino.fala?.video_alfa ?? (hevc ? destino.fala?.video_hevc : destino.fala?.video);
     if (video) falas.push(video);
     if (destino.fala?.audio) falas.push(destino.fala.audio);
   }

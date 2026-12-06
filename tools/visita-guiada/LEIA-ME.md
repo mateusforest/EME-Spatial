@@ -49,7 +49,8 @@ Cada parada tem:
 - `sol`: `null`. A luz por horário (`{ "horarios": [ { "hora": 8, "img": "sol/<parada>-08.webp" } ] }`) ainda não existe no player, e o validador recusa outro valor.
 - `fala`:
   - `texto`, que vira a legenda (até 75 palavras, ~30 s);
-  - `video` (WebM com transparência) e `video_hevc` (o mesmo vídeo para o Safari);
+  - `video_alfa`: o vídeo da corretora num MP4 comum, com a cor à esquerda e a máscara à direita. Toca com transparência em todo navegador, iPhone incluído, e é o formato recomendado. Sai de `roteiros/residencial-atlantico/montar-corretora.sh`, a partir da foto num fundo verde chapado e do vídeo da Fabric (EditorMF, `fal-talk`);
+  - `video` (WebM com transparência) e `video_hevc` (o mesmo vídeo para o Safari): o formato antigo, usado só quando não há `video_alfa`;
   - `audio`: a voz. Com vídeo, ela vai sempre à parte, num arquivo de áudio que o script de mídia extrai do vídeo da avatar: no iPhone, fora de um toque, um vídeo só toca mudo, e só o áudio é destravado em "Começar a visita". Fala com `video` ou `video_hevc` exige `audio` e `ancora`;
   - `ancora` `{ x, y, altura }`: onde ficam os pés da corretora, em frações da imagem.
 - `duvidas`: os ids das dúvidas que aparecem primeiro nessa parada.

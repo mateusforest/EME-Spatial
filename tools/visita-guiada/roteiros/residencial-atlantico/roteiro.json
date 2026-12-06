@@ -31,8 +31,8 @@
       "sol": null,
       "fala": {
         "texto": "Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, na Avenida Beira-Mar de Balneário Rincão. Entre o prédio e a areia, só a avenida. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Vem, vou te mostrar o hall.",
-        "video": null, "video_hevc": null, "audio": null,
-        "ancora": { "x": 0.74, "y": 0.96, "altura": 0.62 }
+        "video": null, "video_hevc": null, "video_alfa": "corretora/falas/recepcao-alfa.mp4", "audio": "corretora/falas/recepcao.m4a",
+        "ancora": { "x": 0.66, "y": 1.0, "altura": 0.74 }
       },
       "duvidas": ["localizacao", "entrega"],
       "saidas": [
