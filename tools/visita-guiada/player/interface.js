@@ -55,6 +55,7 @@ export function criarInterface(r, visita, acoes) {
     const falando = nome === 'falando';
     painel.hidden = nome === 'passando';
     $('legenda').hidden = !falando && nome !== 'mesa';
+    $('frase').hidden = !falando;
     $('escolha').hidden = nome !== 'escolhendo';
     $('mesa').hidden = nome !== 'mesa';
     b.pausa.hidden = !falando;

@@ -4,6 +4,7 @@
 // A legenda sempre aparece; sem áudio nem vídeo, fica na tela até o cliente tocar em "Continuar".
 import { ancoraNaTela, ESPERA_MAX_MS } from '../core/giro.mjs';
 import { criarAlfa } from './alfa.js';
+import { dividirLegenda, trechoNoTempo } from '../core/legenda.mjs';
 
 const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 
@@ -26,7 +27,17 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
   els.retrato.src = url(corretora.retrato);
   els.nome.textContent = corretora.nome;
 
+  // Com a voz tocando, a legenda acompanha: um trecho por vez (a fala inteira fica para o leitor de tela).
+  function sincronizar() {
+    const ligada = !!s && s.relogio === voz && s.trechos.length > 0;
+    els.painel?.classList.toggle('sincronizada', ligada);
+    if (!ligada) return;
+    const i = Math.max(0, trechoNoTempo(s.trechos, voz.currentTime, voz.duration));
+    if (els.frase.textContent !== s.trechos[i]) els.frase.textContent = s.trechos[i];
+  }
+
   function controles() {
+    sincronizar();
     if (!s || s.acabou) return;
     const manual = !s.relogio;
     const tocando = !manual && !s.relogio.paused;
@@ -133,13 +144,17 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     if (video.getAttribute('src')) { video.removeAttribute('src'); video.load(); }
     els.corretora.hidden = true;
     s = null;
+    sincronizar();
     aoMudar?.();
   }
 
   // fala: { texto, audio?, video?, video_hevc?, video_alfa? }. Nas dúvidas, o vídeo é o trecho "ouvindo" em loop.
   function tocar(fala, { ancora = null, duvida = false, titulo = null } = {}, aoTerminar) {
     parar();
-    const sessao = { ctl: new AbortController(), relogio: null, ancora, ancorada: false, terminar: aoTerminar, acabou: false, limite: 0 };
+    const sessao = {
+      ctl: new AbortController(), relogio: null, ancora, ancorada: false, terminar: aoTerminar, acabou: false, limite: 0,
+      trechos: fala.audio ? dividirLegenda(fala.texto) : [],
+    };
     s = sessao;
     const o = { signal: sessao.ctl.signal };
     els.titulo.hidden = !titulo;
@@ -154,6 +169,7 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
       voz.addEventListener('error', () => { if (s === sessao && s.relogio === voz) { s.relogio = null; controles(); } }, o);
       voz.addEventListener('play', controles, o);
       voz.addEventListener('pause', controles, o);
+      voz.addEventListener('timeupdate', sincronizar, o);
       tocarMidia(voz, sessao);
     }
     const lista = duvida ? candidatos({ video: corretora.ouvindo, video_hevc: corretora.ouvindo_hevc }) : candidatos(fala);

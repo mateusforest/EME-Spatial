@@ -111,6 +111,10 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .painel .dica { top: auto; bottom: calc(100% + var(--e2)); }
 .fala-titulo { font: italic 400 1.44rem/1.2 var(--serifa); color: var(--acento); }
 .legenda { flex: 0 1 auto; min-height: 1lh; overflow-y: auto; font-size: 16px; line-height: 1.55; }
+/* com a voz tocando: um trecho por vez, em altura fixa (o painel não pula de tamanho entre os trechos) */
+.frase { display: none; }
+.painel.sincronizada .frase { display: block; min-height: calc(2 * 1.45em); font-size: 18px; font-weight: 500; line-height: 1.45; text-wrap: balance; }
+.painel.sincronizada .legenda { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .escolha { display: grid; gap: var(--e4); }
 .pergunta { margin: 0; font: 400 1.728rem/1.2 var(--serifa); }
 .saidas { display: flex; flex-wrap: wrap; gap: var(--e2); }
@@ -206,6 +210,25 @@ svg.i { width: 20px; height: 20px; flex: none; }
   .folha[open], .mesa-passo { animation: surge var(--m100) ease-out; }
   .passagem.ativa { transition: none; }
   .passagem.saindo { transition-duration: var(--m150); }
+}
+
+/* estreito, durante a fala: painel baixo, para a corretora aparecer na cena. Legenda em cima, controles numa
+   linha só embaixo (voltar, pausar, pular, dúvidas); o nome sai quando ela está na cena. */
+@media (max-width: 767px) {
+  .visita[data-estado="falando"] .painel { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--e3) var(--e2); }
+  .visita[data-estado="falando"] :is(.quem, .quem-acoes, .acoes) { display: contents; }
+  .visita[data-estado="falando"] :is(.retrato, .nome) { order: 1; }
+  .visita[data-estado="falando"] .retrato[hidden] + .nome { display: none; }
+  .visita[data-estado="falando"] .fala-titulo { order: 2; flex-basis: 100%; }
+  .visita[data-estado="falando"] :is(.legenda, .frase) { order: 3; flex-basis: 100%; }
+  .visita[data-estado="falando"] .legenda { max-height: 40dvh; }
+  .visita[data-estado="falando"] .painel.sincronizada .frase { min-height: calc(3 * 1.45em); }
+  .visita[data-estado="falando"] #btn-voltar { order: 4; }
+  .visita[data-estado="falando"] #btn-pausa { order: 5; flex: 1 1 0; min-width: 0; }
+  .visita[data-estado="falando"] #btn-pular { order: 6; }
+  .visita[data-estado="falando"] #btn-duvidas { order: 7; flex: none; min-width: 0; width: var(--alvo); padding: 0; }
+  .visita[data-estado="falando"] #btn-duvidas .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .visita[data-estado="falando"] :is(#btn-apoio, #btn-planta) { order: 8; flex-basis: 100%; }
 }
 
 /* médio e largo */

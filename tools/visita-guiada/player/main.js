@@ -46,7 +46,7 @@ const ui = criarInterface(r, visita, {
 const fala = criarFala({
   els: {
     video: $('corretora-video'), tela: $('corretora-tela'), corretora: $('corretora'), retrato: $('retrato'), nome: $('nome-corretora'),
-    legenda: $('legenda'), titulo: $('fala-titulo'),
+    legenda: $('legenda'), frase: $('frase'), painel: $('painel'), titulo: $('fala-titulo'),
     btnPausa: $('btn-pausa'), btnPausaTexto: $('btn-pausa-texto'), btnVoltar: $('btn-voltar'), btnPular: $('btn-pular'),
   },
   midia: r.midia,
