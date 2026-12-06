@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mesesAte, lerReais, reais, simularLancamento } from '../tools/visita-guiada/core/simulacao.mjs';
+import { mesesAte, lerReais, reais, simularLancamento, mesAtual, resolverHoje, rotuloMes, limitesLancamento } from '../tools/visita-guiada/core/simulacao.mjs';
 
 const base = JSON.parse(readFileSync(new URL('./fixtures/visita-minima.json', import.meta.url), 'utf8'));
 const condicoes = base.mesa.condicoes;
@@ -120,4 +120,86 @@ test('as partes somam o preço, ao centavo', () => {
   const s = simularLancamento(dados());
   const soma = s.entrada + s.mensais.quantidade * s.mensais.valor + s.reforcos.quantidade * s.reforcos.valor + s.saldoChaves;
   assert.equal(Math.round(soma * 100), s.preco * 100);
+});
+
+// Tarefa 9: o que a mesa precisa do núcleo.
+
+test('mesAtual e resolverHoje: null vale o mês atual; AAAA-MM fixo vale como está', () => {
+  const dia = new Date(2026, 11, 5);
+  assert.equal(mesAtual(dia), '2026-12');
+  assert.equal(mesAtual(new Date(2027, 0, 31)), '2027-01');
+  assert.equal(resolverHoje(null, dia), '2026-12');
+  assert.equal(resolverHoje(undefined, dia), '2026-12');
+  assert.equal(resolverHoje('2027-03', dia), '2027-03');
+  assert.equal(resolverHoje('2027-13', dia), '2026-12');
+});
+
+test('rotuloMes: AAAA-MM vira mês abreviado e ano', () => {
+  assert.equal(rotuloMes('2028-12'), 'dez/2028');
+  assert.equal(rotuloMes('2029-03'), 'mar/2029');
+  assert.equal(rotuloMes('2028-00'), '');
+  assert.equal(rotuloMes(null), '');
+});
+
+test('limitesLancamento: mínimo da entrada e máximos de parcelas e reforços', () => {
+  assert.deepEqual(limitesLancamento({ preco: 1500000, hoje: '2026-12', entrega: '2028-12', condicoes }),
+    { entradaMin: 300000, meses: 24, maxParcelas: 24, parcelasPeloPrazo: true, maxReforcos: 4 });
+  const longe = limitesLancamento({ preco: 1500000, hoje: '2020-01', entrega: '2028-12', condicoes });
+  assert.equal(longe.maxParcelas, 60);
+  assert.equal(longe.parcelasPeloPrazo, false);
+  const passou = limitesLancamento({ preco: 1500000, hoje: '2029-01', entrega: '2028-12', condicoes });
+  assert.equal(passou.maxParcelas, 0);
+  assert.equal(passou.maxReforcos, 0);
+});
+
+test('mensal de R$ 0,00 vira zero parcelas, e as partes ainda somam o preço', () => {
+  const s = simularLancamento(dados({ entrada: 450000, reforcos: { quantidade: 0, valor: 0 } }));
+  assert.equal(s.ok, true);
+  assert.deepEqual(s.mensais, { quantidade: 0, valor: 0 });
+  assert.equal(s.saldoChaves, 1050000);
+});
+
+test('reforço de valor 0 vira zero reforços', () => {
+  const s = simularLancamento(dados({ reforcos: { quantidade: 4, valor: 0 } }));
+  assert.equal(s.ok, true);
+  assert.deepEqual(s.reforcos, { quantidade: 0, valor: 0 });
+  const sem = simularLancamento(dados({ reforcos: { quantidade: 0, valor: 25000 } }));
+  assert.deepEqual(sem.reforcos, { quantidade: 0, valor: 0 });
+});
+
+test('limite de 1 parcela: singular', () => {
+  const s = simularLancamento(dados({ hoje: '2028-11', parcelas: 2 }));
+  assert.equal(s.ok, false);
+  assert.equal(s.erro, 'Até 1 parcela mensal antes da entrega.');
+});
+
+test('limite vindo de mensais_max não fala em "antes da entrega"', () => {
+  const s = simularLancamento(dados({ hoje: '2020-01', parcelas: 61 }));
+  assert.equal(s.ok, false);
+  assert.equal(s.erro, 'Até 60 parcelas mensais.');
+});
+
+test('sem prazo para reforços: não diz "Até 0 reforços"', () => {
+  const s = simularLancamento(dados({ hoje: '2028-08', parcelas: 4, reforcos: { quantidade: 1, valor: 25000 } }));
+  assert.equal(s.ok, false);
+  assert.doesNotMatch(s.erro, /Até 0/);
+  assert.match(s.erro, /Não cabem reforços/);
+});
+
+test('o erro diz de que campo é', () => {
+  assert.equal(simularLancamento(dados({ entrada: NaN })).campo, 'entrada');
+  assert.equal(simularLancamento(dados({ entrada: 200000 })).campo, 'entrada');
+  assert.equal(simularLancamento(dados({ entrada: 1600000 })).campo, 'entrada');
+  assert.equal(simularLancamento(dados({ parcelas: 25 })).campo, 'parcelas');
+  assert.equal(simularLancamento(dados({ parcelas: NaN })).campo, 'parcelas');
+  assert.equal(simularLancamento(dados({ reforcos: { quantidade: 5, valor: 25000 } })).campo, 'reforcos');
+  assert.equal(simularLancamento(dados({ reforcos: { quantidade: 4, valor: NaN } })).campo, 'valorReforco');
+  assert.equal(simularLancamento(dados({ entrada: 1400000, reforcos: { quantidade: 4, valor: 50000 } })).campo, 'valorReforco');
+  assert.equal(simularLancamento(dados({ hoje: 'x' })).campo, null);
+});
+
+test('entrada ilegível: a mensagem diz como digitar', () => {
+  const s = simularLancamento(dados({ entrada: lerReais('abc') }));
+  assert.equal(s.ok, false);
+  assert.match(s.erro, /300\.000/);
 });

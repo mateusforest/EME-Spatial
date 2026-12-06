@@ -21,6 +21,7 @@ const visita = criarVisita(r, paradaInicial(r, location.hash));
 const paradaAtual = () => r.paradas[visita.atual];
 let andando = false;
 let mesaAberta = false;
+let mesa = null;
 
 const temSom = Object.values(r.paradas).some((p) => p.fala?.audio || p.fala?.video || p.fala?.video_hevc)
   || Object.values(r.duvidas ?? {}).some((d) => d.fala?.audio);
@@ -110,8 +111,8 @@ function depoisDaFala() {
   if (visita.atual === r.mesa?.parada) {
     if (!mesaAberta) {
       mesaAberta = true;
-      abrirMesa(r, visita, mesaUi);
-    }
+      mesa = abrirMesa(r, visita, mesaUi);
+    } else mesa?.retomar(); // voltou de uma dúvida: a legenda mostra de novo a fala do passo
     ui.estado('mesa', { focar: true });
     return;
   }

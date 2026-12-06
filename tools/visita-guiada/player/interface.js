@@ -4,13 +4,13 @@ const $ = (id) => document.getElementById(id);
 const MODULO_COM_PLANTA = 'apartamento';
 const m2 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
-function criar(tag, props = {}, ...filhos) {
+export function criar(tag, props = {}, ...filhos) {
   const el = Object.assign(document.createElement(tag), props);
   el.append(...filhos);
   return el;
 }
 
-const icone = (nome) => $('icones').content.querySelector(`[data-i="${nome}"] svg`).cloneNode(true);
+export const icone = (nome) => $('icones').content.querySelector(`[data-i="${nome}"] svg`).cloneNode(true);
 const visivel = (el) => !!el && el.isConnected && el.checkVisibility?.() !== false && !el.disabled;
 
 export function criarInterface(r, visita, acoes) {
@@ -60,7 +60,7 @@ export function criarInterface(r, visita, acoes) {
     b.pausa.hidden = !falando;
     if (!falando) {
       $('fala-titulo').hidden = true;
-      b.voltar.hidden = false;
+      b.voltar.hidden = nome === 'mesa'; // na mesa as falas são só texto: não há o que voltar
       b.pular.hidden = true;
       apoio(null);
     }

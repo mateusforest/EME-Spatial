@@ -2,6 +2,7 @@
 import { reais } from './simulacao.mjs';
 
 const MAX_DUVIDAS = 8;
+export const MAX_NOME = 80; // nome colado com o texto todo não vira uma mensagem enorme
 const FORMAS = { avista: 'À vista', parcelado: 'Entrada + parcelas', financiamento: 'Financiamento' };
 const PREFERENCIAS = { pronto: 'imóvel pronto', personalizar: 'personalizar' };
 const area = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -42,7 +43,7 @@ export function mensagemLead({ r, visita, sim, corretor, nome }) {
     linhas.push(`Pré-simulação (estimativa): ${preSimulacao(sim)}`);
   }
 
-  const n = String(nome ?? '').trim();
+  const n = String(nome ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_NOME).trim();
   if (n) linhas.push(`Meu nome: ${n}`);
   if (r.exemplo) linhas.push('(Visita de demonstração: valores de exemplo.)');
   return linhas.join('\n');

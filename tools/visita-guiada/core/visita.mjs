@@ -14,6 +14,16 @@ export function paradaInicial(r, hash) {
   return (modulo ?? r.modulos[0]).inicio;
 }
 
+// Para onde "Quero ver outras opções" leva: a primeira pergunta de caminho cujas saídas definem o tipo
+// de apartamento. Sem ela, o início do primeiro módulo.
+export function paradaQueEscolheTipo(r) {
+  for (const [id, p] of Object.entries(r.paradas ?? {})) {
+    const saidas = p?.saidas ?? [];
+    if (p?.pergunta && saidas.length > 1 && saidas.some((s) => s?.define?.tipo != null)) return id;
+  }
+  return r.modulos[0].inicio;
+}
+
 export function criarVisita(r, inicio) {
   parada(r, inicio);
   const v = {

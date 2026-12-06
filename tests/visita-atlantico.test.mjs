@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validarRoteiro, duracaoCaminhoPrincipal, MAX_SEGUNDOS_CAMINHO } from '../tools/visita-guiada/core/roteiro.mjs';
+import { paradaQueEscolheTipo } from '../tools/visita-guiada/core/visita.mjs';
 
 const atlantico = () => JSON.parse(readFileSync(new URL('../tools/visita-guiada/roteiros/residencial-atlantico/roteiro.json', import.meta.url), 'utf8'));
 
@@ -75,4 +76,8 @@ test('Atlântico: toda dúvida aparece em alguma parada', () => {
   const r = atlantico();
   const usadas = new Set(Object.values(r.paradas).flatMap((p) => p.duvidas));
   for (const id of Object.keys(r.duvidas)) assert.ok(usadas.has(id), `dúvida sem parada: ${id}`);
+});
+
+test('Atlântico: "Quero ver outras opções" volta ao lobby, que pergunta o apartamento', () => {
+  assert.equal(paradaQueEscolheTipo(atlantico()), 'lobby');
 });

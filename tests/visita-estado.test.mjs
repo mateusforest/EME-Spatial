@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { paradaInicial, criarVisita, recursosSeguintes } from '../tools/visita-guiada/core/visita.mjs';
+import { paradaInicial, criarVisita, recursosSeguintes, paradaQueEscolheTipo } from '../tools/visita-guiada/core/visita.mjs';
 
 const base = JSON.parse(readFileSync(new URL('./fixtures/visita-minima.json', import.meta.url), 'utf8'));
 const novo = () => structuredClone(base);
@@ -132,4 +132,15 @@ test('recursosSeguintes: inclui vídeo e áudio da fala do destino', () => {
 test('recursosSeguintes: parada sem saídas dá lista vazia; id inexistente lança', () => {
   assert.deepEqual(recursosSeguintes(novo(), 'mesa', false), []);
   assert.throws(() => recursosSeguintes(novo(), 'x', false));
+});
+
+test('paradaQueEscolheTipo: a pergunta de caminho que define o tipo; sem ela, o início', () => {
+  const r = novo();
+  assert.equal(paradaQueEscolheTipo(r), 'a');
+  for (const s of r.paradas.a.saidas) s.define = null;
+  assert.equal(paradaQueEscolheTipo(r), 'a'); // início do primeiro módulo
+  const r2 = novo();
+  r2.modulos[0].inicio = 'b';
+  r2.paradas.a.pergunta = undefined;
+  assert.equal(paradaQueEscolheTipo(r2), 'b');
 });

@@ -23,8 +23,40 @@ export function lerReais(texto) {
 }
 
 const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/;
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const NUMERO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
-const erro = (msg) => ({ ok: false, erro: msg });
+// Mês corrente como 'AAAA-MM' (hora local).
+export function mesAtual(data = new Date()) {
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
+}
+
+// `mesa.hoje` do roteiro: 'AAAA-MM' fixo (para teste) ou null, que vale o mês corrente.
+export function resolverHoje(hoje, data = new Date()) {
+  return MES_VALIDO.test(String(hoje)) ? hoje : mesAtual(data);
+}
+
+// '2028-12' -> 'dez/2028'; fora do formato, ''.
+export function rotuloMes(aaaamm) {
+  if (!MES_VALIDO.test(String(aaaamm))) return '';
+  const [a, m] = aaaamm.split('-').map(Number);
+  return `${MESES[m - 1]}/${a}`;
+}
+
+// O que os campos da mesa aceitam: entrada mínima e quantas mensais e reforços cabem até a entrega.
+export function limitesLancamento({ preco, hoje, entrega, condicoes }) {
+  const meses = mesesAte(hoje, entrega);
+  return {
+    entradaMin: centavos(preco * condicoes.entrada_min_pct / 100),
+    meses,
+    maxParcelas: Math.min(meses, condicoes.mensais_max),
+    parcelasPeloPrazo: meses <= condicoes.mensais_max, // o limite vem da entrega, não do teto do roteiro
+    maxReforcos: Math.floor(meses / condicoes.reforco_periodicidade_meses),
+  };
+}
+
+// `campo` diz onde o erro aparece na mesa: entrada, parcelas, reforcos, valorReforco ou null (geral).
+const erro = (msg, campo = null) => ({ ok: false, erro: msg, campo });
 const plural = (n, um, varios) => (n === 1 ? um : varios);
 
 export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, hoje, entrega, condicoes }) {
@@ -35,32 +67,36 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
     const total = centavos(preco * (1 - condicoes.desconto_avista_pct / 100));
     return { ok: true, forma, preco, entrada: total, mensais: { ...vazio }, reforcos: { ...vazio }, saldoChaves: 0, banco: null, total };
   }
-  if (forma !== 'parcelado' && forma !== 'financiamento') return erro('Escolha a forma de pagamento.');
+  if (forma !== 'parcelado' && forma !== 'financiamento') return erro('Escolha a forma de pagamento.', 'forma');
 
-  if (!Number.isFinite(entrada)) return erro('Digite o valor da entrada.');
   const minimo = centavos(preco * condicoes.entrada_min_pct / 100);
-  if (entrada < minimo) return erro(`A entrada mínima é ${condicoes.entrada_min_pct}% do preço: ${reais(minimo)}.`);
-  if (entrada > preco) return erro(`A entrada não pode passar do preço: ${reais(preco)}.`);
+  if (!Number.isFinite(entrada)) return erro(`Digite o valor da entrada em reais, como ${NUMERO.format(minimo)}.`, 'entrada');
+  if (entrada < minimo) return erro(`A entrada mínima é ${condicoes.entrada_min_pct}% do preço: ${reais(minimo)}.`, 'entrada');
+  if (entrada > preco) return erro(`A entrada não pode passar do preço: ${reais(preco)}.`, 'entrada');
 
   if (!MES_VALIDO.test(String(hoje)) || !MES_VALIDO.test(String(entrega))) return erro('Data inválida: use o formato AAAA-MM para hoje e para a entrega.');
-  const meses = mesesAte(hoje, entrega);
-  const maxParcelas = Math.min(meses, condicoes.mensais_max);
+  const { maxParcelas, parcelasPeloPrazo, maxReforcos: maxRef } = limitesLancamento({ preco, hoje, entrega, condicoes });
   let n = parcelas;
   if (maxParcelas === 0) n = 0;
-  else if (!Number.isInteger(n) || n < 1) return erro(`Escolha de 1 até ${maxParcelas} parcelas.`);
-  else if (n > maxParcelas) return erro(`Até ${maxParcelas} ${plural(maxParcelas, 'parcela', 'parcelas')} mensais antes da entrega.`);
+  else if (!Number.isInteger(n) || n < 1) return erro(maxParcelas === 1 ? 'Use 1 parcela mensal.' : `Escolha de 1 a ${maxParcelas} parcelas mensais.`, 'parcelas');
+  else if (n > maxParcelas) return erro(`Até ${maxParcelas} ${plural(maxParcelas, 'parcela mensal', 'parcelas mensais')}${parcelasPeloPrazo ? ' antes da entrega' : ''}.`, 'parcelas');
 
   const q = reforcos?.quantidade ?? 0;
   const vr = reforcos?.valor ?? 0;
-  const maxRef = Math.floor(meses / condicoes.reforco_periodicidade_meses);
-  if (!Number.isInteger(q) || q < 0 || !Number.isFinite(vr) || vr < 0) return erro('Confira a quantidade e o valor dos reforços.');
-  if (q > maxRef) return erro(`Até ${maxRef} ${plural(maxRef, 'reforço', 'reforços')} antes da entrega (um a cada ${condicoes.reforco_periodicidade_meses} meses).`);
-  const reforcosTotal = centavos(q * vr);
+  const cada = condicoes.reforco_periodicidade_meses;
+  const semReforco = `Não cabem reforços antes da entrega (um a cada ${cada} meses). Deixe a quantidade em 0.`;
+  if (!Number.isInteger(q) || q < 0) return erro(maxRef === 0 ? semReforco : `Escolha de 0 a ${maxRef} reforços.`, 'reforcos');
+  if (q > maxRef) return erro(maxRef === 0 ? semReforco : `Até ${maxRef} ${plural(maxRef, 'reforço', 'reforços')} antes da entrega (um a cada ${cada} meses).`, 'reforcos');
+  if (!Number.isFinite(vr) || vr < 0) return erro('Digite o valor de cada reforço em reais, como 25.000.', 'valorReforco');
+  // quantidade sem valor (ou valor sem quantidade) não é reforço: nada de "4 reforços de R$ 0,00"
+  const ref = q > 0 && vr > 0 ? { quantidade: q, valor: vr } : { ...vazio };
+  const reforcosTotal = centavos(ref.quantidade * ref.valor);
 
-  if (entrada + reforcosTotal > preco) return erro(`Entrada e reforços somam mais que o preço (${reais(preco)}). Reduza algum deles.`);
+  if (entrada + reforcosTotal > preco) return erro(`Entrada e reforços somam mais que o preço (${reais(preco)}). Reduza algum deles.`, 'valorReforco');
   const obraAlvo = centavos(preco * condicoes.obra_pct / 100);
   const pagoObra = n === 0 ? centavos(entrada + reforcosTotal) : Math.max(obraAlvo, centavos(entrada + reforcosTotal));
   const mensal = n === 0 ? 0 : centavos((pagoObra - entrada - reforcosTotal) / n);
+  if (mensal === 0) n = 0; // entrada e reforços já cobrem a obra: nada de "24 mensais de R$ 0,00"
   const saldoChaves = centavos(preco - entrada - reforcosTotal - n * mensal);
 
   let banco = null;
@@ -74,7 +110,7 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
   return {
     ok: true, forma, preco, entrada,
     mensais: { quantidade: n, valor: mensal },
-    reforcos: { quantidade: q, valor: vr },
+    reforcos: ref,
     saldoChaves, banco, total: preco,
   };
 }

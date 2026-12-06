@@ -75,3 +75,24 @@ test('linkWhatsApp', () => {
   assert.ok(linkWhatsApp('5554999902688', 'a b').startsWith('https://wa.me/5554999902688?text=a%20b'));
   assert.throws(() => linkWhatsApp('54999902688', 'x'));
 });
+
+test('nome muito longo: entra cortado e sem quebras, e o link segue válido', () => {
+  const r = structuredClone(base);
+  const nome = `  Maria\n${'Fernanda '.repeat(40)}  `;
+  const m = mensagemLead({ r, visita: visitaPronta(r), sim: null, corretor, nome });
+  const linha = m.split('\n').find((l) => l.startsWith('Meu nome: '));
+  assert.ok(linha.startsWith('Meu nome: Maria Fernanda Fernanda'));
+  assert.ok(linha.length <= 'Meu nome: '.length + 80);
+  assert.ok(linkWhatsApp(corretor.whatsapp, m).startsWith('https://wa.me/'));
+});
+
+test('mensal zerado não aparece na pré-simulação', () => {
+  const r = structuredClone(base);
+  const sim = simularLancamento({
+    preco: 1500000, forma: 'parcelado', entrada: 450000, parcelas: 24,
+    reforcos: { quantidade: 0, valor: 0 }, hoje: '2026-12', entrega: '2028-12', condicoes: base.mesa.condicoes,
+  });
+  const m = mensagemLead({ r, visita: visitaPronta(r), sim, corretor, nome: '' });
+  assert.ok(!m.includes('mensais'));
+  assert.ok(!m.includes('R$ 0,00'));
+});
