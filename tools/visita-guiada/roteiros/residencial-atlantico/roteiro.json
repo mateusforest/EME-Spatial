@@ -249,7 +249,7 @@
     "financiamento": {
       "pergunta": "Dá para financiar?",
       "fala": {
-        "texto": "Dá. Na mesa, você pode simular com financiamento: o saldo nas chaves vai para o banco, numa estimativa pela tabela SAC. Taxa e prazo dependem da aprovação do banco, e o corretor te ajuda com isso.",
+        "texto": "Dá. Na simulação, você pode escolher financiamento: o saldo nas chaves vai para o banco, numa estimativa pela tabela SAC. Taxa e prazo dependem da aprovação do banco, e o corretor te ajuda com isso.",
         "audio": null
       },
       "apoio": null
