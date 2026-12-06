@@ -91,11 +91,13 @@ export function montarCampos({ preco, forma, hoje, entrega, condicoes, valores, 
   }
 
   // O erro toma o lugar da ajuda do campo; sem campo (dado do roteiro), aparece acima do botão.
+  // O mesmo erro já à mostra fica como está: reescrever o texto faria o leitor de tela anunciar de novo a cada campo.
   function mostrarErro(res) {
-    for (const s of Object.values(slots)) limpar(s);
+    const s = res && !res.ok ? slots[res.campo] ?? slots.geral : null;
+    if (s && aMostra?.s === s && !s.erro.hidden && s.erro.textContent === res.erro) return;
+    for (const x of Object.values(slots)) limpar(x);
     aMostra = null;
-    if (!res || res.ok) return;
-    const s = slots[res.campo] ?? slots.geral;
+    if (!s) return;
     s.erro.textContent = res.erro;
     s.erro.hidden = false;
     if (s.ajuda) s.ajuda.hidden = true;

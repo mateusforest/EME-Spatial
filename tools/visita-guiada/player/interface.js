@@ -68,11 +68,17 @@ export function criarInterface(r, visita, acoes) {
     if (nome !== 'escolhendo') ocupar(-1);
     if (nome === 'passando') b.indicador.hidden = true;
     if (!mover) return;
-    const alvo = falando ? b.pausa
-      : nome === 'escolhendo' ? saidas.querySelector('button')
-      : nome === 'mesa' ? $('mesa').querySelector('button, a[href], input, select, textarea') ?? b.voltar
-      : null;
+    const alvo = alvoDoEstado();
     if (visivel(alvo)) alvo.focus();
+  }
+
+  // Onde o foco fica em cada momento. Na mesa é o título do passo: ler onde se está, sem abrir o teclado do celular.
+  function alvoDoEstado() {
+    if (estadoAtual === 'falando') return b.pausa;
+    if (estadoAtual === 'escolhendo') return saidas.querySelector('button');
+    if (estadoAtual === 'mesa') return $('mesa').querySelector('.mesa-titulo') ?? b.voltar;
+    if (estadoAtual === 'passando') return b.pularPassagem;
+    return null;
   }
 
   function parada(p) {
@@ -99,6 +105,7 @@ export function criarInterface(r, visita, acoes) {
     saidas.querySelectorAll('button').forEach((botao, j) => {
       botao.disabled = !livre;
       const ocupado = !livre && avisar && j === i;
+      botao.toggleAttribute('data-escolhida', !livre && j === i); // a escolhida não esmaece com as outras
       botao.toggleAttribute('aria-busy', ocupado);
       botao.firstChild.textContent = ocupado ? 'Abrindo…' : rotulos[j];
     });
@@ -123,7 +130,8 @@ export function criarInterface(r, visita, acoes) {
     if (mover) b.pularPassagem.focus();
   }
 
-  // diálogos: Esc e toque fora fecham; o foco volta para quem abriu
+  // diálogos: Esc e toque fora fecham; o foco volta para quem abriu. Se quem abriu sumiu (o painel trocou enquanto
+  // o diálogo estava aberto, ou o Safari não focou o botão tocado), vai para o controle do momento, ou para a cena.
   function abrir(d) {
     d.volta = document.activeElement;
     d.showModal();
@@ -132,11 +140,22 @@ export function criarInterface(r, visita, acoes) {
     d.addEventListener('close', () => {
       const v = d.volta;
       d.volta = null;
-      if (visivel(v)) v.focus();
+      if (v === null) return; // fechado por uma dúvida escolhida: quem cuida do foco é a fala que começa
+      const alvo = [v === document.body ? null : v, alvoDoEstado(), $('palco')].find(visivel);
+      alvo?.focus();
     });
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     for (const x of d.querySelectorAll('[data-fechar]')) x.addEventListener('click', () => d.close());
   }
+
+  // Duplo clique: o segundo clique cairia no controle que acabou de aparecer no lugar do primeiro
+  // (Continuar → as saídas; um passo da mesa → o seguinte). No painel, só o primeiro clique de uma série age.
+  painel.addEventListener('click', (e) => {
+    if (e.detail > 1 && e.target.closest?.('button, a')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
 
   function abrirImagem({ titulo, sub = '', src, alt = '' }) {
     $('dlg-imagem-titulo').textContent = titulo;

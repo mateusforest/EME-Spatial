@@ -7,6 +7,8 @@ const FORMAS = { avista: 'À vista', parcelado: 'Entrada + parcelas', financiame
 const PREFERENCIAS = { pronto: 'imóvel pronto', personalizar: 'personalizar' };
 const area = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const plural = (n, um, varios) => (n === 1 ? um : varios);
+// meio par UTF-16 solto (colado de algum lugar) vira U+FFFD, que encodeURIComponent aceita
+const bemFormado = (t) => (t.toWellFormed ? t.toWellFormed() : t.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '�'));
 
 function preSimulacao(sim) {
   if (sim.forma === 'avista') return `à vista ${reais(sim.total)}`;
@@ -43,7 +45,8 @@ export function mensagemLead({ r, visita, sim, corretor, nome }) {
     linhas.push(`Pré-simulação (estimativa): ${preSimulacao(sim)}`);
   }
 
-  const n = String(nome ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_NOME).trim();
+  // corta por caractere, não por unidade UTF-16: um emoji no limite não vira meio par (o link lançaria URIError)
+  const n = Array.from(bemFormado(String(nome ?? '')).replace(/\s+/g, ' ').trim()).slice(0, MAX_NOME).join('').trim();
   if (n) linhas.push(`Meu nome: ${n}`);
   if (r.exemplo) linhas.push('(Visita de demonstração: valores de exemplo.)');
   return linhas.join('\n');

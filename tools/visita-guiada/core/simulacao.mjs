@@ -72,28 +72,31 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
 
   const minimo = centavos(preco * condicoes.entrada_min_pct / 100);
   if (!Number.isFinite(entrada)) return erro(`Digite o valor da entrada em reais, como ${NUMERO.format(minimo)}.`, 'entrada');
-  if (entrada < minimo) return erro(`A entrada mínima é ${condicoes.entrada_min_pct}% do preço: ${reais(minimo)}.`, 'entrada');
-  if (entrada > preco) return erro(`A entrada não pode passar do preço: ${reais(preco)}.`, 'entrada');
+  if (entrada < minimo) return erro(`Digite pelo menos ${reais(minimo)}: a entrada mínima é ${condicoes.entrada_min_pct}% do preço.`, 'entrada');
+  if (entrada > preco) return erro(`Digite até ${reais(preco)}: a entrada não passa do preço.`, 'entrada');
 
   if (!MES_VALIDO.test(String(hoje)) || !MES_VALIDO.test(String(entrega))) return erro('Data inválida: use o formato AAAA-MM para hoje e para a entrega.');
   const { maxParcelas, parcelasPeloPrazo, maxReforcos: maxRef } = limitesLancamento({ preco, hoje, entrega, condicoes });
   let n = parcelas;
   if (maxParcelas === 0) n = 0;
   else if (!Number.isInteger(n) || n < 1) return erro(maxParcelas === 1 ? 'Use 1 parcela mensal.' : `Escolha de 1 a ${maxParcelas} parcelas mensais.`, 'parcelas');
-  else if (n > maxParcelas) return erro(`Até ${maxParcelas} ${plural(maxParcelas, 'parcela mensal', 'parcelas mensais')}${parcelasPeloPrazo ? ' antes da entrega' : ''}.`, 'parcelas');
+  else if (n > maxParcelas) {
+    const prazo = parcelasPeloPrazo ? ' antes da entrega' : '';
+    return erro(maxParcelas === 1 ? `Use 1 parcela mensal${prazo}.` : `Escolha até ${maxParcelas} parcelas mensais${prazo}.`, 'parcelas');
+  }
 
   const q = reforcos?.quantidade ?? 0;
   const vr = reforcos?.valor ?? 0;
   const cada = condicoes.reforco_periodicidade_meses;
-  const semReforco = `Não cabem reforços antes da entrega (um a cada ${cada} meses). Deixe a quantidade em 0.`;
+  const semReforco = `Deixe a quantidade em 0: não cabem reforços antes da entrega (um a cada ${cada} meses).`;
   if (!Number.isInteger(q) || q < 0) return erro(maxRef === 0 ? semReforco : `Escolha de 0 a ${maxRef} reforços.`, 'reforcos');
-  if (q > maxRef) return erro(maxRef === 0 ? semReforco : `Até ${maxRef} ${plural(maxRef, 'reforço', 'reforços')} antes da entrega (um a cada ${cada} meses).`, 'reforcos');
+  if (q > maxRef) return erro(maxRef === 0 ? semReforco : `Escolha até ${maxRef} ${plural(maxRef, 'reforço', 'reforços')} antes da entrega (um a cada ${cada} meses).`, 'reforcos');
   if (!Number.isFinite(vr) || vr < 0) return erro(PEDE_VALOR_REFORCO, 'valorReforco');
   // quantidade sem valor (ou valor sem quantidade) não é reforço: nada de "4 reforços de R$ 0,00"
   const ref = q > 0 && vr > 0 ? { quantidade: q, valor: vr } : { ...vazio };
   const reforcosTotal = centavos(ref.quantidade * ref.valor);
 
-  if (entrada + reforcosTotal > preco) return erro(`Entrada e reforços somam mais que o preço (${reais(preco)}). Reduza algum deles.`, 'valorReforco');
+  if (entrada + reforcosTotal > preco) return erro(`Reduza a entrada ou os reforços: juntos passam do preço (${reais(preco)}).`, 'valorReforco');
   const obraAlvo = centavos(preco * condicoes.obra_pct / 100);
   const pagoObra = n === 0 ? centavos(entrada + reforcosTotal) : Math.max(obraAlvo, centavos(entrada + reforcosTotal));
   const mensal = n === 0 ? 0 : centavos((pagoObra - entrada - reforcosTotal) / n);

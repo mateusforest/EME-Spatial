@@ -61,22 +61,25 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .btn.primario { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); font-weight: 600; }
 .btn.grande { min-height: 56px; padding: 0 var(--e5); }
 .btn[aria-busy="true"] { cursor: progress; }
-.btn:disabled { cursor: default; }
+.btn:disabled, .icone:disabled { cursor: default; }
+/* travado durante a troca de cena: aparece esmaecido (a saída tocada, que mostra "Abrindo…", fica inteira) */
+.btn:disabled:not([data-escolhida]), .icone:disabled { opacity: .5; }
 .icone { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--alvo); height: var(--alvo); padding: 0; border-radius: 999px; border: 1px solid var(--linha2); background: var(--superficie); color: var(--tinta); cursor: pointer; }
 @media (hover: hover) {
-  .btn:hover, .icone:hover { background: var(--superficie-alta); border-color: var(--tinta); }
-  .btn.primario:hover { background: var(--acento-forte); border-color: var(--acento-forte); }
+  .btn:hover:not(:disabled), .icone:hover:not(:disabled) { background: var(--superficie-alta); border-color: var(--tinta); }
+  .btn.primario:hover:not(:disabled) { background: var(--acento-forte); border-color: var(--acento-forte); }
 }
 /* dica (tooltip) dos botões só com ícone: no foco e no passar do mouse */
 .dica { position: absolute; z-index: 10; top: calc(100% + var(--e2)); left: 50%; transform: translateX(-50%); padding: var(--e1) var(--e3); border-radius: 8px; border: 1px solid var(--linha2); background: var(--superficie-forte); color: var(--tinta); font-size: 14px; font-weight: 500; line-height: 1.5; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--m150) var(--sai); }
 .dica-fim { left: auto; right: 0; transform: none; }
+.dica kbd { margin-left: var(--e2); font: inherit; color: var(--suave); }
 .icone:focus-visible .dica { opacity: 1; transition-timing-function: var(--entra); }
 @media (hover: hover) { .icone:hover .dica { opacity: 1; transition-timing-function: var(--entra); } }
 
 /* topo: onde estou, selo, som e sobre */
 .topo { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e4); padding: max(var(--e4), env(safe-area-inset-top)) max(var(--e4), env(safe-area-inset-right)) 0 max(var(--e4), env(safe-area-inset-left)); pointer-events: none; }
 .topo > * { pointer-events: auto; }
-.lugar { min-width: 0; max-width: 420px; padding: var(--e2) var(--e4); border: 1px solid var(--linha); border-radius: var(--r-m); background: var(--superficie); }
+.lugar { min-width: 0; max-width: 416px; padding: var(--e2) var(--e4); border: 1px solid var(--linha); border-radius: var(--r-m); background: var(--superficie); }
 .marca { font-size: 14px; line-height: 1.5; color: var(--suave); }
 .lugar-titulo { margin: 0; font: 400 1.728rem/1.2 var(--serifa); }
 .selo { font-size: 14px; line-height: 1.5; color: var(--acento); }
@@ -107,7 +110,7 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .saidas .btn { flex: 1 1 0; min-width: max-content; }
 .acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .acoes .btn { flex: 1 1 0; min-width: max-content; padding-inline: var(--e3); } /* "Tirar dúvidas" + "Ver a planta" cabem numa linha a 375 */
-.acoes .primario { flex-basis: 100%; }
+.acoes .primario { flex-basis: 100%; } /* em toda largura, numa linha só: quando some, os botões de baixo não saem do lugar */
 #btn-pausa[data-modo="seguir"] .ic-pausa, #btn-pausa[data-modo="seguir"] .ic-play,
 #btn-pausa[data-modo="pausar"] .ic-play, #btn-pausa[data-modo="retomar"] .ic-pausa { display: none; }
 .ic-pausa, .ic-play { display: inline-grid; }
@@ -201,8 +204,7 @@ svg.i { width: 20px; height: 20px; flex: none; }
 /* médio e largo */
 @media (min-width: 768px) {
   .topo { padding: max(var(--e5), env(safe-area-inset-top)) var(--e5) 0; }
-  .painel { left: var(--e5); right: auto; bottom: var(--e5); width: 460px; max-height: calc(100% - var(--topo-h, 120px) - 40px); }
-  .acoes .primario { flex-basis: 0; }
+  .painel { left: var(--e5); right: auto; bottom: var(--e5); width: 464px; max-height: calc(100% - var(--topo-h, 120px) - 40px); }
   .pular-passagem { right: var(--e5); bottom: var(--e5); }
   .inicio { align-items: center; padding: var(--e7); }
   .inicio-painel { padding: var(--e6); }

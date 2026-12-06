@@ -114,16 +114,19 @@ export function montarContato({ r, visita, sim, corretor: c, d, signal }) {
   }
 
   // O link nunca fica desativado: sem o aceite, não abre, mostra o erro e leva o foco à caixa.
+  // O aceite é conferido antes de qualquer outra coisa: se montar o link falhar, o link não abre (nunca abre sem aceite).
   function conferir(e) {
-    atualizar();
-    if (aceite.checked) return;
-    e.preventDefault();
-    mostrarErro(true);
-    aceite.focus();
+    if (!aceite.checked) {
+      e.preventDefault();
+      mostrarErro(true);
+      aceite.focus();
+      return;
+    }
+    try { atualizar(); } catch { e.preventDefault(); }
   }
 
   link.addEventListener('click', conferir, o);
-  link.addEventListener('auxclick', conferir, o); // botão do meio também passa pelo aceite
+  link.addEventListener('auxclick', (e) => { if (e.button === 1) conferir(e); }, o); // o botão do meio também passa pelo aceite; o direito só abre o menu
   nome?.addEventListener('input', atualizar, o);
   aceite.addEventListener('change', () => { atualizar(); if (aceite.checked) mostrarErro(false); }, o);
   form.addEventListener('submit', (e) => { e.preventDefault(); link.click(); }, o); // Enter no nome

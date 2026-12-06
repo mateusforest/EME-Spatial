@@ -96,3 +96,20 @@ test('mensal zerado não aparece na pré-simulação', () => {
   assert.ok(!m.includes('mensais'));
   assert.ok(!m.includes('R$ 0,00'));
 });
+
+test('nome cortado no limite não parte um emoji: o link continua válido', () => {
+  const r = structuredClone(base);
+  const nome = `${'a'.repeat(79)}😀😀`; // o corte em 80 cai no meio do par UTF-16 do primeiro emoji
+  const m = mensagemLead({ r, visita: visitaPronta(r), sim: null, corretor, nome });
+  const linha = m.split('\n').find((l) => l.startsWith('Meu nome: '));
+  assert.equal(linha, `Meu nome: ${'a'.repeat(79)}😀`);
+  assert.ok(!/[\uD800-\uDFFF]/.test(linha.replace(/😀/g, '')), 'sem meio par solto');
+  assert.doesNotThrow(() => linkWhatsApp(corretor.whatsapp, m));
+});
+
+test('meio par UTF-16 solto no nome (texto colado) não derruba o link', () => {
+  const r = structuredClone(base);
+  const m = mensagemLead({ r, visita: visitaPronta(r), sim: null, corretor, nome: 'Ana \uD83D Lima' });
+  assert.ok(m.includes('Meu nome: Ana � Lima'));
+  assert.doesNotThrow(() => linkWhatsApp(corretor.whatsapp, m));
+});

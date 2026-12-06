@@ -63,13 +63,13 @@ test('entrada abaixo do mínimo', () => {
 test('reforços demais para o prazo', () => {
   const s = simularLancamento(dados({ reforcos: { quantidade: 5, valor: 25000 } }));
   assert.equal(s.ok, false);
-  assert.match(s.erro, /Até 4 reforços/);
+  assert.match(s.erro, /até 4 reforços/);
 });
 
 test('parcelas demais para o prazo', () => {
   const s = simularLancamento(dados({ parcelas: 25 }));
   assert.equal(s.ok, false);
-  assert.match(s.erro, /Até 24 parcelas/);
+  assert.match(s.erro, /até 24 parcelas/);
 });
 
 test('entrega já passada: sem mensais, o saldo absorve o resto', () => {
@@ -170,20 +170,20 @@ test('reforço de valor 0 vira zero reforços', () => {
 test('limite de 1 parcela: singular', () => {
   const s = simularLancamento(dados({ hoje: '2028-11', parcelas: 2 }));
   assert.equal(s.ok, false);
-  assert.equal(s.erro, 'Até 1 parcela mensal antes da entrega.');
+  assert.equal(s.erro, 'Use 1 parcela mensal antes da entrega.');
 });
 
 test('limite vindo de mensais_max não fala em "antes da entrega"', () => {
   const s = simularLancamento(dados({ hoje: '2020-01', parcelas: 61 }));
   assert.equal(s.ok, false);
-  assert.equal(s.erro, 'Até 60 parcelas mensais.');
+  assert.equal(s.erro, 'Escolha até 60 parcelas mensais.');
 });
 
 test('sem prazo para reforços: não diz "Até 0 reforços"', () => {
   const s = simularLancamento(dados({ hoje: '2028-08', parcelas: 4, reforcos: { quantidade: 1, valor: 25000 } }));
   assert.equal(s.ok, false);
-  assert.doesNotMatch(s.erro, /Até 0/);
-  assert.match(s.erro, /Não cabem reforços/);
+  assert.doesNotMatch(s.erro, /até 0/i);
+  assert.match(s.erro, /não cabem reforços/);
 });
 
 test('o erro diz de que campo é', () => {
@@ -237,4 +237,29 @@ test('simularNaMesa: sem reforços e valor vazio não é erro; com valor, os ref
 test('simularNaMesa: o erro de antes (entrada) continua tendo prioridade', () => {
   const s = simularNaMesa(dados({ entrada: 200000, reforcos: { quantidade: 4, valor: 0 } }));
   assert.equal(s.campo, 'entrada');
+});
+
+test('erros de campo começam pelo que fazer (verbo primeiro, sem culpar o cliente)', () => {
+  const casos = [
+    dados({ entrada: NaN }),
+    dados({ entrada: 200000 }),
+    dados({ entrada: 1600000 }),
+    dados({ parcelas: 0 }),
+    dados({ parcelas: 25 }),
+    dados({ hoje: '2028-11', parcelas: 2 }),
+    dados({ reforcos: { quantidade: -1, valor: 25000 } }),
+    dados({ reforcos: { quantidade: 5, valor: 25000 } }),
+    dados({ hoje: '2028-08', parcelas: 4, reforcos: { quantidade: 1, valor: 25000 } }),
+    dados({ reforcos: { quantidade: 4, valor: NaN } }),
+    dados({ entrada: 1400000, reforcos: { quantidade: 4, valor: 50000 } }),
+    dados({ forma: 'outra' }),
+  ];
+  for (const d of casos) {
+    const s = simularNaMesa(d);
+    assert.equal(s.ok, false, JSON.stringify(d));
+    assert.match(s.erro, /^(Digite|Escolha|Use|Deixe|Reduza) /, s.erro);
+    assert.doesNotMatch(s.erro, /\bvocê (digitou|errou|informou)\b/i, s.erro);
+  }
+  const s = simularLancamento(dados({ entrada: 200000 }));
+  assert.equal(s.erro, `Digite pelo menos ${reais(300000)}: a entrada mínima é 20% do preço.`);
 });
