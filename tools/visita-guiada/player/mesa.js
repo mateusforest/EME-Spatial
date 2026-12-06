@@ -55,8 +55,11 @@ export function abrirMesa(r, visita, ui = {}) {
   }
 
   // Um passo: título (recebe o foco quando o passo muda), conteúdo e, depois do primeiro, "Voltar".
+  // O título tem a fala do passo (#legenda, já trocada por falar() antes do foco) como descrição: o leitor de tela a lê.
   function quadro(titulo, ...conteudo) {
-    const filhos = [criar('h2', { className: 'mesa-titulo', id: 'mesa-titulo', tabIndex: -1, textContent: titulo }), ...conteudo];
+    const h = criar('h2', { className: 'mesa-titulo', id: 'mesa-titulo', tabIndex: -1, textContent: titulo });
+    h.setAttribute('aria-describedby', 'legenda');
+    const filhos = [h, ...conteudo];
     if (pilha.length) {
       const v = criar('button', { type: 'button', className: 'btn mesa-voltar' }, icone('chevron-left'), criar('span', { textContent: 'Voltar' }));
       v.addEventListener('click', voltar, { signal });

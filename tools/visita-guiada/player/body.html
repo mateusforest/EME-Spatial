@@ -23,6 +23,10 @@
         <span class="som-on">{{I:volume-2}}</span><span class="som-off">{{I:volume-x}}</span>
         <span class="dica dica-fim" aria-hidden="true">Desativar som</span>
       </button>
+      <button type="button" class="icone" id="btn-tela" aria-label="Ver em tela cheia" data-tela="normal" hidden>
+        <span class="tela-on">{{I:maximize}}</span><span class="tela-off">{{I:minimize}}</span>
+        <span class="dica dica-fim" aria-hidden="true">Ver em tela cheia</span>
+      </button>
       <button type="button" class="icone" id="btn-sobre" aria-label="Ler sobre esta visita">
         {{I:info}}<span class="dica dica-fim" aria-hidden="true">Ler sobre esta visita</span>
       </button>
@@ -54,7 +58,7 @@
     </div>
     <div class="mesa" id="mesa" hidden></div>
     <div class="acoes">
-      <button type="button" class="btn primario" id="btn-pausa">
+      <button type="button" class="btn primario" id="btn-pausa" aria-describedby="fala-titulo legenda">
         <span class="ic-pausa">{{I:pause}}</span><span class="ic-play">{{I:play}}</span><span id="btn-pausa-texto">Continuar</span>
       </button>
       <button type="button" class="btn" id="btn-apoio" hidden>{{I:map}}<span>Ver imagem</span></button>

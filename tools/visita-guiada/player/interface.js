@@ -20,7 +20,7 @@ export function criarInterface(r, visita, acoes) {
   const b = {
     comecar: $('btn-comecar'), pausa: $('btn-pausa'), voltar: $('btn-voltar'), pular: $('btn-pular'),
     duvidas: $('btn-duvidas'), planta: $('btn-planta'), apoio: $('btn-apoio'), som: $('btn-som'),
-    sobre: $('btn-sobre'), pularPassagem: $('btn-pular-passagem'), indicador: $('indicador'),
+    sobre: $('btn-sobre'), pularPassagem: $('btn-pular-passagem'), indicador: $('indicador'), tela: $('btn-tela'),
   };
   const dlg = { duvidas: $('dlg-duvidas'), imagem: $('dlg-imagem'), sobre: $('dlg-sobre') };
   let estadoAtual = 'inicio';
@@ -216,8 +216,26 @@ export function criarInterface(r, visita, acoes) {
     b.som.querySelector('.dica').textContent = texto;
   }
 
+  // Tela cheia: só dentro de um quadro (iframe) que a permite. Na página sozinha, o navegador já ocupa a tela.
+  let emQuadro = true;
+  try { emQuadro = window.self !== window.top; } catch { /* quadro de outra origem */ }
+  b.tela.hidden = !(document.fullscreenEnabled && emQuadro);
+  function mostrarTela() {
+    const cheia = !!document.fullscreenElement;
+    const texto = cheia ? 'Sair da tela cheia' : 'Ver em tela cheia';
+    b.tela.dataset.tela = cheia ? 'cheia' : 'normal';
+    b.tela.setAttribute('aria-label', texto);
+    b.tela.querySelector('.dica').textContent = texto;
+  }
+  document.addEventListener('fullscreenchange', mostrarTela);
+  b.tela.addEventListener('click', () => {
+    const pedido = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    pedido?.catch?.(() => {}); // recusado (sem permissão do quadro): a visita segue como está
+  });
+
   function iniciar({ minutos, temSom }) {
-    const duracao = minutos ? ` Leva cerca de ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'} e dá para seguir sem som.` : '';
+    const semSom = temSom ? ' e dá para seguir sem som' : ''; // sem som no roteiro, não há o que desligar
+    const duracao = minutos ? ` Leva cerca de ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}${semSom}.` : '';
     $('inicio-texto').textContent = `${r.corretora.nome} mostra o caminho e responde às suas dúvidas.${duracao}`;
     b.som.hidden = !temSom;
     mostrarSom();

@@ -1,8 +1,9 @@
 // Cena da parada: imagem que gira com arrasto e setas, vídeo de passagem e esmaecimento.
-import { limitesGiro, posInicial, arrastar, reajustar, escolherTransicao, ESPERA_MAX_MS } from '../core/giro.mjs';
+import {
+  limitesDaCena, retanguloCena, retanguloPassagem, posInicial, arrastar, reajustar, escolherTransicao, ESPERA_MAX_MS,
+} from '../core/giro.mjs';
 
 const PASSO_TECLA = 60;
-const GIRO_MINIMO = 80;     // "zoom" só entra se o "largo" deixar girar menos que isto (tela deitada)
 const ESMAECER_MS = 300;
 const ESMAECER_REDUZIDO_MS = 150; // reduzir movimento: só opacidade, curta
 const CONSULTA_MS = 150;
@@ -10,19 +11,13 @@ const AVISO_ESPERA_MS = 100;
 const SETAS = { ArrowLeft: [PASSO_TECLA, 0], ArrowRight: [-PASSO_TECLA, 0], ArrowUp: [0, PASSO_TECLA], ArrowDown: [0, -PASSO_TECLA] };
 
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const medidas = (video) => ({ w: video.videoWidth, h: video.videoHeight });
 
-export function limitesDaCena(cena, telaW, telaH) {
-  const base = { imgW: cena.w, imgH: cena.h, telaW, telaH };
-  const largo = limitesGiro({ ...base, modo: 'largo' });
-  return cena.giro === 'zoom' && largo.maxX < GIRO_MINIMO ? limitesGiro({ ...base, modo: 'zoom' }) : largo;
-}
-
-// Retângulo da imagem na tela, com 1 px de sobra para nenhuma borda subpixel aparecer no limite do giro.
-function retangulo(dims, lim, pos) {
-  const width = dims.imgW * lim.escala + 1;
-  const height = dims.imgH * lim.escala + 1;
-  return { left: dims.telaW / 2 - width / 2 + pos.x, top: dims.telaH / 2 - height / 2 + pos.y, width, height };
-}
+// Dentro de um quadro (iframe) e sem giro vertical (celular em pé), o arrasto vertical fica com a página da
+// construtora: ela rola por cima da visita. Na página sozinha, todo arrasto fica com a cena, e o "puxar para
+// atualizar" do Chrome não recarrega a visita no meio.
+let emQuadro = true;
+try { emQuadro = window.self !== window.top; } catch { /* quadro de outra origem */ }
 
 function colocar(el, ret) {
   el.style.width = `${ret.width}px`;
@@ -56,18 +51,23 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
 
   const estado = () => ({ pos, lim, dims });
 
+  function toque() {
+    palco.style.touchAction = emQuadro && lim.maxY === 0 ? 'pan-y' : 'none';
+  }
+
   function definir(c) {
     atual = c;
     dims = { imgW: c.w, imgH: c.h, telaW: palco.clientWidth, telaH: palco.clientHeight };
     lim = limitesDaCena(c, dims.telaW, dims.telaH);
     pos = posInicial(c.foco ?? 0.5, lim, dims);
+    toque();
   }
 
   function desenhar(suave = false) {
     if (!atual) return;
     const img = camadas[ativa];
     img.classList.toggle('suave', suave);
-    colocar(img, retangulo(dims, lim, pos));
+    colocar(img, retanguloCena(dims, lim, pos));
     aoMover?.({ ...estado(), suave });
   }
 
@@ -92,8 +92,9 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
     dims = { ...dims, telaW: palco.clientWidth, telaH: palco.clientHeight };
     lim = limitesDaCena(atual, dims.telaW, dims.telaH);
     pos = reajustar(pos, lim);
+    toque();
     desenhar();
-    if (passagem && !passagem.celular) colocar(passagem.video, retangulo(dims, lim, pos));
+    if (passagem && !passagem.celular) colocar(passagem.video, retanguloPassagem(medidas(passagem.video), dims, lim, pos));
   }
 
   // arrasto com ponteiro (toque ou mouse)
@@ -135,7 +136,7 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
   async function revelar(img, ms) {
     const velha = camadas[ativa];
     img.classList.remove('suave');
-    colocar(img, retangulo(dims, lim, pos));
+    colocar(img, retanguloCena(dims, lim, pos));
     img.removeAttribute('aria-hidden');
     if (img !== velha) {
       velha.setAttribute('aria-hidden', 'true');
@@ -241,7 +242,7 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
     try {
       for (;;) {
         const esperouMs = performance.now() - t0;
-        modo = escolherTransicao({ temPassagem: !!url, pronta: !!video && pronto(video), esperouMs, reduzirMovimento: reduzir });
+        modo = escolherTransicao({ temPassagem: !!url, pronta: !!video && pronto(video), esperouMs, reduzirMovimento: reduzir, falhou: !!video?.error });
         if (modo !== 'esperar') break;
         acordar(video);
         if (esperouMs >= AVISO_ESPERA_MS) avisar();
@@ -256,7 +257,7 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
         return modo;
       }
       video.classList.toggle('cobrir', celular);
-      if (!celular) colocar(video, retangulo(dims, lim, pos));
+      if (!celular) colocar(video, retanguloPassagem(medidas(video), dims, lim, pos));
       passagem = { video, celular, pular: null };
       const como = await tocarPassagem(video);
       await revelar(img, 0);

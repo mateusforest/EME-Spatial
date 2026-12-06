@@ -1,9 +1,9 @@
 // Player da visita guiada: liga o roteiro embutido à cena, à fala, à interface e à mesa.
 import { paradaInicial, criarVisita, recursosSeguintes } from '../core/visita.mjs';
 import { duracaoCaminhoPrincipal } from '../core/roteiro.mjs';
-import { ancoraNaTela } from '../core/giro.mjs';
+import { ancoraNaTela, limitesDaCena, usarMiolo } from '../core/giro.mjs';
 import { criarCena } from './cena.js';
-import { criarFala } from './fala.js';
+import { criarFala, precisaHevc } from './fala.js';
 import { criarInterface } from './interface.js';
 import { abrirMesa } from './mesa.js';
 
@@ -11,7 +11,12 @@ const r = JSON.parse(document.getElementById('roteiro').textContent);
 const $ = (id) => document.getElementById(id);
 const midia = (p) => `${r.midia}/${p}`;
 const reduzir = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const celular = () => window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+// A passagem "-m" do celular só quando a tela mostra no máximo o miolo da cena de destino; senão, a de 1920.
+const miolo = (c) => {
+  const w = $('palco').clientWidth;
+  return usarMiolo(c, limitesDaCena(c, w, $('palco').clientHeight), w);
+};
+const hevc = precisaHevc(); // no Safari a fala toca (e pré-carrega) o video_hevc
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 const AUDIO = /\.(mp3|m4a|aac|ogg|oga|opus|wav)$/i;
 
@@ -78,7 +83,7 @@ const audios = []; // guarda a referência para o navegador não descartar o áu
 function precarregar(id) {
   const passagens = new Set((r.paradas[id].saidas ?? []).flatMap((s) => [s.passagem, s.passagem_celular]).filter(Boolean).map(midia));
   const videos = [];
-  for (const u of recursosSeguintes(r, id, celular())) {
+  for (const u of recursosSeguintes(r, id, miolo, { hevc })) {
     if (VIDEO.test(u)) {
       if (!(reduzir() && passagens.has(u))) videos.push(u);
       continue;
@@ -100,11 +105,13 @@ function chegar(id, { falar = true } = {}) {
   else depoisDaFala();
 }
 
+// A legenda recebe o texto novo antes de o foco chegar a "Continuar", que a tem como descrição (aria-describedby):
+// o leitor de tela lê a fala junto com o botão.
 function falarParada() {
   const p = paradaAtual();
+  fala.tocar(p.fala, { ancora: p.fala.ancora }, depoisDaFala);
   ui.estado('falando', { focar: true });
   ui.apoio(null);
-  fala.tocar(p.fala, { ancora: p.fala.ancora }, depoisDaFala);
 }
 
 function depoisDaFala() {
@@ -122,16 +129,16 @@ function depoisDaFala() {
 function abrirDuvida(id) {
   const d = r.duvidas[id];
   visita.abrirDuvida(id);
+  fala.tocar(d.fala, { ancora: paradaAtual().fala?.ancora, duvida: true, titulo: d.pergunta }, depoisDaFala);
   ui.estado('falando', { focar: true });
   ui.apoio(d.apoio, d.pergunta);
-  fala.tocar(d.fala, { ancora: paradaAtual().fala?.ancora, duvida: true, titulo: d.pergunta }, depoisDaFala);
 }
 
 async function seguir(i) {
   if (andando) return;
   andando = true;
-  const cel = celular();
   const { destino, passagem, passagemCelular } = visita.escolher(i);
+  const cel = miolo(r.paradas[destino].cena);
   const src = cel ? passagemCelular : passagem;
   fala.parar();
   ui.ocupar(i);
@@ -175,10 +182,21 @@ function comecar() {
   chegar(visita.atual);
 }
 
+// As setas giram a cena só com o foco na cena, no corpo da página ou num controle fora do painel que não rola.
+// No painel (a conversa e a mesa), elas fazem o de sempre: rolar o painel, mexer nos campos.
+const rola = (el) => el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY);
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || ui.naTelaInicial() || ui.dialogoAberto()) return;
-  if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+  const alvo = e.target;
+  if (alvo !== $('palco') && alvo !== document.body && (!(alvo instanceof Element) || alvo.closest('#painel, input, textarea, select, [contenteditable="true"]') || rola(alvo))) return;
   if (cena.tecla(e.key)) e.preventDefault();
+});
+
+// Um quadro (iframe) que troca só o "#" do endereço para outro módulo: a visita recomeça nesse módulo.
+// (chegar() usa replaceState, que não dispara hashchange.)
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  if (id !== paradaAtual().modulo && r.modulos.some((m) => m.id === id)) location.reload();
 });
 
 let minutos = null;

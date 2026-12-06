@@ -7,6 +7,7 @@ import { criar, icone } from './interface.js';
 const NUMERO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 const plural = (n, um, varios) => (n === 1 ? um : varios);
 const ACEITE = 'Concordo em enviar ao corretor escolhido o resumo desta visita para ser atendido.';
+const OBRA_PAGA = 'Com essa entrada, a parte da obra já está paga, então não há mensais.';
 
 function linha(rotulo, valor, nota = null) {
   const filhos = [criar('dt', { textContent: rotulo }), criar('dd', {}, valor)];
@@ -66,6 +67,8 @@ export function montarResultado({ r, sim, signal, selo, aoEscolher }) {
 
   return [
     criar('dl', { className: 'resumo' }, ...linhas),
+    // o cliente pediu parcelas e elas sumiram: diz por quê
+    sim.obraJaPaga ? criar('p', { className: 'mesa-sub', textContent: OBRA_PAGA }) : '',
     criar('ul', { className: 'notas' }, ...notas.map((t) => criar('li', { textContent: t }))),
     selo(), titulo, escolha, corretores.length ? selo() : '',
   ];
@@ -95,10 +98,11 @@ export function montarContato({ r, visita, sim, corretor: c, d, signal }) {
     criar('span', { className: 'so-leitor', textContent: ' (abre o WhatsApp em nova aba)' }));
   form.append(link, criar('p', { className: 'ajuda', textContent: 'O WhatsApp abre com a mensagem pronta. Você confere antes de enviar.' }));
 
+  // Sem o aceite, o link é só o número: abrir em nova aba, copiar ou arrastar o link não leva o resumo.
   function atualizar() {
     d.nome = nome?.value ?? '';
     d.aceite = aceite.checked;
-    link.href = linkWhatsApp(c.whatsapp, mensagemLead({ r, visita, sim, corretor: c, nome: d.nome }));
+    link.href = aceite.checked ? linkWhatsApp(c.whatsapp, mensagemLead({ r, visita, sim, corretor: c, nome: d.nome })) : linkWhatsApp(c.whatsapp);
   }
 
   function mostrarErro(mostrar) {

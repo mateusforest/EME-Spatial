@@ -5,13 +5,17 @@ import { simularNaMesa, limitesLancamento, lerValorReforco, lerReais, reais } fr
 import { criar, icone } from './interface.js';
 
 const NUMERO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+const CENTAVOS = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const EM_REAIS = new Set(['entrada', 'valorReforco']);
+
+// Valor em reais no campo: "300.000" sem centavos; com centavos, sempre duas casas ("300.000,50", não "300.000,5").
+export const textoReais = (v) => (Number.isInteger(v) ? NUMERO : CENTAVOS).format(v);
 
 // valores: textos dos campos, guardados pela mesa para quando o cliente volta a este passo.
 export function montarCampos({ preco, forma, hoje, entrega, condicoes, valores, signal, aoContinuar }) {
   const lim = limitesLancamento({ preco, hoje, entrega, condicoes });
   const o = { signal };
-  valores.entrada ??= NUMERO.format(lim.entradaMin);
+  valores.entrada ??= textoReais(lim.entradaMin);
   valores.parcelas ??= String(lim.maxParcelas);
   valores.reforcos ??= '0';
   valores.valorReforco ??= '0';
@@ -112,7 +116,7 @@ export function montarCampos({ preco, forma, hoje, entrega, condicoes, valores, 
     const input = e.target;
     if (!(input instanceof HTMLInputElement)) return;
     const v = EM_REAIS.has(input.name) ? lerReais(input.value) : NaN;
-    if (Number.isFinite(v)) valores[input.name] = input.value = NUMERO.format(v); // "300000" vira "300.000"
+    if (Number.isFinite(v)) valores[input.name] = input.value = textoReais(v); // "300000" vira "300.000"
     mostrarErro(simular());
   }, o);
 

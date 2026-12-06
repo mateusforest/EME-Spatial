@@ -86,6 +86,8 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .topo-acoes { display: flex; gap: var(--e2); }
 #btn-som[data-som="off"] .som-on, #btn-som[data-som="on"] .som-off { display: none; }
 .som-on, .som-off { display: inline-grid; }
+#btn-tela[data-tela="cheia"] .tela-on, #btn-tela[data-tela="normal"] .tela-off { display: none; }
+.tela-on, .tela-off { display: inline-grid; }
 
 /* indicador "Olhar para a Sofia" */
 .indicador { position: absolute; z-index: 6; top: calc(var(--topo-h, 100px) + var(--e4)); display: inline-flex; align-items: center; gap: var(--e1); min-height: var(--alvo); padding: 0 var(--e4); border: 1px solid var(--linha2); border-radius: 999px; background: var(--superficie); color: var(--tinta); font-weight: 500; cursor: pointer; }
