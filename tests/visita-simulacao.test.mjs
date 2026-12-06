@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mesesAte, lerReais, reais, simularLancamento, mesAtual, resolverHoje, rotuloMes, limitesLancamento } from '../tools/visita-guiada/core/simulacao.mjs';
+import { mesesAte, lerReais, reais, simularLancamento, mesAtual, resolverHoje, rotuloMes, limitesLancamento, lerValorReforco, simularNaMesa } from '../tools/visita-guiada/core/simulacao.mjs';
 
 const base = JSON.parse(readFileSync(new URL('./fixtures/visita-minima.json', import.meta.url), 'utf8'));
 const condicoes = base.mesa.condicoes;
@@ -202,4 +202,39 @@ test('entrada ilegível: a mensagem diz como digitar', () => {
   const s = simularLancamento(dados({ entrada: lerReais('abc') }));
   assert.equal(s.ok, false);
   assert.match(s.erro, /300\.000/);
+});
+
+// Correção da revisão da Tarefa 9: na mesa, quantidade de reforços sem valor não some calada.
+
+test('lerValorReforco: vazio sem quantidade vale 0; com quantidade, vazio é NaN', () => {
+  assert.equal(lerValorReforco('', 0), 0);
+  assert.equal(lerValorReforco('  ', 0), 0);
+  assert.ok(Number.isNaN(lerValorReforco('', 4)));
+  assert.equal(lerValorReforco('0', 4), 0);
+  assert.equal(lerValorReforco('25.000', 4), 25000);
+  assert.ok(Number.isNaN(lerValorReforco('abc', 0)));
+});
+
+test('simularNaMesa: 4 reforços com valor vazio ou 0 pedem o valor', () => {
+  for (const texto of ['', '0', '0,00']) {
+    const s = simularNaMesa(dados({ reforcos: { quantidade: 4, valor: lerValorReforco(texto, 4) } }));
+    assert.equal(s.ok, false, `valor "${texto}"`);
+    assert.equal(s.campo, 'valorReforco');
+    assert.equal(s.erro, 'Digite o valor de cada reforço em reais, como 25.000.');
+  }
+});
+
+test('simularNaMesa: sem reforços e valor vazio não é erro; com valor, os reforços entram', () => {
+  const sem = simularNaMesa(dados({ reforcos: { quantidade: 0, valor: lerValorReforco('', 0) } }));
+  assert.equal(sem.ok, true);
+  assert.deepEqual(sem.reforcos, { quantidade: 0, valor: 0 });
+  const com = simularNaMesa(dados({ reforcos: { quantidade: 4, valor: lerValorReforco('25.000', 4) } }));
+  assert.equal(com.ok, true);
+  assert.deepEqual(com.reforcos, { quantidade: 4, valor: 25000 });
+  assert.equal(com.saldoChaves, 1050000.08);
+});
+
+test('simularNaMesa: o erro de antes (entrada) continua tendo prioridade', () => {
+  const s = simularNaMesa(dados({ entrada: 200000, reforcos: { quantidade: 4, valor: 0 } }));
+  assert.equal(s.campo, 'entrada');
 });

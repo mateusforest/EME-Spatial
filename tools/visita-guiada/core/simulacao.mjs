@@ -57,6 +57,7 @@ export function limitesLancamento({ preco, hoje, entrega, condicoes }) {
 
 // `campo` diz onde o erro aparece na mesa: entrada, parcelas, reforcos, valorReforco ou null (geral).
 const erro = (msg, campo = null) => ({ ok: false, erro: msg, campo });
+const PEDE_VALOR_REFORCO = 'Digite o valor de cada reforço em reais, como 25.000.';
 const plural = (n, um, varios) => (n === 1 ? um : varios);
 
 export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, hoje, entrega, condicoes }) {
@@ -87,7 +88,7 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
   const semReforco = `Não cabem reforços antes da entrega (um a cada ${cada} meses). Deixe a quantidade em 0.`;
   if (!Number.isInteger(q) || q < 0) return erro(maxRef === 0 ? semReforco : `Escolha de 0 a ${maxRef} reforços.`, 'reforcos');
   if (q > maxRef) return erro(maxRef === 0 ? semReforco : `Até ${maxRef} ${plural(maxRef, 'reforço', 'reforços')} antes da entrega (um a cada ${cada} meses).`, 'reforcos');
-  if (!Number.isFinite(vr) || vr < 0) return erro('Digite o valor de cada reforço em reais, como 25.000.', 'valorReforco');
+  if (!Number.isFinite(vr) || vr < 0) return erro(PEDE_VALOR_REFORCO, 'valorReforco');
   // quantidade sem valor (ou valor sem quantidade) não é reforço: nada de "4 reforços de R$ 0,00"
   const ref = q > 0 && vr > 0 ? { quantidade: q, valor: vr } : { ...vazio };
   const reforcosTotal = centavos(ref.quantidade * ref.valor);
@@ -113,4 +114,19 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
     reforcos: ref,
     saldoChaves, banco, total: preco,
   };
+}
+
+// Valor de cada reforço como o cliente digitou na mesa: vazio, sem quantidade, vale 0.
+export function lerValorReforco(texto, quantidade) {
+  const t = String(texto ?? '').trim();
+  return t === '' && quantidade === 0 ? 0 : lerReais(t);
+}
+
+// A simulação da mesa. simularLancamento trata "4 reforços de R$ 0,00" como sem reforços (para exibir);
+// na mesa, quantidade sem valor é campo esquecido, então pede o valor em vez de sumir com os reforços.
+export function simularNaMesa(dados) {
+  const s = simularLancamento(dados);
+  const { quantidade = 0, valor = 0 } = dados.reforcos ?? {};
+  if (s.ok && dados.forma !== 'avista' && quantidade > 0 && !(valor > 0)) return erro(PEDE_VALOR_REFORCO, 'valorReforco');
+  return s;
 }

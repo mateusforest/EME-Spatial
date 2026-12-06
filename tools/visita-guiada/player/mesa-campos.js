@@ -1,7 +1,7 @@
 // Campos do pagamento na mesa: entrada, parcelas e reforços. O erro aparece ao sair do campo e some
 // quando o valor fica válido (como no simulador do Club Vêneto). "Usar estes valores" nunca fica desativado:
 // com erro, mostra a mensagem e leva o foco ao campo.
-import { simularLancamento, limitesLancamento, lerReais, reais } from '../core/simulacao.mjs';
+import { simularNaMesa, limitesLancamento, lerValorReforco, lerReais, reais } from '../core/simulacao.mjs';
 import { criar, icone } from './interface.js';
 
 const NUMERO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
@@ -70,12 +70,11 @@ export function montarCampos({ preco, forma, hoje, entrega, condicoes, valores, 
 
   function simular() {
     const quantidade = inteiroDe('reforcos', 0);
-    const texto = slots.valorReforco?.input.value.trim() ?? '0';
-    return simularLancamento({
+    return simularNaMesa({
       preco, forma, hoje, entrega, condicoes,
       entrada: lerReais(slots.entrada.input.value),
       parcelas: inteiroDe('parcelas', NaN),
-      reforcos: { quantidade, valor: texto === '' && quantidade === 0 ? 0 : lerReais(texto) },
+      reforcos: { quantidade, valor: slots.valorReforco ? lerValorReforco(slots.valorReforco.input.value, quantidade) : 0 },
     });
   }
 
