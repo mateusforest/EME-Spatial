@@ -93,15 +93,15 @@
     },
     {
       "source": "/solucoes/:path*",
-      "destination": "/index.html"
+      "destination": "/marketing.html"
     },
     {
       "source": "/projetos/:path*",
-      "destination": "/index.html"
+      "destination": "/marketing.html"
     },
     {
       "source": "/personalizar",
-      "destination": "/index.html"
+      "destination": "/marketing.html"
     },
     {
       "source": "/portal",
@@ -113,11 +113,11 @@
     },
     {
       "source": "/criar-projeto",
-      "destination": "/index.html"
+      "destination": "/marketing.html"
     },
     {
       "source": "/criar-projeto/",
-      "destination": "/index.html"
+      "destination": "/marketing.html"
     },
     {
       "source": "/apresentar/:path*",
