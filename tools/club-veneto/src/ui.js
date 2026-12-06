@@ -291,3 +291,29 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
   const fit = () => fig.classList.toggle('compact', svg.getBoundingClientRect().width / vb * 9.5 < 12);
   new ResizeObserver(fit).observe(fig); addEventListener('resize', fit); fit();
 })();
+
+
+(() => {
+  const film = document.querySelector('.hero-film');
+  const toggle = document.querySelector('.hero-film-toggle');
+  if (!film || !toggle) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const start = () => {
+    if (!film.getAttribute('src')) film.src = film.dataset.src;
+    film.play().catch(() => {});
+  };
+  function preference() {
+    if (motion.matches || navigator.connection?.saveData) film.pause();
+    else start();
+  }
+  film.addEventListener('playing', () => {
+    film.classList.add('played');
+    toggle.textContent = 'Pausar vídeo';
+  });
+  film.addEventListener('pause', () => { toggle.textContent = 'Reproduzir vídeo'; });
+  film.addEventListener('error', () => { film.classList.remove('played'); toggle.hidden = true; });
+  toggle.addEventListener('click', () => film.paused ? start() : film.pause());
+  toggle.hidden = false;
+  motion.addEventListener('change', preference);
+  preference();
+})();
