@@ -1,2 +1,118 @@
 <body>
-<main id="visita"></main>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<main id="visita" class="visita" data-estado="inicio">
+
+  <div class="palco" id="palco" tabindex="0" role="group" aria-label="Cena" aria-describedby="dica-giro">
+    <img class="cena" id="cena-a" alt="" draggable="false">
+    <img class="cena" id="cena-b" alt="" draggable="false" aria-hidden="true">
+    <div class="corretora" id="corretora" hidden aria-hidden="true">
+      <span class="sombra"></span>
+      <video id="corretora-video" playsinline preload="auto"></video>
+    </div>
+  </div>
+  <p class="so-leitor" id="dica-giro">Arraste para olhar em volta. No teclado, use as setas.</p>
+
+  <header class="topo" id="topo" hidden>
+    <div class="lugar">
+      <p class="marca" id="marca"></p>
+      <h1 class="lugar-titulo" id="titulo-parada"></h1>
+      <p class="selo" id="selo-topo" hidden>Valores de exemplo para demonstração</p>
+    </div>
+    <div class="topo-acoes">
+      <button type="button" class="icone" id="btn-som" aria-label="Desativar som" hidden>
+        <span class="som-on">{{I:volume-2}}</span><span class="som-off">{{I:volume-x}}</span>
+        <span class="dica dica-fim" aria-hidden="true">Desativar som</span>
+      </button>
+      <button type="button" class="icone" id="btn-sobre" aria-label="Ler sobre esta visita">
+        {{I:info}}<span class="dica dica-fim" aria-hidden="true">Ler sobre esta visita</span>
+      </button>
+    </div>
+  </header>
+
+  <button type="button" class="indicador" id="indicador" data-lado="direita" hidden>
+    <span class="seta-esq">{{I:chevron-left}}</span><span id="indicador-texto"></span><span class="seta-dir">{{I:chevron-right}}</span>
+  </button>
+
+  <section class="painel" id="painel" aria-label="Conversa" hidden>
+    <div class="quem">
+      <img class="retrato" id="retrato" alt="" width="48" height="48">
+      <p class="nome" id="nome-corretora"></p>
+      <div class="quem-acoes">
+        <button type="button" class="icone" id="btn-voltar" aria-label="Voltar a fala">
+          {{I:rotate-ccw}}<span class="dica" aria-hidden="true">Voltar a fala</span>
+        </button>
+        <button type="button" class="icone" id="btn-pular" aria-label="Pular">
+          {{I:skip-forward}}<span class="dica dica-fim" aria-hidden="true">Pular</span>
+        </button>
+      </div>
+    </div>
+    <p class="fala-titulo" id="fala-titulo" hidden></p>
+    <p class="legenda" id="legenda" aria-live="polite"></p>
+    <div class="escolha" id="escolha" hidden>
+      <h2 class="pergunta" id="pergunta" hidden></h2>
+      <div class="saidas" id="saidas"></div>
+    </div>
+    <div class="mesa" id="mesa" hidden></div>
+    <div class="acoes">
+      <button type="button" class="btn primario" id="btn-pausa">
+        <span class="ic-pausa">{{I:pause}}</span><span class="ic-play">{{I:play}}</span><span id="btn-pausa-texto">Continuar</span>
+      </button>
+      <button type="button" class="btn" id="btn-apoio" hidden>{{I:map}}<span>Ver imagem</span></button>
+      <button type="button" class="btn" id="btn-duvidas">{{I:message-circle-question}}<span>Dúvidas</span></button>
+      <button type="button" class="btn" id="btn-planta" hidden>{{I:map}}<span>Ver a planta</span></button>
+    </div>
+  </section>
+
+  <button type="button" class="btn pular-passagem" id="btn-pular-passagem" aria-label="Pular a passagem" hidden>{{I:skip-forward}}<span>Pular</span></button>
+
+  <section class="inicio" id="inicio" aria-labelledby="inicio-titulo">
+    <div class="inicio-painel">
+      <p class="sobretitulo">Visita guiada</p>
+      <h1 class="inicio-titulo" id="inicio-titulo"></h1>
+      <p class="inicio-construtora" id="inicio-construtora"></p>
+      <p class="inicio-texto" id="inicio-texto"></p>
+      <button type="button" class="btn primario grande" id="btn-comecar">{{I:play}}<span>Começar a visita</span></button>
+      <p class="aviso" id="inicio-aviso"></p>
+      <p class="selo" id="selo-inicio" hidden>Valores de exemplo para demonstração</p>
+    </div>
+  </section>
+</main>
+
+<dialog class="folha folha-lado" id="dlg-duvidas" aria-labelledby="dlg-duvidas-titulo" closedby="any">
+  <div class="folha-corpo">
+    <div class="folha-topo">
+      <h2 class="folha-titulo" id="dlg-duvidas-titulo">Dúvidas</h2>
+      <button type="button" class="icone" data-fechar aria-label="Fechar">{{I:x}}<span class="dica dica-fim" aria-hidden="true">Fechar</span></button>
+    </div>
+    <div class="folha-rolagem" id="lista-duvidas"></div>
+  </div>
+</dialog>
+
+<dialog class="folha folha-lado folha-larga" id="dlg-imagem" aria-labelledby="dlg-imagem-titulo" closedby="any">
+  <div class="folha-corpo">
+    <div class="folha-topo">
+      <div>
+        <h2 class="folha-titulo" id="dlg-imagem-titulo"></h2>
+        <p class="folha-sub" id="dlg-imagem-sub" hidden></p>
+      </div>
+      <button type="button" class="icone" data-fechar aria-label="Fechar">{{I:x}}<span class="dica dica-fim" aria-hidden="true">Fechar</span></button>
+    </div>
+    <div class="folha-imagem"><img id="dlg-imagem-img" alt=""></div>
+  </div>
+</dialog>
+
+<dialog class="folha folha-lado" id="dlg-sobre" aria-labelledby="dlg-sobre-titulo" closedby="any">
+  <div class="folha-corpo">
+    <div class="folha-topo">
+      <h2 class="folha-titulo" id="dlg-sobre-titulo">Sobre esta visita</h2>
+      <button type="button" class="icone" data-fechar aria-label="Fechar">{{I:x}}<span class="dica dica-fim" aria-hidden="true">Fechar</span></button>
+    </div>
+    <div class="folha-texto">
+      <p id="sobre-aviso"></p>
+      <p id="sobre-construtora"></p>
+      <p class="selo" id="selo-sobre" hidden>Valores de exemplo para demonstração</p>
+    </div>
+  </div>
+</dialog>
+
+<template id="icones"><span data-i="check">{{I:check}}</span><span data-i="chevron-right">{{I:chevron-right}}</span></template>

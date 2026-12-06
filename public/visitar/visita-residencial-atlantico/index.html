@@ -3,14 +3,311 @@
 <title>Visita guiada · Residencial Atlântico</title><meta name="description" content="Visita guiada ao Residencial Atlântico, de Sonego Empreendimentos.">
 <meta property="og:title" content="Visita guiada · Residencial Atlântico"><meta property="og:description" content="Visita guiada ao Residencial Atlântico, de Sonego Empreendimentos."><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="https://www.emespatial.com/visitar/visita-residencial-atlantico/">
 <link rel="canonical" href="https://www.emespatial.com/visitar/visita-residencial-atlantico/">
-<style>*,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b161d;color:#fff}
-#visita{min-height:100%}
+<style>/* Visita guiada · player. Tela cheia imersiva com controles sobrepostos.
+   Identidade do lançamento só nas variáveis de :root (este primeiro uso empresta o Atlântico). */
+:root {
+  --bg: #0b161d;
+  --superficie: rgba(11, 22, 29, .92);
+  --superficie-forte: #0f1f28;
+  --superficie-alta: #18303a;
+  --linha: rgba(243, 238, 230, .16);
+  --linha2: rgba(243, 238, 230, .32);
+  --tinta: #f3eee6;
+  --suave: #bcc5c7;
+  --acento: #d6b98f;
+  --acento-forte: #e6cba3;
+  --acento-tinta: #17120d;
+  --veu: rgba(5, 10, 14, .62);
+  --serifa: "Cormorant Garamond", "Times New Roman", serif;
+  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r-p: 10px; --r-m: 16px; --r-g: 22px;
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
+  --m100: 100ms; --m150: 150ms; --m200: 200ms; --m300: 300ms;
+  --entra: cubic-bezier(.16, 1, .3, 1);
+  --sai: cubic-bezier(.7, 0, .84, 0);
+  --vp-narrow: 375px; --vp-medium: 768px; --vp-wide: 1280px;
+  --alvo: 48px;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--tinta); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+svg.i { width: 20px; height: 20px; flex: none; }
+/* correção óptica: ícone ao lado de texto centrado nas versais (medido: 1 px abaixo; ux spacing/optical-offsets) */
+.btn svg.i, .indicador svg.i, .vista svg.i { transform: translateY(-1px); }
+
+/* palco: cena, passagem e corretora */
+.visita { position: fixed; inset: 0; overflow: hidden; }
+.palco { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.palco.arrastando { cursor: grabbing; }
+.palco:focus-visible { outline-offset: -6px; }
+.cena { position: absolute; left: 0; top: 0; max-width: none; opacity: 0; z-index: 1; pointer-events: none; -webkit-user-drag: none; }
+.cena.ativa { opacity: 1; }
+.cena.entrando { z-index: 2; transition: opacity var(--m300) var(--entra); }
+.suave { transition: transform var(--m200) var(--entra); }
+.passagem { position: absolute; left: 0; top: 0; max-width: none; object-fit: fill; opacity: 0; z-index: 3; pointer-events: none; }
+.passagem.cobrir { width: 100% !important; height: 100% !important; transform: none !important; object-fit: cover; }
+.passagem.ativa { opacity: 1; transition: opacity var(--m200) var(--entra); }
+.passagem.saindo { opacity: 0; transition: opacity var(--m300) var(--sai); }
+.passagem.saindo.rapido { transition-duration: var(--m100); }
+.corretora { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }
+.corretora video { position: absolute; left: 0; bottom: 0; height: var(--alt, 300px); width: auto; max-width: none; transform: translateX(-50%); }
+.corretora .sombra { position: absolute; left: 0; top: 0; width: calc(var(--alt, 300px) * .42); height: calc(var(--alt, 300px) * .06); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0)); }
+
+/* botões */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: var(--alvo); padding: 0 var(--e4); border-radius: 999px; border: 1px solid var(--linha2); background: var(--superficie); color: var(--tinta); font-size: 16px; font-weight: 500; line-height: 1.5; text-align: center; cursor: pointer; }
+.btn.primario { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); font-weight: 600; }
+.btn.grande { min-height: 56px; padding: 0 var(--e5); }
+.btn[aria-busy="true"] { cursor: progress; }
+.btn:disabled { cursor: default; }
+.icone { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--alvo); height: var(--alvo); padding: 0; border-radius: 999px; border: 1px solid var(--linha2); background: var(--superficie); color: var(--tinta); cursor: pointer; }
+@media (hover: hover) {
+  .btn:hover, .icone:hover { background: var(--superficie-alta); border-color: var(--tinta); }
+  .btn.primario:hover { background: var(--acento-forte); border-color: var(--acento-forte); }
+}
+/* dica (tooltip) dos botões só com ícone: no foco e no passar do mouse */
+.dica { position: absolute; z-index: 10; top: calc(100% + var(--e2)); left: 50%; transform: translateX(-50%); padding: var(--e1) var(--e3); border-radius: 8px; border: 1px solid var(--linha2); background: var(--superficie-forte); color: var(--tinta); font-size: 14px; font-weight: 500; line-height: 1.5; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--m150) var(--sai); }
+.dica-fim { left: auto; right: 0; transform: none; }
+.icone:focus-visible .dica { opacity: 1; transition-timing-function: var(--entra); }
+@media (hover: hover) { .icone:hover .dica { opacity: 1; transition-timing-function: var(--entra); } }
+
+/* topo: onde estou, selo, som e sobre */
+.topo { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e4); padding: max(var(--e4), env(safe-area-inset-top)) max(var(--e4), env(safe-area-inset-right)) 0 max(var(--e4), env(safe-area-inset-left)); pointer-events: none; }
+.topo > * { pointer-events: auto; }
+.lugar { min-width: 0; max-width: 420px; padding: var(--e2) var(--e4); border: 1px solid var(--linha); border-radius: var(--r-m); background: var(--superficie); }
+.marca { font-size: 14px; line-height: 1.5; color: var(--suave); }
+.lugar-titulo { margin: 0; font: 400 1.728rem/1.2 var(--serifa); }
+.selo { font-size: 14px; line-height: 1.5; color: var(--acento); }
+.topo-acoes { display: flex; gap: var(--e2); }
+#btn-som[data-som="off"] .som-on, #btn-som[data-som="on"] .som-off { display: none; }
+.som-on, .som-off { display: inline-grid; }
+
+/* indicador "Sofia está para lá" */
+.indicador { position: absolute; z-index: 6; top: calc(var(--topo-h, 100px) + var(--e4)); display: inline-flex; align-items: center; gap: var(--e1); min-height: var(--alvo); padding: 0 var(--e4); border: 1px solid var(--linha2); border-radius: 999px; background: var(--superficie); color: var(--tinta); font-weight: 500; cursor: pointer; }
+.indicador[data-lado="direita"] { right: max(var(--e4), env(safe-area-inset-right)); }
+.indicador[data-lado="esquerda"] { left: max(var(--e4), env(safe-area-inset-left)); }
+.indicador[data-lado="direita"] .seta-esq, .indicador[data-lado="esquerda"] .seta-dir { display: none; }
+.seta-esq, .seta-dir { display: inline-grid; }
+@media (hover: hover) { .indicador:hover { background: var(--superficie-alta); border-color: var(--tinta); } }
+
+/* painel: fala, escolha e ações */
+.painel { position: absolute; z-index: 5; left: max(var(--e4), env(safe-area-inset-left)); right: max(var(--e4), env(safe-area-inset-right)); bottom: max(var(--e4), env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--e4); max-height: calc(100% - var(--topo-h, 110px) - 32px); padding: var(--e4); border: 1px solid var(--linha); border-radius: var(--r-g); background: var(--superficie); }
+.quem { display: flex; align-items: center; gap: var(--e3); min-height: var(--alvo); }
+.retrato { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 1px solid var(--linha2); background: var(--superficie-alta); object-fit: cover; }
+.nome { flex: 1; min-width: 0; font-weight: 600; }
+.quem-acoes { display: flex; gap: var(--e2); }
+.painel .dica { top: auto; bottom: calc(100% + var(--e2)); }
+.fala-titulo { font: italic 400 1.44rem/1.2 var(--serifa); color: var(--acento); }
+.legenda { flex: 0 1 auto; min-height: 1lh; overflow-y: auto; font-size: 16px; line-height: 1.55; }
+.escolha { display: grid; gap: var(--e4); }
+.pergunta { margin: 0; font: 400 1.728rem/1.2 var(--serifa); }
+.saidas { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.saidas .btn { flex: 1 1 0; min-width: max-content; }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.acoes .btn { flex: 1 1 0; min-width: max-content; }
+.acoes .primario { flex-basis: 100%; }
+#btn-pausa[data-modo="seguir"] .ic-pausa, #btn-pausa[data-modo="seguir"] .ic-play,
+#btn-pausa[data-modo="pausar"] .ic-play, #btn-pausa[data-modo="retomar"] .ic-pausa { display: none; }
+.ic-pausa, .ic-play { display: inline-grid; }
+.mesa { display: grid; gap: var(--e2); }
+.mesa h2 { margin: 0; font: 400 1.728rem/1.2 var(--serifa); }
+.mesa p { color: var(--suave); }
+.pular-passagem { position: absolute; z-index: 5; right: max(var(--e4), env(safe-area-inset-right)); bottom: max(var(--e4), env(safe-area-inset-bottom)); }
+
+/* tela de início */
+.inicio { position: absolute; z-index: 8; inset: 0; display: flex; align-items: flex-end; padding: max(var(--e4), env(safe-area-inset-top)) max(var(--e4), env(safe-area-inset-right)) max(var(--e4), env(safe-area-inset-bottom)) max(var(--e4), env(safe-area-inset-left)); background: rgba(11, 22, 29, .35); }
+.inicio-painel { width: 100%; max-width: 520px; max-height: 100%; overflow-y: auto; padding: var(--e5); border: 1px solid var(--linha); border-radius: var(--r-g); background: var(--superficie); }
+.sobretitulo { font-size: 14px; font-weight: 500; color: var(--acento); }
+.inicio-titulo { margin: var(--e2) 0 0; font: 400 2.488rem/1.1 var(--serifa); letter-spacing: -.01em; text-wrap: balance; }
+.inicio-construtora { margin-top: var(--e2); font-size: 14px; color: var(--suave); }
+.inicio-texto { margin-top: var(--e4); max-width: 38ch; }
+#btn-comecar { width: 100%; margin-top: var(--e5); }
+.aviso { margin-top: var(--e4); font-size: 14px; color: var(--suave); }
+.inicio-painel .selo { margin-top: var(--e1); font-size: 14px; }
+
+/* folhas (diálogos) */
+.folha { margin: 0; padding: 0; border: 1px solid var(--linha2); background: var(--superficie-forte); color: var(--tinta); max-width: none; max-height: none; }
+.folha::backdrop { background: var(--veu); }
+.folha[open] { position: fixed; inset: auto 0 0 0; width: 100%; max-height: 90dvh; border-bottom: 0; border-radius: var(--r-g) var(--r-g) 0 0; display: flex; }
+.folha-corpo { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.folha-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e4); padding: var(--e4) var(--e4) var(--e4) var(--e5); border-bottom: 1px solid var(--linha); }
+.folha-titulo { margin: 0; padding-top: var(--e1); font: 400 1.728rem/1.2 var(--serifa); }
+.folha-sub { color: var(--suave); }
+.folha-rolagem { overflow-y: auto; padding: var(--e4) var(--e5) max(var(--e5), env(safe-area-inset-bottom)); }
+.folha-texto { display: grid; gap: var(--e4); padding: var(--e4) var(--e5) max(var(--e5), env(safe-area-inset-bottom)); }
+.folha-imagem { display: grid; place-items: center; min-height: 0; padding: var(--e4) var(--e4) max(var(--e4), env(safe-area-inset-bottom)); }
+.folha-imagem img { display: block; max-width: 100%; max-height: calc(90dvh - 120px); width: auto; height: auto; border-radius: var(--r-p); }
+.grupo + .grupo { margin-top: var(--e5); }
+.grupo-titulo { margin: 0 0 var(--e2); font-size: 14px; font-weight: 600; color: var(--suave); }
+.lista { display: grid; gap: var(--e2); margin: 0; padding: 0; list-style: none; }
+.duvida { width: 100%; justify-content: space-between; min-height: 56px; padding: var(--e3) var(--e4); border-radius: var(--r-m); text-align: left; }
+.duvida .vista { display: inline-flex; align-items: center; gap: var(--e1); color: var(--acento); font-size: 14px; }
+
+/* movimento */
+@media (prefers-reduced-motion: no-preference) {
+  .folha[open] { animation: folha-entra var(--m200) var(--entra); }
+  .inicio-painel { animation: folha-entra var(--m300) var(--entra); }
+}
+@keyframes folha-entra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes folha-lado-entra { from { opacity: 0; transform: translateX(8px); } }
+@keyframes surge { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .folha-lado[open] { animation-name: folha-lado-entra; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suave { transition: none; }
+  .folha[open] { animation: surge var(--m100) ease-out; }
+  .passagem.ativa { transition: none; }
+}
+
+/* médio e largo */
+@media (min-width: 768px) {
+  .topo { padding: max(var(--e5), env(safe-area-inset-top)) var(--e5) 0; }
+  .painel { left: var(--e5); right: auto; bottom: var(--e5); width: 460px; max-height: calc(100% - var(--topo-h, 120px) - 40px); }
+  .acoes .primario { flex-basis: 0; }
+  .pular-passagem { right: var(--e5); bottom: var(--e5); }
+  .inicio { align-items: center; padding: var(--e7); }
+  .inicio-painel { padding: var(--e6); }
+  .inicio-titulo { font-size: 2.986rem; }
+  #btn-comecar { width: auto; }
+  .folha-lado[open] { inset: 0 0 0 auto; width: 440px; height: 100%; max-height: 100dvh; border: 1px solid var(--linha2); border-right: 0; border-radius: var(--r-g) 0 0 var(--r-g); }
+  .folha-larga[open] { width: min(92vw, 760px); }
+  .folha-imagem img { max-height: calc(100dvh - 160px); }
+}
+
+/* tela baixa (celular deitado): o topo encolhe para a fala caber */
+@media (max-height: 480px) {
+  .topo { padding-top: max(var(--e2), env(safe-area-inset-top)); }
+  .marca { display: none; }
+  .lugar-titulo { font-size: 1.44rem; }
+  .painel { gap: var(--e2); padding: var(--e2) var(--e4); }
+}
 </style></head>
 <body>
-<main id="visita"></main>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<main id="visita" class="visita" data-estado="inicio">
+
+  <div class="palco" id="palco" tabindex="0" role="group" aria-label="Cena" aria-describedby="dica-giro">
+    <img class="cena" id="cena-a" alt="" draggable="false">
+    <img class="cena" id="cena-b" alt="" draggable="false" aria-hidden="true">
+    <div class="corretora" id="corretora" hidden aria-hidden="true">
+      <span class="sombra"></span>
+      <video id="corretora-video" playsinline preload="auto"></video>
+    </div>
+  </div>
+  <p class="so-leitor" id="dica-giro">Arraste para olhar em volta. No teclado, use as setas.</p>
+
+  <header class="topo" id="topo" hidden>
+    <div class="lugar">
+      <p class="marca" id="marca"></p>
+      <h1 class="lugar-titulo" id="titulo-parada"></h1>
+      <p class="selo" id="selo-topo" hidden>Valores de exemplo para demonstração</p>
+    </div>
+    <div class="topo-acoes">
+      <button type="button" class="icone" id="btn-som" aria-label="Desativar som" hidden>
+        <span class="som-on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></span><span class="som-off"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg></span>
+        <span class="dica dica-fim" aria-hidden="true">Desativar som</span>
+      </button>
+      <button type="button" class="icone" id="btn-sobre" aria-label="Ler sobre esta visita">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span class="dica dica-fim" aria-hidden="true">Ler sobre esta visita</span>
+      </button>
+    </div>
+  </header>
+
+  <button type="button" class="indicador" id="indicador" data-lado="direita" hidden>
+    <span class="seta-esq"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></span><span id="indicador-texto"></span><span class="seta-dir"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+  </button>
+
+  <section class="painel" id="painel" aria-label="Conversa" hidden>
+    <div class="quem">
+      <img class="retrato" id="retrato" alt="" width="48" height="48">
+      <p class="nome" id="nome-corretora"></p>
+      <div class="quem-acoes">
+        <button type="button" class="icone" id="btn-voltar" aria-label="Voltar a fala">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="dica" aria-hidden="true">Voltar a fala</span>
+        </button>
+        <button type="button" class="icone" id="btn-pular" aria-label="Pular">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg><span class="dica dica-fim" aria-hidden="true">Pular</span>
+        </button>
+      </div>
+    </div>
+    <p class="fala-titulo" id="fala-titulo" hidden></p>
+    <p class="legenda" id="legenda" aria-live="polite"></p>
+    <div class="escolha" id="escolha" hidden>
+      <h2 class="pergunta" id="pergunta" hidden></h2>
+      <div class="saidas" id="saidas"></div>
+    </div>
+    <div class="mesa" id="mesa" hidden></div>
+    <div class="acoes">
+      <button type="button" class="btn primario" id="btn-pausa">
+        <span class="ic-pausa"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></span><span class="ic-play"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span id="btn-pausa-texto">Continuar</span>
+      </button>
+      <button type="button" class="btn" id="btn-apoio" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg><span>Ver imagem</span></button>
+      <button type="button" class="btn" id="btn-duvidas"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Dúvidas</span></button>
+      <button type="button" class="btn" id="btn-planta" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg><span>Ver a planta</span></button>
+    </div>
+  </section>
+
+  <button type="button" class="btn pular-passagem" id="btn-pular-passagem" aria-label="Pular a passagem" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg><span>Pular</span></button>
+
+  <section class="inicio" id="inicio" aria-labelledby="inicio-titulo">
+    <div class="inicio-painel">
+      <p class="sobretitulo">Visita guiada</p>
+      <h1 class="inicio-titulo" id="inicio-titulo"></h1>
+      <p class="inicio-construtora" id="inicio-construtora"></p>
+      <p class="inicio-texto" id="inicio-texto"></p>
+      <button type="button" class="btn primario grande" id="btn-comecar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Começar a visita</span></button>
+      <p class="aviso" id="inicio-aviso"></p>
+      <p class="selo" id="selo-inicio" hidden>Valores de exemplo para demonstração</p>
+    </div>
+  </section>
+</main>
+
+<dialog class="folha folha-lado" id="dlg-duvidas" aria-labelledby="dlg-duvidas-titulo" closedby="any">
+  <div class="folha-corpo">
+    <div class="folha-topo">
+      <h2 class="folha-titulo" id="dlg-duvidas-titulo">Dúvidas</h2>
+      <button type="button" class="icone" data-fechar aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="dica dica-fim" aria-hidden="true">Fechar</span></button>
+    </div>
+    <div class="folha-rolagem" id="lista-duvidas"></div>
+  </div>
+</dialog>
+
+<dialog class="folha folha-lado folha-larga" id="dlg-imagem" aria-labelledby="dlg-imagem-titulo" closedby="any">
+  <div class="folha-corpo">
+    <div class="folha-topo">
+      <div>
+        <h2 class="folha-titulo" id="dlg-imagem-titulo"></h2>
+        <p class="folha-sub" id="dlg-imagem-sub" hidden></p>
+      </div>
+      <button type="button" class="icone" data-fechar aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="dica dica-fim" aria-hidden="true">Fechar</span></button>
+    </div>
+    <div class="folha-imagem"><img id="dlg-imagem-img" alt=""></div>
+  </div>
+</dialog>
+
+<dialog class="folha folha-lado" id="dlg-sobre" aria-labelledby="dlg-sobre-titulo" closedby="any">
+  <div class="folha-corpo">
+    <div class="folha-topo">
+      <h2 class="folha-titulo" id="dlg-sobre-titulo">Sobre esta visita</h2>
+      <button type="button" class="icone" data-fechar aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="dica dica-fim" aria-hidden="true">Fechar</span></button>
+    </div>
+    <div class="folha-texto">
+      <p id="sobre-aviso"></p>
+      <p id="sobre-construtora"></p>
+      <p class="selo" id="selo-sobre" hidden>Valores de exemplo para demonstração</p>
+    </div>
+  </div>
+</dialog>
+
+<template id="icones"><span data-i="check"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i="chevron-right"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></template>
 
 <script type="application/json" id="roteiro">{"versao":1,"_notas":["Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece em: paradas.recepcao.fala (\"A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada.\") e paradas.sacada.fala (\"De manhã, o primeiro café é aqui, com o sol saindo do mar.\"). Remover ou ajustar se a Sonego não confirmar a orientação.","Preços, condições, data de entrega e corretores são de exemplo (exemplo: true). Quando a Sonego entrar, troca-se só este roteiro.","Fonte de cada cena (para o script de mídia da Tarefa 7): recepcao ← public/assets/residencial-atlantico/vistas/fachada.webp; sala ← vistas/estar.webp; sacada ← vistas/sacada.webp; cozinha ← jantar.webp; mesa ← cozinha.webp. Cozinha e mesa são trocadas de propósito: o fechamento acontece na mesa de jantar de frente para o mar.","As âncoras da corretora são um primeiro palpite; a Tarefa 12 ajusta vendo no navegador."],"slug":"visita-residencial-atlantico","exemplo":true,"midia":"/assets/visita-residencial-atlantico","publicacao":{"indexar":false,"url":"https://www.emespatial.com/visitar/visita-residencial-atlantico/"},"empreendimento":{"nome":"Residencial Atlântico","construtora":"Sonego Empreendimentos","entrega":"2028-12"},"corretora":{"nome":"Sofia","aviso":"Sofia é uma apresentadora virtual, criada com IA.","retrato":"corretora/sofia.webp","ouvindo":null},"modulos":[{"id":"recepcao","titulo":"Recepção","inicio":"recepcao"},{"id":"apartamento","titulo":"O apartamento","inicio":"sala"},{"id":"mesa","titulo":"Mesa","inicio":"mesa"}],"paradas":{"recepcao":{"titulo":"Recepção","modulo":"recepcao","cena":{"img":"cenas/recepcao.webp","w":1920,"h":1080,"foco":0.5,"giro":"zoom","alt":"Fachada do Residencial Atlântico ao entardecer: torre de sacadas curvas com guarda-corpo de vidro, letreiro com o nome na base, palmeiras e carros na avenida em frente"},"sol":null,"fala":{"texto":"Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, na Avenida Beira-Mar de Balneário Rincão. Entre o prédio e a areia, só a avenida. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Escolhe o apartamento e vamos subir.","video":null,"video_hevc":null,"audio":null,"ancora":{"x":0.74,"y":0.96,"altura":0.62}},"duvidas":["localizacao","entrega"],"pergunta":"Qual apartamento você quer ver?","saidas":[{"rotulo":"Final 01","destino":"sala","passagem":"passagens/fachada-sala.mp4","passagem_celular":"passagens/fachada-sala-m.mp4","define":{"tipo":"final-01"}},{"rotulo":"Final 02","destino":"sala","passagem":"passagens/fachada-sala.mp4","passagem_celular":"passagens/fachada-sala-m.mp4","define":{"tipo":"final-02"}}]},"sala":{"titulo":"Sala","modulo":"apartamento","cena":{"img":"cenas/sala.webp","w":1920,"h":1080,"foco":0.5,"giro":"zoom","alt":"Living à noite, com janelas de piso a teto e o mar no horizonte; um homem numa poltrona olha a vista, com mesa de centro e sofá em primeiro plano"},"sol":null,"fala":{"texto":"Chegamos. Este é o living, integrado com a cozinha e o jantar. As janelas vão do piso ao teto, e o mar vira parte da sala. Imagina terminar o seu dia aqui. São 156,52 m² de área privativa, com 3 suítes, 2 delas com sacada. As suítes você vê na planta. Agora vem comigo até a sacada.","video":null,"video_hevc":null,"audio":null,"ancora":{"x":0.66,"y":0.95,"altura":0.66}},"duvidas":["metragem","vagas"],"saidas":[{"rotulo":"Ir para a sacada","destino":"sacada","passagem":"passagens/sala-sacada.mp4","passagem_celular":"passagens/sala-sacada-m.mp4","define":null}]},"sacada":{"titulo":"Sacada","modulo":"apartamento","cena":{"img":"cenas/sacada.webp","w":1920,"h":1080,"foco":0.5,"giro":"zoom","alt":"Sacada com churrasqueira e bancada com pia; um homem assa carne, uma mulher olha o mar com o sol baixo no horizonte, e uma mesa redonda com cadeiras fica em primeiro plano"},"sol":null,"fala":{"texto":"Aqui é a sacada. Churrasqueira a carvão e mesa de frente para o mar. É onde o domingo acontece: a brasa acesa, a família em volta e a praia logo ali. De manhã, o primeiro café é aqui, com o sol saindo do mar. Vem, quero te mostrar a cozinha.","video":null,"video_hevc":null,"audio":null,"ancora":{"x":0.58,"y":0.95,"altura":0.64}},"duvidas":["localizacao"],"saidas":[{"rotulo":"Ver a cozinha","destino":"cozinha","passagem":null,"define":null}]},"cozinha":{"titulo":"Cozinha","modulo":"apartamento","cena":{"img":"cenas/cozinha.webp","w":1920,"h":1080,"foco":0.5,"giro":"zoom","alt":"Cozinha integrada ao jantar e ao living: ilha com banquetas e um homem servindo vinho na bancada, mesa de jantar à esquerda com uma mulher sentada e, à direita, outra mulher numa poltrona junto à lareira"},"sol":null,"fala":{"texto":"A cozinha é integrada ao living e ao jantar. Quem cozinha conversa com todo mundo, sem ficar de costas para ninguém, e a bancada e o cooktop ficam voltados para a vista. Agora vamos sentar à mesa. Quero ver com você como esse apartamento pode ser seu.","video":null,"video_hevc":null,"audio":null,"ancora":{"x":0.56,"y":0.92,"altura":0.6}},"duvidas":["metragem"],"saidas":[{"rotulo":"Sentar à mesa","destino":"mesa","passagem":null,"define":null}]},"mesa":{"titulo":"Mesa","modulo":"mesa","cena":{"img":"cenas/mesa.webp","w":1920,"h":1080,"foco":0.5,"giro":"zoom","alt":"Mesa de jantar junto às janelas, com um casal sentado e o mar ao fim da tarde pelo vidro; à esquerda, o living, e em primeiro plano a bancada com cooktop"},"sol":null,"fala":{"texto":"Senta aqui comigo. Vamos fazer uma conta rápida juntos: uma simulação, sem compromisso, para você ver como o pagamento pode ficar. Depois eu te passo para um corretor, que confirma cada número com você.","video":null,"video_hevc":null,"audio":null,"ancora":{"x":0.46,"y":0.97,"altura":0.62}},"duvidas":["entrega","vagas"],"saidas":[]}},"duvidas":{"localizacao":{"pergunta":"Onde fica?","fala":{"texto":"Fica na Avenida Beira-Mar de Balneário Rincão, no litoral sul de Santa Catarina. É frente-mar: entre o prédio e a areia, só a avenida. O que tem por perto, como mercado e escola, o corretor te confirma.","audio":null},"apoio":null},"metragem":{"pergunta":"Qual a metragem?","fala":{"texto":"São 156,52 m² de área privativa nos finais 01 e 02. Os dois têm a mesma planta, espelhada: living integrado, cozinha, sacada com churrasqueira, lavabo, área de serviço e 3 suítes, 2 delas com sacada. No alto da torre ficam as duas coberturas duplex, com 269,11 m² cada e piscina privativa.","audio":null},"apoio":{"img":"plantas/final-01.webp","alt":"Planta humanizada do final 01, com a frente para a beira-mar: sacada com churrasqueira, living integrado com cozinha e jantar, lavabo, área de serviço e três suítes, duas com sacada"}},"vagas":{"pergunta":"Quantas vagas?","fala":{"texto":"Cada apartamento tem 2 vagas cobertas e ainda um depósito privativo, para o que não precisa ficar dentro de casa. A posição das vagas e o tamanho do depósito, o corretor te confirma.","audio":null},"apoio":null},"entrega":{"pergunta":"Quando fica pronto?","fala":{"texto":"A data de entrega e as condições quem te confirma é o corretor; os valores desta visita são de exemplo.","audio":null},"apoio":null}},"mesa":{"parada":"mesa","falas":{"gostou":"Com o mar aí na sua frente, me conta: gostou do apartamento?","pagamento":"Que bom! E como você pensa em pagar? Escolhe o que faz mais sentido para você, que eu faço a conta.","preferencia":"Você prefere receber o apartamento pronto ou gostaria de personalizar alguma coisa? Isso não muda a conta. O corretor te conta o que dá para ajustar.","corretor":"Essa é a sua simulação, uma estimativa para você se planejar. Agora escolhe quem vai te atender: o corretor confirma os valores e responde o que ficou em aberto."},"hoje":null,"tipos":{"final-01":{"titulo":"Final 01","area":156.52,"preco":1500000,"planta":"plantas/final-01.webp"},"final-02":{"titulo":"Final 02","area":156.52,"preco":1520000,"planta":"plantas/final-02.webp"}},"condicoes":{"entrada_min_pct":20,"obra_pct":30,"mensais_max":60,"reforco_periodicidade_meses":6,"desconto_avista_pct":5,"financiamento":{"taxa_anual_pct":12,"prazo_meses":360}},"corretores":[{"nome":"Ana Ribeiro","foto":"corretores/ana.webp","jeito":"Calma, explica cada número","whatsapp":"5554999902688"},{"nome":"Rafael Costa","foto":"corretores/rafael.webp","jeito":"Direto ao ponto","whatsapp":"5554999902688"}],"pede_nome":"opcional"}}</script>
-<script>(function(){let e=JSON.parse(document.getElementById(`roteiro`).textContent);document.title=`Visita guiada · ${e.empreendimento.nome}`})();</script>
+<script>(function(){let e=(e,t)=>e!=null&&Object.hasOwn(e,t);function t(t,n){if(!e(t.paradas,n))throw Error(`Parada inexistente: ${n}`);return t.paradas[n]}function n(e,t){let n=String(t??``).replace(/^#/,``);return(e.modulos.find(e=>e.id===n)??e.modulos[0]).inicio}function r(n,r){t(n,r);let i={atual:r,visitadas:[r],duvidas:[],tipo:null,preferencia:null,ir(e){t(n,e),i.atual=e,i.visitadas.includes(e)||i.visitadas.push(e)},escolher(e){let r=t(n,i.atual).saidas?.[e];if(!r)throw Error(`Saída inexistente: ${e}`);r.define&&r.define.tipo!=null&&(i.tipo=r.define.tipo),i.ir(r.destino);let a=r.passagem??null;return{destino:r.destino,passagem:a,passagemCelular:r.passagem_celular??a}},abrirDuvida(t){if(!e(n.duvidas,t))throw Error(`Dúvida inexistente: ${t}`);i.duvidas.includes(t)||i.duvidas.push(t)}};return i}function i(e,n,r){let i=t(e,n).saidas??[],a=[],o=[],s=[];for(let n of i){let i=r?n.passagem_celular??n.passagem:n.passagem;i&&a.push(i);let c=t(e,n.destino);c.cena?.img&&o.push(c.cena.img),c.fala?.video&&s.push(c.fala.video),c.fala?.audio&&s.push(c.fala.audio)}return[.../* @__PURE__ */ new Set([...a,...o,...s])].map(t=>`${e.midia}/${t}`)}let a=[`gostou`,`pagamento`,`preferencia`,`corretor`];function o(e){if(typeof e!=`string`)return 0;let t=e.trim();return t?t.split(/\s+/).length:0}function s(e){return o(e)/2.5}let c=e=>e.passagem?6:1;function l(e){let t=e.paradas,n=e.mesa.parada,r=/* @__PURE__ */ new Set,i=0,o=e.modulos[0].inicio;for(;;){if(r.has(o))throw Error(`Caminho principal com ciclo na parada "${o}" sem chegar à mesa`);r.add(o);let e=t[o];if(!e)throw Error(`Caminho principal chega à parada "${o}", que não existe`);if(i+=s(e.fala.texto),o===n)break;let a=e.saidas[0];if(!a)throw Error(`Caminho principal termina na parada "${o}" sem chegar à mesa`);i+=c(a),o=a.destino}for(let t of a)i+=s(e.mesa.falas[t]);return i}let u=4e3,d=e=>Math.round(e*1e6)/1e6,f=(e,t)=>Math.max(-t,Math.min(t,e));function p({imgW:e,imgH:t,telaW:n,telaH:r,modo:i}){let a=Math.max(n/e,r/t)*(i===`zoom`?1.25:1);return{escala:a,maxX:Math.max(0,d((e*a-n)/2)),maxY:Math.max(0,d((t*a-r)/2))}}function m(e,t,n){let r=(.5-e)*n.imgW*t.escala;return{x:f(r,t.maxX),y:0}}function h(e,t){return{x:f(e.x,t.maxX),y:f(e.y,t.maxY)}}function g(e,t,n,r){return h({x:e.x+t,y:e.y+n},r)}function _(e,t,n,r){let{imgW:i,imgH:a,telaW:o,telaH:s}=r,c=i*n.escala,l=a*n.escala,u=o/2-c/2+t.x,d=s/2-l/2+t.y,f=u+e.x*c,p=d+e.y*l,m=f<0?`esquerda`:f>o?`direita`:null;return{left:f,top:p,altura:e.altura*l,visivel:m===null,lado:m}}function v({temPassagem:e,pronta:t,esperouMs:n,reduzirMovimento:r}){return!e||r?`esmaecer`:t?`passagem`:n>=4e3?`esmaecer`:`esperar`}let y={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]},b=e=>new Promise(t=>setTimeout(t,e));function x(e,t,n){let r={imgW:e.w,imgH:e.h,telaW:t,telaH:n},i=p({...r,modo:`largo`});return e.giro===`zoom`&&i.maxX<80?p({...r,modo:`zoom`}):i}function S(e,t,n){let r=e.imgW*t.escala+1,i=e.imgH*t.escala+1;return{left:e.telaW/2-r/2+n.x,top:e.telaH/2-i/2+n.y,width:r,height:i}}function C(e,t){e.style.width=`${t.width}px`,e.style.height=`${t.height}px`,e.style.transform=`translate3d(${t.left}px, ${t.top}px, 0)`}function w(e){if(e.readyState>=4)return!0;let t=e.buffered;return e.readyState>=3&&t.length>0&&t.end(t.length-1)>=e.duration-.1}function T({palco:e,camadas:t,midia:n,aoMover:r}){let i=0,a=null,o=null,s=null,c={x:0,y:0},l=!1,d=null,f=/* @__PURE__ */ new Map,p=()=>({pos:c,lim:s,dims:o});function _(t){a=t,o={imgW:t.w,imgH:t.h,telaW:e.clientWidth,telaH:e.clientHeight},s=x(t,o.telaW,o.telaH),c=m(t.foco??.5,s,o)}function T(e=!1){if(!a)return;let n=t[i];n.classList.toggle(`suave`,e),C(n,S(o,s,c)),r?.({...p(),suave:e})}function E(e,t=!0){a&&(c=h(e,s),T(t))}let D=()=>m(a.foco??.5,s,o);function O(e){let t=y[e];return!t||l||!a?!1:(c=g(c,t[0],t[1],s),T(!0),!0)}function k(){a&&(o={...o,telaW:e.clientWidth,telaH:e.clientHeight},s=x(a,o.telaW,o.telaH),c=h(c,s),T(),d&&!d.celular&&C(d.video,S(o,s,c)))}let A=null;e.addEventListener(`pointerdown`,t=>{l||!a||t.pointerType===`mouse`&&t.button!==0||(A={id:t.pointerId,x:t.clientX,y:t.clientY},e.setPointerCapture(t.pointerId),e.classList.add(`arrastando`))}),e.addEventListener(`pointermove`,e=>{if(!A||e.pointerId!==A.id)return;let t=e.clientX-A.x,n=e.clientY-A.y;A.x=e.clientX,A.y=e.clientY,c=g(c,t,n,s),T()});let j=t=>{A&&t.pointerId===A.id&&(A=null,e.classList.remove(`arrastando`))};e.addEventListener(`pointerup`,j),e.addEventListener(`pointercancel`,j),window.addEventListener(`resize`,k);async function M(e){let r=t[1-i],a=`${n}/${e.img}`;r.getAttribute(`src`)!==a&&(r.src=a),r.alt=e.alt??``;try{await r.decode()}catch{}return r}async function N(e,n){let a=t[i];e.classList.remove(`suave`),C(e,S(o,s,c)),e.removeAttribute(`aria-hidden`),a.setAttribute(`aria-hidden`,`true`),n?(e.classList.add(`entrando`),e.offsetWidth,e.classList.add(`ativa`),await b(300),e.classList.remove(`entrando`)):e.classList.add(`ativa`),a.classList.remove(`ativa`,`suave`),i=t.indexOf(e),r?.(p())}async function P(e,{esmaecer:t=!0}={}){l=!0;try{let n=await M(e);_(e),await N(n,t)}finally{l=!1}}function F(t){let n=f.get(t);return n||(n=document.createElement(`video`),n.className=`passagem`,n.muted=!0,n.playsInline=!0,n.preload=`auto`,n.setAttribute(`playsinline`,``),n.setAttribute(`aria-hidden`,`true`),n.src=t,e.append(n),f.set(t,n)),n}function I(e){let t=new Set(e);for(let[e,n]of f)t.has(e)||d?.video===n||(n.removeAttribute(`src`),n.load(),n.remove(),f.delete(e));for(let t of e)F(t)}function L(e){e.readyState>=2||e.play().then(()=>{d?.video!==e&&(e.pause(),e.currentTime=0)}).catch(()=>{})}function R(e){let t=new AbortController,n={signal:t.signal};return new Promise(r=>{let i=0;t.signal.addEventListener(`abort`,()=>clearTimeout(i)),e.addEventListener(`ended`,()=>r(`fim`),n),e.addEventListener(`error`,()=>r(`erro`),n),e.addEventListener(`waiting`,()=>{clearTimeout(i),i=setTimeout(()=>r(`erro`),u)},n),e.addEventListener(`playing`,()=>clearTimeout(i),n),d.pular=()=>r(`pulou`),e.currentTime=0,e.play().then(()=>e.classList.add(`ativa`),()=>r(`erro`))}).finally(()=>t.abort())}async function z(e,{url:t=null,celular:n=!1,reduzir:r=!1,aoEsperar:i,aoDecidir:a}={}){l=!0;let u=M(e),f=t&&!r?F(t):null,p=performance.now(),m=!1,h;try{for(;;){let e=performance.now()-p;if(h=v({temPassagem:!!t,pronta:!!f&&w(f),esperouMs:e,reduzirMovimento:r}),h!==`esperar`)break;L(f),!m&&e>=100&&(m=!0,i?.()),await b(150)}a?.(h);let l=await u;if(_(e),h!==`passagem`)return f&&(f.pause(),f.currentTime=0),await N(l,!0),h;f.classList.toggle(`cobrir`,n),n||C(f,S(o,s,c)),d={video:f,celular:n,pular:null};let g=await R(f);return await N(l,!1),f.classList.remove(`ativa`),f.classList.add(`saindo`),f.classList.toggle(`rapido`,g===`fim`),await b(g===`fim`?100:300),f.classList.remove(`saindo`,`rapido`),f.pause(),h}finally{d=null,l=!1}}return{mostrar:P,passar:z,pularPassagem:()=>d?.pular?.(),precarregarVideos:I,tecla:O,irPara:E,inicial:D,estado:p}}function E(e=navigator.userAgent,t=navigator.maxTouchPoints){let n=/iP(hone|ad|od)/.test(e)||/Macintosh/.test(e)&&t>1,r=/Safari\//.test(e)&&!/(Chrome|Chromium|Edg|OPR|Firefox|Android)\//.test(e);return n||r}function D({els:e,midia:t,corretora:n,aoMudar:r}){let i=e=>`${t}/${e}`,{video:a}=e,o=new Audio;o.preload=`auto`;let s=!0,c=null;e.retrato.src=i(n.retrato),e.nome.textContent=n.nome;function l(){if(!c||c.acabou)return;let t=!c.relogio,n=!t&&!c.relogio.paused;e.btnPausa.dataset.modo=t?`seguir`:n?`pausar`:`retomar`,e.btnPausaTexto.textContent=n?`Pausar`:`Continuar`,e.btnVoltar.hidden=t,e.btnPular.hidden=t}function d(){e.corretora.hidden=!0,e.retrato.hidden=!1,c&&(c.ancorada=!1),r?.()}function f(){e.retrato.hidden=!0,e.corretora.hidden=!1,c.ancorada=!0,r?.()}function p(e,t){e.play().catch(n=>{c===t&&n.name===`NotAllowedError`&&(e===a&&!a.muted?(a.muted=!0,a.play().catch(()=>{})):c.relogio===e&&(c.relogio=null,l()))})}function m(e=c){e&&e===c&&!e.acabou&&(e.acabou=!0,o.pause(),a.pause(),e.ancorada&&!a.loop&&Number.isFinite(a.duration)&&(a.currentTime=a.duration),e.terminar?.())}function h(e,{loop:t,ehRelogio:n},r){let o=new AbortController;r.ctl.signal.addEventListener(`abort`,()=>o.abort());let h={signal:o.signal},g=0,_=()=>{if(clearTimeout(r.limite),c===r){if(g<e.length)return v();o.abort(),a.pause(),a.removeAttribute(`src`),a.load(),c.relogio===a&&(c.relogio=null),d(),l()}},v=()=>{a.src=i(e[g++]),r.limite=setTimeout(_,u),p(a,r)};a.loop=t,a.muted=!n||!s,n&&(r.relogio=a),a.addEventListener(`error`,_,h),a.addEventListener(`playing`,()=>{clearTimeout(r.limite),r.ancorada||f()},h),a.addEventListener(`play`,l,h),a.addEventListener(`pause`,l,h),n&&a.addEventListener(`ended`,()=>m(r),h),v()}function g(e){return(E()?[e.video_hevc,e.video]:[e.video]).filter(Boolean)}function v(){c&&(c.ctl.abort(),clearTimeout(c.limite),o.pause(),a.pause(),a.getAttribute(`src`)&&(a.removeAttribute(`src`),a.load()),e.corretora.hidden=!0,c=null,r?.())}function y(t,{ancora:r=null,duvida:a=!1,titulo:u=null}={},f){v();let _={ctl:new AbortController,relogio:null,ancora:r,ancorada:!1,terminar:f,acabou:!1,limite:0};c=_;let y={signal:_.ctl.signal};e.titulo.hidden=!u,e.titulo.textContent=u??``,e.legenda.textContent=t.texto,d(),t.audio&&(_.relogio=o,o.src=i(t.audio),o.muted=!s,o.addEventListener(`ended`,()=>m(_),y),o.addEventListener(`error`,()=>{c===_&&c.relogio===o&&(c.relogio=null,l())},y),o.addEventListener(`play`,l,y),o.addEventListener(`pause`,l,y),p(o,_));let b=a?[n.ouvindo].filter(Boolean):g(t);b.length&&h(b,{loop:a,ehRelogio:!a&&!t.audio},_),l()}function b(){if(!c||c.acabou)return;let e=c.relogio;e?(e.paused?(p(e,c),e!==a&&c.ancorada&&a.play().catch(()=>{})):(e.pause(),a.pause()),l()):m()}function x(){c&&!c.acabou&&c.relogio&&(c.relogio.currentTime=0,c.relogio!==a&&c.ancorada&&!a.loop&&(a.currentTime=0),c.relogio.paused&&b())}function S(t){if(!c?.ancorada||!c.ancora||!t?.lim)return{ancorada:!1};let n=_(c.ancora,t.pos,t.lim,t.dims);return e.corretora.classList.toggle(`suave`,!!t.suave),e.corretora.style.transform=`translate3d(${n.left}px, ${n.top}px, 0)`,e.corretora.style.setProperty(`--alt`,`${n.altura}px`),{ancorada:!0,visivel:n.visivel,lado:n.lado}}function C(){o.src=`data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=`,o.play().catch(()=>{})}function w(e){s=e,o.muted=!e,c?.relogio===a&&(a.muted=!e)}return{tocar:y,parar:v,alternar:b,voltar:x,posicionar:S,destravar:C,definirSom:w,pular:()=>m(),ativa:()=>!!c&&!c.acabou,ancora:()=>c?.ancorada?c.ancora:null}}let O=e=>document.getElementById(e),k=new Intl.NumberFormat(`pt-BR`,{maximumFractionDigits:2});function A(e,t={},...n){let r=Object.assign(document.createElement(e),t);return r.append(...n),r}let j=e=>O(`icones`).content.querySelector(`[data-i="${e}"] svg`).cloneNode(!0),M=e=>!!e&&e.isConnected&&e.checkVisibility?.()!==!1&&!e.disabled;function N(e,t,n){let r=O(`painel`),i=O(`inicio`),a=O(`saidas`),o={comecar:O(`btn-comecar`),pausa:O(`btn-pausa`),voltar:O(`btn-voltar`),pular:O(`btn-pular`),duvidas:O(`btn-duvidas`),planta:O(`btn-planta`),apoio:O(`btn-apoio`),som:O(`btn-som`),sobre:O(`btn-sobre`),pularPassagem:O(`btn-pular-passagem`),indicador:O(`indicador`)},s={duvidas:O(`dlg-duvidas`),imagem:O(`dlg-imagem`),sobre:O(`dlg-sobre`)},c=`inicio`,l=[],u=null,d=!0,{nome:f,construtora:p}=e.empreendimento;O(`inicio-titulo`).textContent=f,O(`marca`).textContent=f,O(`inicio-construtora`).textContent=p,O(`inicio-aviso`).textContent=e.corretora.aviso,O(`sobre-aviso`).textContent=e.corretora.aviso,O(`sobre-construtora`).textContent=`${f} é um empreendimento de ${p}.`,O(`indicador-texto`).textContent=`${e.corretora.nome} está para lá`,r.setAttribute(`aria-label`,`Conversa com ${e.corretora.nome}`);for(let t of[`selo-topo`,`selo-inicio`,`selo-sobre`])O(t).hidden=!e.exemplo;o.duvidas.hidden=!Object.keys(e.duvidas??{}).length,new ResizeObserver(()=>O(`visita`).style.setProperty(`--topo-h`,`${O(`topo`).offsetHeight}px`)).observe(O(`topo`));function m(){let e=document.activeElement;return!e||e===document.body||r.contains(e)||i.contains(e)||e===o.pularPassagem||!M(e)}function h(e,{focar:t=!1}={}){let n=t&&m();c=e,O(`visita`).dataset.estado=e;let i=e===`falando`;if(r.hidden=e===`passando`,O(`legenda`).hidden=!i&&e!==`mesa`,O(`escolha`).hidden=e!==`escolhendo`,O(`mesa`).hidden=e!==`mesa`,o.pausa.hidden=!i,i||(O(`fala-titulo`).hidden=!0,o.voltar.hidden=!1,o.pular.hidden=!0,v(null)),e!==`passando`&&b(!1),e!==`escolhendo`&&_(-1),e===`passando`&&(o.indicador.hidden=!0),!n)return;let s=i?o.pausa:e===`escolhendo`?a.querySelector(`button`):e===`mesa`?O(`mesa`).querySelector(`button, a[href], input, select, textarea`)??o.voltar:null;M(s)&&s.focus()}function g(t){O(`titulo-parada`).textContent=t.titulo,o.planta.hidden=t.modulo!==`apartamento`||!Object.keys(e.mesa?.tipos??{}).length;let r=t.saidas??[],i=O(`pergunta`),s=r.length>1&&!!t.pergunta;i.hidden=!s,i.textContent=s?t.pergunta:``,s?(a.setAttribute(`role`,`group`),a.setAttribute(`aria-labelledby`,`pergunta`)):(a.removeAttribute(`role`),a.removeAttribute(`aria-labelledby`)),l=r.map(e=>e.rotulo),a.replaceChildren(...r.map((e,t)=>{let r=A(`button`,{type:`button`,className:`btn primario`},A(`span`,{textContent:e.rotulo}),j(`chevron-right`));return r.addEventListener(`click`,()=>n.escolher(t)),r}))}function _(e,t=!1){let n=e<0;a.querySelectorAll(`button`).forEach((r,i)=>{r.disabled=!n;let a=!n&&t&&i===e;r.toggleAttribute(`aria-busy`,a),r.firstChild.textContent=a?`Abrindo…`:l[i]});for(let e of[`duvidas`,`planta`,`voltar`])o[e].disabled=!n}function v(e,t=``){let n=typeof e==`string`?e:e?.img??e?.imagem;u=n?{img:n,alt:e?.alt??``,titulo:t}:null,o.apoio.hidden=!u}function y(e){let t=!!e?.ancorada&&!e.visivel&&c!==`passando`&&c!==`inicio`;o.indicador.hidden=!t,t&&(o.indicador.dataset.lado=e.lado)}function b(e){let t=e&&m();o.pularPassagem.hidden=!e,t&&o.pularPassagem.focus()}function x(e){e.volta=document.activeElement,e.showModal()}for(let e of Object.values(s)){e.addEventListener(`close`,()=>{let t=e.volta;e.volta=null,M(t)&&t.focus()}),e.addEventListener(`click`,t=>{t.target===e&&e.close()});for(let t of e.querySelectorAll(`[data-fechar]`))t.addEventListener(`click`,()=>e.close())}function S({titulo:t,sub:n=``,src:r,alt:i=``}){O(`dlg-imagem-titulo`).textContent=t,O(`dlg-imagem-sub`).textContent=n,O(`dlg-imagem-sub`).hidden=!n,Object.assign(O(`dlg-imagem-img`),{src:`${e.midia}/${r}`,alt:i}),x(s.imagem)}function C(){let n=e.mesa.tipos,r=n[t.tipo]??Object.values(n)[0],i=Number.isFinite(r.area)?`${k.format(r.area)} m²`:``;S({titulo:r.titulo,sub:i?`Planta, ${i}`:`Planta`,src:r.planta,alt:`Planta do apartamento ${r.titulo}${i?`, ${i}`:``}`})}function w(r,i,a){let o=A(`section`,{className:`grupo`});r&&(o.append(A(`h3`,{className:`grupo-titulo`,id:`grupo-${a}`,textContent:r})),o.setAttribute(`aria-labelledby`,`grupo-${a}`));let c=A(`ul`,{className:`lista`});for(let r of i){let i=A(`button`,{type:`button`,className:`btn duvida`},A(`span`,{textContent:e.duvidas[r].pergunta}));t.duvidas.includes(r)&&i.append(A(`span`,{className:`vista`},A(`span`,{className:`so-leitor`,textContent:`, `}),j(`check`),`Respondida`)),i.addEventListener(`click`,()=>{s.duvidas.volta=null,s.duvidas.close(),n.duvida(r)}),c.append(A(`li`,{},i))}return o.append(c),o}function T(){let n=e.paradas[t.atual],r=(n.duvidas??[]).filter(t=>e.duvidas?.[t]),i=Object.keys(e.duvidas??{}).filter(e=>!r.includes(e)),a=[];r.length&&a.push(w(n.titulo,r,1)),i.length&&a.push(w(r.length?`Outras dúvidas`:``,i,2)),O(`lista-duvidas`).replaceChildren(...a),x(s.duvidas)}function E(){let e=d?`Desativar som`:`Ativar som`;o.som.dataset.som=d?`on`:`off`,o.som.setAttribute(`aria-label`,e),o.som.querySelector(`.dica`).textContent=e}function D({minutos:t,temSom:r}){let a=t?` Leva cerca de ${t} ${t===1?`minuto`:`minutos`} e dá para seguir sem som.`:``;O(`inicio-texto`).textContent=`${e.corretora.nome} mostra o caminho e responde às suas dúvidas.${a}`,o.som.hidden=!r,E(),O(`palco`).inert=!0,o.comecar.addEventListener(`click`,()=>{i.hidden=!0,O(`topo`).hidden=!1,O(`palco`).inert=!1,n.comecar()},{once:!0})}return o.pausa.addEventListener(`click`,()=>n.pausa()),o.voltar.addEventListener(`click`,()=>n.voltar()),o.pular.addEventListener(`click`,()=>n.pular()),o.pularPassagem.addEventListener(`click`,()=>n.pularPassagem()),o.indicador.addEventListener(`click`,()=>n.olharCorretora()),o.duvidas.addEventListener(`click`,T),o.planta.addEventListener(`click`,C),o.apoio.addEventListener(`click`,()=>S({titulo:u.titulo,src:u.img,alt:u.alt})),o.sobre.addEventListener(`click`,()=>x(s.sobre)),o.som.addEventListener(`click`,()=>{d=!d,E(),n.som(d)}),{iniciar:D,estado:h,parada:g,ocupar:_,apoio:v,indicador:y,pularPassagem:b,naTelaInicial:()=>!i.hidden,dialogoAberto:()=>Object.values(s).some(e=>e.open)}}function P(e,t,n={}){let r=n.secao??document.getElementById(`mesa`),i=document.createElement(`h2`);i.textContent=`Mesa em construção`;let a=document.createElement(`p`);a.textContent=`A simulação de pagamento entra aqui na próxima etapa.`,r.replaceChildren(i,a),r.hidden=!1}let F=JSON.parse(document.getElementById(`roteiro`).textContent),I=e=>document.getElementById(e),L=e=>`${F.midia}/${e}`,R=()=>window.matchMedia(`(prefers-reduced-motion: reduce)`).matches,z=()=>window.matchMedia(`(max-aspect-ratio: 1/1)`).matches,ee=/\.(mp4|webm|mov|m4v)$/i,te=/\.(mp3|m4a|aac|ogg|oga|opus|wav)$/i;document.title=`Visita guiada · ${F.empreendimento.nome}`;let B=r(F,n(F,location.hash)),V=()=>F.paradas[B.atual],H=!1,U=!1,W=Object.values(F.paradas).some(e=>e.fala?.audio||e.fala?.video||e.fala?.video_hevc)||Object.values(F.duvidas??{}).some(e=>e.fala?.audio),G=N(F,B,{comecar:le,escolher:oe,duvida:ae,olharCorretora:ne,som:e=>K.definirSom(e),pausa:()=>K.alternar(),voltar:()=>K.ativa()?K.voltar():Z(),pular:()=>K.pular(),pularPassagem:()=>q.pularPassagem()}),K=D({els:{video:I(`corretora-video`),corretora:I(`corretora`),retrato:I(`retrato`),nome:I(`nome-corretora`),legenda:I(`legenda`),titulo:I(`fala-titulo`),btnPausa:I(`btn-pausa`),btnPausaTexto:I(`btn-pausa-texto`),btnVoltar:I(`btn-voltar`),btnPular:I(`btn-pular`)},midia:F.midia,corretora:F.corretora,aoMudar:()=>J()}),q=T({palco:I(`palco`),camadas:[I(`cena-a`),I(`cena-b`)],midia:F.midia,aoMover:e=>J(e)});function J(e=q.estado()){G.indicador(K.posicionar(e))}function ne(){let e=K.ancora();if(!e)return;let{lim:t,dims:n}=q.estado(),r=q.inicial(),i=_(e,r,t,n);i.visivel||(r={x:r.x+n.telaW*.62-i.left,y:r.y}),q.irPara(r,!R()),I(`palco`).focus({preventScroll:!0})}let Y=/* @__PURE__ */ new Set,re=[];function ie(e){let t=new Set((F.paradas[e].saidas??[]).flatMap(e=>[e.passagem,e.passagem_celular]).filter(Boolean).map(L)),n=[];for(let r of i(F,e,z()))ee.test(r)?R()&&t.has(r)||n.push(r):Y.has(r)||(Y.add(r),te.test(r)?re.push(Object.assign(new Audio,{preload:`auto`,src:r})):document.head.append(Object.assign(document.createElement(`link`),{rel:`preload`,as:`image`,href:r})));q.precarregarVideos(n)}function X(e,{falar:t=!0}={}){let n=F.paradas[e];location.hash.slice(1)!==n.modulo&&history.replaceState(null,``,`#${n.modulo}`),G.parada(n),ie(e),t?Z():Q()}function Z(){let e=V();G.estado(`falando`,{focar:!0}),G.apoio(null),K.tocar(e.fala,{ancora:e.fala.ancora},Q)}function Q(){B.atual===F.mesa?.parada?(U||(U=!0,P(F,B,ce)),G.estado(`mesa`,{focar:!0})):G.estado(`escolhendo`,{focar:!0})}function ae(e){let t=F.duvidas[e];B.abrirDuvida(e),G.estado(`falando`,{focar:!0}),G.apoio(t.apoio,t.pergunta),K.tocar(t.fala,{ancora:V().fala?.ancora,duvida:!0,titulo:t.pergunta},Q)}async function oe(e){if(H)return;H=!0;let t=z(),{destino:n,passagem:r,passagemCelular:i}=B.escolher(e),a=t?i:r;K.parar(),G.ocupar(e);try{await q.passar(F.paradas[n].cena,{url:a?L(a):null,celular:t,reduzir:R(),aoEsperar:()=>G.ocupar(e,!0),aoDecidir:e=>{G.estado(`passando`),G.pularPassagem(e===`passagem`)}})}finally{H=!1}X(n)}async function se(e,{falar:t=!0}={}){if(!H){H=!0,K.parar(),G.estado(`passando`);try{await q.passar(F.paradas[e].cena,{reduzir:!0})}finally{H=!1}B.ir(e),U=!1,X(e,{falar:t})}}let ce={secao:I(`mesa`),irPara:se,falar:(e,t)=>K.tocar(typeof e==`string`?{texto:e}:e,{ancora:V().fala?.ancora},t)};function le(){W&&K.destravar(),X(B.atual)}document.addEventListener(`keydown`,e=>{e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||G.naTelaInicial()||G.dialogoAberto()||e.target.closest?.(`input, textarea, select, [contenteditable="true"]`)||q.tecla(e.key)&&e.preventDefault()});let $=null;try{$=Math.max(1,Math.ceil(l(F)/60))}catch{}G.iniciar({minutos:$,temSom:W}),q.mostrar(V().cena,{esmaecer:!1})})();</script>
 </body></html>
