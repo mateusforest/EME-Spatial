@@ -3,7 +3,7 @@
   "_notas": [
     "Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece nas falas da recepção (frente para o mar, a leste, o sol nasce na água) e da sacada (café com o sol saindo do mar).",
     "Preços, condições, data de entrega e corretores são de exemplo (exemplo: true). Quando a Sonego entrar, troca-se só este roteiro.",
-    "A cena da mesa (jantar.webp) não mostra o mar; por isso as falas da mesa não citam a vista.",
+    "Fonte de cada cena (para o script de mídia da Tarefa 7): recepcao ← public/assets/residencial-atlantico/vistas/fachada.webp; sala ← vistas/estar.webp; sacada ← vistas/sacada.webp; cozinha ← jantar.webp; mesa ← cozinha.webp. Cozinha e mesa são trocadas de propósito: o fechamento acontece na mesa de jantar de frente para o mar.",
     "As âncoras da corretora são um primeiro palpite; a Tarefa 12 ajusta vendo no navegador."
   ],
   "slug": "visita-residencial-atlantico",
@@ -79,13 +79,13 @@
       "modulo": "apartamento",
       "cena": {
         "img": "cenas/cozinha.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Cozinha integrada, com cooktop na bancada em primeiro plano; ao fundo, o living, a mesa de jantar e janelas amplas com vista para o mar"
+        "alt": "Cozinha integrada ao jantar e ao living: ilha com banquetas e um homem servindo vinho na bancada, mesa de jantar à esquerda com uma mulher sentada e, à direita, outra mulher numa poltrona junto à lareira"
       },
       "sol": null,
       "fala": {
-        "texto": "A cozinha é integrada ao living. A bancada e o cooktop ficam voltados para a vista: quem cozinha não fica de costas para ninguém, nem para o mar. Agora vamos sentar à mesa. Quero ver com você como esse apartamento pode ser seu.",
+        "texto": "A cozinha é integrada ao living e ao jantar. Quem cozinha conversa com todo mundo, sem ficar de costas para ninguém, e a bancada e o cooktop ficam voltados para a vista. Agora vamos sentar à mesa. Quero ver com você como esse apartamento pode ser seu.",
         "video": null, "video_hevc": null, "audio": null,
-        "ancora": { "x": 0.26, "y": 0.97, "altura": 0.66 }
+        "ancora": { "x": 0.56, "y": 0.92, "altura": 0.6 }
       },
       "duvidas": ["metragem"],
       "saidas": [
@@ -97,13 +97,13 @@
       "modulo": "mesa",
       "cena": {
         "img": "cenas/mesa.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Mesa de jantar ao lado da cozinha integrada, com ilha e banquetas; uma mulher sentada à mesa, um homem servindo vinho na bancada e outra mulher numa poltrona junto à lareira"
+        "alt": "Mesa de jantar junto às janelas, com um casal sentado e o mar ao fim da tarde pelo vidro; à esquerda, o living, e em primeiro plano a bancada com cooktop"
       },
       "sol": null,
       "fala": {
         "texto": "Senta aqui comigo. Vamos fazer uma conta rápida juntos: uma simulação, sem compromisso, para você ver como o pagamento pode ficar. Depois eu te passo para um corretor, que confirma cada número com você.",
         "video": null, "video_hevc": null, "audio": null,
-        "ancora": { "x": 0.54, "y": 0.92, "altura": 0.6 }
+        "ancora": { "x": 0.46, "y": 0.97, "altura": 0.62 }
       },
       "duvidas": ["entrega", "vagas"],
       "saidas": []
@@ -149,7 +149,7 @@
   "mesa": {
     "parada": "mesa",
     "falas": {
-      "gostou": "Primeiro, me conta: gostou do apartamento?",
+      "gostou": "Com o mar aí na sua frente, me conta: gostou do apartamento?",
       "pagamento": "Que bom! E como você pensa em pagar? Escolhe o que faz mais sentido para você, que eu faço a conta.",
       "preferencia": "Você prefere receber o apartamento pronto ou personalizar do seu jeito? Isso não muda a conta, só ajuda o corretor a te atender.",
       "corretor": "Essa é a sua simulação, uma estimativa para você se planejar. Agora escolhe quem vai te atender: o corretor confirma os valores e responde o que ficou em aberto."
