@@ -313,6 +313,11 @@ svg.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wi
   .makers .logo-eme-select{height:48px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+.hero-film{visibility:hidden;pointer-events:none}
+.hero-film.played{visibility:visible}
+.hero-film-toggle{position:absolute;top:16px;right:var(--pad);z-index:2;border:1px solid #ffffff70;border-radius:24px;padding:8px 14px;min-height:44px;background:#202830c9;color:white;font:inherit;font-size:14px;cursor:pointer}
+.hero-film-toggle[hidden]{display:none}
 </style></head>
 <body>
 <header class="top" id="top">
@@ -331,6 +336,8 @@ svg.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wi
 <main>
 <section class="hero" id="inicio">
 <img class="hero-img" src="/assets/club-veneto/capa.webp" width="1672" height="941" alt="As duas torres do Residencial Club Vêneto no fim de tarde, vistas do outro lado da rua, com as garagens cobertas e o salão de festas na esquina" fetchpriority="high">
+<video class="hero-img hero-film" data-src="/assets/club-veneto/capa-filme.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
+<button type="button" class="hero-film-toggle" hidden>Reproduzir vídeo</button>
 <div class="hero-copy">
 <h1 class="hero-logo"><img src="/assets/club-veneto/assinatura-club-veneto.svg" alt="Club Vêneto Residencial" width="448" height="161"></h1>
 <p>Duas torres em Vacaria, com apartamentos de 1 e 2 dormitórios e suíte, de 32 a 56 m², e um clube no térreo com piscina, quadra de areia e salão de festas.</p>
@@ -5476,6 +5483,32 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
   const vb = svg.viewBox.baseVal.width;
   const fit = () => fig.classList.toggle('compact', svg.getBoundingClientRect().width / vb * 9.5 < 12);
   new ResizeObserver(fit).observe(fig); addEventListener('resize', fit); fit();
+})();
+</script>
+<script>
+(() => {
+  const film = document.querySelector('.hero-film');
+  const toggle = document.querySelector('.hero-film-toggle');
+  if (!film || !toggle) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const start = () => {
+    if (!film.getAttribute('src')) film.src = film.dataset.src;
+    film.play().catch(() => {});
+  };
+  function preference() {
+    if (motion.matches || navigator.connection?.saveData) film.pause();
+    else start();
+  }
+  film.addEventListener('playing', () => {
+    film.classList.add('played');
+    toggle.textContent = 'Pausar vídeo';
+  });
+  film.addEventListener('pause', () => { toggle.textContent = 'Reproduzir vídeo'; });
+  film.addEventListener('error', () => { film.classList.remove('played'); toggle.hidden = true; });
+  toggle.addEventListener('click', () => film.paused ? start() : film.pause());
+  toggle.hidden = false;
+  motion.addEventListener('change', preference);
+  preference();
 })();
 </script>
 </body></html>
