@@ -3,7 +3,7 @@
   "_notas": [
     "Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece em: paradas.recepcao.fala (\"A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada.\") e paradas.sacada.fala (\"De manhã, o primeiro café é aqui, com o sol saindo do mar.\"). Remover ou ajustar se a Sonego não confirmar a orientação.",
     "Preços, condições, data de entrega e corretores são de exemplo (exemplo: true). Quando a Sonego entrar, troca-se só este roteiro.",
-    "Fonte de cada cena (montar-midia.sh, a partir de public/assets/residencial-atlantico): recepcao = 1º quadro e sala = último quadro de passagens/fachada-sala.mp4; sacada ← vistas/sacada.webp; cozinha ← jantar.webp; mesa ← cozinha.webp; hall ← hall.webp e lobby ← lobby.webp (recorte baixo); piscina = último quadro de passagens/sacada-piscina.mp4; academia ← academia.webp. Cozinha e mesa são trocadas de propósito: o fechamento acontece na mesa de jantar de frente para o mar.",
+    "Fonte de cada cena (montar-midia.sh, a partir de public/assets/residencial-atlantico): recepcao = 1º quadro de passagens/fachada-sala.mp4 com a Sofia de pé no calçadão (gerada à parte, ver fala-na-cena.sh); sala = último quadro de passagens/fachada-sala.mp4; sacada ← vistas/sacada.webp; cozinha ← jantar.webp; mesa ← cozinha.webp; hall ← hall.webp e lobby ← lobby.webp (recorte baixo); piscina = último quadro de passagens/sacada-piscina.mp4; academia ← academia.webp. Cozinha e mesa são trocadas de propósito: o fechamento acontece na mesa de jantar de frente para o mar.",
     "Fatos das dúvidas novas (coberturas, lazer, hall, condomínio, acabamento) vêm da lista publicada no site da Sonego, reproduzida em tools/residencial-atlantico/src/body.html. O que não está publicado (valor do condomínio, portaria, memorial completo) fica com o corretor.",
     "As âncoras da corretora são um primeiro palpite; a Tarefa 12 ajusta vendo no navegador."
   ],
@@ -25,14 +25,14 @@
       "titulo": "Recepção",
       "modulo": "recepcao",
       "cena": {
-        "img": "cenas/recepcao.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Fachada do Residencial Atlântico ao entardecer: torre de sacadas curvas com guarda-corpo de vidro, letreiro com o nome na base, palmeiras e carros na avenida em frente"
+        "img": "cenas/recepcao.webp", "w": 1920, "h": 1080, "foco": 0.75, "giro": "zoom",
+        "alt": "Fachada do Residencial Atlântico ao entardecer, vista do calçadão da orla: torre de sacadas curvas com guarda-corpo de vidro, letreiro com o nome na base e a avenida em frente. Sofia, de blazer de linho, está de pé no calçadão, à direita"
       },
       "sol": null,
       "fala": {
         "texto": "Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, na Avenida Beira-Mar de Balneário Rincão. Entre o prédio e a areia, só a avenida. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Vem, vou te mostrar o hall.",
         "video": null, "video_hevc": null, "video_alfa": "corretora/falas/recepcao-alfa.mp4", "audio": "corretora/falas/recepcao.m4a",
-        "ancora": { "x": 0.66, "y": 1.0, "altura": 0.74 }
+        "ancora": { "x": 0.7786, "y": 1, "altura": 1 }
       },
       "duvidas": ["localizacao", "entrega"],
       "saidas": [

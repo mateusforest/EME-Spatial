@@ -23,8 +23,9 @@ CAT="[0:v][1:v][2:v]concat=n=3:v=1:a=0,$N,setpts=PTS/3"
 $FF -v error -y $IN -filter_complex "$CAT[v]" -map "[v]" $X -crf 21 -an "$OUT/passagens/fachada-sala.mp4"
 $FF -v error -y $IN -filter_complex "$CAT,$M[v]" -map "[v]" $X -crf 24 -an "$OUT/passagens/fachada-sala-m.mp4"   # CRF 24 (22 passava de 2,5 MB)
 
-# recepcao = 1o quadro e sala = ultimo quadro da passagem (a troca nao pula)
-$FF -v error -y -i "$OUT/passagens/fachada-sala.mp4" -frames:v 1 -c:v libwebp -quality $Q "$OUT/cenas/recepcao.webp"
+# sala = ultimo quadro da passagem (a troca nao pula). A recepcao nao sai daqui: e a fachada com a Sofia na
+# calcada, gerada a parte (openai-image no EditorMF, a partir do 1o quadro desta passagem) e montada com
+# ../../fala-na-cena.sh; refazer aqui apagaria a Sofia da cena.
 $FF -v error -y -sseof -0.08 -i "$OUT/passagens/fachada-sala.mp4" -update 1 -c:v libwebp -quality $Q "$OUT/cenas/sala.webp"
 
 # demais cenas

@@ -39,9 +39,9 @@ case "${1:-}" in
     "$FF" -hide_banner -loglevel error -y -i "$FAB" \
       -filter_complex "\
 [0:v]scale=${W}:${H}:flags=lanczos,format=yuv420p,setsar=1[cor];\
-color=c=black:s=${PW}x${PH}:r=24,format=gray,drawbox=x=${BX}:y=${BY}:w=${BW}:h=${BH}:c=white:t=fill,\
+color=c=black:s=${PW}x${PH}:r=${FPS:-25},format=gray,drawbox=x=${BX}:y=${BY}:w=${BW}:h=${BH}:c=white:t=fill,\
 gblur=sigma=$(( F / 2 > 1 ? F / 2 : 1 )),crop=${W}:${H}:${F}:${F},format=yuv420p,setsar=1[masc];\
-[cor][masc]hstack=inputs=2:shortest=1,fps=24[v]" \
+[cor][masc]hstack=inputs=2:shortest=1[v]" \
       -map "[v]" -shortest -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -movflags +faststart -an "${SAIDA}-alfa.mp4"
     "$FF" -hide_banner -loglevel error -y -i "$VOZ" -c:a aac -b:a 96k -ac 1 "${SAIDA}.m4a"
     node -e "const [cw,ch,x0,y0,w,h]=process.argv.slice(1).map(Number);const r=(v)=>Math.round(v*1e4)/1e4;
