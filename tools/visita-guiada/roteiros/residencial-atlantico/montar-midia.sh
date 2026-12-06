@@ -42,7 +42,8 @@ $FF -v error -y -i "$A/hall.webp"     -vf "$BAIXO" -frames:v 1 -c:v libwebp -qua
 $FF -v error -y -i "$A/lobby.webp"    -vf "$BAIXO" -frames:v 1 -c:v libwebp -quality $Q "$OUT/cenas/lobby.webp"
 $FF -v error -y -i "$A/academia.webp" -vf "$COVER" -frames:v 1 -c:v libwebp -quality $Q "$OUT/cenas/academia.webp"
 
-# segundo corte: passagem sacada -> piscina (o -m original passava de 2,5 MB; CRF 24 como a fachada-sala-m)
+# segundo corte: passagem sacada -> piscina, recodificada (o -m original passava de 2,5 MB, CRF 24 como a fachada-sala-m;
+# o desktop cai de 8,8 para 6,6 MB e ganha +faststart)
 $FF -v error -y -i "$A/vistas/sacada-piscina.mp4"   -vf "$N" $X -crf 21 -an "$OUT/passagens/sacada-piscina.mp4"
 $FF -v error -y -i "$A/vistas/sacada-piscina-m.mp4"           $X -crf 24 -an "$OUT/passagens/sacada-piscina-m.mp4"
 # piscina = ultimo quadro da passagem (a troca nao pula)

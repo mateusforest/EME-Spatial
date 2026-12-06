@@ -62,11 +62,11 @@
       "modulo": "hall",
       "cena": {
         "img": "cenas/lobby.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Lobby com paredes de vidro do piso ao teto voltadas para a avenida, com palmeiras e carros lá fora ao entardecer; uma mulher lê num sofá claro, e um grande vaso com oliveira fica à esquerda"
+        "alt": "Lobby com paredes de vidro do piso ao teto voltadas para a avenida, com palmeiras, carros e o mar ao fundo sob o sol baixo; uma mulher num sofá claro olha para fora, e um grande vaso com oliveira fica à esquerda"
       },
       "sol": null,
       "fala": {
-        "texto": "Aqui é o lobby, aberto para a avenida beira-mar. Daqui eu te levo direto para dentro do apartamento. Os finais 01 e 02 têm a mesma planta, espelhada. Escolhe o seu.",
+        "texto": "Aqui é o lobby, aberto para a Avenida Beira-Mar. Agora eu te levo por fora, subindo pela fachada até a sacada e entrando na sala. Os finais 01 e 02 têm a mesma planta, espelhada. Escolhe o seu.",
         "video": null, "video_hevc": null, "audio": null,
         "ancora": { "x": 0.5, "y": 0.98, "altura": 0.62 }
       },
@@ -120,7 +120,7 @@
       "modulo": "lazer",
       "cena": {
         "img": "cenas/piscina.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Deck da piscina ao entardecer, sob um guarda-sol: um casal sentado na borda da piscina olha o mar, e em primeiro plano uma mesa de madeira com um drinque"
+        "alt": "Deck da piscina com o sol baixo sobre o mar, sob um guarda-sol: um casal sentado na borda da piscina olha o mar, e em primeiro plano uma mesa de madeira com um drinque"
       },
       "sol": null,
       "fala": {
@@ -142,7 +142,7 @@
       },
       "sol": null,
       "fala": {
-        "texto": "E esta é a academia, equipada, para treinar sem sair do prédio. Esse é o lazer. Agora vamos voltar ao apartamento, que eu quero te mostrar a cozinha.",
+        "texto": "E esta é a academia, equipada, para treinar sem sair do prédio. Agora eu te levo para a cozinha do apartamento, e de lá a gente senta à mesa.",
         "video": null, "video_hevc": null, "audio": null,
         "ancora": { "x": 0.55, "y": 0.97, "altura": 0.62 }
       },
@@ -198,7 +198,7 @@
     "metragem": {
       "pergunta": "Qual a metragem?",
       "fala": {
-        "texto": "São 156,52 m² de área privativa nos finais 01 e 02. Os dois têm a mesma planta, espelhada: living integrado, cozinha, sacada com churrasqueira, lavabo, área de serviço e 3 suítes, 2 delas com sacada. No alto da torre ficam as duas coberturas duplex, com 269,11 m² cada e piscina privativa.",
+        "texto": "São 156,52 m² de área privativa nos finais 01 e 02. Os dois têm a mesma planta, espelhada: living integrado, cozinha, sacada com churrasqueira, lavabo, área de serviço e 3 suítes, 2 delas com sacada.",
         "audio": null
       },
       "apoio": {
@@ -233,15 +233,15 @@
     "lazer": {
       "pergunta": "O que tem de lazer?",
       "fala": {
-        "texto": "Piscina com vista mar e área gourmet, salão de festas mobiliado e academia equipada. E o hall de entrada também é mobiliado.",
+        "texto": "No lazer você tem piscina com vista mar e área gourmet, salão de festas mobiliado e academia equipada. E o hall de entrada também é mobiliado.",
         "audio": null
       },
       "apoio": null
     },
     "hall": {
-      "pergunta": "O hall é mobiliado?",
+      "pergunta": "Tem portaria?",
       "fala": {
-        "texto": "É. O hall de entrada é mobiliado, e o prédio tem sistema de segurança. Como funciona a portaria, o corretor te confirma.",
+        "texto": "O prédio tem sistema de segurança. Se tem portaria e como ela funciona, o corretor te confirma.",
         "audio": null
       },
       "apoio": null
@@ -249,7 +249,7 @@
     "financiamento": {
       "pergunta": "Dá para financiar?",
       "fala": {
-        "texto": "Dá. Na simulação, você pode escolher financiamento: o saldo nas chaves vai para o banco, numa estimativa pela tabela SAC. Taxa e prazo dependem da aprovação do banco, e o corretor te ajuda com isso.",
+        "texto": "Na simulação da mesa, você pode escolher financiamento e ver uma estimativa da parcela pela tabela SAC, com valores de exemplo. Como fica de verdade, com banco, taxa e prazo, o corretor te confirma.",
         "audio": null
       },
       "apoio": null
@@ -265,7 +265,7 @@
     "acabamento": {
       "pergunta": "Como é o acabamento?",
       "fala": {
-        "texto": "Porcelanato retificado, rebaixo em gesso, persianas automatizadas, fechadura digital, esquadrias em PVC e nichos nos banheiros. O memorial descritivo completo, o corretor te passa.",
+        "texto": "Alguns itens que vêm no apartamento: porcelanato retificado, rebaixo em gesso, persianas automatizadas, fechadura digital, esquadrias em PVC e nichos nos banheiros. O memorial descritivo completo, o corretor te passa.",
         "audio": null
       },
       "apoio": null
