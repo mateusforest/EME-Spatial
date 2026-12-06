@@ -184,9 +184,25 @@ const LAZER = [
   ['rua', 'O condomínio visto da rua'],
 ];
 const DECOR = [
-  ['sala-integrada', 'Sala e cozinha integradas'], ['cozinha', 'Cozinha'], ['sala-tv', 'Estar com bancada de refeições'], ['estar', 'Sala de estar'],
-  ['dormitorio-casal', 'Dormitório de casal'], ['dormitorio-galeria', 'Dormitório com parede de quadros'], ['dormitorio-infantil', 'Dormitório infantil'],
-  ['banheiro', 'Banheiro'], ['banheiro-suite', 'Banheiro da suíte'], ['lavanderia', 'Lavanderia e bancada'], ['bar', 'Cantinho do bar'], ['apartamento-decorado', 'Apartamento decorado visto de cima'],
+  ['interiores-4k/sala-integrada', 'Sala e cozinha integradas'],
+  ['interiores-4k/cozinha', 'Cozinha'],
+  ['interiores-4k/sala-tv', 'Estar com bancada de refeições'],
+  ['interiores-4k/estar', 'Cozinha voltada para a sala'],
+  ['interiores-4k/estante', 'Estante da sala'],
+  ['interiores-4k/cozinha-servico', 'Cozinha e área de serviço'],
+  ['interiores-4k/sofa', 'Sofá e painel de fibras'],
+  ['interiores-4k/dormitorio-casal', 'Dormitório de casal'],
+  ['interiores-4k/dormitorio-galeria', 'Dormitório com parede de quadros'],
+  ['interiores-4k/dormitorio-infantil', 'Dormitório infantil'],
+  ['interiores-4k/cabeceira-infantil', 'Cabeceira do quarto infantil'],
+  ['interiores-4k/comoda', 'Cômoda e brinquedos'],
+  ['interiores-4k/banheiro', 'Bancada e box'],
+  ['interiores-4k/banheiro-suite', 'Banheiro da suíte'],
+  ['interiores-4k/cuba-redonda', 'Banheiro com cuba redonda'],
+  ['interiores-4k/vista-box', 'Banheiro visto do box'],
+  ['interiores-4k/lavanderia', 'Lavanderia e bancada'],
+  ['bar', 'Cantinho do bar'],
+  ['interiores-4k/apartamento-decorado', 'Apartamento decorado visto de cima'],
 ];
 const TIPO_IMGS = Object.entries(DATA.tipos).map(([k, t]) => [t.img, `${t.titulo}, ${t.area} m² (${t.nome})`, k]);
 $('mosaic').innerHTML = LAZER.slice(0, 5).map(([f, c], i) => `<figure${i ? '' : ' class="big"'}><button type="button" data-lb="lazer" data-i="${i}" aria-label="Ampliar: ${c}"><img src="${A}${f}${i ? '-mini' : ''}.webp" alt="" loading="lazy"></button><figcaption>${c}</figcaption></figure>`).join('');
