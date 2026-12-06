@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "_notas": [
-    "Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece nas falas da recepção (frente para o mar, a leste, o sol nasce na água) e da sacada (café com o sol saindo do mar).",
+    "Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece em: paradas.recepcao.fala (\"A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada.\") e paradas.sacada.fala (\"De manhã, o primeiro café é aqui, com o sol saindo do mar.\"). Remover ou ajustar se a Sonego não confirmar a orientação.",
     "Preços, condições, data de entrega e corretores são de exemplo (exemplo: true). Quando a Sonego entrar, troca-se só este roteiro.",
     "Fonte de cada cena (para o script de mídia da Tarefa 7): recepcao ← public/assets/residencial-atlantico/vistas/fachada.webp; sala ← vistas/estar.webp; sacada ← vistas/sacada.webp; cozinha ← jantar.webp; mesa ← cozinha.webp. Cozinha e mesa são trocadas de propósito: o fechamento acontece na mesa de jantar de frente para o mar.",
     "As âncoras da corretora são um primeiro palpite; a Tarefa 12 ajusta vendo no navegador."
@@ -151,7 +151,7 @@
     "falas": {
       "gostou": "Com o mar aí na sua frente, me conta: gostou do apartamento?",
       "pagamento": "Que bom! E como você pensa em pagar? Escolhe o que faz mais sentido para você, que eu faço a conta.",
-      "preferencia": "Você prefere receber o apartamento pronto ou personalizar do seu jeito? Isso não muda a conta, só ajuda o corretor a te atender.",
+      "preferencia": "Você prefere receber o apartamento pronto ou gostaria de personalizar alguma coisa? Isso não muda a conta. O corretor te conta o que dá para ajustar.",
       "corretor": "Essa é a sua simulação, uma estimativa para você se planejar. Agora escolhe quem vai te atender: o corretor confirma os valores e responde o que ficou em aberto."
     },
     "hoje": null,
