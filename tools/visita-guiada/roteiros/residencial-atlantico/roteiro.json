@@ -3,7 +3,8 @@
   "_notas": [
     "Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece em: paradas.recepcao.fala (\"A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada.\") e paradas.sacada.fala (\"De manhã, o primeiro café é aqui, com o sol saindo do mar.\"). Remover ou ajustar se a Sonego não confirmar a orientação.",
     "Preços, condições, data de entrega e corretores são de exemplo (exemplo: true). Quando a Sonego entrar, troca-se só este roteiro.",
-    "Fonte de cada cena (para o script de mídia da Tarefa 7): recepcao ← public/assets/residencial-atlantico/vistas/fachada.webp; sala ← vistas/estar.webp; sacada ← vistas/sacada.webp; cozinha ← jantar.webp; mesa ← cozinha.webp. Cozinha e mesa são trocadas de propósito: o fechamento acontece na mesa de jantar de frente para o mar.",
+    "Fonte de cada cena (montar-midia.sh, a partir de public/assets/residencial-atlantico): recepcao = 1º quadro e sala = último quadro de passagens/fachada-sala.mp4; sacada ← vistas/sacada.webp; cozinha ← jantar.webp; mesa ← cozinha.webp; hall ← hall.webp e lobby ← lobby.webp (recorte baixo); piscina = último quadro de passagens/sacada-piscina.mp4; academia ← academia.webp. Cozinha e mesa são trocadas de propósito: o fechamento acontece na mesa de jantar de frente para o mar.",
+    "Fatos das dúvidas novas (coberturas, lazer, hall, condomínio, acabamento) vêm da lista publicada no site da Sonego, reproduzida em tools/residencial-atlantico/src/body.html. O que não está publicado (valor do condomínio, portaria, memorial completo) fica com o corretor.",
     "As âncoras da corretora são um primeiro palpite; a Tarefa 12 ajusta vendo no navegador."
   ],
   "slug": "visita-residencial-atlantico",
@@ -14,7 +15,9 @@
   "corretora": { "nome": "Sofia", "aviso": "Sofia é uma apresentadora virtual, criada com IA.", "retrato": "corretora/sofia.webp", "ouvindo": null },
   "modulos": [
     { "id": "recepcao", "titulo": "Recepção", "inicio": "recepcao" },
+    { "id": "hall", "titulo": "O hall", "inicio": "hall" },
     { "id": "apartamento", "titulo": "O apartamento", "inicio": "sala" },
+    { "id": "lazer", "titulo": "O lazer", "inicio": "piscina" },
     { "id": "mesa", "titulo": "Mesa", "inicio": "mesa" }
   ],
   "paradas": {
@@ -27,11 +30,47 @@
       },
       "sol": null,
       "fala": {
-        "texto": "Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, na Avenida Beira-Mar de Balneário Rincão. Entre o prédio e a areia, só a avenida. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Escolhe o apartamento e vamos subir.",
+        "texto": "Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, na Avenida Beira-Mar de Balneário Rincão. Entre o prédio e a areia, só a avenida. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Vem, vou te mostrar o hall.",
         "video": null, "video_hevc": null, "audio": null,
         "ancora": { "x": 0.74, "y": 0.96, "altura": 0.62 }
       },
       "duvidas": ["localizacao", "entrega"],
+      "saidas": [
+        { "rotulo": "Entrar no hall", "destino": "hall", "passagem": null, "define": null }
+      ]
+    },
+    "hall": {
+      "titulo": "Hall",
+      "modulo": "hall",
+      "cena": {
+        "img": "cenas/hall.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
+        "alt": "Hall de entrada com parede de pedra, quadro grande e painel de madeira com duas luminárias redondas; sofá claro com pufe e mesa de centro, e ao fundo uma mulher sentada junto a um vaso com oliveira"
+      },
+      "sol": null,
+      "fala": {
+        "texto": "Este é o hall de entrada, e ele já é mobiliado. É a primeira impressão de quem vem te visitar, e a sua, todo dia, quando volta da praia. Vem comigo até o lobby.",
+        "video": null, "video_hevc": null, "audio": null,
+        "ancora": { "x": 0.68, "y": 0.97, "altura": 0.62 }
+      },
+      "duvidas": ["hall", "lazer"],
+      "saidas": [
+        { "rotulo": "Ir ao lobby", "destino": "lobby", "passagem": null, "define": null }
+      ]
+    },
+    "lobby": {
+      "titulo": "Lobby",
+      "modulo": "hall",
+      "cena": {
+        "img": "cenas/lobby.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
+        "alt": "Lobby com paredes de vidro do piso ao teto voltadas para a avenida, com palmeiras e carros lá fora ao entardecer; uma mulher lê num sofá claro, e um grande vaso com oliveira fica à esquerda"
+      },
+      "sol": null,
+      "fala": {
+        "texto": "Aqui é o lobby, aberto para a avenida beira-mar. Daqui eu te levo direto para dentro do apartamento. Os finais 01 e 02 têm a mesma planta, espelhada. Escolhe o seu.",
+        "video": null, "video_hevc": null, "audio": null,
+        "ancora": { "x": 0.5, "y": 0.98, "altura": 0.62 }
+      },
+      "duvidas": ["coberturas", "localizacao"],
       "pergunta": "Qual apartamento você quer ver?",
       "saidas": [
         { "rotulo": "Final 01", "destino": "sala", "passagem": "passagens/fachada-sala.mp4", "passagem_celular": "passagens/fachada-sala-m.mp4", "define": { "tipo": "final-01" } },
@@ -51,7 +90,7 @@
         "video": null, "video_hevc": null, "audio": null,
         "ancora": { "x": 0.66, "y": 0.95, "altura": 0.66 }
       },
-      "duvidas": ["metragem", "vagas"],
+      "duvidas": ["metragem", "acabamento", "vagas"],
       "saidas": [
         { "rotulo": "Ir para a sacada", "destino": "sacada", "passagem": "passagens/sala-sacada.mp4", "passagem_celular": "passagens/sala-sacada-m.mp4", "define": null }
       ]
@@ -65,13 +104,51 @@
       },
       "sol": null,
       "fala": {
-        "texto": "Aqui é a sacada. Churrasqueira a carvão e mesa de frente para o mar. É onde o domingo acontece: a brasa acesa, a família em volta e a praia logo ali. De manhã, o primeiro café é aqui, com o sol saindo do mar. Vem, quero te mostrar a cozinha.",
+        "texto": "Aqui é a sacada. Churrasqueira a carvão e mesa de frente para o mar. É onde o domingo acontece: a brasa acesa, a família em volta e a praia logo ali. De manhã, o primeiro café é aqui, com o sol saindo do mar. Daqui, a gente segue para a cozinha ou dá uma volta no lazer.",
         "video": null, "video_hevc": null, "audio": null,
         "ancora": { "x": 0.58, "y": 0.95, "altura": 0.64 }
       },
-      "duvidas": ["localizacao"],
+      "duvidas": ["localizacao", "lazer"],
+      "pergunta": "Seguimos para a cozinha ou quer ver o lazer?",
       "saidas": [
-        { "rotulo": "Ver a cozinha", "destino": "cozinha", "passagem": null, "define": null }
+        { "rotulo": "Ver a cozinha", "destino": "cozinha", "passagem": null, "define": null },
+        { "rotulo": "Ver o lazer", "destino": "piscina", "passagem": "passagens/sacada-piscina.mp4", "passagem_celular": "passagens/sacada-piscina-m.mp4", "define": null }
+      ]
+    },
+    "piscina": {
+      "titulo": "Piscina",
+      "modulo": "lazer",
+      "cena": {
+        "img": "cenas/piscina.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
+        "alt": "Deck da piscina ao entardecer, sob um guarda-sol: um casal sentado na borda da piscina olha o mar, e em primeiro plano uma mesa de madeira com um drinque"
+      },
+      "sol": null,
+      "fala": {
+        "texto": "Este é o lazer do prédio: piscina com vista mar e área gourmet ao lado, para o fim de tarde com os amigos. O condomínio também tem salão de festas mobiliado. Vem ver a academia.",
+        "video": null, "video_hevc": null, "audio": null,
+        "ancora": { "x": 0.22, "y": 0.97, "altura": 0.62 }
+      },
+      "duvidas": ["lazer", "condominio"],
+      "saidas": [
+        { "rotulo": "Ver a academia", "destino": "academia", "passagem": null, "define": null }
+      ]
+    },
+    "academia": {
+      "titulo": "Academia",
+      "modulo": "lazer",
+      "cena": {
+        "img": "cenas/academia.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
+        "alt": "Academia com aparelhos de musculação, bancos e bicicleta ergométrica, paredes de vidro com palmeiras lá fora e pessoas treinando ao fundo"
+      },
+      "sol": null,
+      "fala": {
+        "texto": "E esta é a academia, equipada, para treinar sem sair do prédio. Esse é o lazer. Agora vamos voltar ao apartamento, que eu quero te mostrar a cozinha.",
+        "video": null, "video_hevc": null, "audio": null,
+        "ancora": { "x": 0.55, "y": 0.97, "altura": 0.62 }
+      },
+      "duvidas": ["lazer", "condominio"],
+      "saidas": [
+        { "rotulo": "Voltar ao apartamento", "destino": "cozinha", "passagem": null, "define": null }
       ]
     },
     "cozinha": {
@@ -87,7 +164,7 @@
         "video": null, "video_hevc": null, "audio": null,
         "ancora": { "x": 0.56, "y": 0.92, "altura": 0.6 }
       },
-      "duvidas": ["metragem"],
+      "duvidas": ["metragem", "acabamento"],
       "saidas": [
         { "rotulo": "Sentar à mesa", "destino": "mesa", "passagem": null, "define": null }
       ]
@@ -105,7 +182,7 @@
         "video": null, "video_hevc": null, "audio": null,
         "ancora": { "x": 0.46, "y": 0.97, "altura": 0.62 }
       },
-      "duvidas": ["entrega", "vagas"],
+      "duvidas": ["entrega", "financiamento", "vagas"],
       "saidas": []
     }
   },
@@ -141,6 +218,54 @@
       "pergunta": "Quando fica pronto?",
       "fala": {
         "texto": "A data de entrega e as condições quem te confirma é o corretor; os valores desta visita são de exemplo.",
+        "audio": null
+      },
+      "apoio": null
+    },
+    "coberturas": {
+      "pergunta": "Tem cobertura?",
+      "fala": {
+        "texto": "Tem duas, e só duas: as coberturas duplex no alto da torre, com 269,11 m² cada, terraço e piscina privativa de frente para o mar. Disponibilidade e valores, o corretor te confirma.",
+        "audio": null
+      },
+      "apoio": null
+    },
+    "lazer": {
+      "pergunta": "O que tem de lazer?",
+      "fala": {
+        "texto": "Piscina com vista mar e área gourmet, salão de festas mobiliado e academia equipada. E o hall de entrada também é mobiliado.",
+        "audio": null
+      },
+      "apoio": null
+    },
+    "hall": {
+      "pergunta": "O hall é mobiliado?",
+      "fala": {
+        "texto": "É. O hall de entrada é mobiliado, e o prédio tem sistema de segurança. Como funciona a portaria, o corretor te confirma.",
+        "audio": null
+      },
+      "apoio": null
+    },
+    "financiamento": {
+      "pergunta": "Dá para financiar?",
+      "fala": {
+        "texto": "Dá. Na mesa, você pode simular com financiamento: o saldo nas chaves vai para o banco, numa estimativa pela tabela SAC. Taxa e prazo dependem da aprovação do banco, e o corretor te ajuda com isso.",
+        "audio": null
+      },
+      "apoio": null
+    },
+    "condominio": {
+      "pergunta": "Quanto é o condomínio?",
+      "fala": {
+        "texto": "O valor do condomínio, o corretor te confirma. No condomínio você tem piscina com vista mar, área gourmet, salão de festas, academia, máquina de gelo e sistema de segurança.",
+        "audio": null
+      },
+      "apoio": null
+    },
+    "acabamento": {
+      "pergunta": "Como é o acabamento?",
+      "fala": {
+        "texto": "Porcelanato retificado, rebaixo em gesso, persianas automatizadas, fechadura digital, esquadrias em PVC e nichos nos banheiros. O memorial descritivo completo, o corretor te passa.",
         "audio": null
       },
       "apoio": null

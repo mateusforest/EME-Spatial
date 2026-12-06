@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Midia gratuita do primeiro corte da Visita guiada do Residencial Atlantico, feita so com material que ja esta no repo.
+# Midia gratuita do primeiro e do segundo corte da Visita guiada do Residencial Atlantico, feita so com material que ja esta no repo.
 # Uso: FF=<ffmpeg com libx264 e libwebp> bash montar-midia.sh
 #   (o ffmpeg do PATH pode nao ter libx264/libwebp; aponte FF para um que tenha)
 # Saida: public/assets/visita-residencial-atlantico/{cenas,passagens,plantas,corretora,corretores}
@@ -35,6 +35,18 @@ $FF -v error -y -i "$A/cozinha.webp"       -vf "$COVER" -frames:v 1 -c:v libwebp
 # passagem sala -> sacada ja existe
 cp "$A/vistas/estar-sacada.mp4"   "$OUT/passagens/sala-sacada.mp4"
 cp "$A/vistas/estar-sacada-m.mp4" "$OUT/passagens/sala-sacada-m.mp4"
+
+# segundo corte: hall e lobby (renders quase quadrados, recorte baixo para sobrar piso para a corretora)
+BAIXO="scale=1920:-2:flags=lanczos,crop=1920:1080:0:(ih-1080)*0.95,setsar=1"
+$FF -v error -y -i "$A/hall.webp"     -vf "$BAIXO" -frames:v 1 -c:v libwebp -quality $Q "$OUT/cenas/hall.webp"
+$FF -v error -y -i "$A/lobby.webp"    -vf "$BAIXO" -frames:v 1 -c:v libwebp -quality $Q "$OUT/cenas/lobby.webp"
+$FF -v error -y -i "$A/academia.webp" -vf "$COVER" -frames:v 1 -c:v libwebp -quality $Q "$OUT/cenas/academia.webp"
+
+# segundo corte: passagem sacada -> piscina (o -m original passava de 2,5 MB; CRF 24 como a fachada-sala-m)
+$FF -v error -y -i "$A/vistas/sacada-piscina.mp4"   -vf "$N" $X -crf 21 -an "$OUT/passagens/sacada-piscina.mp4"
+$FF -v error -y -i "$A/vistas/sacada-piscina-m.mp4"           $X -crf 24 -an "$OUT/passagens/sacada-piscina-m.mp4"
+# piscina = ultimo quadro da passagem (a troca nao pula)
+$FF -v error -y -sseof -0.08 -i "$OUT/passagens/sacada-piscina.mp4" -update 1 -c:v libwebp -quality $Q "$OUT/cenas/piscina.webp"
 
 # plantas
 cp "$A/planta-01.webp" "$OUT/plantas/final-01.webp"
