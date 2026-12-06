@@ -170,17 +170,26 @@ selectUnit(1, 'init');
 
 /* ---- imagens ---- */
 const LAZER = [
+  ['externas-4k/16', 'Piscina e jardim'],
+  ['externas-4k/18', 'Deck e sede do clube'],
+  ['externas-4k/05', 'Fachada do clube'],
+  ['externas-4k/07', 'Panorama do residencial'],
+  ['externas-4k/04', 'Entrada principal'],
+  ['externas-4k/15', 'Pátio entre torres'],
+  ['externas-4k/09', 'Elevação frontal'],
+  ['externas-4k/02', 'Conjunto pela avenida'],
+  ['externas-4k/08', 'Detalhe da fachada'],
+  ['externas-4k/17', 'Acessos das torres'],
+  ['externas-4k/12', 'Acesso em perspectiva'],
+  ['externas-4k/01', 'Vista aérea lateral'],
+  ['externas-4k/03', 'Torre e rua lateral'],
+  ['externas-4k/06', 'Torre e garagens'],
+  ['externas-4k/10', 'Esquina das torres'],
+  ['externas-4k/11', 'Vista posterior'],
+  ['externas-4k/13', 'Pátio de estacionamento'],
+  ['externas-4k/14', 'Garagem coberta'],
   ['lazer-aereo', 'Piscina, quadra de areia e área verde vistas do alto'],
   ['piscina', 'Piscina com deck e o salão de festas'],
-  ['deck', 'Espreguiçadeiras e mesa no deck'],
-  ['salao-esquina', 'O salão de festas na esquina'],
-  ['entre-torres', 'Acesso de carros entre as duas torres'],
-  ['piscina-salao', 'Deck da piscina junto ao salão'],
-  ['garagem', 'Garagem coberta'],
-  ['entrada', 'Entrada do Bloco A'],
-  ['frente', 'Fachada do Bloco A'],
-  ['torres-aereo', 'As duas torres vistas do alto'],
-  ['torres-rua', 'Bloco A e garagens'],
   ['rua', 'O condomínio visto da rua'],
 ];
 const DECOR = [
@@ -205,7 +214,7 @@ const DECOR = [
   ['interiores-4k/apartamento-decorado', 'Apartamento decorado visto de cima'],
 ];
 const TIPO_IMGS = Object.entries(DATA.tipos).map(([k, t]) => [t.img, `${t.titulo}, ${t.area} m² (${t.nome})`, k]);
-$('mosaic').innerHTML = LAZER.slice(0, 5).map(([f, c], i) => `<figure${i ? '' : ' class="big"'}><button type="button" data-lb="lazer" data-i="${i}" aria-label="Ampliar: ${c}"><img src="${A}${f}${i ? '-mini' : ''}.webp" alt="" loading="lazy"></button><figcaption>${c}</figcaption></figure>`).join('');
+$('mosaic').innerHTML = LAZER.slice(0, 5).map(([f, c], i) => `<figure${i ? '' : ' class="big"'}><button type="button" data-lb="lazer" data-i="${i}" aria-label="Ampliar: ${c}"><img src="${A}${f}-mini.webp" alt="" loading="lazy"></button><figcaption>${c}</figcaption></figure>`).join('');
 $('strip').innerHTML = DECOR.map(([f, c], i) => `<button type="button" role="listitem" data-lb="decor" data-i="${i}"><img src="${A}${f}-mini.webp" alt="${c}" loading="lazy"><span>${c}</span></button>`).join('');
 
 const lb = $('lightbox');
