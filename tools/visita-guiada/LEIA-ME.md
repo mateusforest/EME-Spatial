@@ -36,7 +36,7 @@ Copie `roteiros/residencial-atlantico/roteiro.json` para `roteiros/<lançamento>
 | `midia` | Pasta das mídias, por exemplo `/assets/visita-<lançamento>`. |
 | `publicacao` | `indexar` (aparece no Google ou não) e `url` final. |
 | `empreendimento` | `nome`, `construtora` e `entrega` (`"AAAA-MM"`). |
-| `corretora` | `nome`, `aviso` (por exemplo "Sofia é uma apresentadora virtual, criada com IA."), `retrato` e `ouvindo`. |
+| `corretora` | `nome`, `aviso` (por exemplo "Sofia é uma apresentadora virtual, criada com IA."), `retrato`, `ouvindo` (WebM com transparência: a corretora ouvindo, em loop, enquanto responde a uma dúvida) e `ouvindo_hevc` (o mesmo vídeo em HEVC, para o Safari). Os dois são opcionais (`null`); quando existem, o build confere o arquivo. |
 | `modulos` | Cada módulo tem `id`, `titulo` e `inicio` (a parada onde começa). O primeiro é o começo da visita completa. Cada um tem link próprio: `…/#<id>`. |
 | `paradas` | As paradas da visita (detalhes abaixo). |
 | `duvidas` | Respostas prontas: `pergunta`, `fala.texto`, `fala.audio` e `apoio` (`null` ou `{ img, alt }`, uma imagem de apoio como a planta). |
@@ -46,11 +46,11 @@ Cada parada tem:
 
 - `titulo` e `modulo`.
 - `cena`: `img` (1920×1080), `w`, `h`, `foco` (0 a 1, onde a cena começa olhando), `giro` (`"zoom"` aproxima 1,25× só quando a tela tem a proporção da imagem e sobraria pouco para girar, como no computador; `"largo"` nunca aproxima) e `alt`, a descrição para quem não enxerga.
-- `sol`: `null` ou `{ "horarios": [ { "hora": 8, "img": "sol/<parada>-08.webp" } ] }`.
+- `sol`: `null`. A luz por horário (`{ "horarios": [ { "hora": 8, "img": "sol/<parada>-08.webp" } ] }`) ainda não existe no player, e o validador recusa outro valor.
 - `fala`:
   - `texto`, que vira a legenda (até 75 palavras, ~30 s);
   - `video` (WebM com transparência) e `video_hevc` (o mesmo vídeo para o Safari);
-  - `audio`;
+  - `audio`: a voz. Com vídeo, ela vai sempre à parte, num arquivo de áudio que o script de mídia extrai do vídeo da avatar: no iPhone, fora de um toque, um vídeo só toca mudo, e só o áudio é destravado em "Começar a visita". Fala com `video` ou `video_hevc` exige `audio` e `ancora`;
   - `ancora` `{ x, y, altura }`: onde ficam os pés da corretora, em frações da imagem.
 - `duvidas`: os ids das dúvidas que aparecem primeiro nessa parada.
 - `pergunta`: obrigatória quando há mais de uma saída.
@@ -65,20 +65,27 @@ A mesa (`mesa`) tem:
 - `parada`: a parada da mesa, que não tem saídas.
 - `falas`: `gostou`, `pagamento`, `preferencia` e `corretor`.
 - `hoje`: `null` usa o mês atual; `"AAAA-MM"` fixa o mês, só para teste.
-- `tipos`: `titulo`, `area`, `preco` ("a partir de") e `planta`.
+- `tipos`: `titulo`, `area` (m², número), `preco` ("a partir de", número sem aspas) e `planta`.
 - `condicoes`:
-  - `entrada_min_pct`, `obra_pct`, `mensais_max`, `reforco_periodicidade_meses` e `desconto_avista_pct`;
-  - `financiamento`: `taxa_anual_pct` e `prazo_meses`. A parcela é estimada pela tabela SAC.
+  - `entrada_min_pct` (0 a 100), `obra_pct` (0 a menos de 100), `mensais_max` e `reforco_periodicidade_meses` (inteiros de 1 para cima);
+  - `desconto_avista_pct` (0 a 100), opcional: sem ele, o à vista mostra só o preço;
+  - `financiamento`: `taxa_anual_pct` e `prazo_meses`, os dois maiores que zero. A parcela é estimada pela tabela SAC.
 - `corretores`: `nome`, `foto`, `jeito` e `whatsapp` (`55` + DDD + número).
-- `pede_nome`: `"opcional"` pede só o nome. O telefone já vai junto na conversa do WhatsApp.
+- `pede_nome`: `"opcional"` pede só o nome; `"nao"` não pede nada. O telefone já vai junto na conversa do WhatsApp. `"obrigatorio"` ainda não existe no player.
 
 Limites que o validador confere:
 
 - cada fala de parada com até 75 palavras;
 - caminho principal, da primeira parada até a mesa sem abrir dúvidas, de até 240 s;
-- toda saída leva a uma parada que existe.
+- toda saída leva a uma parada que existe;
+- `slug` só com letras minúsculas, números e hífens;
+- `empreendimento.entrega` e `mesa.hoje` (quando não é `null`) no formato `"AAAA-MM"`;
+- os números da mesa nas faixas acima, e `pede_nome` com um dos valores aceitos;
+- `sol` igual a `null`, e fala com vídeo com `audio` e `ancora`.
 
-Campos com `_` na frente (como `_notas`) são ignorados. Use-os para registrar suposições a confirmar com a construtora.
+Campos com `_` na frente (como `_notas`) não vão para a página: o build os tira antes de embutir o roteiro. Use-os para registrar suposições a confirmar com a construtora.
+
+O texto fixo da visita supõe um empreendimento de nome masculino ("a visita guiada do Residencial Atlântico") e uma apresentadora ("Olhar para a Sofia"). Um nome como "Torre Azul" ou um apresentador pedem ajuste no player.
 
 ## 3. Mídias
 
@@ -88,11 +95,18 @@ Gere as mídias com um script por lançamento, como `roteiros/residencial-atlant
 FF=<caminho do ffmpeg> bash tools/visita-guiada/roteiros/<lançamento>/montar-midia.sh
 ```
 
+O script do Atlântico lê fontes do site do Residencial Atlântico que ainda não estão no git (a mídia que ele gera está). Numa cópia nova do repositório, ele só roda com estes arquivos no lugar:
+
+- `tools/residencial-atlantico/voo/1b-base-piscina.mp4`, `2-piscina-sacada.mp4` e `3-sacada-estar.mp4`;
+- `public/assets/residencial-atlantico/vistas/sacada.webp`;
+- `public/assets/residencial-atlantico/vistas/estar-sacada.mp4` e `estar-sacada-m.mp4`;
+- `public/assets/residencial-atlantico/vistas/sacada-piscina.mp4` e `sacada-piscina-m.mp4`.
+
 Regras:
 
 - **Cena**: WebP 1920×1080 com até 350 KB.
 - **Passagem**: MP4 H.264 1920×1080, mais a versão de celular `-m` (720×1080, o miolo do quadro) com até 2,5 MB.
-- **Cena depois de uma passagem**: é o último quadro dessa passagem, para a troca não pular. Uma passagem que sai de uma cena começa no quadro dessa cena. Passagem e cena têm a mesma proporção (16:9), e as cenas que chegam por passagem ficam com `foco: 0.5`, porque o `-m` do celular é o miolo do quadro.
+- **Cena depois de uma passagem**: é o último quadro dessa passagem, para a troca não pular. Uma passagem que sai de uma cena começa no quadro dessa cena. No computador, a passagem é desenhada na altura da cena, com a largura da sua própria proporção, centrada no meio da cena: com a mesma proporção (16:9 e 16:9), cai exatamente sobre a cena; numa cena mais larga (panorâmica), não estica e termina no miolo dela. O `-m` só entra quando a tela mostra no máximo o miolo da cena (celular em pé); em telas mais largas, mesmo em pé, entra a passagem de 1920. As cenas que chegam por passagem ficam com `foco: 0.5`, porque o `-m` é o miolo do quadro.
 - **Renders quase quadrados** (hall, lobby): recorte de baixo, para sobrar piso onde a corretora fica de pé.
 - **Retratos**: a corretora e os corretores em WebP quadrado.
 
@@ -105,10 +119,16 @@ node tools/visita-guiada/build.mjs <lançamento>
 
 O build falha se faltar alguma mídia que o roteiro cita. Crie também um teste do lançamento, como `tests/visita-atlantico.test.mjs`, que confira o roteiro válido, o caminho principal dentro do limite e os ids que o roteiro usa.
 
-Para ver no navegador, use a configuração `visita` de `.claude/launch.json` (servidor estático de `public/` na porta 4198) e abra `http://127.0.0.1:4198/visitar/<slug>/`. Confira:
+Para ver no navegador, sirva `public/` na porta 4198:
+
+```bash
+python -m http.server 4198 --bind 127.0.0.1 --directory public
+```
+
+e abra `http://127.0.0.1:4198/visitar/<slug>/`. Confira:
 
 - 375 px e 1280 px;
-- cada módulo pelo link (`#recepcao`, `#apartamento` …), abrindo a página de novo a cada link;
+- cada módulo pelo link (`#recepcao`, `#apartamento` …);
 - só com teclado;
 - com "reduzir movimento" ligado;
 - a mensagem do WhatsApp, lendo o link sem enviar;
@@ -126,7 +146,12 @@ Para ver no navegador, use a configuração `visita` de `.claude/launch.json` (s
 </iframe>
 ```
 
-Troque `#apartamento` pelo módulo que a página da construtora mostra, ou tire o `#` para a visita completa. Nada no `vercel.json` nem no `middleware.ts` impede embutir as páginas de `/visitar/`.
+Troque `#apartamento` pelo módulo que a página da construtora mostra, ou tire o `#` para a visita completa. Se a página da construtora trocar só o `#` do `src` para outro módulo, a visita recomeça nesse módulo. Nada no `vercel.json` nem no `middleware.ts` impede embutir as páginas de `/visitar/`.
+
+Dentro do quadro:
+
+- com `allow="fullscreen"`, aparece no topo um botão "Ver em tela cheia" (o iPhone não oferece tela cheia para páginas, então lá ele não aparece);
+- no celular em pé, o arrasto vertical sobre a cena rola a página da construtora, e o horizontal gira a cena.
 
 ## 6. Publicar
 

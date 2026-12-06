@@ -50,3 +50,46 @@ test('verificarMidia: lista só as faltantes, cada uma uma vez', () => {
   assert.equal(new Set(faltam).size, faltam.length);
   fs.rmSync(dir, { recursive: true });
 });
+
+// Revisão final.
+
+test('montarHtml: JS com lookbehind em regex falha (o Safari antes do 16.4 não lê a página)', () => {
+  assert.throws(() => montarHtml(fixture(), { ...partes, js: 'var a=/(?<=x)y/;' }), /lookbehind/);
+  assert.throws(() => montarHtml(fixture(), { ...partes, js: 'var a=/(?<!x)y/;' }), /lookbehind/);
+  assert.doesNotThrow(() => montarHtml(fixture(), { ...partes, js: 'var a=/(?<ano>\d{4})/;' })); // grupo com nome é antigo
+});
+
+test('montarHtml: campos com "_" (notas internas) não vão para a página, em qualquer nível', () => {
+  const r = fixture();
+  r._notas = ['hipótese a confirmar com a construtora'];
+  r.paradas.a._rascunho = 'nota da parada';
+  r.mesa.condicoes._fonte = 'tabela provisória';
+  const html = montarHtml(r, partes);
+  assert.ok(!html.includes('hipótese a confirmar'));
+  assert.ok(!html.includes('_rascunho') && !html.includes('_fonte') && !html.includes('_notas'));
+  const m = html.match(/<script type="application\/json" id="roteiro">([\s\S]*?)<\/script>/);
+  const embutido = JSON.parse(m[1]);
+  assert.equal(embutido.paradas.a.titulo, 'Recepção');
+  assert.equal(embutido.mesa.condicoes.obra_pct, 30);
+  assert.equal(r._notas.length, 1); // o roteiro original não muda
+});
+
+test('montarHtml: og:image absoluta, da cena da primeira parada', () => {
+  const html = montarHtml(fixture(), partes);
+  assert.ok(html.includes('<meta property="og:image" content="https://example.test/assets/visita-minima/cenas/a.webp">'));
+  assert.ok(html.includes('<meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">'));
+  assert.ok(html.includes('<meta property="og:image:alt" content="Recepção do residencial">'));
+  assert.equal(html.match(/property="og:title"/g).length, 1);
+  assert.equal(html.match(/property="og:description"/g).length, 1);
+});
+
+test('verificarMidia: confere também o ouvindo_hevc da corretora', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'visita-'));
+  const r = fixture();
+  r.corretora.ouvindo = 'corretora/ouvindo.webm';
+  r.corretora.ouvindo_hevc = 'corretora/ouvindo.mov';
+  const faltam = verificarMidia(r, dir);
+  assert.ok(faltam.includes('corretora/ouvindo.webm'));
+  assert.ok(faltam.includes('corretora/ouvindo.mov'));
+  fs.rmSync(dir, { recursive: true });
+});

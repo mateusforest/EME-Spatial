@@ -26,6 +26,8 @@ export const ICONES_LUCIDE = {
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
 };
 export const icone = (k) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_LUCIDE[k]}</svg>`;
 export const ICONES = Object.fromEntries(Object.keys(ICONES_LUCIDE).map((k) => [k, icone(k)]));
@@ -36,7 +38,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 function caminhosDeMidia(r) {
   const c = new Set();
   const add = (p) => { if (typeof p === 'string' && p) c.add(p); };
-  add(r.corretora?.retrato); add(r.corretora?.ouvindo);
+  add(r.corretora?.retrato); add(r.corretora?.ouvindo); add(r.corretora?.ouvindo_hevc);
   for (const p of Object.values(r.paradas || {})) {
     add(p.cena?.img);
     for (const h of p.sol?.horarios || []) add(h.img);
@@ -60,7 +62,28 @@ export function verificarMidia(r, publicDir) {
   return caminhosDeMidia(r).filter((p) => !existsSync(resolve(base, p)));
 }
 
+// Regex com lookbehind ((?<= ou (?<!) é erro de sintaxe no Safari antes do 16.4 (iPhones presos no iOS 15):
+// o script inteiro deixaria de rodar, e a visita ficaria parada na tela de início.
+export function conferirJs(js) {
+  if (/\(\?<[=!]/.test(js)) throw new Error('O JS do player tem um regex com lookbehind ("(?<=" ou "(?<!"), que o Safari antes do 16.4 não lê: troque por um regex sem lookbehind.');
+  return js;
+}
+
+// Campos com "_" na frente (notas internas, como `_notas`) ficam fora da página, em qualquer nível.
+const semNotas = (k, v) => (k.startsWith('_') ? undefined : v);
+
+// og:image da cena da primeira parada da visita, com endereço absoluto (a prévia do link no WhatsApp).
+function ogImagem(r) {
+  const cena = (r.paradas[r.modulos?.[0]?.inicio] ?? Object.values(r.paradas)[0])?.cena;
+  if (!cena?.img) return '';
+  const src = new URL(`${r.midia}/${cena.img}`, r.publicacao.url).href;
+  const medidas = cena.w && cena.h ? `<meta property="og:image:width" content="${esc(cena.w)}"><meta property="og:image:height" content="${esc(cena.h)}">` : '';
+  const alt = cena.alt ? `<meta property="og:image:alt" content="${esc(cena.alt)}">` : '';
+  return `\n<meta property="og:image" content="${esc(src)}">${medidas}${alt}`;
+}
+
 export function montarHtml(r, { js, css, body, icones }) {
+  conferirJs(js);
   const corpo = body.replace(/\{\{I:([\w-]+)\}\}/g, (_, k) => {
     if (!(k in icones)) throw new Error(`Ícone desconhecido: ${k}`);
     return icones[k];
@@ -69,10 +92,10 @@ export function montarHtml(r, { js, css, body, icones }) {
   const desc = esc(`Visita guiada ao ${r.empreendimento.nome}, de ${r.empreendimento.construtora}.`);
   const url = esc(r.publicacao.url);
   const robots = r.publicacao.indexar ? '' : '<meta name="robots" content="noindex, nofollow">\n';
-  const json = JSON.stringify(r).replace(/</g, '\\u003c');
+  const json = JSON.stringify(r, semNotas).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${robots}<title>${titulo}</title><meta name="description" content="${desc}">
-<meta property="og:title" content="${titulo}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="${url}">
+<meta property="og:title" content="${titulo}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="${url}">${ogImagem(r)}
 <link rel="canonical" href="${url}">
 <style>${css}</style></head>
 ${corpo}
