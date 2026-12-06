@@ -233,7 +233,7 @@ svg.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wi
 .makers img{width:auto;max-width:100%;object-fit:contain;object-position:left center}
 .makers .logo-cv{height:88px}
 .makers .logo-mr{height:56px}
-.makers .logo-bf{height:56px;max-width:192px;background:#40113f;padding:8px 12px;border-radius:8px}
+.makers .logo-eme-select{height:56px;max-width:min(192px,100%)}
 .makers b{font:500 31px/1.1 var(--serif);letter-spacing:.02em}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding:32px var(--pad);background:var(--basalto);color:var(--on-dark-2);font-size:var(--fs-2)}
 .foot-logo{height:32px;width:auto}
@@ -304,6 +304,6 @@ svg.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wi
   .makers li{min-height:120px;padding:16px}
   .makers .logo-cv{height:72px}
   .makers .logo-mr{height:40px}
-  .makers .logo-bf{height:48px}
+  .makers .logo-eme-select{height:48px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
