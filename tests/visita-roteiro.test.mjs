@@ -46,3 +46,87 @@ test('caminho principal acima de 240 s é reportado', () => {
   assert.ok(duracaoCaminhoPrincipal(r) > 240);
   assert.match(validarRoteiro(r).join(), /240 s/);
 });
+
+// Revisão final: os campos com que a mesa faz contas, o slug e a mídia que o player ainda não usa.
+const erros = (mudar) => { const r = min(); mudar(r); return validarRoteiro(r).join('\n'); };
+const cond = (r) => r.mesa.condicoes;
+
+test('slug só com minúsculas, números e hífens', () => {
+  assert.match(erros((r) => { r.slug = 'Visita Teste'; }), /"slug".*minúsculas/);
+  assert.match(erros((r) => { r.slug = '../fora'; }), /"slug"/);
+  assert.equal(erros((r) => { r.slug = 'visita-2-teste'; }), '');
+});
+
+test('preço de cada tipo: número maior que zero', () => {
+  assert.match(erros((r) => { r.mesa.tipos['final-01'].preco = '1500000'; }), /tipo "final-01".*"preco"/);
+  assert.match(erros((r) => { r.mesa.tipos['final-01'].preco = 0; }), /tipo "final-01".*"preco"/);
+});
+
+test('área de cada tipo: número maior que zero', () => {
+  assert.match(erros((r) => { r.mesa.tipos['final-01'].area = -1; }), /tipo "final-01".*"area"/);
+  assert.match(erros((r) => { delete r.mesa.tipos['final-01'].area; }), /tipo "final-01".*"area"/);
+});
+
+test('entrega no formato AAAA-MM', () => {
+  assert.match(erros((r) => { r.empreendimento.entrega = '2028-13'; }), /"empreendimento.entrega".*AAAA-MM/);
+  assert.match(erros((r) => { delete r.empreendimento.entrega; }), /"empreendimento.entrega".*AAAA-MM/);
+});
+
+test('mesa.hoje: null ou AAAA-MM', () => {
+  assert.match(erros((r) => { r.mesa.hoje = '2027-3'; }), /"hoje".*AAAA-MM/);
+  assert.equal(erros((r) => { r.mesa.hoje = '2027-03'; }), '');
+  assert.equal(erros((r) => { r.mesa.hoje = null; }), '');
+});
+
+test('entrada mínima de 0 a 100%', () => {
+  assert.match(erros((r) => { cond(r).entrada_min_pct = 120; }), /"entrada_min_pct".*0 a 100/);
+  assert.match(erros((r) => { delete cond(r).entrada_min_pct; }), /"entrada_min_pct"/);
+});
+
+test('parte da obra de 0 a menos de 100%', () => {
+  assert.match(erros((r) => { cond(r).obra_pct = 100; }), /"obra_pct"/);
+  assert.match(erros((r) => { cond(r).obra_pct = -5; }), /"obra_pct"/);
+  assert.equal(erros((r) => { cond(r).obra_pct = 0; }), '');
+});
+
+test('mensais_max: inteiro de 1 para cima', () => {
+  assert.match(erros((r) => { delete cond(r).mensais_max; }), /"mensais_max"/);
+  assert.match(erros((r) => { cond(r).mensais_max = 0; }), /"mensais_max"/);
+  assert.match(erros((r) => { cond(r).mensais_max = 12.5; }), /"mensais_max"/);
+});
+
+test('reforco_periodicidade_meses: inteiro de 1 para cima', () => {
+  assert.match(erros((r) => { cond(r).reforco_periodicidade_meses = 0; }), /"reforco_periodicidade_meses"/);
+});
+
+test('financiamento com taxa e prazo positivos', () => {
+  assert.match(erros((r) => { delete cond(r).financiamento; }), /"financiamento.taxa_anual_pct"[\s\S]*"financiamento.prazo_meses"/);
+  assert.match(erros((r) => { cond(r).financiamento.taxa_anual_pct = 0; }), /"financiamento.taxa_anual_pct"/);
+  assert.match(erros((r) => { delete cond(r).financiamento.prazo_meses; }), /"financiamento.prazo_meses"/);
+});
+
+test('desconto à vista: ausente, ou de 0 a 100%', () => {
+  assert.equal(erros((r) => { delete cond(r).desconto_avista_pct; }), '');
+  assert.match(erros((r) => { cond(r).desconto_avista_pct = 150; }), /"desconto_avista_pct"/);
+  assert.match(erros((r) => { cond(r).desconto_avista_pct = '5'; }), /"desconto_avista_pct"/);
+});
+
+test('pede_nome: "opcional" ou "nao"; "obrigatorio" ainda não existe', () => {
+  assert.equal(erros((r) => { r.mesa.pede_nome = 'nao'; }), '');
+  assert.match(erros((r) => { r.mesa.pede_nome = 'obrigatorio'; }), /"pede_nome".*"obrigatorio" ainda não/);
+  assert.match(erros((r) => { r.mesa.pede_nome = 'sim'; }), /"pede_nome"/);
+});
+
+test('fala com vídeo exige o áudio da voz', () => {
+  assert.match(erros((r) => { r.paradas.a.fala.video = 'falas/a.webm'; }), /parada "a".*vídeo.*"audio"/);
+  assert.match(erros((r) => { r.paradas.a.fala.video_hevc = 'falas/a.mov'; }), /parada "a".*vídeo.*"audio"/);
+  assert.equal(erros((r) => { Object.assign(r.paradas.a.fala, { video: 'falas/a.webm', audio: 'falas/a.m4a' }); }), '');
+});
+
+test('fala com vídeo exige a âncora da corretora', () => {
+  assert.match(erros((r) => { Object.assign(r.paradas.a.fala, { video: 'falas/a.webm', audio: 'falas/a.m4a', ancora: null }); }), /parada "a".*vídeo.*"ancora"/);
+});
+
+test('sol precisa ser null: a luz por horário ainda não existe no player', () => {
+  assert.match(erros((r) => { r.paradas.a.sol = { horarios: [{ hora: 8, img: 'sol/a-08.webp' }] }; }), /parada "a".*Luz por horário ainda não existe no player/);
+});

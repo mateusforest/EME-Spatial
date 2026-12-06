@@ -263,3 +263,22 @@ test('erros de campo começam pelo que fazer (verbo primeiro, sem culpar o clien
   const s = simularLancamento(dados({ entrada: 200000 }));
   assert.equal(s.erro, `Digite pelo menos ${reais(300000)}: a entrada mínima é 20% do preço.`);
 });
+
+// Revisão final: roteiro sem desconto à vista e mensais que somem sem explicação.
+
+test('à vista sem desconto no roteiro: mostra só o preço', () => {
+  const sem = { ...condicoes };
+  delete sem.desconto_avista_pct;
+  const s = simularLancamento(dados({ forma: 'avista', condicoes: sem }));
+  assert.equal(s.ok, true);
+  assert.equal(s.total, 1500000);
+  assert.equal(s.entrada, 1500000);
+});
+
+test('obraJaPaga: pediu parcelas, mas a entrada e os reforços já cobrem a obra', () => {
+  assert.equal(simularLancamento(dados({ entrada: 450000, reforcos: { quantidade: 0, valor: 0 } })).obraJaPaga, true);
+  assert.equal(simularLancamento(dados()).obraJaPaga, false);
+  // entrega já chegou: não há parcelas a pedir, então não é "a obra já está paga"
+  assert.equal(simularLancamento(dados({ hoje: '2029-01', parcelas: 12, reforcos: { quantidade: 0, valor: 0 } })).obraJaPaga, false);
+  assert.equal(simularLancamento(dados({ forma: 'avista' })).obraJaPaga, false);
+});

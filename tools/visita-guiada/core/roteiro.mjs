@@ -1,5 +1,6 @@
 // Validação do roteiro da visita guiada e estimativa de ritmo. Módulo puro (sem DOM, sem Node),
 // usado pelo build e pelo player.
+import { MES_VALIDO } from './simulacao.mjs';
 
 export const MAX_PALAVRAS_FALA = 75;
 export const MAX_SEGUNDOS_CAMINHO = 240;
@@ -8,8 +9,14 @@ const SEGUNDOS_PASSAGEM = 6;
 const SEGUNDOS_ESMAECIMENTO = 1;
 const FALAS_DA_MESA = ['gostou', 'pagamento', 'preferencia', 'corretor'];
 const WHATSAPP = /^55\d{2}9?\d{8}$/;
+const SLUG = /^[a-z0-9-]+$/;
+const PEDE_NOME = ['opcional', 'nao']; // o que o player sabe mostrar (mesa-fecho.js)
 
 const objeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const numero = (v) => typeof v === 'number' && Number.isFinite(v);
+const positivo = (v) => numero(v) && v > 0;
+const inteiroPositivo = (v) => Number.isInteger(v) && v >= 1;
+const pct = (v) => numero(v) && v >= 0 && v <= 100;
 
 export function palavras(texto) {
   if (typeof texto !== 'string') return 0;
@@ -52,7 +59,9 @@ export function validarRoteiro(r) {
 
   if (r.versao !== 1) erros.push('Roteiro: "versao" precisa ser 1.');
   if (typeof r.slug !== 'string' || !r.slug) erros.push('Roteiro: falta o "slug".');
+  else if (!SLUG.test(r.slug)) erros.push('Roteiro: o "slug" precisa ter só letras minúsculas, números e hífens, como "visita-residencial-atlantico" (vira o endereço da página).');
   if (typeof r.midia !== 'string' || !r.midia) erros.push('Roteiro: falta "midia".');
+  if (!MES_VALIDO.test(String(r.empreendimento?.entrega ?? ''))) erros.push('Roteiro: "empreendimento.entrega" precisa estar no formato "AAAA-MM", como "2028-12".');
 
   const paradas = objeto(r.paradas) ? r.paradas : {};
   const duvidas = objeto(r.duvidas) ? r.duvidas : {};
@@ -80,6 +89,14 @@ export function validarRoteiro(r) {
     const onde = `Na parada "${id}"`;
     if (!objeto(p)) { erros.push(`${onde}: formato inválido.`); continue; }
     checarFala(onde, p.fala?.texto);
+    if (p.sol != null) erros.push(`${onde}: "sol" precisa ser null. Luz por horário ainda não existe no player.`);
+    const f = objeto(p.fala) ? p.fala : {};
+    if (f.video || f.video_hevc) {
+      // a voz vai à parte: no iPhone, fora de um toque, o vídeo só toca mudo (só o áudio é destravado em "Começar")
+      if (!f.audio) erros.push(`${onde}: a fala tem vídeo e falta o "audio". A voz vai num arquivo de áudio à parte, porque o iPhone não liga o som de um vídeo fora de um toque.`);
+      const a = f.ancora;
+      if (!objeto(a) || ![a.x, a.y, a.altura].every(numero)) erros.push(`${onde}: a fala tem vídeo e falta a "ancora" ({ x, y, altura }), o lugar da corretora na cena.`);
+    }
     for (const d of p.duvidas ?? []) {
       if (!duvidas[d]) erros.push(`${onde}: a dúvida "${d}" é citada e não está definida em "duvidas".`);
     }
@@ -110,6 +127,25 @@ export function validarRoteiro(r) {
         erros.push(`Mesa, corretor ${i + 1}: o WhatsApp precisa ter 55 + DDD + número, só dígitos.`);
       }
     });
+
+    // Os campos com que a mesa faz contas: um valor fora daqui mostraria "R$ NaN" ou uma mensagem de erro ao cliente.
+    for (const [id, t] of Object.entries(tipos)) {
+      if (!positivo(t?.preco)) erros.push(`Mesa, tipo "${id}": o "preco" precisa ser um número maior que zero, sem aspas, como 1500000.`);
+      if (!positivo(t?.area)) erros.push(`Mesa, tipo "${id}": a "area" precisa ser um número maior que zero, em m², como 156.52.`);
+    }
+    if (mesa.hoje != null && !MES_VALIDO.test(String(mesa.hoje))) erros.push('Mesa: "hoje" precisa ser null (o mês atual) ou "AAAA-MM", como "2027-03".');
+    const c = objeto(mesa.condicoes) ? mesa.condicoes : {};
+    const fin = objeto(c.financiamento) ? c.financiamento : {};
+    const oc = 'Mesa, condições';
+    if (!pct(c.entrada_min_pct)) erros.push(`${oc}: "entrada_min_pct" precisa ser um número de 0 a 100.`);
+    if (!(pct(c.obra_pct) && c.obra_pct < 100)) erros.push(`${oc}: "obra_pct" precisa ser um número de 0 a menos de 100 (com 100, não sobra saldo para as chaves).`);
+    for (const k of ['mensais_max', 'reforco_periodicidade_meses']) {
+      if (!inteiroPositivo(c[k])) erros.push(`${oc}: "${k}" precisa ser um número inteiro de 1 para cima.`);
+    }
+    if (!positivo(fin.taxa_anual_pct)) erros.push(`${oc}: "financiamento.taxa_anual_pct" precisa ser um número maior que zero.`);
+    if (!inteiroPositivo(fin.prazo_meses)) erros.push(`${oc}: "financiamento.prazo_meses" precisa ser um número inteiro de meses, de 1 para cima.`);
+    if (c.desconto_avista_pct != null && !pct(c.desconto_avista_pct)) erros.push(`${oc}: "desconto_avista_pct", quando existe, precisa ser um número de 0 a 100.`);
+    if (!PEDE_NOME.includes(mesa.pede_nome)) erros.push('Mesa: "pede_nome" precisa ser "opcional" ou "nao"; "obrigatorio" ainda não existe no player.');
   }
 
   // Alcançabilidade: a partir do início de cada módulo, seguindo todas as saídas.

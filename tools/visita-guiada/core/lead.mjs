@@ -7,8 +7,10 @@ const FORMAS = { avista: 'À vista', parcelado: 'Entrada + parcelas', financiame
 const PREFERENCIAS = { pronto: 'imóvel pronto', personalizar: 'personalizar' };
 const area = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const plural = (n, um, varios) => (n === 1 ? um : varios);
-// meio par UTF-16 solto (colado de algum lugar) vira U+FFFD, que encodeURIComponent aceita
-const bemFormado = (t) => (t.toWellFormed ? t.toWellFormed() : t.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '�'));
+// Meio par UTF-16 solto (colado de algum lugar) vira U+FFFD, que encodeURIComponent aceita.
+// Sem lookbehind: um regex com (?<= ou (?<! derruba o script inteiro no Safari antes do 16.4 (iOS 15).
+export const trocarMeioPar = (t) => t.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, (m) => (m.length === 2 ? m : '�'));
+const bemFormado = (t) => (t.toWellFormed ? t.toWellFormed() : trocarMeioPar(t));
 
 function preSimulacao(sim) {
   if (sim.forma === 'avista') return `à vista ${reais(sim.total)}`;
@@ -28,7 +30,8 @@ export function mensagemLead({ r, visita, sim, corretor, nome }) {
   const tipo = visita.tipo != null ? r.mesa.tipos[visita.tipo] : null;
   if (tipo) linhas.push(`Apartamento: ${tipo.titulo} (${area.format(tipo.area)} m²)`);
 
-  const vistas = (visita.visitadas ?? []).map((id) => r.paradas[id]?.titulo).filter(Boolean);
+  // a mesa não é um lugar que o cliente visitou: fica fora do "Vi:" (com só a mesa, a linha some)
+  const vistas = (visita.visitadas ?? []).filter((id) => id !== r.mesa?.parada).map((id) => r.paradas[id]?.titulo).filter(Boolean);
   if (vistas.length) linhas.push(`Vi: ${vistas.join(', ')}`);
 
   const perguntas = (visita.duvidas ?? []).map((id) => r.duvidas[id]?.pergunta).filter(Boolean);
@@ -52,7 +55,9 @@ export function mensagemLead({ r, visita, sim, corretor, nome }) {
   return linhas.join('\n');
 }
 
-export function linkWhatsApp(numero, texto) {
+// Sem texto, só o número: é o link enquanto o cliente não deu o aceite (abrir em nova aba não leva o resumo).
+export function linkWhatsApp(numero, texto = '') {
   if (!/^55\d{10,11}$/.test(String(numero))) throw new Error(`Número de WhatsApp inválido: ${numero}`);
-  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+  const base = `https://wa.me/${numero}`;
+  return texto ? `${base}?text=${encodeURIComponent(texto)}` : base;
 }

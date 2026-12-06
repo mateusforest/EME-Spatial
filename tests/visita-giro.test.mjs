@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   limitesGiro, posInicial, arrastar, reajustar, ancoraNaTela, escolherTransicao, ESPERA_MAX_MS,
+  limitesDaCena, retanguloCena, retanguloPassagem, usarMiolo,
 } from '../tools/visita-guiada/core/giro.mjs';
 
 const perto = (a, b) => Math.abs(a - b) < 0.01;
@@ -77,4 +78,64 @@ test('escolherTransicao', () => {
   assert.equal(escolherTransicao({ temPassagem: true, pronta: false, esperouMs: 3999 }), 'esperar');
   assert.equal(escolherTransicao({ temPassagem: true, pronta: false, esperouMs: 4000 }), 'esmaecer');
   assert.equal(escolherTransicao({ temPassagem: true, pronta: true }), 'passagem');
+});
+
+// Revisão final: passagem com erro, tamanho da passagem pela proporção do vídeo e quando usar o "-m" do celular.
+
+test('escolherTransicao: passagem com erro vira esmaecimento na hora, sem esperar 4 s', () => {
+  assert.equal(escolherTransicao({ temPassagem: true, pronta: false, esperouMs: 0, falhou: true }), 'esmaecer');
+  assert.equal(escolherTransicao({ temPassagem: true, pronta: false, esperouMs: 0, falhou: false }), 'esperar');
+});
+
+const cena169 = { w: 1920, h: 1080, giro: 'zoom', foco: 0.5 };
+const quadro = (cena, telaW, telaH) => {
+  const lim = limitesDaCena(cena, telaW, telaH);
+  const dims = { imgW: cena.w, imgH: cena.h, telaW, telaH };
+  return { lim, dims, pos: posInicial(cena.foco, lim, dims) };
+};
+
+test('limitesDaCena: "zoom" só quando o "largo" deixa girar menos de 80 px', () => {
+  assert.equal(limitesDaCena(cena169, 375, 812).escala, limitesGiro({ imgW: 1920, imgH: 1080, telaW: 375, telaH: 812, modo: 'largo' }).escala);
+  assert.ok(perto(limitesDaCena(cena169, 1280, 800).escala, 1.25 * 800 / 1080));
+  assert.equal(limitesDaCena({ ...cena169, giro: 'largo' }, 1280, 800).escala, 800 / 1080);
+});
+
+test('retanguloPassagem: vídeo 16:9 numa cena 16:9 fica exatamente no retângulo da cena', () => {
+  for (const [w, h] of [[375, 812], [1280, 800], [1024, 768]]) {
+    const { lim, dims, pos } = quadro(cena169, w, h);
+    assert.deepEqual(retanguloPassagem({ w: 1920, h: 1080 }, dims, lim, pos), retanguloCena(dims, lim, pos));
+  }
+});
+
+test('retanguloPassagem: numa cena mais larga, o vídeo mantém a proporção e fica no meio da cena', () => {
+  const larga = { w: 3840, h: 1080, giro: 'zoom', foco: 0.5 };
+  const { lim, dims } = quadro(larga, 1280, 800);
+  const pos = { x: -120, y: 0 };
+  const v = retanguloPassagem({ w: 1920, h: 1080 }, dims, lim, pos);
+  const c = retanguloCena(dims, lim, pos);
+  assert.ok(perto((v.width - 1) / (v.height - 1), 1920 / 1080));
+  assert.equal(v.height, c.height);
+  assert.ok(perto(v.left + v.width / 2, c.left + c.width / 2));
+  assert.ok(perto(v.left + v.width / 2, 1280 / 2 + pos.x));
+  assert.deepEqual(retanguloPassagem({ w: 0, h: 0 }, dims, lim, pos), c); // sem metadados ainda: o retângulo da cena
+});
+
+// Pulo de zoom no corte do último quadro da passagem para a cena (0 = sem pulo).
+function pulo(telaW, telaH) {
+  const { lim, dims, pos } = quadro(cena169, telaW, telaH);
+  if (usarMiolo(cena169, lim, telaW)) return Math.max(telaW / 720, telaH / 1080) / lim.escala - 1; // -m 720×1080 em cover
+  const v = retanguloPassagem({ w: 1920, h: 1080 }, dims, lim, pos);
+  const c = retanguloCena(dims, lim, pos);
+  return Math.max(Math.abs(v.width / c.width - 1), Math.abs(v.left - c.left), Math.abs(v.top - c.top));
+}
+
+test('usarMiolo: o -m só quando a tela mostra no máximo o miolo da cena; sem pulo nos quatro tamanhos', () => {
+  const { lim } = quadro(cena169, 375, 812);
+  assert.equal(usarMiolo(cena169, lim, 375), true);
+  for (const [w, h] of [[768, 1024], [800, 820], [1280, 800]]) assert.equal(usarMiolo(cena169, quadro(cena169, w, h).lim, w), false, `${w}×${h}`);
+  for (const [w, h] of [[375, 812], [768, 1024], [800, 820], [1280, 800]]) assert.ok(Math.abs(pulo(w, h)) < 1e-9, `${w}×${h}: ${pulo(w, h)}`);
+  // o que o -m em cover daria a 768×1024 e 800×820 (a regra antiga, tela em pé): 12,5% e 46%
+  const antigo = (w, h) => Math.max(w / 720, h / 1080) / quadro(cena169, w, h).lim.escala - 1;
+  assert.ok(perto(antigo(768, 1024), 0.125));
+  assert.ok(antigo(800, 820) > 0.46);
 });

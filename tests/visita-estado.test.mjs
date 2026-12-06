@@ -129,6 +129,26 @@ test('recursosSeguintes: inclui vídeo e áudio da fala do destino', () => {
   ]);
 });
 
+test('recursosSeguintes: no Safari (hevc) pré-carrega o video_hevc, nos outros o video', () => {
+  const r = novo();
+  Object.assign(r.paradas.b.fala, { video: 'falas/b.webm', video_hevc: 'falas/b.mov', audio: 'falas/b.m4a' });
+  const fora = recursosSeguintes(r, 'a', false);
+  assert.ok(fora.includes('/assets/visita-minima/falas/b.webm'));
+  assert.ok(!fora.includes('/assets/visita-minima/falas/b.mov'));
+  const safari = recursosSeguintes(r, 'a', false, { hevc: true });
+  assert.ok(safari.includes('/assets/visita-minima/falas/b.mov'));
+  assert.ok(!safari.includes('/assets/visita-minima/falas/b.webm'));
+  assert.ok(safari.includes('/assets/visita-minima/falas/b.m4a'));
+});
+
+test('recursosSeguintes: celular pode ser uma função da cena de destino', () => {
+  const vistas = [];
+  const lista = recursosSeguintes(novo(), 'a', (cena) => { vistas.push(cena.img); return true; });
+  assert.ok(lista.includes('/assets/visita-minima/passagens/a-b-m.mp4'));
+  assert.ok(vistas.includes('cenas/b.webp'));
+  assert.ok(recursosSeguintes(novo(), 'a', () => false).includes('/assets/visita-minima/passagens/a-b.mp4'));
+});
+
 test('recursosSeguintes: parada sem saídas dá lista vazia; id inexistente lança', () => {
   assert.deepEqual(recursosSeguintes(novo(), 'mesa', false), []);
   assert.throws(() => recursosSeguintes(novo(), 'x', false));

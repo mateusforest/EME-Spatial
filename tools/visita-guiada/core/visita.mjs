@@ -59,17 +59,21 @@ export function criarVisita(r, inicio) {
 
 // URLs a pré-carregar para as saídas da parada: passagens, depois imagens
 // das cenas de destino, depois vídeo/áudio da fala do destino.
-export function recursosSeguintes(r, paradaId, celular) {
+// `celular`: booleano, ou função da cena de destino que diz se a passagem usa o "-m".
+// `hevc`: no Safari a fala toca o video_hevc, então é ele que se pré-carrega (e não o WebM).
+export function recursosSeguintes(r, paradaId, celular, { hevc = false } = {}) {
+  const usaCelular = typeof celular === 'function' ? celular : () => !!celular;
   const saidas = parada(r, paradaId).saidas ?? [];
   const passagens = [];
   const imagens = [];
   const falas = [];
   for (const s of saidas) {
-    const p = celular ? (s.passagem_celular ?? s.passagem) : s.passagem;
-    if (p) passagens.push(p);
     const destino = parada(r, s.destino);
+    const p = usaCelular(destino.cena) ? (s.passagem_celular ?? s.passagem) : s.passagem;
+    if (p) passagens.push(p);
     if (destino.cena?.img) imagens.push(destino.cena.img);
-    if (destino.fala?.video) falas.push(destino.fala.video);
+    const video = hevc ? destino.fala?.video_hevc : destino.fala?.video;
+    if (video) falas.push(video);
     if (destino.fala?.audio) falas.push(destino.fala.audio);
   }
   return [...new Set([...passagens, ...imagens, ...falas])].map((u) => `${r.midia}/${u}`);

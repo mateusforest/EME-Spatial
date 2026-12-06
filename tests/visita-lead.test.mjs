@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { criarVisita } from '../tools/visita-guiada/core/visita.mjs';
 import { simularLancamento, reais } from '../tools/visita-guiada/core/simulacao.mjs';
-import { mensagemLead, linkWhatsApp } from '../tools/visita-guiada/core/lead.mjs';
+import { mensagemLead, linkWhatsApp, trocarMeioPar } from '../tools/visita-guiada/core/lead.mjs';
 
 const base = JSON.parse(readFileSync(new URL('./fixtures/visita-minima.json', import.meta.url), 'utf8'));
 const corretor = base.mesa.corretores[0];
@@ -112,4 +112,36 @@ test('meio par UTF-16 solto no nome (texto colado) não derruba o link', () => {
   const m = mensagemLead({ r, visita: visitaPronta(r), sim: null, corretor, nome: 'Ana \uD83D Lima' });
   assert.ok(m.includes('Meu nome: Ana � Lima'));
   assert.doesNotThrow(() => linkWhatsApp(corretor.whatsapp, m));
+});
+
+// Revisão final: o substituto de toWellFormed (navegador sem ele) não usa lookbehind, que o Safari < 16.4 não lê.
+
+test('trocarMeioPar: meio par solto vira U+FFFD, par inteiro fica (como toWellFormed)', () => {
+  assert.equal(trocarMeioPar('Ana \uD83D Lima'), 'Ana � Lima');
+  assert.equal(trocarMeioPar('a\uDE00b'), 'a�b');
+  assert.equal(trocarMeioPar('\uDE00\uD83D'), '��'); // par invertido: os dois soltos
+  assert.equal(trocarMeioPar('ok 😀 \uD83D'), 'ok 😀 �');
+  assert.equal(trocarMeioPar('sem nada'), 'sem nada');
+  for (const t of ['x\uD800', '\uDC00𐀀', 'a😀\uDBFFz']) assert.equal(trocarMeioPar(t), t.toWellFormed());
+});
+
+test('linkWhatsApp sem texto: só o número (antes do aceite)', () => {
+  assert.equal(linkWhatsApp('5554999902688'), 'https://wa.me/5554999902688');
+  assert.equal(linkWhatsApp('5554999902688', ''), 'https://wa.me/5554999902688');
+  assert.throws(() => linkWhatsApp('54999902688'));
+});
+
+test('"Vi:" não lista a parada da mesa', () => {
+  const r = structuredClone(base);
+  const v = visitaPronta(r);
+  v.escolher(0); // b -> mesa
+  const m = mensagemLead({ r, visita: v, sim: null, corretor, nome: '' });
+  assert.ok(m.includes('Vi: Recepção, Sala\n'));
+  assert.doesNotMatch(m, /Vi:.*Mesa/);
+});
+
+test('"Vi:" some quando só a mesa foi vista (link direto #mesa)', () => {
+  const r = structuredClone(base);
+  const m = mensagemLead({ r, visita: criarVisita(r, 'mesa'), sim: null, corretor, nome: '' });
+  assert.ok(!m.includes('Vi:'));
 });

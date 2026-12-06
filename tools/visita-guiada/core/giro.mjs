@@ -14,6 +14,39 @@ export function limitesGiro({ imgW, imgH, telaW, telaH, modo }) {
   };
 }
 
+const GIRO_MINIMO = 80; // "zoom" só entra se o "largo" deixar girar menos que isto (tela deitada)
+
+export function limitesDaCena(cena, telaW, telaH) {
+  const base = { imgW: cena.w, imgH: cena.h, telaW, telaH };
+  const largo = limitesGiro({ ...base, modo: 'largo' });
+  return cena.giro === 'zoom' && largo.maxX < GIRO_MINIMO ? limitesGiro({ ...base, modo: 'zoom' }) : largo;
+}
+
+// Retângulo da imagem na tela, com 1 px de sobra para nenhuma borda subpixel aparecer no limite do giro.
+export function retanguloCena(dims, lim, pos) {
+  const width = dims.imgW * lim.escala + 1;
+  const height = dims.imgH * lim.escala + 1;
+  return { left: dims.telaW / 2 - width / 2 + pos.x, top: dims.telaH / 2 - height / 2 + pos.y, width, height };
+}
+
+// Retângulo da passagem (fora do "-m"): na altura da cena, com a largura da proporção do próprio vídeo, centrado
+// no meio da cena. Passagem e cena com a mesma proporção: é exatamente o retângulo da cena. Cena mais larga
+// (panorâmica): o vídeo não estica, e termina no miolo da cena. Sem as medidas do vídeo, o retângulo da cena.
+export function retanguloPassagem(video, dims, lim, pos) {
+  if (!(video?.w > 0 && video?.h > 0)) return retanguloCena(dims, lim, pos);
+  const escala = (dims.imgH / video.h) * lim.escala;
+  const width = video.w * escala + 1;
+  const height = video.h * escala + 1;
+  return { left: dims.telaW / 2 - width / 2 + pos.x, top: dims.telaH / 2 - height / 2 + pos.y, width, height };
+}
+
+// O "-m" do celular é o miolo 720×1080 do quadro 1920×1080, desenhado em "cover". Só serve quando a tela mostra
+// no máximo esse miolo da cena: numa tela mais larga, o "cover" aproximaria mais que a cena, e o corte pularia.
+const MIOLO = { w: 720, h: 1080 };
+export function usarMiolo(cena, lim, telaW) {
+  return telaW / lim.escala <= (cena.h * MIOLO.w) / MIOLO.h;
+}
+
 export function posInicial(foco, lim, dims) {
   const x = (0.5 - foco) * dims.imgW * lim.escala;
   return { x: limitar(x, lim.maxX), y: 0 };
@@ -39,9 +72,11 @@ export function ancoraNaTela(ancora, pos, lim, dims) {
   return { left, top, altura: ancora.altura * h, visivel: lado === null, lado };
 }
 
-export function escolherTransicao({ temPassagem, pronta, esperouMs, reduzirMovimento }) {
+// `falhou`: o vídeo da passagem deu erro (rede, formato); não adianta esperar os 4 s.
+export function escolherTransicao({ temPassagem, pronta, esperouMs, reduzirMovimento, falhou = false }) {
   if (!temPassagem) return 'esmaecer';
   if (reduzirMovimento) return 'esmaecer';
+  if (falhou) return 'esmaecer';
   if (pronta) return 'passagem';
   if (esperouMs >= ESPERA_MAX_MS) return 'esmaecer';
   return 'esperar';

@@ -22,7 +22,7 @@ export function lerReais(texto) {
   return centavos(Number(t.replace(/\./g, '').replace(',', '.')));
 }
 
-const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/;
+export const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/;
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const NUMERO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
@@ -65,8 +65,9 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
   const vazio = { quantidade: 0, valor: 0 };
 
   if (forma === 'avista') {
-    const total = centavos(preco * (1 - condicoes.desconto_avista_pct / 100));
-    return { ok: true, forma, preco, entrada: total, mensais: { ...vazio }, reforcos: { ...vazio }, saldoChaves: 0, banco: null, total };
+    const desconto = Number(condicoes.desconto_avista_pct) || 0; // sem desconto no roteiro: só o preço (spec §5.5)
+    const total = centavos(preco * (1 - desconto / 100));
+    return { ok: true, forma, preco, entrada: total, mensais: { ...vazio }, reforcos: { ...vazio }, saldoChaves: 0, banco: null, total, obraJaPaga: false };
   }
   if (forma !== 'parcelado' && forma !== 'financiamento') return erro('Escolha a forma de pagamento.', 'forma');
 
@@ -100,7 +101,9 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
   const obraAlvo = centavos(preco * condicoes.obra_pct / 100);
   const pagoObra = n === 0 ? centavos(entrada + reforcosTotal) : Math.max(obraAlvo, centavos(entrada + reforcosTotal));
   const mensal = n === 0 ? 0 : centavos((pagoObra - entrada - reforcosTotal) / n);
-  if (mensal === 0) n = 0; // entrada e reforços já cobrem a obra: nada de "24 mensais de R$ 0,00"
+  // entrada e reforços já cobrem a obra: nada de "24 mensais de R$ 0,00", e a mesa explica por que as mensais sumiram
+  const obraJaPaga = n > 0 && mensal === 0;
+  if (mensal === 0) n = 0;
   const saldoChaves = centavos(preco - entrada - reforcosTotal - n * mensal);
 
   let banco = null;
@@ -115,7 +118,7 @@ export function simularLancamento({ preco, forma, entrada, parcelas, reforcos, h
     ok: true, forma, preco, entrada,
     mensais: { quantidade: n, valor: mensal },
     reforcos: ref,
-    saldoChaves, banco, total: preco,
+    saldoChaves, banco, total: preco, obraJaPaga,
   };
 }
 
