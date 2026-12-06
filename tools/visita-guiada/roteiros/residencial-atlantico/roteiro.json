@@ -62,7 +62,7 @@
       "modulo": "hall",
       "cena": {
         "img": "cenas/lobby.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Lobby com paredes de vidro do piso ao teto voltadas para a avenida, com palmeiras, carros e o mar ao fundo sob o sol baixo; uma mulher num sofá claro olha para fora, e um grande vaso com oliveira fica à esquerda"
+        "alt": "Lobby com paredes de vidro do piso ao teto voltadas para a avenida, com palmeiras e carros lá fora sob o sol baixo; uma mulher num sofá claro olha para fora, e um grande vaso com oliveira fica à esquerda"
       },
       "sol": null,
       "fala": {
