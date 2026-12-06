@@ -1,4 +1,4 @@
-// Fala da corretora. Com vídeo: WebM VP9 com transparência (HEVC primeiro no Safari), ancorado na cena.
+// Fala da corretora. Com vídeo: WebM VP9 com transparência (no Safari, só HEVC), ancorado na cena.
 // Sem vídeo, ou se ele der erro ou não começar em 4 s: retrato circular junto da legenda.
 // A legenda sempre aparece; sem áudio nem vídeo, fica na tela até o cliente tocar em "Continuar".
 import { ancoraNaTela, ESPERA_MAX_MS } from '../core/giro.mjs';
@@ -99,8 +99,9 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     tentar();
   }
 
-  function candidatos(fala) {
-    return (precisaHevc() ? [fala.video_hevc, fala.video] : [fala.video]).filter(Boolean);
+  // Safari só mostra transparência em HEVC: lá o WebM VP9 viraria um retângulo opaco, então sem HEVC fica o retrato.
+  function candidatos({ video: webm, video_hevc: hevc } = {}) {
+    return [precisaHevc() ? hevc : webm].filter(Boolean);
   }
 
   // Interrompe a fala atual e esconde a corretora da cena (ela não anda nas passagens).
@@ -136,7 +137,7 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
       voz.addEventListener('pause', controles, o);
       tocarMidia(voz, sessao);
     }
-    const lista = duvida ? [corretora.ouvindo].filter(Boolean) : candidatos(fala);
+    const lista = duvida ? candidatos({ video: corretora.ouvindo, video_hevc: corretora.ouvindo_hevc }) : candidatos(fala);
     if (lista.length) iniciarVideo(lista, { loop: duvida, ehRelogio: !duvida && !fala.audio }, sessao);
     controles();
   }
@@ -162,7 +163,7 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     if (s.relogio.paused) alternar();
   }
 
-  // Posiciona a corretora na cena; devolve o que o indicador "está para lá" precisa.
+  // Posiciona a corretora na cena; devolve o que o indicador "Olhar para a <corretora>" precisa.
   function posicionar(e) {
     if (!s?.ancorada || !s.ancora || !e?.lim) return { ancorada: false };
     const a = ancoraNaTela(s.ancora, e.pos, e.lim, e.dims);

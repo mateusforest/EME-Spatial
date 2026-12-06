@@ -1,5 +1,5 @@
 // Interface da visita: tela de início, escolha de caminho, diálogos (Dúvidas, planta, sobre),
-// indicador "Sofia está para lá", botão de som, selo de exemplo e aviso da corretora.
+// indicador "Olhar para a Sofia", botão de som, selo de exemplo e aviso da corretora.
 const $ = (id) => document.getElementById(id);
 const MODULO_COM_PLANTA = 'apartamento';
 const m2 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
@@ -35,7 +35,7 @@ export function criarInterface(r, visita, acoes) {
   $('inicio-aviso').textContent = r.corretora.aviso;
   $('sobre-aviso').textContent = r.corretora.aviso;
   $('sobre-construtora').textContent = `${nome} é um empreendimento de ${construtora}.`;
-  $('indicador-texto').textContent = `${r.corretora.nome} está para lá`;
+  $('indicador-texto').textContent = `Olhar para a ${r.corretora.nome}`;
   painel.setAttribute('aria-label', `Conversa com ${r.corretora.nome}`);
   for (const id of ['selo-topo', 'selo-inicio', 'selo-sobre']) $(id).hidden = !r.exemplo;
   b.duvidas.hidden = !Object.keys(r.duvidas ?? {}).length; // sem dúvidas no roteiro, nada de lista vazia

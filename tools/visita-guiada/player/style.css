@@ -44,7 +44,7 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .palco:focus-visible { outline-offset: -6px; }
 .cena { position: absolute; left: 0; top: 0; max-width: none; opacity: 0; z-index: 1; pointer-events: none; -webkit-user-drag: none; }
 .cena.ativa { opacity: 1; }
-.cena.entrando { z-index: 2; transition: opacity var(--m300) var(--entra); }
+.cena.entrando { z-index: 2; transition: opacity var(--esmaecer, var(--m300)) var(--entra); } /* --esmaecer vem do JS: 300 ms, ou 150 ms com reduzir movimento */
 .suave { transition: transform var(--m200) var(--entra); }
 .passagem { position: absolute; left: 0; top: 0; max-width: none; object-fit: fill; opacity: 0; z-index: 3; pointer-events: none; }
 .passagem.cobrir { width: 100% !important; height: 100% !important; transform: none !important; object-fit: cover; }
@@ -83,7 +83,7 @@ svg.i { width: 20px; height: 20px; flex: none; }
 #btn-som[data-som="off"] .som-on, #btn-som[data-som="on"] .som-off { display: none; }
 .som-on, .som-off { display: inline-grid; }
 
-/* indicador "Sofia está para lá" */
+/* indicador "Olhar para a Sofia" */
 .indicador { position: absolute; z-index: 6; top: calc(var(--topo-h, 100px) + var(--e4)); display: inline-flex; align-items: center; gap: var(--e1); min-height: var(--alvo); padding: 0 var(--e4); border: 1px solid var(--linha2); border-radius: 999px; background: var(--superficie); color: var(--tinta); font-weight: 500; cursor: pointer; }
 .indicador[data-lado="direita"] { right: max(var(--e4), env(safe-area-inset-right)); }
 .indicador[data-lado="esquerda"] { left: max(var(--e4), env(safe-area-inset-left)); }
@@ -105,7 +105,7 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .saidas { display: flex; flex-wrap: wrap; gap: var(--e2); }
 .saidas .btn { flex: 1 1 0; min-width: max-content; }
 .acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
-.acoes .btn { flex: 1 1 0; min-width: max-content; }
+.acoes .btn { flex: 1 1 0; min-width: max-content; padding-inline: var(--e3); } /* "Tirar dúvidas" + "Ver a planta" cabem numa linha a 375 */
 .acoes .primario { flex-basis: 100%; }
 #btn-pausa[data-modo="seguir"] .ic-pausa, #btn-pausa[data-modo="seguir"] .ic-play,
 #btn-pausa[data-modo="pausar"] .ic-play, #btn-pausa[data-modo="retomar"] .ic-pausa { display: none; }
@@ -159,6 +159,7 @@ svg.i { width: 20px; height: 20px; flex: none; }
   .suave { transition: none; }
   .folha[open] { animation: surge var(--m100) ease-out; }
   .passagem.ativa { transition: none; }
+  .passagem.saindo { transition-duration: var(--m150); }
 }
 
 /* médio e largo */

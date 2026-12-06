@@ -4,6 +4,7 @@ import { limitesGiro, posInicial, arrastar, reajustar, escolherTransicao, ESPERA
 const PASSO_TECLA = 60;
 const GIRO_MINIMO = 80;     // "zoom" só entra se o "largo" deixar girar menos que isto (tela deitada)
 const ESMAECER_MS = 300;
+const ESMAECER_REDUZIDO_MS = 150; // reduzir movimento: só opacidade, curta
 const CONSULTA_MS = 150;
 const AVISO_ESPERA_MS = 100;
 const SETAS = { ArrowLeft: [PASSO_TECLA, 0], ArrowRight: [-PASSO_TECLA, 0], ArrowUp: [0, PASSO_TECLA], ArrowDown: [0, -PASSO_TECLA] };
@@ -45,6 +46,13 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
   let travada = false;
   let passagem = null;
   const videos = new Map();
+  // Uma troca de cena por vez: as duas camadas são compartilhadas, então `mostrar` e `passar` nunca se cruzam.
+  let fila = Promise.resolve();
+  function emFila(fn) {
+    const vez = fila.then(fn);
+    fila = vez.catch(() => {});
+    return vez;
+  }
 
   const estado = () => ({ pos, lim, dims });
 
@@ -123,36 +131,42 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
     return img;
   }
 
-  // Mostra a camada já carregada com a cena `atual`: por esmaecimento ou num corte.
-  async function revelar(img, esmaecer) {
+  // Mostra a camada já carregada com a cena `atual`: esmaecimento de `ms` (o CSS lê --esmaecer) ou corte (0).
+  async function revelar(img, ms) {
     const velha = camadas[ativa];
     img.classList.remove('suave');
     colocar(img, retangulo(dims, lim, pos));
     img.removeAttribute('aria-hidden');
-    velha.setAttribute('aria-hidden', 'true');
-    if (esmaecer) {
-      img.classList.add('entrando');
-      void img.offsetWidth;
-      img.classList.add('ativa');
-      await esperar(ESMAECER_MS);
-      img.classList.remove('entrando');
-    } else {
-      img.classList.add('ativa');
+    if (img !== velha) {
+      velha.setAttribute('aria-hidden', 'true');
+      if (ms > 0) {
+        img.style.setProperty('--esmaecer', `${ms}ms`);
+        img.classList.add('entrando');
+        void img.offsetWidth;
+        img.classList.add('ativa');
+        await esperar(ms);
+        img.classList.remove('entrando');
+      }
+      velha.classList.remove('ativa', 'suave');
     }
-    velha.classList.remove('ativa', 'suave');
+    img.classList.add('ativa');
     ativa = camadas.indexOf(img);
     aoMover?.(estado());
   }
 
-  async function mostrar(c, { esmaecer = true } = {}) {
-    travada = true;
-    try {
-      const img = await carregar(c);
-      definir(c);
-      await revelar(img, esmaecer);
-    } finally {
-      travada = false;
-    }
+  const duracao = (esmaecer, reduzir) => (!esmaecer ? 0 : reduzir ? ESMAECER_REDUZIDO_MS : ESMAECER_MS);
+
+  function mostrar(c, { esmaecer = true, reduzir = false } = {}) {
+    return emFila(async () => {
+      travada = true;
+      try {
+        const img = await carregar(c);
+        definir(c);
+        await revelar(img, duracao(esmaecer, reduzir));
+      } finally {
+        travada = false;
+      }
+    });
   }
 
   function videoDe(url) {
@@ -209,13 +223,20 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
     }).finally(() => ctl.abort());
   }
 
-  // Leva à cena `c`: vídeo de passagem quando pronto em até 4 s, senão esmaecimento.
-  async function passar(c, { url = null, celular = false, reduzir = false, aoEsperar, aoDecidir } = {}) {
+  // Leva à cena `c`: vídeo de passagem quando pronto em até 4 s (contados do toque), senão esmaecimento.
+  // Se outra troca ainda estiver em curso (a cena de partida carregando), espera a vez já mostrando "Abrindo…".
+  function passar(c, opcoes = {}) {
+    const t0 = performance.now();
+    let avisou = false;
+    const avisar = () => { if (!avisou) { avisou = true; opcoes.aoEsperar?.(); } };
+    const aviso = setTimeout(avisar, AVISO_ESPERA_MS);
+    return emFila(() => { clearTimeout(aviso); return passarAgora(c, opcoes, t0, avisar); });
+  }
+
+  async function passarAgora(c, { url = null, celular = false, reduzir = false, aoDecidir }, t0, avisar) {
     travada = true;
     const destino = carregar(c);
     const video = url && !reduzir ? videoDe(url) : null;
-    const t0 = performance.now();
-    let avisou = false;
     let modo;
     try {
       for (;;) {
@@ -223,7 +244,7 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
         modo = escolherTransicao({ temPassagem: !!url, pronta: !!video && pronto(video), esperouMs, reduzirMovimento: reduzir });
         if (modo !== 'esperar') break;
         acordar(video);
-        if (!avisou && esperouMs >= AVISO_ESPERA_MS) { avisou = true; aoEsperar?.(); }
+        if (esperouMs >= AVISO_ESPERA_MS) avisar();
         await esperar(CONSULTA_MS);
       }
       aoDecidir?.(modo);
@@ -231,14 +252,14 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
       definir(c);
       if (modo !== 'passagem') {
         if (video) { video.pause(); video.currentTime = 0; }
-        await revelar(img, true);
+        await revelar(img, duracao(true, reduzir));
         return modo;
       }
       video.classList.toggle('cobrir', celular);
       if (!celular) colocar(video, retangulo(dims, lim, pos));
       passagem = { video, celular, pular: null };
       const como = await tocarPassagem(video);
-      await revelar(img, false);
+      await revelar(img, 0);
       video.classList.remove('ativa');
       video.classList.add('saindo');
       video.classList.toggle('rapido', como === 'fim');

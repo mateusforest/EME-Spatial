@@ -59,7 +59,7 @@ function posicionarCorretora(e = cena.estado()) {
   ui.indicador(fala.posicionar(e));
 }
 
-// Indicador "está para lá": volta ao enquadramento inicial; se ela ainda ficar fora, vira até ela.
+// Indicador "Olhar para a <corretora>": volta ao enquadramento inicial; se ela ainda ficar fora, vira até ela.
 function olharCorretora() {
   const ancora = fala.ancora();
   if (!ancora) return;
@@ -154,7 +154,7 @@ async function irPara(id, { falar = true } = {}) {
   fala.parar();
   ui.estado('passando');
   try {
-    await cena.passar(r.paradas[id].cena, { reduzir: true });
+    await cena.passar(r.paradas[id].cena, { reduzir: reduzir() });
   } finally {
     andando = false;
   }
