@@ -139,3 +139,15 @@ test('trocador: avisa a cena abandonada para ela parar de montar', async () => {
   await espera(60);
   assert.deepEqual(visto, [true]);
 });
+
+import { solEm, horarios } from '../tools/residencial-atlantico/palco/sol.js';
+test('sol: nasce sobre o mar (−z) e se põe atrás do prédio (+z), alto ao meio-dia no verão', () => {
+  const { nasce, poe } = horarios(12, 21);
+  assert.ok(nasce > 5 && nasce < 6, `nasce ${nasce}`);
+  assert.ok(poe > 19 && poe < 20, `poe ${poe}`);
+  const manha = solEm(12, 21, nasce + 0.3), tarde = solEm(12, 21, poe - 0.3), meio = solEm(12, 21, 12.5);
+  assert.ok(manha.dir[2] < 0 && manha.altura > 0 && manha.manha);
+  assert.ok(tarde.dir[2] > 0 && !tarde.manha);
+  assert.ok(meio.altura > 75, `meio-dia ${meio.altura}`);
+  assert.ok(Math.abs(Math.hypot(...meio.dir) - 1) < 1e-9);
+});

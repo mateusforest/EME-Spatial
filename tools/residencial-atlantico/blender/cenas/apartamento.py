@@ -116,6 +116,7 @@ def materiais():
         'couro': mat('couro', (0.50, 0.28, 0.13), 0.45, textura='ruido', escala=10, var=0.08),
         'palha': mat('palha', (0.70, 0.55, 0.36), 0.8, textura='ruido', escala=60, var=0.2),
         'escuro': mat('escuro', (0.03, 0.03, 0.035), 0.35),
+        'bronze': mat('bronze', (0.20, 0.17, 0.13), 0.4),  # corrimão: escuro como nos renders, sem virar uma faixa preta
         'metal': mat('metal', (0.08, 0.08, 0.08), 0.35, metal=0.8),
         'armario': mat('armario', (0.58, 0.55, 0.51), 0.55),
         'branco': mat('branco', (0.92, 0.91, 0.89), 0.2),
@@ -272,7 +273,7 @@ def casca(MT):
     # guarda-corpo de vidro de 1,10 m com corrimão escuro
     for i, (a, b) in enumerate(PAREDES['guardas']):
         painel_segmento(f'guarda{i}', a, b, 0.05, 1.05, 0.012, MT['vidro'], 'Vidro')
-        painel_segmento(f'corrimao{i}', a, b, 1.05, 1.10, 0.05, MT['escuro'], 'Assar/casca')
+        painel_segmento(f'corrimao{i}', a, b, 1.065, 1.10, 0.04, MT['bronze'], 'Assar/casca')
         painel_segmento(f'rodape{i}', a, b, 0.0, 0.05, 0.05, MT['escuro'], 'Assar/casca')
 
 

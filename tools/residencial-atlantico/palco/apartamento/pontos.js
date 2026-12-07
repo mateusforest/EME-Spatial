@@ -19,7 +19,7 @@ export function lajeLocal() {
 // onde se fica de pé em cada ambiente (px da planta recortada, no chão livre, fora dos móveis) e o rumo inicial do olhar:
 // 0 = para o mar (−z); positivo gira para a esquerda (−x), como rotation.y no three
 const CAMINHO = {
-  sacada: [140, 115, 0],
+  sacada: [140, 62, 0], // a 1 m do guarda-corpo: o corrimão fica embaixo, fora da linha do mar
   living: [285, 318, -0.35], // do fundo da sala, vendo o estar e o mar
   jantar: [235, 228, Math.PI / 2],
   cozinha: [150, 405, 0],

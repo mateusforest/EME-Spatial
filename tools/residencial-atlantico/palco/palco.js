@@ -8,7 +8,7 @@ const CENAS = {
   predio: { nome: 'Prédio', carregar: () => import('./cenas/predio.js') },
   planta: { nome: 'Planta', carregar: () => import('./cenas/planta.js') },
   apartamento: { nome: 'Apartamento', carregar: () => import('./cenas/apartamento.js') },
-  vista: { nome: 'Vista da sacada', carregar: () => import('./cenas/vista.js') },
+  vista: { nome: 'Vista', carregar: () => import('./cenas/vista.js') },
 };
 const ids = Object.keys(CENAS);
 const $ = (s) => document.querySelector(s);

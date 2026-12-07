@@ -28,6 +28,7 @@ h1 { margin: 0; font: 300 clamp(28px, 4vw, 40px)/1.05 var(--serif); }
 h1 em { font-style: italic; color: var(--sand); }
 .sub { margin: 6px 0 0; font-size: 14px; color: var(--mute); }
 #direita:empty { display: none; }
+.lado { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; }
 .finais { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: rgba(11,22,29,.94); }
 .finais button { min-height: 48px; min-width: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; }
 .finais button[aria-pressed="true"] { background: var(--sand); color: var(--sand-ink); }
@@ -43,18 +44,29 @@ h1 em { font-style: italic; color: var(--sand); }
 .embed .voltar { display: none; }
 .embed .topo { padding-right: 88px; }
 
-.base { position: fixed; left: 0; right: 0; bottom: 0; padding: 32px 24px calc(16px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "aviso aviso" "acoes cenas"; align-items: center; gap: 10px 16px; background: linear-gradient(transparent, rgba(11,22,29,.96) 45%); pointer-events: none; }
+.base { position: fixed; left: 0; right: 0; bottom: 0; padding: 24px 24px calc(20px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; pointer-events: none; }
 .base > * { pointer-events: auto; }
-.aviso { grid-area: aviso; justify-self: end; margin: 0; max-width: 360px; font-size: 12px; color: var(--mute); text-align: right; background: rgba(11,22,29,.92); padding: 6px 10px; border-radius: 8px; }
+.aviso { flex: 0 1 300px; margin: 0; font-size: 12px; line-height: 1.45; color: var(--mute); text-align: right; background: rgba(11,22,29,.88); padding: 8px 12px; border-radius: 10px; }
 .aviso:empty { display: none; }
-.acoes { grid-area: acoes; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: min(760px, 100%); padding: 8px; border: 1px solid var(--line); border-radius: 28px; background: rgba(11,22,29,.94); }
+.acoes:empty { display: none; }
+.acoes > div { display: contents; }
 .acoes ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+/* barra do sol: dia do ano, hora (arrastar) e ver o dia passar */
+.sol { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; min-width: 0; } /* sempre na sua linha, embaixo das ações */
+.sol input[type="range"] { flex: 1 1 140px; min-width: 0; height: 48px; margin: 0; accent-color: var(--sand); cursor: pointer; background: transparent; }
+.sol output { flex: none; min-width: 52px; font: 500 15px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.sol .info { flex: 1 1 100%; margin: -6px 0 0 4px; font-size: 12px; color: var(--mute); }
+.sol .info .h { display: none; color: var(--ink); font-weight: 500; }
+.redondo { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; padding: 0; }
+.redondo svg { width: 18px; height: 18px; }
+.redondo[aria-pressed="true"] { background: var(--sand); border-color: var(--sand); color: var(--sand-ink); }
 .chip, .icone { min-height: 48px; padding: 0 18px; white-space: nowrap; border: 1px solid var(--line2); border-radius: 999px; background: rgba(19,38,47,.96); color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; }
 .chip:hover, .icone:hover { border-color: var(--sand); }
 .icone.destaque { background: var(--sand); border-color: var(--sand); color: var(--sand-ink); }
-.cenas { grid-area: cenas; }
-.cenas ul { display: flex; gap: 4px; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: 999px; background: rgba(11,22,29,.94); overflow-x: auto; scrollbar-width: none; }
-.cenas a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; color: var(--ink); font: 500 15px/1 var(--sans); text-decoration: none; white-space: nowrap; }
+.cenas { max-width: 100%; }
+.cenas ul { display: flex; gap: 2px; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: 999px; background: rgba(11,22,29,.94); overflow-x: auto; scrollbar-width: none; }
+.cenas a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 999px; color: var(--ink); font: 500 15px/1 var(--sans); text-decoration: none; white-space: nowrap; }
 .cenas a:hover { color: var(--sand); }
 .cenas a[aria-current="page"] { background: var(--ink); color: var(--bg); }
 
@@ -67,14 +79,27 @@ h1 em { font-style: italic; color: var(--sand); }
 
 @media (max-width: 640px) {
   .topo { padding: 12px; flex-direction: column; align-items: stretch; gap: 8px; }
-  #direita { align-self: flex-start; }
+  .lado { align-items: flex-start; }
+  /* no celular os cenários descem para o rodapé, numa barra só deles, abaixo das ações */
+  .cenas { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .cenas ul { justify-content: space-between; }
+  .cenas a { padding: 0 11px; font-size: 14px; }
   .titulo { padding: 10px 14px; }
   .titulo .eyebrow, .titulo .sub { display: none; }
-  .base { padding: 24px 12px calc(12px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); grid-template-areas: "aviso" "acoes" "cenas"; gap: 8px; }
-  .aviso { justify-self: stretch; max-width: none; text-align: left; font-size: 11px; }
-  .cenas ul { justify-content: center; }
+  .base { padding: 24px 12px calc(76px + env(safe-area-inset-bottom)); flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .aviso { flex: none; text-align: left; font-size: 11px; padding: 0 6px; background: none; text-shadow: 0 1px 3px rgba(0,0,0,.9); color: var(--ink); opacity: .85; }
+  .acoes { border-radius: 24px; }
+  .acoes .campo { flex: 1 1 120px; min-width: 0; }
+  .acoes .campo select { width: 100%; }
+  .sol { flex-wrap: wrap; row-gap: 4px; gap: 8px; }
+  .acoes .sol .campo { flex: 0 0 auto; }
+  .acoes .sol .campo select { padding: 0 32px 0 14px; background-position: right 12px center; }
+  .sol input[type="range"] { flex: 1 1 60px; }
+  .sol output { display: none; } /* a hora vai no começo da linha de baixo */
+  .sol .info .h { display: inline; }
+  .sol .info { margin: 0 0 2px 6px; }
+  .acoes .icone { padding: 0 14px; }
   .embed .topo { padding-right: 72px; }
-  .acoes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .rotulo { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .rotulo, .veu { transition: none; } }
@@ -90,17 +115,19 @@ h1 em { font-style: italic; color: var(--sand); }
       <p class="eyebrow">Residencial Atlântico</p>
       <div id="cabeca"></div>
     </div>
-    <div id="direita"></div>
+    <div class="lado">
+      <nav class="cenas" aria-label="Cenários"><ul id="cenas"></ul></nav>
+      <div id="direita"></div>
+    </div>
   </header>
   <div class="base">
-    <p class="aviso" id="aviso"></p>
     <div class="acoes" id="acoes"></div>
-    <nav class="cenas" aria-label="Cenários"><ul id="cenas"></ul></nav>
+    <p class="aviso" id="aviso"></p>
   </div>
   <div class="veu ativo" id="veu" aria-hidden="true"></div>
   <p class="dica" id="carregando" role="status">Carregando…</p>
   <div class="dica erro" id="erro" role="alert" hidden><span>Não deu para abrir este cenário.</span><button type="button">Tentar de novo</button></div>
 </main>
-<script type="module" src="js/palco-BmlLcQv_.js"></script>
+<script type="module" src="js/palco-FqG2XGyG.js"></script>
 </body>
 </html>

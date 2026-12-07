@@ -10,16 +10,23 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { buildTower, makeMaterials, floorHighlight, floorY, floorH, N_TIPO, Y_TOPO, mulberry, plateHalf } from './tower.js';
 import { construirInterior, PX, RECORTE } from '../planta3d/interior.js';
 import { descartar } from '../palco/descartar.js';
+import { makeCity, QUADRA } from './entorno.js';
 
 const coarse = matchMedia('(pointer: coarse)').matches;
 const SHORE = -96; // linha d'água média (z)
 const shoreZ = x => SHORE + 3.2 * Math.sin(x * 0.021) + 1.4 * Math.sin(x * 0.067 + 1.3);
 const SEA_Y = -0.75; // nível médio do mar em relação à avenida
 // praia em rampa da avenida (z = -18) até a água, e mais funda depois da linha d'água
+// duna com restinga logo depois do calçadão (de z = -18 a -46), ondulada, até 1,5 m acima da rampa
+function duna(x, z) {
+  if (z > -18 || z < -46) return 0;
+  const t = (-18 - z) / 28;
+  return Math.sin(Math.PI * t) * (0.75 + 0.45 * Math.sin(x * 0.09 + z * 0.21) + 0.3 * Math.sin(x * 0.23 - z * 0.37 + 1.7));
+}
 function beachHeight(x, z) {
   if (z >= -18) return -0.02;
   const sz = shoreZ(x);
-  if (z >= sz) return -0.02 + (SEA_Y + 0.02) * Math.pow((-18 - z) / (-18 - sz), 1.15);
+  if (z >= sz) return -0.02 + (SEA_Y + 0.02) * Math.pow((-18 - z) / (-18 - sz), 1.15) + duna(x, z);
   return SEA_Y - 0.06 * (sz - z) - 0.002 * (sz - z) ** 2;
 }
 function beachGeometry([sx, sz] = [700, 90]) {
@@ -38,6 +45,19 @@ export const MOMENTS = {
   noite: { label: 'Noite', sun: D(-150, -16), color: 0x9fb4d6, power: 0.32, hemi: 0.16, lights: 1, exposure: 1.0, turbidity: 2, rayleigh: 1, fog: 0x0c1520, night: true, env: 0.7 },
 };
 
+// mistura os momentos pela altura do sol: noite abaixo de −7°, dourado perto do horizonte, dia claro acima de 20°
+export function momentoDoSol(altura, manha) {
+  const N = MOMENTS.noite, A = manha ? MOMENTS.amanhecer : MOMENTS.entardecer, T = MOMENTS.tarde;
+  const liso = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+  const [a, b, k] = altura < 1 ? [N, A, liso((altura + 7) / 8)] : [A, T, liso((altura - 4) / 16)];
+  const r = {};
+  for (const p of ['power', 'hemi', 'lights', 'exposure', 'turbidity', 'rayleigh', 'env']) r[p] = a[p] + (b[p] - a[p]) * k;
+  r.night = (a.night ? 1 : 0) * (1 - k) + (b.night ? 1 : 0) * k;
+  r.color = new THREE.Color(a.color).lerp(new THREE.Color(b.color), k);
+  r.fog = new THREE.Color(a.fog).lerp(new THREE.Color(b.fog), k);
+  return r;
+}
+
 export const VIEWS = {
   praia: { label: 'Da praia', pos: [-46, 9, -82], target: [0, 24, 6] },
   mar: { label: 'Do mar', pos: [26, 22, -250], target: [0, 22, 0] },
@@ -53,7 +73,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.2, 6000);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.2, 45000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = Math.PI * 0.497; controls.minDistance = 12; controls.maxDistance = 650;
   controls.enableZoom = false; // a rodinha só aproxima depois de clicar no 3D, para não prender a rolagem da página
@@ -61,7 +81,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const aoSair = () => { controls.enableZoom = !!document.fullscreenElement && mode === 'orbit'; };
   canvas.addEventListener('pointerdown', aoTocar);
   canvas.addEventListener('pointerleave', aoSair);
-  scene.fog = new THREE.Fog(0xcad8e0, 400, 3600);
+  scene.fog = new THREE.Fog(0xcad8e0, 900, 26000); // névoa longa: o mar chega até o horizonte, sem faixa clara no fundo
 
   let composer = null, bloom = null;
   if (comBloom && (!coarse || film)) {
@@ -121,13 +141,13 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   let cutN = null;
   function showCut(n) {
     stopTour(); leaveBalcony();
-    const y = floorY(n); cutN = n; cutPlane.constant = y + cutAt; plan.position.y = y + 0.05; plan.visible = n <= N_TIPO; city.mesh.visible = false; // as coberturas têm outra planta
+    const y = floorY(n); cutN = n; cutPlane.constant = y + cutAt; plan.position.y = y + 0.05; plan.visible = n <= N_TIPO; // as coberturas têm outra planta
     renderer.shadowMap.needsUpdate = true; sun.shadow.needsUpdate = true;
     // do lado da cidade, olhando a planta com o mar ao fundo
     flyTo([-15, y + 25, 41], [0, y, 8], 2.4);
     onMode && onMode('cut', { n });
   }
-  function clearCut() { if (cutN === null) return; cutN = null; cutPlane.constant = 9999; plan.visible = false; city.mesh.visible = cur.night > 0.5; renderer.shadowMap.needsUpdate = true; sun.shadow.needsUpdate = true; if (mode === 'orbit') onMode && onMode('orbit'); }
+  function clearCut() { if (cutN === null) return; cutN = null; cutPlane.constant = 9999; plan.visible = false; renderer.shadowMap.needsUpdate = true; sun.shadow.needsUpdate = true; if (mode === 'orbit') onMode && onMode('orbit'); }
 
   // ---------- chão, areia, avenida ----------
   const gm = groundMaterial();
@@ -136,22 +156,24 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const beach = new THREE.Mesh(beachGeometry(praia || undefined), gm); beach.receiveShadow = true; scene.add(beach);
   const ave = makeAvenue(); scene.add(ave.group);
   // sem cidade (perfil leve): um substituto vazio, para o resto do código não precisar perguntar
-  const city = cidade ? makeCity() : { mesh: new THREE.Group(), setNight() {}, update() {} }; if (cidade) scene.add(city.mesh);
+  const city = cidade ? makeCity({ leve: coarse && !film, alturaDuna: beachHeight }) : { mesh: new THREE.Group(), setNight() {}, update() {} }; if (cidade) scene.add(city.mesh);
   // ---------- mar ----------
-  const sea = makeSea(mar ?? (coarse && !film ? 220 : 420)); scene.add(sea.mesh);
+  const sea = makeSea(mar ?? (coarse && !film ? 220 : 420)); scene.add(sea.mesh, sea.longe);
 
   // ---------- estado ----------
   let mode = 'orbit', moment = 'amanhecer', night = 0, clock = 0, tour = null, filmT = null;
   const cur = { sun: MOMENTS.amanhecer.sun.clone(), color: new THREE.Color(), power: 0, hemi: 0, lights: 0, exposure: 0.6, turbidity: 3, rayleigh: 1.5, fog: new THREE.Color(), night: 0, env: 0.7 };
   let from = null, to = null, mt = 1;
-  function setMoment(name, instant = false) {
-    moment = name; const m = MOMENTS[name];
+ function setMoment(name, instant = false) { moment = name; irMomento(MOMENTS[name], instant); }
+  // sol de verdade (palco/sol.js): direção pela data e hora, cor e luzes misturadas pelos momentos conforme a altura
+  function setSol({ dir, altura, manha }, instant = true) { moment = 'sol'; irMomento({ ...momentoDoSol(altura, manha), sun: new THREE.Vector3(...dir) }, instant); }
+  function irMomento(m, instant) {
     from = { sun: cur.sun.clone(), color: cur.color.clone(), power: cur.power, hemi: cur.hemi, lights: cur.lights, exposure: cur.exposure, turbidity: cur.turbidity, rayleigh: cur.rayleigh, fog: cur.fog.clone(), night: cur.night, env: cur.env };
-    to = { sun: m.sun.clone(), color: new THREE.Color(m.color), power: m.power, hemi: m.hemi, lights: m.lights, exposure: m.exposure, turbidity: m.turbidity, rayleigh: m.rayleigh, fog: new THREE.Color(m.fog), night: m.night ? 1 : 0, env: m.env };
+    to = { sun: m.sun.clone(), color: new THREE.Color(m.color), power: m.power, hemi: m.hemi, lights: m.lights, exposure: m.exposure, turbidity: m.turbidity, rayleigh: m.rayleigh, fog: new THREE.Color(m.fog), night: typeof m.night === 'number' ? m.night : (m.night ? 1 : 0), env: m.env };
     mt = instant ? 1 : 0; if (instant) applyMoment(1);
-    envDirty = true;
+    envDirty = true; renderer.shadowMap.needsUpdate = true;
   }
-  let envDirty = true;
+  let envDirty = true, ultimoEnv = -1;
   function applyMoment(k) {
     const e = k * k * (3 - 2 * k);
     cur.sun.copy(from.sun).lerp(to.sun, e).normalize(); cur.color.copy(from.color).lerp(to.color, e);
@@ -161,6 +183,11 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     sun.position.copy(cur.sun).multiplyScalar(400).add(sun.target.position);
     // abaixo do horizonte, a "luz do sol" vira a luz difusa do céu que sobra (ou a lua)
     sun.color.copy(cur.color); sun.intensity = cur.power;
+    // sol baixo: a sombra da torre se estende por centenas de metros praia e mar adentro. O fundo da câmera de sombra
+    // acompanha (senão a sombra termina numa linha reta no mar) e, rente ao horizonte, ela some aos poucos
+    const se = Math.max(0.02, cur.sun.y), far = Math.min(8000, 420 + 110 / se);
+    if (Math.abs(sun.shadow.camera.far - far) > 1) { sun.shadow.camera.far = far; sun.shadow.camera.updateProjectionMatrix(); }
+    sun.shadow.intensity = THREE.MathUtils.smoothstep(cur.sun.y, 0.0, 0.08);
     hemi.intensity = cur.hemi; hemi.color.setRGB(0.75, 0.85, 1).lerp(new THREE.Color(0x6f86b8), cur.night);
     renderer.toneMappingExposure = cur.exposure; scene.environmentIntensity = cur.env;
     scene.fog.color.copy(cur.fog);
@@ -173,8 +200,6 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     M.downlight.color.setRGB(1, 0.93, 0.8).multiplyScalar(0.8 + 6 * L);
     ave.lamps.color.setRGB(1, 0.8, 0.55).multiplyScalar(0.6 + 6 * L);
     city.setNight(L); sea.setNight(cur.night);
-    // as casinhas da vizinhança só aparecem de noite, como luzes da cidade
-    if (!film) city.mesh.visible = cur.night > 0.5 && cutN === null;
     if (bloom) { bloom.strength = 0.12 + 0.42 * L; bloom.threshold = 2.4 - 1.1 * L; }
   }
   function rebuildEnv() {
@@ -253,7 +278,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   function frame(dt) {
     clock += dt;
     if (mt < 1) { mt = Math.min(1, mt + dt / 1.6); applyMoment(mt); if (mt >= 1 || (mt > 0.5 && envDirty === 'half')) envDirty = true; }
-    if (envDirty === true && mt >= 1) { rebuildEnv(); envDirty = false; }
+    if (envDirty === true && mt >= 1 && clock - ultimoEnv > 0.3) { rebuildEnv(); envDirty = false; ultimoEnv = clock; }
     if (tour) { tour.t += dt; if (tour.t >= tourLen) { stopTour(); } else applyShot(tour.t); }
     else if (fly) {
       fly.k = Math.min(1, fly.k + dt / fly.dur); const e = fly.k < 0.5 ? 4 * fly.k ** 3 : 1 - (-2 * fly.k + 2) ** 3 / 2;
@@ -292,7 +317,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
 
   return {
     dispose, lados,
-    setMoment, setView, goBalcony, leaveBalcony, showFloor, startTour, stopTour, showCut, clearCut, flyTo, controls, interiorPronto,
+    setMoment, setSol, setView, goBalcony, leaveBalcony, showFloor, startTour, stopTour, showCut, clearCut, flyTo, controls, interiorPronto,
     get cut() { return cutN; },
     get moment() { return moment; }, get mode() { return mode; }, tourLen, shots: SHOTS,
     // filme: desenha o quadro do instante t (s), sem depender do relógio
@@ -314,7 +339,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
       sea.update(t, camera); city.update(camera); U.time.value = t;
       if (composer) composer.render(); else renderer.render(scene, camera);
     },
-    renderer, scene, camera,
+    renderer, scene, camera, torre: tower, materiais: M,
   };
 }
 
@@ -401,9 +426,12 @@ function makeSea(seg) {
   };
   mat.transparent = true; mat.depthWrite = true;
   const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.renderOrder = 1; mesh.position.y = SEA_Y;
+  // o resto do mar até 40 km: sem ela, de cima de um andar alto o céu aparecia entre o fim do mar e o horizonte
+  const longe = new THREE.Mesh(new THREE.PlaneGeometry(90000, 36000, 24, 24).rotateX(-Math.PI / 2).translate(0, 0, SHORE + 8 - 6000 - 18000 + 2), mat);
+  longe.position.y = SEA_Y - 0.05; longe.renderOrder = 1;
   return {
-    mesh,
-    update(t, cam) { uni.uTime.value = t; mesh.position.x = Math.round(cam.position.x / 50) * 50; },
+    mesh, longe,
+    update(t, cam) { uni.uTime.value = t; mesh.position.x = Math.round(cam.position.x / 50) * 50; longe.position.x = mesh.position.x; },
     setNight(v) { uni.uNight.value = v; mat.color.setRGB(0.05, 0.23, 0.28).lerp(new THREE.Color(0.01, 0.03, 0.05), v); },
   };
 }
@@ -420,10 +448,25 @@ function groundMaterial() {
       .replace('#include <color_fragment>', `#include <color_fragment>
       float sz = ${SHORE.toFixed(1)} + 3.2*sin(vGW.x*0.021) + 1.4*sin(vGW.x*0.067+1.3);
       float n = vn(vGW.xz*0.35)*0.5 + vn(vGW.xz*2.3)*0.3 + vn(vGW.xz*0.04)*0.2;
-      vec3 sand = vec3(0.80, 0.70, 0.55) * (0.9 + n*0.18);
-      vec3 wet = vec3(0.47, 0.40, 0.31);
+      // areia clara e quente, com marolas do vento e pegadas de quem passou
+      float marola = sin(vGW.x*0.9 + vGW.z*2.6 + vn(vGW.xz*0.3)*5.0) * 0.5 + 0.5;
+      vec3 sand = vec3(0.88, 0.74, 0.54) * (0.88 + n*0.16 + marola*0.05) - vec3(0.05) * step(0.86, vn(vGW.xz*1.7));
+      vec3 wet = vec3(0.56, 0.46, 0.33);
       sand = mix(wet, sand, smoothstep(0.0, 9.0, vGW.z - sz));
-      vec3 town = vec3(0.58, 0.56, 0.52) * (0.88 + n*0.2);
+      // restinga em manchas sobre a duna, entre o calçadão e a areia
+      float vg = vn(vGW.xz*0.12)*0.6 + vn(vGW.xz*0.9)*0.4;
+      float restinga = smoothstep(-17.5, -21.0, vGW.z) * smoothstep(-48.0, -38.0, vGW.z) * smoothstep(0.32, 0.55, vg);
+      sand = mix(sand, vec3(0.36, 0.40, 0.23) * (0.8 + n*0.35), restinga);
+      // bairro: ruas na grade das quadras (entorno.js), lotes com grama, terra e piso
+      float gx = mod(vGW.x + ${QUADRA.ox.toFixed(1)}, ${QUADRA.px.toFixed(1)});
+      float gz = vGW.z > ${QUADRA.oz.toFixed(1)} ? mod(vGW.z - ${QUADRA.oz.toFixed(1)}, ${QUADRA.pz.toFixed(1)}) : 99.0;
+      float rua = max(step(gx, ${QUADRA.rx.toFixed(1)}), step(gz, ${QUADRA.rz.toFixed(1)}));
+      float meioFio = max(step(gx, ${QUADRA.rx.toFixed(1)} + 1.6) * step(${QUADRA.rx.toFixed(1)} - 0.01, gx) + step(gx, 1.6), step(gz, ${QUADRA.rz.toFixed(1)} + 1.6) * step(${QUADRA.rz.toFixed(1)} - 0.01, gz) + step(gz, 1.6) * step(0.0, ${QUADRA.rz.toFixed(1)}));
+      float gr = vn(vGW.xz*0.05)*0.55 + vn(vGW.xz*0.45)*0.45;
+      vec3 lote = mix(vec3(0.52, 0.47, 0.37), vec3(0.33, 0.41, 0.22), smoothstep(0.38, 0.62, gr)) * (0.88 + n*0.2);
+      lote = mix(lote, vec3(0.62, 0.60, 0.56), step(0.78, vn(vGW.xz*0.08 + 7.0)) * 0.8);
+      vec3 town = mix(lote, vec3(0.66, 0.64, 0.6), min(meioFio, 1.0) * (1.0 - rua));
+      town = mix(town, vec3(0.19, 0.195, 0.205) * (0.9 + n*0.15), rua);
       diffuseColor.rgb = mix(sand, town, smoothstep(-17.0, -15.5, vGW.z));`);
   };
   return m;
@@ -436,7 +479,7 @@ function makeAvenue() {
   asphalt.position.set(0, 0.0, -10.4); asphalt.receiveShadow = true; group.add(asphalt);
   const walkA = new THREE.Mesh(new THREE.BoxGeometry(W, 0.16, 4.8), new THREE.MeshStandardMaterial({ color: 0xb9b1a5, roughness: 0.9 }));
   walkA.position.set(0, 0.06, -3.3); walkA.receiveShadow = true; group.add(walkA);
-  const walkB = new THREE.Mesh(new THREE.BoxGeometry(W, 0.16, 3.2), new THREE.MeshStandardMaterial({ color: 0xc9bfae, roughness: 0.9 }));
+  const walkB = new THREE.Mesh(new THREE.BoxGeometry(W, 0.16, 3.2), new THREE.MeshStandardMaterial({ color: 0xa8584e, roughness: 0.9 })); // ciclovia da orla
   walkB.position.set(0, 0.06, -16.7); walkB.receiveShadow = true; group.add(walkB);
   // faixa central tracejada
   const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(3, 0.14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd8d2c4 }), 400);
@@ -448,44 +491,6 @@ function makeAvenue() {
   for (let i = 0; i < N; i++) { const x = -1050 + i * 30; m4.makeTranslation(x, 3.5, -15.6); pole.setMatrixAt(i, m4); m4.makeTranslation(x, 6.95, -15.2); lamp.setMatrixAt(i, m4); }
   pole.castShadow = true; group.add(pole, lamp);
   return { group, lamps: lampMat };
-}
-
-// vizinhança em tom de maquete, com janelas acesas à noite
-function makeCity() {
-  const r = mulberry(11), list = [];
-  for (let x = -900; x <= 900; x += 0) {
-    const w = 10 + r() * 12; x += w / 2 + 6 + r() * 10;
-    if (Math.abs(x) < 60) { x += w / 2; continue; }
-    list.push([x, 4 + r() * 4, w, 10 + r() * 6, 16 + r() * 6]); x += w / 2;
-  }
-  for (let i = 0; i < 900; i++) {
-    const x = (r() - 0.5) * 1900, z = 70 + Math.pow(r(), 0.8) * 900;
-    list.push([x, 3 + r() * 3.5, 7 + r() * 7, 7 + r() * 7, z]);
-  }
-  const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xd7d0c5, roughness: 0.92 });
-  const uni = { uLights: { value: 0 } };
-  mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, uni);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCW; varying vec3 vCN; varying float vSeed;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 cw = modelMatrix * instanceMatrix * vec4(transformed,1.0); vCW = cw.xyz; vCN = normalize(mat3(modelMatrix * instanceMatrix) * objectNormal); vSeed = instanceMatrix[3].x*0.13 + instanceMatrix[3].z*0.71;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float uLights; varying vec3 vCW; varying vec3 vCN; varying float vSeed;
-      float h11(float n){ return fract(sin(n)*43758.5453); }`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if (abs(vCN.y) < 0.5 && uLights > 0.01) {
-        vec2 c = vec2(dot(vCW.xz, normalize(vec2(-vCN.z, vCN.x))) / 3.4, vCW.y / 3.0);
-        vec2 id = floor(c), f = fract(c);
-        float win = step(0.25, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.78) * step(1.0, vCW.y);
-        float on = step(0.72, h11(id.x*17.1 + id.y*31.7 + vSeed));
-        totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * win * on * uLights * 1.3;
-      }`);
-  };
-  const mesh = new THREE.InstancedMesh(geo, mat, list.length);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
-  list.forEach(([x, h, w, d, z], i) => { m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(w, h, d)); mesh.setMatrixAt(i, m4); });
-  mesh.castShadow = true; mesh.receiveShadow = true;
-  return { mesh, setNight(v) { uni.uLights.value = v; mat.color.setRGB(0.5, 0.49, 0.47).multiplyScalar(1 - v * 0.6); }, update() {} };
 }
 
 function gradientTex(stops) {

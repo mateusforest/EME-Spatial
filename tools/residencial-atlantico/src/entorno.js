@@ -1,0 +1,185 @@
+// Entorno da torre em Balneário Rincão, como no render aéreo da Sonego: quadras com ruas, casas de um e dois
+// pisos com telhado de barro, cinza ou metálico, alguns prédios de 4 a 9 andares (mais na primeira quadra da orla),
+// árvores nos quintais, restinga na duna entre a ciclovia e a areia e coqueiros no calçadão.
+// Tudo em instâncias: uma chamada de desenho por tipo de peça. Medidas e posições são ilustrativas.
+import * as THREE from 'three';
+import { mulberry } from './tower.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// grade das quadras: ruas perpendiculares à orla a cada 110 m (11 m de largura), paralelas a cada 85 m depois da 1ª quadra
+export const QUADRA = { px: 110, rx: 11, ox: 60, pz: 85, rz: 10, oz: 75 };
+
+const PAREDES = [0xefebe3, 0xe8dfcc, 0xd9d6cf, 0xc3d0da, 0xc8d6c2, 0xece0ae, 0xe6c3a8, 0xf3efe8, 0xd4c4ae];
+const TELHAS = [0xa9512f, 0xb9643b, 0x8c3d2b, 0x6d7177, 0xa7abaf, 0x59636f, 0xb35a36];
+const PREDIOS = [0xece8e0, 0xdcd6ca, 0xc9ccc9, 0x9fb7a4, 0x7f9fb8, 0xe5dcc7];
+const FOLHAS = [0x3f5a2c, 0x4d6a33, 0x36502a, 0x5b7038, 0x47612f];
+
+// prisma do telhado de duas águas: base 1 x 1 em y = 0, cumeeira ao longo de x na altura 1
+function prismaTelhado() {
+  const v = [-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 1, 0, -0.5, 1, 0, -0.5, 0, 0.5, 0.5, 0, 0.5];
+  const idx = [0, 3, 2, 0, 2, 1, 4, 5, 2, 4, 2, 3, 0, 4, 3, 1, 2, 5, 0, 1, 5, 0, 5, 4];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx);
+  const ng = g.toNonIndexed(); ng.computeVertexNormals(); return ng;
+}
+
+// janelas: escuras de dia, algumas acesas à noite (uLights), só nas faces verticais
+function comJanelas(mat, uni) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uni);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCW; varying vec3 vCN; varying float vSeed;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 cw = modelMatrix * instanceMatrix * vec4(transformed,1.0); vCW = cw.xyz; vCN = normalize(mat3(modelMatrix * instanceMatrix) * objectNormal); vSeed = instanceMatrix[3].x*0.13 + instanceMatrix[3].z*0.71;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float uLights; varying vec3 vCW; varying vec3 vCN; varying float vSeed;
+      float h11(float n){ return fract(sin(n)*43758.5453); }
+      float janela(out vec2 id){
+        if (abs(vCN.y) > 0.5) { id = vec2(0.0); return 0.0; }
+        vec2 c = vec2(dot(vCW.xz, normalize(vec2(-vCN.z, vCN.x))) / 3.1, vCW.y / 3.0);
+        id = floor(c); vec2 f = fract(c);
+        return step(0.28, f.x) * step(f.x, 0.72) * step(0.32, f.y) * step(f.y, 0.78) * step(0.9, vCW.y);
+      }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      vec2 jid; float jw = janela(jid);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.16, 0.19), jw * 0.82);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (uLights > 0.01) {
+        float on = step(0.68, h11(jid.x*17.1 + jid.y*31.7 + vSeed));
+        totalEmissiveRadiance += vec3(1.0, 0.72, 0.42) * jw * on * uLights * 1.4;
+      }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, 0.15, jw);`);
+  };
+}
+
+export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
+  const r = mulberry(11);
+  const X = leve ? 760 : 1150, Z = leve ? 560 : 900;
+  const casas = [], telhados = [], predios = [], arvores = [];
+  const cor = (lista) => lista[Math.floor(r() * lista.length)];
+  const { px, rx, ox, pz, rz, oz } = QUADRA;
+
+  // percorre as quadras: x de rua a rua, z da 1ª quadra (calçada da avenida até a 1ª paralela) para trás
+  for (let bx = -Math.ceil(X / px); bx * px - ox < X; bx++) {
+    const x0 = bx * px - ox + rx, x1 = x0 + px - rx; // quadra de x0 a x1
+    const faixasZ = [[0.6, oz]];
+    for (let z = oz + rz; z < Z; z += pz) faixasZ.push([z, z + pz - rz]);
+    faixasZ.forEach(([z0, z1], iz) => {
+      const orla = iz === 0, longe = Math.hypot((x0 + x1) / 2, (z0 + z1) / 2);
+      if (!leve && longe > 700 && r() < 0.35) return; // ao longe, quadras mais ralas
+      // a quadra da torre fica livre (torre, lazer e vizinhos imediatos)
+      if (orla && x1 > -55 && x0 < 55) return;
+      const meio = (z0 + z1) / 2;
+      for (const [za, zb] of [[z0, meio], [meio, z1]]) { // duas fileiras de lotes, de costas uma para a outra
+        let x = x0 + 1;
+        while (x < x1 - 8) {
+          const predio = r() < (orla && za === z0 ? 0.3 : 0.06);
+          const lw = predio ? 18 + r() * 10 : 11 + r() * 5;
+          if (x + lw > x1) break;
+          const cx = x + lw / 2, frente = za === z0; // fileira da frente olha para a rua de baixo (z menor)
+          if (r() < 0.08) { x += lw; continue; } // terreno vazio
+          if (predio) {
+            const w = lw - 3, d = Math.min(zb - za - 4, 14 + r() * 8), h = (4 + Math.floor(r() * (orla ? 6 : 3))) * 3;
+            const cz = frente ? za + 3 + d / 2 : zb - 3 - d / 2;
+            predios.push({ x: cx, z: cz, w, d, h, c: cor(PREDIOS) });
+          } else {
+            const w = lw - 2.5 - r() * 2, d = 8 + r() * 5, h = r() < 0.45 ? 6.2 : 3.2;
+            const cz = frente ? za + 4 + r() * 3 + d / 2 : zb - 4 - r() * 3 - d / 2;
+            casas.push({ x: cx, z: cz, w, d, h, c: cor(PAREDES) });
+            const sentido = r() < 0.5, th = 1.3 + r() * 1.1;
+            telhados.push({ x: cx, z: cz, y: h, w: (sentido ? w : d) + 0.8, d: (sentido ? d : w) + 0.8, h: th, rot: sentido ? 0 : Math.PI / 2, c: cor(TELHAS) });
+            if (r() < 0.55) { // árvore no quintal, do lado dos fundos
+              const tz = frente ? Math.min(zb - 2, cz + d / 2 + 3) : Math.max(za + 2, cz - d / 2 - 3);
+              arvores.push({ x: cx + (r() - 0.5) * w * 0.7, z: tz, s: 1.8 + r() * 1.8 });
+            }
+          }
+          x += lw;
+        }
+      }
+    });
+  }
+
+  const group = new THREE.Group();
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+  const uni = { uLights: { value: 0 } };
+
+  // corpos das casas e dos prédios (mesma malha de caixa, mesmo material com janelas)
+  const caixa = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+  const matParede = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88 }); comJanelas(matParede, uni);
+  const corpos = [...casas, ...predios];
+  const corpo = new THREE.InstancedMesh(caixa, matParede, corpos.length);
+  corpos.forEach((b, i) => { m4.compose(new THREE.Vector3(b.x, 0, b.z), q.identity(), new THREE.Vector3(b.w, b.h, b.d)); corpo.setMatrixAt(i, m4); corpo.setColorAt(i, c.set(b.c)); });
+  corpo.castShadow = true; corpo.receiveShadow = true; group.add(corpo);
+
+  // telhados
+  const matTelha = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
+  const telha = new THREE.InstancedMesh(prismaTelhado(), matTelha, telhados.length);
+  telhados.forEach((t, i) => { q.setFromEuler(e.set(0, t.rot, 0)); m4.compose(new THREE.Vector3(t.x, t.y, t.z), q, new THREE.Vector3(t.w, t.h, t.d)); telha.setMatrixAt(i, m4); telha.setColorAt(i, c.set(t.c)); });
+  telha.castShadow = true; telha.receiveShadow = true; group.add(telha);
+
+  // platibanda e caixa d'água em cima dos prédios
+  const topo = new THREE.InstancedMesh(caixa, new THREE.MeshStandardMaterial({ color: 0xbdb8ae, roughness: 0.9 }), predios.length);
+  predios.forEach((p, i) => { m4.compose(new THREE.Vector3(p.x + p.w * 0.15, p.h, p.z), q.identity(), new THREE.Vector3(p.w * 0.35, 2.4, p.d * 0.4)); topo.setMatrixAt(i, m4); });
+  topo.castShadow = true; group.add(topo);
+
+  // restinga: moitas baixas na duna entre a ciclovia e a areia
+  const moitas = [];
+  for (let i = 0; i < (leve ? 900 : 2200); i++) {
+    const x = (r() - 0.5) * X * 2, z = -20 - r() * 24;
+    if (Math.abs(x) < 4 && z > -30) continue;
+    moitas.push({ x, z, y: alturaDuna(x, z), s: 0.45 + r() * 0.9 });
+  }
+  // árvores de rua ao longo das paralelas
+  for (let x = -X; x < X; x += 14 + r() * 10) if (r() < 0.5) arvores.push({ x, z: oz + 2 + r() * 2, s: 1.6 + r() * 1.4 });
+
+  const folhaGeo = new THREE.IcosahedronGeometry(1, 1);
+  const matFolha = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
+  const copas = new THREE.InstancedMesh(folhaGeo, matFolha, arvores.length + moitas.length);
+  const troncoGeo = new THREE.CylinderGeometry(0.16, 0.24, 1, 5).translate(0, 0.5, 0);
+  const tronco = new THREE.InstancedMesh(troncoGeo, new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 }), arvores.length);
+  arvores.forEach((a, i) => {
+    const ht = 1.6 + a.s * 0.5;
+    m4.compose(new THREE.Vector3(a.x, 0, a.z), q.identity(), new THREE.Vector3(1, ht, 1)); tronco.setMatrixAt(i, m4);
+    q.setFromEuler(e.set(0, r() * 6, 0));
+    m4.compose(new THREE.Vector3(a.x, ht + a.s * 0.7, a.z), q, new THREE.Vector3(a.s, a.s * 0.85, a.s)); copas.setMatrixAt(i, m4);
+    copas.setColorAt(i, c.set(cor(FOLHAS)).multiplyScalar(0.85 + r() * 0.3));
+  });
+  moitas.forEach((m, j) => {
+    const i = arvores.length + j;
+    q.setFromEuler(e.set(0, r() * 6, 0));
+    m4.compose(new THREE.Vector3(m.x, m.y + m.s * 0.1, m.z), q, new THREE.Vector3(m.s * 1.4, m.s * 0.5, m.s * (0.8 + r() * 0.5))); copas.setMatrixAt(i, m4);
+    copas.setColorAt(i, c.setRGB(0.42 + r() * 0.16, 0.44 + r() * 0.1, 0.27 + r() * 0.08));
+  });
+  copas.castShadow = true; copas.receiveShadow = true; tronco.castShadow = true; group.add(copas, tronco);
+
+  // coqueiros no calçadão da praia, entre os postes
+  const nCoq = Math.floor((leve ? 1400 : 2100) / 30);
+  const caule = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.22, 1, 6).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: 0x8a7a64, roughness: 1 }), nCoq);
+  // copa: oito folhas compridas saindo do topo e caindo nas pontas
+  const folhas = [];
+  for (let k = 0; k < 8; k++) {
+    const f = new THREE.PlaneGeometry(3.2, 0.55, 4, 1).rotateX(-Math.PI / 2).translate(1.6, 0, 0);
+    const pf = f.attributes.position, sobe = 0.5 + 0.15 * (k % 2);
+    for (let i = 0; i < pf.count; i++) { const x = pf.getX(i); pf.setY(i, sobe * x - 0.32 * x * x); }
+    f.rotateY((k / 8) * Math.PI * 2 + 0.2 * (k % 3));
+    folhas.push(f);
+  }
+  const coroaGeo = mergeGeometries(folhas); coroaGeo.computeVertexNormals();
+  const coroa = new THREE.InstancedMesh(coroaGeo, new THREE.MeshStandardMaterial({ color: 0x4f6e30, roughness: 0.9, side: THREE.DoubleSide }), nCoq);
+  for (let i = 0; i < nCoq; i++) {
+    const x = -(leve ? 700 : 1050) + 15 + i * 30, h = 7 + r() * 3;
+    m4.compose(new THREE.Vector3(x, 0, -17.6), q.identity(), new THREE.Vector3(1, h, 1)); caule.setMatrixAt(i, m4);
+    q.setFromEuler(e.set(0, r() * 6, 0));
+    m4.compose(new THREE.Vector3(x, h + 0.2, -17.6), q, new THREE.Vector3(1, 1, 1)); coroa.setMatrixAt(i, m4);
+  }
+  caule.castShadow = true; coroa.castShadow = true; group.add(caule, coroa);
+
+  return {
+    mesh: group,
+    setNight(v) {
+      uni.uLights.value = v;
+      const k = 1 - v * 0.55;
+      matParede.color.setScalar(k); matTelha.color.setScalar(k); matFolha.color.setScalar(k);
+    },
+    update() {},
+  };
+}
