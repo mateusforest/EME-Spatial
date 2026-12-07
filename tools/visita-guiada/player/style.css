@@ -172,6 +172,7 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .inicio-construtora { margin-top: var(--e2); font-size: 14px; color: var(--suave); }
 .inicio-texto { margin-top: var(--e4); max-width: 38ch; }
 #btn-comecar { width: 100%; margin-top: var(--e5); }
+#btn-voltar-pagina { width: 100%; margin-top: var(--e2); }
 .aviso { margin-top: var(--e4); font-size: 14px; color: var(--suave); }
 .inicio-painel .selo { margin-top: var(--e1); font-size: 14px; }
 

@@ -212,3 +212,15 @@ let minutos = null;
 try { minutos = Math.max(1, Math.ceil(duracaoCaminhoPrincipal(r) / 60)); } catch { /* sem caminho até a mesa: não diz a duração */ }
 ui.iniciar({ minutos, temSom });
 cena.mostrar(paradaAtual().cena, { esmaecer: false });
+
+// Aberta por cima da página do empreendimento (?embed=1 num iframe): botão e Esc pedem à página que feche a visita.
+if (new URLSearchParams(location.search).has('embed') && window.parent !== window) {
+  const fechar = () => window.parent.postMessage({ tipo: 'visita:fechar' }, location.origin);
+  const btn = document.getElementById('btn-fechar-visita');
+  btn.hidden = false;
+  btn.addEventListener('click', fechar);
+  const voltar = document.getElementById('btn-voltar-pagina');
+  voltar.hidden = false;
+  voltar.addEventListener('click', fechar);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) fechar(); });
+}
