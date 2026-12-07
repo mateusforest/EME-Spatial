@@ -93,10 +93,10 @@ export function makeMaterials() {
     white: new THREE.MeshStandardMaterial({ color: 0xeee9e1, roughness: 0.62 }),
     wall: new THREE.MeshStandardMaterial({ color: 0x4a4039, roughness: 0.78 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x1c1e21, roughness: 0.6 }),
-    frame: new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.4, metalness: 0.6 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x394956, roughness: 0.085, metalness: 0.28, envMapIntensity: 1.5, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
-    glassLit: new THREE.MeshPhysicalMaterial({ color: 0x394956, roughness: 0.085, metalness: 0.28, envMapIntensity: 1.5, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
-    glassWarm: new THREE.MeshPhysicalMaterial({ color: 0x394956, roughness: 0.085, metalness: 0.28, envMapIntensity: 1.5, emissive: 0xffb877, emissiveIntensity: 0, specularIntensity: 1 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0x454846, roughness: 0.36, metalness: 0.56 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x566675, roughness: 0.075, metalness: 0.42, envMapIntensity: 2.3, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
+    glassLit: new THREE.MeshPhysicalMaterial({ color: 0x566675, roughness: 0.075, metalness: 0.42, envMapIntensity: 2.3, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
+    glassWarm: new THREE.MeshPhysicalMaterial({ color: 0x566675, roughness: 0.075, metalness: 0.42, envMapIntensity: 2.3, emissive: 0xffb877, emissiveIntensity: 0, specularIntensity: 1 }),
     railTop: new THREE.MeshStandardMaterial({ color: 0xc9c6c0, roughness: 0.35, metalness: 0.7 }),
     rail: new THREE.MeshPhysicalMaterial({ color: 0x9fb7bf, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.32, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide }),
     soffit: new THREE.MeshStandardMaterial({ color: 0xd8c6ab, roughness: 0.7, emissive: 0xffc38a, emissiveIntensity: 0 }),
@@ -109,12 +109,18 @@ export function makeMaterials() {
     highlight: new THREE.MeshBasicMaterial({ color: 0xd9b27c, transparent: true, opacity: 0.9, depthWrite: false }),
   };
   // vidro aceso: a luz de dentro é mais forte perto do teto e cai em direção ao piso
-  for (const m of [M.glassLit, M.glassWarm]) m.onBeforeCompile = sh => {
+  for (const m of [M.glass, M.glassLit, M.glassWarm]) m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
 varying float vGy; varying float vGx;`).replace('#include <begin_vertex>', `#include <begin_vertex>
 vGy = uv.y; vGx = uv.x;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying float vGy; varying float vGx;`)
+      .replace('#include <opaque_fragment>', `#if NUM_HEMI_LIGHTS > 0
+      vec3 reflexo = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+      float ceu = smoothstep(-0.22, 0.44, reflexo.y);
+      outgoingLight += hemisphereLights[0].skyColor * mix(vec3(0.045, 0.059, 0.071), vec3(0.20, 0.25, 0.32), ceu);
+      #endif
+      #include <opaque_fragment>`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       float fy = fract(vGy / 3.06);
       totalEmissiveRadiance *= (0.45 + 0.75 * smoothstep(0.1, 0.95, fy)) * (0.85 + 0.3 * sin(vGx * 1.7 + vGy * 0.3));`);
@@ -146,6 +152,7 @@ function typicalFloor(y, h, { glassAll = false, litA = true, litB = true } = {})
       G[lit ? 'glassWarm' : 'glass'].push(vquad(a[0], a[1], b[0], b[1], y, y + h, nx, nz, 0.02));
       const n = Math.max(1, Math.round(L / 1.2));
       for (let k = 0; k <= n; k++) { const f = k / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; G.frame.push(box(0.06, h, 0.1, x + nx * 0.06, y + h / 2, z + nz * 0.06)); }
+      G.frame.push(box(L, 0.044, 0.08, (a[0] + b[0]) / 2 + nx * 0.06, y + 0.96, (a[1] + b[1]) / 2 + nz * 0.06));
       G.frame.push(box(Math.abs(b[0] - a[0]) + 0.06 || 0.06, 0.07, 0.1, (a[0] + b[0]) / 2 + nx * 0.06, y + h - 0.02, (a[1] + b[1]) / 2 + nz * 0.06));
       continue;
     }
@@ -274,7 +281,13 @@ export function buildTower(M, { rand = mulberry(7) } = {}) {
     G2.pool.push(box(4.6, 0.05, 3.3, 4.3 * s, y2 + 0.06, 2.6));
     G2.deck.push(box(6.6, 0.04, 5.6, 4.0 * s, y2 + 0.03, 3.2));
   }
-  G2.white.push(box(0.35, H_DUPLEX + 0.6, 6.2, 0, y2 + (H_DUPLEX + 0.6) / 2, 3.1)); // divisa entre os terraços
+  // O pano central chega à testeira frontal. Os terraços laterais ficam abertos.
+  const frenteTopo = [[-8.12, -0.04], [0, -0.26], [8.12, -0.04], [7.65, 5.72], [-7.65, 5.72]];
+  G2.white.push(slab(frenteTopo, Y_TOPO - 0.4, 0.4));
+  G2.glassWarm.push(vquad(-3.6, 0.4, 3.6, 0.4, y2, Y_TOPO - 0.4, 0, -1));
+  for (let x = -3.6; x <= 3.61; x += 1.2) G2.frame.push(box(0.065, H_DUPLEX - 0.4, 0.09, x, y2 + (H_DUPLEX - 0.4) / 2, 0.34));
+  G2.frame.push(box(7.2, 0.055, 0.09, 0, y2 + 0.96, 0.34));
+  G2.white.push(box(0.24, H_DUPLEX - 0.4, 6.2, 0, y2 + (H_DUPLEX - 0.4) / 2, 3.1)); // divisa entre os terraços
   for (const s of [1, -1]) for (const [a, b] of [[[0.2, 0.05], [3.6, 0.05]], [[3.6, 0.05], [sideX(0) - 0.05, 0.05]], [[sideX(0) - 0.05, 0.05], [sideX(6.2) - 0.05, 6.2]]]) {
     const A = [a[0] * s, a[1]], B = [b[0] * s, b[1]]; const [nx, nz] = outward(A, B, PLATE);
     G2.rail.push(vquad(A[0], A[1], B[0], B[1], y2, y2 + 1.15, nx, nz, -0.05));

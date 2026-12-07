@@ -131,7 +131,7 @@ export async function carregarApartamento(aoProgresso = () => {}, { clip = null,
       atlas.call(this, shader, renderer);
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <opaque_fragment>',
-        'outgoingLight = diffuseColor.rgb * 0.71 + reflectedLight.directDiffuse * 1.6;\n#include <opaque_fragment>'
+        'outgoingLight = diffuseColor.rgb * mix(0.62, 0.92, uNoite) + reflectedLight.directDiffuse * 2.1 * (1.0 - uNoite);\n#include <opaque_fragment>'
       );
     };
   }

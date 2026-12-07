@@ -83,7 +83,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   // atual = ambiente escolhido (lista, título, endereço); onde = ponto em que a câmera de fato está (null no caminho)
   const olho = { x: 0, z: 0, yaw: 0, pitch: -0.08 };
   let atual = null, onde = null, voo = null, troca = 0;
-  const mundo = (p) => { const w = raiz.localToWorld(new THREE.Vector3(p.x, 0, p.z)); return { x: w.x, z: w.z, yaw: final === '02' ? -p.yaw : p.yaw }; };
+  const mundo = (p) => { const w = raiz.localToWorld(new THREE.Vector3(p.x, 0, p.z)); return { x: w.x, z: w.z, pitch: p.id === 'living' ? -0.43 : -0.08, yaw: final === '02' ? -p.yaw : p.yaw }; };
 
   // modelo no referencial da torre: x = eixo do prédio, z = frente da sacada; o Final 02 é o espelho
   const cobertura = () => andar >= 13;
@@ -108,6 +108,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
     if (voo) {
       voo.t = VOO ? Math.min(1, voo.t + dt / VOO) : 1;
       Object.assign(olho, interpolar(voo.de, voo.para, voo.t));
+      olho.pitch = THREE.MathUtils.lerp(voo.de.pitch, voo.para.pitch, voo.t * voo.t * (3 - 2 * voo.t));
       if (voo.t >= 1) { onde = voo.id; voo = null; }
     }
     camera.position.set(olho.x, Y + OLHOS, olho.z);
@@ -127,10 +128,10 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
     atual = p.id;
     clearTimeout(troca); troca = 0; canvas.style.opacity = '';
     if (instantaneo || !VOO || cobertura()) { Object.assign(olho, para); voo = null; onde = p.id; }
-    else if (daPraVoar(de, p.id)) { voo = { de: { x: olho.x, z: olho.z, yaw: olho.yaw }, para, t: 0, id: p.id }; onde = null; }
+    else if (daPraVoar(de, p.id)) { voo = { de: { ...olho }, para, t: 0, id: p.id }; onde = null; }
     else { // escurece, troca de cômodo e clareia: voar reto atravessaria as paredes
       voo = null; onde = null; canvas.style.opacity = '0';
-      troca = setTimeout(() => { troca = 0; Object.assign(olho, para, { pitch: -0.08 }); onde = p.id; canvas.style.opacity = ''; pedir(); }, ESCURO);
+      troca = setTimeout(() => { troca = 0; Object.assign(olho, para); onde = p.id; canvas.style.opacity = ''; pedir(); }, ESCURO);
     }
     marcarChips(); pedir();
   }

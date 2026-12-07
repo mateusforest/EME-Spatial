@@ -71,12 +71,14 @@ export function momentoDoSol(altura, manha) {
   r.exposure = expoDoSol(altura);
   r.night = (a.night ? 1 : 0) * (1 - k) + (b.night ? 1 : 0) * k;
   r.color = new THREE.Color(a.color).lerp(new THREE.Color(b.color), k);
+  // O caminho da luz na atmosfera ainda aquece a incidência nas primeiras horas.
+  if (altura > 0) r.color.lerp(new THREE.Color(0xffcb98), 0.48 * (1 - liso((altura - 6) / 30)));
   r.fog = new THREE.Color(a.fog).lerp(new THREE.Color(b.fog), k);
   return r;
 }
 
 export const VIEWS = {
-  praia: { label: 'Da praia', pos: [-33, 7, -69], target: [0, 24, 7] },
+  praia: { label: 'Da praia', pos: [39, 3.5, -65], target: [0, 23.7, 6] },
   mar: { label: 'Do mar', pos: [26, 22, -250], target: [0, 22, 0] },
   aerea: { label: 'Aérea', pos: [150, 150, -170], target: [0, 12, 8] },
   fachada: { label: 'Fachada', pos: [-30, 4, -34], target: [0, 26, 2] },
@@ -102,7 +104,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.2, 45000);
   const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = Math.PI * 0.497; controls.minDistance = 12; controls.maxDistance = 650;
+  controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = Math.PI * 0.65; controls.minDistance = 12; controls.maxDistance = 650;
   controls.enableZoom = false; // a rodinha só aproxima depois de clicar no 3D, para não prender a rolagem da página
   const aoTocar = () => { if (mode === 'orbit') controls.enableZoom = true; stopTour(); };
   const aoSair = () => { controls.enableZoom = !!document.fullscreenElement && mode === 'orbit'; };
@@ -150,6 +152,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   // quadrado de 300 m em volta da torre (eram 190): os prédios vizinhos também projetam sombra; a borda some aos poucos
   const SOMBRA_MEIA = alcanceSombra;
   Object.assign(sun.shadow.camera, { left: -SOMBRA_MEIA, right: SOMBRA_MEIA, top: SOMBRA_MEIA, bottom: -SOMBRA_MEIA, near: 10, far: 700 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+  if (alcanceSombra < 30) sun.shadow.normalBias = 0.008;
   sun.shadow.radius = 2.2; // penumbra de uns 30 cm: a sombra dos balanços das sacadas deixa de parecer serrilhado
   scene.add(sun, sun.target); sun.target.position.set(0, 0, -10);
   const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x8a7b66, 0.6); scene.add(hemi);
@@ -243,7 +246,8 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     // texel do mapa varre no chão com a luz rasante (texel / tangente da altura). Fixa em fração, ela virava metros
     // de folga com o sol baixo e a sombra descolava da base; pequena demais, o chão sombreava a si mesmo em listras
     const luzY = Math.max(0.02, (sun.position.y - sun.target.position.y) / 400), texel = 2 * SOMBRA_MEIA / sun.shadow.mapSize.x;
-    sun.shadow.bias = -(0.05 + Math.min(4, 0.7 * texel * Math.sqrt(1 - luzY * luzY) / luzY)) / (far - sun.shadow.camera.near);
+    const folga = alcanceSombra < 30 ? 0.009 : 0.05;
+    sun.shadow.bias = -(folga + Math.min(4, 0.5 * texel * Math.sqrt(1 - luzY * luzY) / luzY)) / (far - sun.shadow.camera.near);
     // a sombra vale até o sol encostar no horizonte (some entre 3° e 0,5°, quando a luz direta já é quase nenhuma)
     sun.shadow.intensity = Math.max(THREE.MathUtils.smoothstep(cur.sun.y, 0.01, 0.055), cur.night * 0.55);
     hemi.intensity = cur.hemi; hemi.color.setRGB(0.75, 0.85, 1).lerp(new THREE.Color(0x6f86b8), cur.night);
@@ -252,7 +256,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     ceu.material.uniforms.uSol.value.copy(cur.sun);
     sky.visible = cur.sun.y > -0.01; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2); for (const m of lua.children) m.material.opacity = m.material.userData.o * Math.max(0, cur.night * 1.3 - 0.3); lua.visible = cur.night > 0.25;
     const L = cur.lights;
-    M.glassLit.emissiveIntensity = 0.5 * L; M.glassWarm.emissiveIntensity = 0.62 * L; M.glass.emissiveIntensity = 0.0;
+    M.glassLit.emissiveIntensity = 0.14 * L; M.glassWarm.emissiveIntensity = 0.19 * L; M.glass.emissiveIntensity = 0.0;
     M.soffit.emissiveIntensity = 0.55 * L; M.pool.emissiveIntensity = 0.9 * L;
     M.led.color.setRGB(1, 0.86, 0.66).multiplyScalar(0.7 + 4.5 * L);
     M.downlight.color.setRGB(1, 0.93, 0.8).multiplyScalar(0.8 + 6 * L);
@@ -300,7 +304,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   }
   function leaveBalcony() {
     if (mode !== 'balcony') return;
-    mode = 'orbit'; balcony = null; controls.enabled = true; controls.enablePan = true; controls.minDistance = 12; controls.maxDistance = 650; controls.rotateSpeed = 1; controls.maxPolarAngle = Math.PI * 0.497;
+    mode = 'orbit'; balcony = null; controls.enabled = true; controls.enablePan = true; controls.minDistance = 12; controls.maxDistance = 650; controls.rotateSpeed = 1; controls.maxPolarAngle = Math.PI * 0.65;
     onMode && onMode('orbit');
   }
   function showFloor(n) {
@@ -352,7 +356,13 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
       camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
       camera.lookAt(controls.target);
       if (fly.k >= 1) { const d = fly.done; fly = null; d && d(); controls.update(); }
-    } else controls.update();
+    } else {
+      if (mode === 'orbit' && controls.enabled) {
+        const distance = Math.max(1, camera.position.distanceTo(controls.target));
+        controls.maxPolarAngle = Math.min(Math.PI * 0.65, Math.acos(THREE.MathUtils.clamp((1.4 - controls.target.y) / distance, -1, 1)));
+      }
+      controls.update();
+    }
     ceu.position.copy(camera.position);
     sea.update(clock, camera); city.update(camera); U.time.value = clock; gm.userData.tempo.value = clock;
     if (composer) composer.render(); else renderer.render(scene, camera);
