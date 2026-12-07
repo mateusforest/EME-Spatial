@@ -1,0 +1,149 @@
+// Cenário Planta: a torre cortada no 10º andar, com os dois apartamentos mobiliados em volume.
+// Ao escolher um final, uma laje desce sobre o outro e o fecha; o núcleo de escadas e elevadores fica à vista.
+// Perfil leve: sem cidade, sem brilho, sombra de 2048 px e mar com malha menor.
+import * as THREE from 'three';
+import { startViewer } from '../../src/viewer.js';
+import { floorY, plateHalf } from '../../src/tower.js';
+import { AMBIENTES, PX, RECORTE } from '../../planta3d/interior.js';
+import { estadoLajes, NUCLEO } from '../lajes.js';
+
+const ANDAR = 10, CORTE = 1.3, Y = floorY(ANDAR);
+const coarse = matchMedia('(pointer: coarse)').matches;
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dur = (s) => (reduz ? 0.001 : s);
+const DUR_LAJE = 0.5;
+
+// laje de um lado (s = -1 para o Final 01, +1 para o 02): a metade da laje do andar, com o núcleo vazado
+function laje(s, material) {
+  const forma = new THREE.Shape(plateHalf().map(([x, z]) => new THREE.Vector2(x * s, z)));
+  const x0 = 0.02 * s, x1 = NUCLEO.meiaLargura * s;
+  forma.holes.push(new THREE.Path([new THREE.Vector2(x0, NUCLEO.z0), new THREE.Vector2(x1, NUCLEO.z0), new THREE.Vector2(x1, NUCLEO.z1), new THREE.Vector2(x0, NUCLEO.z1)]));
+  const g = new THREE.ExtrudeGeometry(forma, { depth: 0.22, bevelEnabled: false }).rotateX(Math.PI / 2);
+  const m = new THREE.Mesh(g, material);
+  m.renderOrder = 2;
+  return m;
+}
+
+export async function criar(alvo, params = {}, aoProgresso) {
+  const ui = params.ui;
+  let final = params.final === '02' ? '02' : '01';
+  const lado = () => (final === '02' ? 1 : -1);
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'cena-canvas';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'A torre do Residencial Atlântico cortada no 10º andar, com o apartamento escolhido mobiliado e o outro fechado por uma laje. Arraste para girar, use dois dedos ou a roda do mouse para aproximar.');
+  alvo.appendChild(canvas);
+
+  const v = startViewer(canvas, { cutAt: CORTE, cidade: false, bloom: false, sombra: 2048, mar: 220, prMax: coarse ? 1.5 : 2 });
+  v.setMoment('tarde', true);
+  v.showCut(ANDAR);
+  Object.assign(v.controls, { minDistance: 2.5, maxDistance: 140, enableZoom: true });
+
+  // lajes dos dois lados, fora do corte (sem clippingPlanes), começando abertas
+  const lajes = {};
+  for (const [f, s] of [['01', -1], ['02', 1]]) {
+    const mat = new THREE.MeshStandardMaterial({ color: '#d9d4cc', roughness: 0.9, transparent: true, opacity: 0, depthWrite: false });
+    const m = laje(s, mat); m.visible = false; v.scene.add(m);
+    lajes[f] = m;
+  }
+  let k = { '01': 0, '02': 0 }, de = { ...k }, t = 1;
+  function pintarLajes() {
+    for (const f of ['01', '02']) {
+      const m = lajes[f], kf = k[f];
+      m.visible = kf > 0.001;
+      m.position.y = Y + CORTE + 3 * (1 - kf);
+      m.material.opacity = kf;
+      m.material.depthWrite = kf > 0.98;
+      const lado = v.lados[f], aberto = kf < 0.98;
+      if (lado.piso) lado.piso.visible = aberto;
+      if (lado.interior) lado.interior.visible = aberto;
+    }
+  }
+
+  // px da planta recortada -> mundo, no apartamento escolhido
+  function mundo(a, y = Y) {
+    const x = (a.x + RECORTE[0] - 758) / PX;
+    return new THREE.Vector3(final === '02' ? -x : x, y, (a.y + RECORTE[1] - 300) / PX);
+  }
+  function visaoGeral() {
+    const s = lado(), largo = canvas.clientWidth / canvas.clientHeight > 1;
+    v.flyTo(largo ? [9 * s, Y + 24, 42] : [5 * s, Y + 36, 48], [4 * s, Y, largo ? 5 : 8], dur(2.4));
+  }
+  function irPara(a) {
+    const p = mundo(a), s = lado();
+    v.flyTo([p.x + 2.2 * s, Y + 5.2, p.z + 5.4], [p.x, Y + 0.4, p.z - 0.4], dur(1.6));
+  }
+
+  // interface: título, finais, ambientes, aviso, rótulos
+  ui.cabeca.innerHTML = '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub">156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>';
+  ui.direita.innerHTML = '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>';
+  ui.acoes.innerHTML = '<button type="button" class="icone" data-geral>Ver tudo</button><ul class="chips"></ul>';
+  ui.aviso.textContent = 'Maquete ilustrativa: paredes da planta humanizada divulgada pela Sonego; móveis, entorno e andar aproximados. Medidas e acabamentos conforme o memorial.';
+  const lista = ui.acoes.querySelector('.chips');
+  const rotulos = AMBIENTES.map((a) => {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'rotulo'; el.textContent = a.nome;
+    el.addEventListener('click', () => irPara(a));
+    ui.rotulos.appendChild(el);
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = a.nome;
+    b.addEventListener('click', () => irPara(a));
+    li.appendChild(b); lista.appendChild(li);
+    return { a, el };
+  });
+  ui.acoes.querySelector('[data-geral]').addEventListener('click', visaoGeral);
+
+  function marcar() {
+    ui.direita.querySelectorAll('[data-final]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.final === final)));
+    ui.cabeca.querySelector('.titulo-final').textContent = `Final ${final}`;
+  }
+  function escolher(f, { mover = true, instantaneo = false } = {}) {
+    final = f; marcar();
+    de = { ...k }; t = instantaneo || reduz ? 1 : 0;
+    if (t >= 1) { k = estadoLajes(final, 1, de); pintarLajes(); }
+    if (mover) visaoGeral();
+  }
+  ui.direita.querySelectorAll('[data-final]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.final === final) return;
+    escolher(b.dataset.final);
+    alvo.dispatchEvent(new CustomEvent('palco:rota', { detail: { final } }));
+  }));
+
+  // laço próprio: animação das lajes e posição dos rótulos
+  let pronto = false, raf = 0, antes = performance.now();
+  const p = new THREE.Vector3();
+  function quadro(agora) {
+    raf = requestAnimationFrame(quadro);
+    const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora;
+    if (t < 1) { t = Math.min(1, t + dt / DUR_LAJE); k = estadoLajes(final, t, de); pintarLajes(); }
+    const r = canvas.getBoundingClientRect(), cam = v.camera;
+    for (const { a, el } of rotulos) {
+      p.copy(mundo(a, Y + 1.2)).project(cam);
+      const vis = pronto && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 && cam.position.distanceTo(mundo(a)) < 60;
+      el.style.opacity = vis ? '1' : '0';
+      el.style.pointerEvents = vis ? 'auto' : 'none';
+      el.style.transform = `translate(${(p.x * 0.5 + 0.5) * r.width}px, ${(-p.y * 0.5 + 0.5) * r.height}px) translate(-50%, -50%)`;
+    }
+  }
+
+  // espera o interior em volume: até lá, o palco mostra o carregamento
+  await v.interiorPronto;
+  aoProgresso && aoProgresso(1);
+  pronto = true;
+  escolher(final, { mover: false, instantaneo: true });
+  // começa alto, vendo a torre inteira do lado da cidade, e desce até o andar cortado
+  v.flyTo([18 * lado(), Y + 60, 95], [0, Y - 6, 0], 0.001, () => setTimeout(visaoGeral, reduz ? 0 : 300));
+  raf = requestAnimationFrame(quadro);
+
+  return {
+    aplicar(novo = {}) { const f = novo.final === '02' ? '02' : '01'; if (f !== final) escolher(f); },
+    sair() {
+      cancelAnimationFrame(raf);
+      v.dispose();
+      canvas.remove();
+      for (const k of ['cabeca', 'direita', 'acoes', 'rotulos']) ui[k].replaceChildren();
+      ui.aviso.textContent = '';
+    },
+  };
+}

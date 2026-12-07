@@ -85,3 +85,14 @@ test('trocador: erro ao carregar avisa e não deixa cena ativa', async () => {
   assert.equal(t.atual(), null);
   assert.deepEqual(fases, ['carregando', 'erro']);
 });
+
+const { estadoLajes } = await import('../tools/residencial-atlantico/palco/lajes.js');
+test('lajes: escolher 01 fecha o 02', () =>
+  assert.deepEqual(estadoLajes('01', 1, { '01': 0, '02': 0 }), { '01': 0, '02': 1 }));
+test('lajes: troca no meio da animação parte de onde estava', () => {
+  const meio = estadoLajes('02', 0.5, { '01': 0, '02': 1 });
+  assert.ok(meio['01'] > 0 && meio['01'] < 1 && meio['02'] > 0 && meio['02'] < 1);
+  assert.deepEqual(estadoLajes('01', 1, meio), { '01': 0, '02': 1 });
+});
+test('lajes: t fora de 0..1 é limitado', () =>
+  assert.deepEqual(estadoLajes('02', 7, { '01': 0, '02': 1 }), { '01': 1, '02': 0 }));
