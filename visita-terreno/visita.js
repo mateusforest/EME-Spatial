@@ -14,6 +14,18 @@ if (quickLook) {
   $('placement').textContent = 'Na sala, posicione a miniatura de 30 × 25 cm no chão. No terreno, escolha a casa em tamanho real, de 6 × 5 m.';
 
 }
+const wood = $('wood'), fabric = $('fabric');
+let applyToHouse;
+function updateSelection() {
+  const variant = wood.value === 'freijo' && fabric.value === 'linho' ? '' : '-' + wood.value + '-' + fabric.value;
+  for (const [id, model] of [['apple-mini','casa-miniatura'], ['apple-ar','casa']]) {
+    $(id).href = '/visita-modelos/' + model + variant + '.usdz?v=3#allowsContentScaling=0';
+  }
+  applyToHouse?.(wood.value,fabric.value);
+}
+wood.addEventListener('change',updateSelection);
+fabric.addEventListener('change',updateSelection);
+window.addEventListener('pageshow',updateSelection);
 function init() {
   const renderer = new T.WebGLRenderer({alpha:true,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -22,7 +34,7 @@ function init() {
   stage.append(renderer.domElement);
   const loader = new T.TextureLoader();
   const textures = {};
-  for (const name of ['freijo','cal','calcario','linho','tapete']) {
+  for (const name of ['freijo','cal','calcario','linho','tapete','nogueira','bucle']) {
     const texture = loader.load(new URL(`./materiais/${name}.jpg`,import.meta.url).href);
     texture.colorSpace = T.SRGBColorSpace;
     texture.wrapS = texture.wrapT = T.RepeatWrapping;
@@ -30,6 +42,8 @@ function init() {
     textures[name] = texture;
   }
   const scene = new T.Scene(), house = createHouse(textures);
+  applyToHouse = house.userData.applyFinishes;
+  updateSelection();
   const sky = new T.Color(0xe5e9df);
   scene.background = sky;
   const ground = new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({color:0xb8bda8}));
