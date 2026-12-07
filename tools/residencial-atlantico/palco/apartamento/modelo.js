@@ -60,8 +60,8 @@ function misturaNoite(faixas) {
       material.userData.mapNoite.value = t;
     }))).then(() => { pronta = true; uNoite.value = ultimo; api.aoFicarPronta?.(); }, () => { pedida = null; });
   }
+  Object.defineProperty(api, 'pronta', { get: () => pronta });
   return Object.assign(api, {
-    get pronta() { return pronta; },
     /** baixa a luz da noite antes de precisar dela: sem isso, ao chegar no crepúsculo o interior escurecia e
      * depois saltava para o atlas da noite quando ele chegava */
     preparar() { if (!pedida) baixar(); },
@@ -102,7 +102,7 @@ export function luzInterior(cena, noite) {
 
 // { cena, obstaculos, noite }: obstaculos = tudo menos vidro (o que barra o toque). clip: planos de corte opcionais.
 // noite: só com { noite: true }. Quem acrescentar shader ao material deve encadear o onBeforeCompile daqui.
-export async function carregarApartamento(aoProgresso = () => {}, { clip = null, noite = false } = {}) {
+export async function carregarApartamento(aoProgresso = () => {}, { clip = null, noite = false, solDireto = false } = {}) {
   const gltf = await carregarGlb(BASE + 'apartamento/apartamento.glb', aoProgresso);
   const obstaculos = [], faixas = [];
   gltf.scene.traverse((o) => {
@@ -112,13 +112,28 @@ export async function carregarApartamento(aoProgresso = () => {}, { clip = null,
     else {
       if (o.name.startsWith('folhas')) o.material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, ...comum });
       else {
-        o.material = new THREE.MeshBasicMaterial({ map: velho.map, side: clip ? THREE.DoubleSide : velho.side, ...comum }); if (velho.map) velho.map.anisotropy = 4;
+        const Material = solDireto ? THREE.MeshLambertMaterial : THREE.MeshBasicMaterial;
+        o.material = new Material({ map: velho.map, side: clip ? THREE.DoubleSide : velho.side, ...comum }); if (velho.map) velho.map.anisotropy = 4;
         const letra = /^faixa_([a-z])/.exec(o.name)?.[1];
         if (letra && velho.map && !faixas.some((f) => f.material === o.material)) faixas.push({ letra, material: o.material });
       }
+      if (solDireto) { o.castShadow = true; o.receiveShadow = true; }
       obstaculos.push(o);
     }
     velho.dispose();
   });
-  return { cena: gltf.scene, obstaculos, noite: noite && faixas.length ? misturaNoite(faixas) : null };
+  const mistura = noite && faixas.length ? misturaNoite(faixas) : null;
+  // O atlas fornece a luz indireta. Somamos apenas o sol que chega à superfície
+  // depois do teste de sombra da torre e do próprio apartamento.
+  if (solDireto) for (const { material } of faixas) {
+    const atlas = material.onBeforeCompile;
+    material.onBeforeCompile = function (shader, renderer) {
+      atlas.call(this, shader, renderer);
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'outgoingLight = diffuseColor.rgb * 0.71 + reflectedLight.directDiffuse * 1.6;\n#include <opaque_fragment>'
+      );
+    };
+  }
+  return { cena: gltf.scene, obstaculos, noite: mistura };
 }

@@ -76,7 +76,7 @@ export function momentoDoSol(altura, manha) {
 }
 
 export const VIEWS = {
-  praia: { label: 'Da praia', pos: [-46, 9, -82], target: [0, 24, 6] },
+  praia: { label: 'Da praia', pos: [-33, 7, -69], target: [0, 24, 7] },
   mar: { label: 'Do mar', pos: [26, 22, -250], target: [0, 22, 0] },
   aerea: { label: 'Aérea', pos: [150, 150, -170], target: [0, 12, 8] },
   fachada: { label: 'Fachada', pos: [-30, 4, -34], target: [0, 26, 2] },
@@ -92,7 +92,7 @@ export const VIEWS = {
   if (THREE.ShaderChunk.shadowmap_pars_fragment.includes(antes)) THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll(antes, depois);
 }
 
-export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45, cidade = true, sombra = 4096, bloom: comBloom = true, mar = null, praia = null, prMax = null } = {}) {
+export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45, cidade = true, alcanceSombra = 150, sombra = 4096, bloom: comBloom = true, mar = null, praia = null, prMax = null } = {}) {
   const film = quality === 'film';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: film });
   const PR = film ? 1 : Math.min(devicePixelRatio || 1, prMax ?? (coarse ? 1.6 : 1.8));
@@ -120,7 +120,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
 
   // ---------- céu ----------
   const sky = new Sky(); sky.scale.setScalar(5000); scene.add(sky);
-  const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudCoverage.value = 0.32; U.cloudDensity.value = 0.45; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.004; // disco do sol visível, sem estourar o brilho
+  const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudCoverage.value = 0.32; U.cloudDensity.value = 0.45; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.045; // disco do sol visível, sem estourar o brilho
   // ombro no brilho do céu: com o sol baixo a exposição sobe para o chão não escurecer e o clarão em volta do sol
   // virava uma mancha branca de um terço da tela. Acima de um limiar (já contada a exposição) o céu comprime e o
   // degradê em volta do sol continua visível; o azul comum fica como estava. Só no céu que se vê, não no refletido
@@ -148,7 +148,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true;
   sun.shadow.mapSize.set(coarse ? 1024 : sombra, coarse ? 1024 : sombra);
   // quadrado de 300 m em volta da torre (eram 190): os prédios vizinhos também projetam sombra; a borda some aos poucos
-  const SOMBRA_MEIA = 150;
+  const SOMBRA_MEIA = alcanceSombra;
   Object.assign(sun.shadow.camera, { left: -SOMBRA_MEIA, right: SOMBRA_MEIA, top: SOMBRA_MEIA, bottom: -SOMBRA_MEIA, near: 10, far: 700 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
   sun.shadow.radius = 2.2; // penumbra de uns 30 cm: a sombra dos balanços das sacadas deixa de parecer serrilhado
   scene.add(sun, sun.target); sun.target.position.set(0, 0, -10);
@@ -264,12 +264,13 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   // A cena do reflexo é montada uma vez; a cada chamada só mudam os uniformes
   const envCena = new THREE.Scene(), envCeu = new Sky(); envCeu.scale.setScalar(100); envCeu.material.uniforms.showSunDisc.value = 0;
   envCena.add(envCeu, new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), ceu.material));
+  let reflexo = null;
   function rebuildEnv(tamanho = 256) {
     envCeu.visible = sky.visible; envCeu.material.uniforms.sunPosition.value.copy(cur.sun);
     for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudCoverage', 'cloudDensity']) envCeu.material.uniforms[k].value = U[k].value;
     const rt = pmrem.fromScene(envCena, 0, 0.1, 1000, { size: tamanho });
-    if (scene.environment) scene.environment.dispose();
-    scene.environment = rt.texture; scene.environmentIntensity = cur.env;
+    reflexo?.dispose();
+    reflexo = rt; scene.environment = rt.texture; scene.environmentIntensity = cur.env;
     sun.shadow.needsUpdate = true;
   }
 
@@ -376,7 +377,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     descartar(scene);
     for (const m of Object.values(M)) if (m && m.isMaterial) m.dispose();
     planTex.dispose(); ceu.geometry.dispose(); ceu.material.dispose();
-    if (scene.environment) scene.environment.dispose();
+    reflexo?.dispose();
     pmrem.dispose();
     if (composer) { bloom && bloom.dispose(); composer.dispose(); }
     renderer.dispose(); renderer.forceContextLoss();
@@ -384,7 +385,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
 
   return {
     dispose, lados,
-    setMoment, setSol, setView, goBalcony, leaveBalcony, showFloor, startTour, stopTour, showCut, clearCut, flyTo, controls, interiorPronto,
+    sun, setMoment, setSol, setView, goBalcony, leaveBalcony, showFloor, startTour, stopTour, showCut, clearCut, flyTo, controls, interiorPronto,
     get cut() { return cutN; },
     get moment() { return moment; }, get mode() { return mode; }, tourLen, shots: SHOTS,
     // filme: desenha o quadro do instante t (s), sem depender do relógio

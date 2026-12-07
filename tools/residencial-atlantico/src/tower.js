@@ -94,12 +94,12 @@ export function makeMaterials() {
     wall: new THREE.MeshStandardMaterial({ color: 0x4a4039, roughness: 0.78 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x1c1e21, roughness: 0.6 }),
     frame: new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.4, metalness: 0.6 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x24333d, roughness: 0.04, metalness: 0.15, envMapIntensity: 1.5, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
-    glassLit: new THREE.MeshPhysicalMaterial({ color: 0x24333d, roughness: 0.04, metalness: 0.15, envMapIntensity: 1.5, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
-    glassWarm: new THREE.MeshPhysicalMaterial({ color: 0x24333d, roughness: 0.04, metalness: 0.15, envMapIntensity: 1.5, emissive: 0xffb877, emissiveIntensity: 0, specularIntensity: 1 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x394956, roughness: 0.085, metalness: 0.28, envMapIntensity: 1.5, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
+    glassLit: new THREE.MeshPhysicalMaterial({ color: 0x394956, roughness: 0.085, metalness: 0.28, envMapIntensity: 1.5, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
+    glassWarm: new THREE.MeshPhysicalMaterial({ color: 0x394956, roughness: 0.085, metalness: 0.28, envMapIntensity: 1.5, emissive: 0xffb877, emissiveIntensity: 0, specularIntensity: 1 }),
     railTop: new THREE.MeshStandardMaterial({ color: 0xc9c6c0, roughness: 0.35, metalness: 0.7 }),
     rail: new THREE.MeshPhysicalMaterial({ color: 0x9fb7bf, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.32, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide }),
-    soffit: new THREE.MeshStandardMaterial({ color: 0xece6dc, roughness: 0.7, emissive: 0xffc38a, emissiveIntensity: 0 }),
+    soffit: new THREE.MeshStandardMaterial({ color: 0xd8c6ab, roughness: 0.7, emissive: 0xffc38a, emissiveIntensity: 0 }),
     led: new THREE.MeshBasicMaterial({ color: 0xffe2b8 }),
     downlight: new THREE.MeshBasicMaterial({ color: 0xfff1d6 }),
     pool: new THREE.MeshPhysicalMaterial({ color: 0x2bb3c9, roughness: 0.05, metalness: 0, envMapIntensity: 1.0, emissive: 0x2fd0e6, emissiveIntensity: 0 }),
@@ -157,12 +157,17 @@ function typicalFloor(y, h, { glassAll = false, litA = true, litB = true } = {})
     }
     // parede com janelas: um vão a cada ~2,6 m
     G.wall.push(vquad(a[0], a[1], b[0], b[1], y0, y1, nx, nz));
-    const bays = Math.floor(L / 2.4);
+    // A curva lateral é dividida em trechos de cerca de 1,5 m.
+    // Distribui janelas ao longo dela sem depender de um único trecho reto longo.
+    const lateral = Math.abs(a[0]) > 7 && Math.abs(b[0]) > 7 && a[1] >= 3 && b[1] >= 3 && Math.max(a[1], b[1]) <= 12;
+    const bays = lateral ? Number(Math.floor((a[1] + b[1]) / 3) % 2 === 0) : Math.floor(L / 2.4);
     for (let k = 0; k < bays; k++) {
       const f0 = (k + 0.5) / bays, w = Math.min(1.3, L / bays - 0.6) / L;
       if (w <= 0) continue;
       const xa = a[0] + (b[0] - a[0]) * (f0 - w / 2), za = a[1] + (b[1] - a[1]) * (f0 - w / 2), xb = a[0] + (b[0] - a[0]) * (f0 + w / 2), zb = a[1] + (b[1] - a[1]) * (f0 + w / 2);
-      G[gl].push(vquad(xa, za, xb, zb, y + 0.95, y + 2.35, nx, nz, 0.015));
+      const angulo = -Math.atan2(zb - za, xb - xa);
+      G.frame.push(box(w * L + 0.1, 1.49, 0.075, (xa + xb) / 2 + nx * 0.045, y + 1.65, (za + zb) / 2 + nz * 0.045, angulo));
+      G[gl].push(vquad(xa, za, xb, zb, y + 0.95, y + 2.35, nx, nz, 0.092));
     }
   }
   // guarda-corpos de vidro nas bordas das sacadas
@@ -176,6 +181,11 @@ function typicalFloor(y, h, { glassAll = false, litA = true, litB = true } = {})
     const [nx, nz] = outward(a, b, PLATE);
     G.rail.push(vquad(a[0], a[1], b[0], b[1], y + h, y + h + 1.1, nx, nz, -0.05));
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]); // perfil fino no topo do vidro
+    const paineis = Math.max(1, Math.round(L / 1.4));
+    for (let j = 0; j < paineis; j++) {
+      const f = j / paineis;
+      G.frame.push(box(0.028, 1.04, 0.035, a[0] + f * (b[0] - a[0]) - nx * 0.05, y + h + 0.54, a[1] + f * (b[1] - a[1]) - nz * 0.05));
+    }
     G.railTop.push(box(L + 0.03, 0.035, 0.05, (a[0] + b[0]) / 2 - nx * 0.05, y + h + 1.1, (a[1] + b[1]) / 2 - nz * 0.05, -Math.atan2(b[1] - a[1], b[0] - a[0])));
   }
   // luminárias embutidas no forro das sacadas (o forro é a laje de cima: aqui fica a luz da sacada deste andar)

@@ -1,0 +1,15 @@
+import { rolldown } from 'rolldown';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const raiz = fileURLToPath(new URL('../../', import.meta.url));
+const pagina = resolve(raiz, 'public/visitar/residencial-atlantico');
+const html = resolve(pagina, 'index.html');
+const antes = readFileSync(html, 'utf8');
+const antigo = antes.match(/js\/(maquete-[\w-]+\.js)/)[1];
+const bundle = await rolldown({ input: resolve(raiz, 'tools/residencial-atlantico/src/maquete.js') });
+const { output } = await bundle.write({ dir: resolve(pagina, 'js'), format: 'es', minify: true, entryFileNames: 'maquete-[hash].js' });
+await bundle.close();
+const nome = output.find(chunk => chunk.isEntry).fileName;
+writeFileSync(html, antes.replace(antigo, nome));
+if (antigo !== nome) unlinkSync(resolve(pagina, 'js', antigo));

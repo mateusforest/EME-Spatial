@@ -34,7 +34,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
 
   // download primeiro, contexto WebGL depois: quem sai no meio do carregamento não deixa placa de vídeo presa
   let modelo;
-  try { modelo = await carregarApartamento((p) => aoProgresso(Math.min(0.95, p * 0.95)), { noite: true }); }
+  try { modelo = await carregarApartamento((p) => aoProgresso(Math.min(0.95, p * 0.95)), { noite: true, solDireto: true }); }
   catch (e) { if (cancelado()) return { sair() {}, aplicar() {}, info: () => ({}) }; throw e; }
   if (cancelado()) { descartar(modelo.cena); return { sair() {}, aplicar() {}, info: () => ({}) }; }
   const { cena: casa, obstaculos, noite } = modelo;
@@ -51,12 +51,13 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
 
   // o mesmo mundo do prédio (céu, mar, praia, orla, cidade e a torre) e o mesmo sol da barra.
   // O andar do apartamento sai da torre para dar lugar ao modelo; na cobertura (outra planta) fica a torre.
-  const v = startViewer(canvas, { planUrl: null, interiorUrl: null, sombra: 1024, mar: coarse ? 160 : 260, praia: [240, 40], bloom: false, prMax: coarse ? 1.5 : 2 });
+  const v = startViewer(canvas, { planUrl: null, interiorUrl: null, alcanceSombra: 20, sombra: coarse ? 1024 : 2048, mar: coarse ? 160 : 260, praia: [240, 40], bloom: false, prMax: coarse ? 1.5 : 2 });
   v.controls.enabled = false;
+  v.renderer.shadowMap.autoUpdate = false;
   let Y = floorY(andar);
   // clipIntersection: some só o que está ao mesmo tempo acima do piso e abaixo do teto, isto é, a faixa do andar
   const faixa = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
-  for (const m of Object.values(v.materiais)) if (m && m.isMaterial) { m.clippingPlanes = faixa; m.clipIntersection = true; m.needsUpdate = true; }
+  for (const m of Object.values(v.materiais)) if (m && m.isMaterial) { m.clippingPlanes = faixa; m.clipIntersection = true; m.clipShadows = true; m.needsUpdate = true; }
   // o interior assado acompanha a hora: atlas do dia ou da noite (luminárias acesas), misturados no crepúsculo
   const luz = luzInterior(casa, noite);
   const camera = v.camera;
@@ -94,6 +95,9 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
     raiz.scale.x = final === '02' ? -1 : 1;
     raiz.position.set(final === '02' ? EIXO_X : -EIXO_X, Y + 0.01, -FRENTE_Z);
     raiz.updateMatrixWorld(true);
+    v.sun.position.sub(v.sun.target.position);
+    v.sun.target.position.set(final === '02' ? 4 : -4, Y + 1.3, 10);
+    v.sun.position.add(v.sun.target.position);
   }
 
   // o visualizador desenha todo quadro (o mar mexe); antes de cada um, a câmera vem do olhar e do voo
