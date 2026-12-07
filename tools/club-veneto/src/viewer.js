@@ -959,14 +959,14 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
       apartment = factory({
         Mesh:THREE.Mesh, PlaneGeometry:THREE.PlaneGeometry, CircleGeometry:THREE.CircleGeometry, Reflector,
         OrbitControls, lounge, palmCrown, poolMaps, canvasTex, mergeGeometries, DoubleSide:THREE.DoubleSide,
-        Scene: THREE.Scene, PerspectiveCamera: THREE.PerspectiveCamera, Color: THREE.Color,
+        Fog:THREE.Fog, Float32BufferAttribute:THREE.Float32BufferAttribute, Scene: THREE.Scene, PerspectiveCamera: THREE.PerspectiveCamera, Color: THREE.Color,
         Object3D: THREE.Object3D, BoxGeometry: THREE.BoxGeometry, CylinderGeometry: THREE.CylinderGeometry,
         SphereGeometry: THREE.SphereGeometry, MeshStandardMaterial: THREE.MeshStandardMaterial, InstancedMesh: THREE.InstancedMesh,
         HemisphereLight: THREE.HemisphereLight, DirectionalLight: THREE.DirectionalLight, PointLight: THREE.PointLight,
         CubeCamera: THREE.CubeCamera, WebGLCubeRenderTarget: THREE.WebGLCubeRenderTarget, Raycaster: THREE.Raycaster, Vector2: THREE.Vector2,
         Euler: THREE.Euler, MathUtils: THREE.MathUtils, CanvasTexture: THREE.CanvasTexture,
         EquirectangularReflectionMapping: THREE.EquirectangularReflectionMapping, RepeatWrapping: THREE.RepeatWrapping, RoundedBoxGeometry
-      },surface,invalidate);
+      },surface,invalidate,{units:UNITS,windows:PLAN.windows});
       applySun();
       walk.keys.clear(); walk.goal = null;
       controls.enabled = false; invalidate();

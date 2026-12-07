@@ -224,18 +224,35 @@ svg.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wi
 .sim-foot .note{margin-top:0;flex:1 1 280px}
 
 /* contato e quem faz */
-.contato-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-.contato p{color:var(--muted);max-width:65ch;margin-top:16px}
-.contato-cta{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
-.contato address{font-style:normal;font-size:var(--fs-1);color:var(--muted);margin-top:24px;line-height:1.6}
-.makers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.makers li{display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:152px;padding:24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.makers span{font-size:var(--fs-2);color:var(--muted)}
-.makers img{width:auto;max-width:100%;object-fit:contain;object-position:left center}
-.makers .logo-cv{height:88px}
-.makers .logo-mr{height:56px}
-.makers .logo-eme-select{height:56px;max-width:min(192px,100%)}
-.makers b{font:500 31px/1.1 var(--serif);letter-spacing:.02em}
+.section.contato{background:#faf9f6;padding-block:clamp(24px,3vw,44px);color:#173b32}
+.contato-grid{max-width:1100px;margin-inline:auto}
+.visit-contact{display:flex;align-items:center;gap:clamp(14px,2.4vw,32px)}
+.contact-signature{width:clamp(76px,8.4vw,108px);aspect-ratio:1;flex:none;overflow:hidden;border-radius:12px}
+.contact-signature img{width:100%;height:100%;transform:scale(1.4);object-fit:cover}
+.contact-title p,.makers span{font:500 11px/1.4 var(--sans);letter-spacing:.075em;color:#55685c}
+.contact-title p{margin:0 0 5px}
+.contact-title h2{font:350 clamp(25px,3.1vw,42px)/1.07 var(--sans);letter-spacing:-.035em}
+.contato address{margin-top:6px;font:400 14px/1.4 var(--sans)}
+.contato address a{text-decoration:none;border-bottom:1px solid #a8b6ac}
+.contato-cta{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.contato-cta .btn{font-size:14px;font-weight:500;min-height:42px;padding-inline:18px}
+.contato-cta .btn-lit{background:#234d3f;color:#fff}
+.contato-cta .btn-lit:hover{background:#153b2e}
+.contato-cta .btn-ink{background:transparent;color:#254736;border-color:#c8d0c8}
+.contato-cta .btn-ink:hover{background:#eff2ec}
+.makers{list-style:none;margin:clamp(20px,2.6vw,32px) 0 0;padding:clamp(16px,2vw,24px) 0 0;border-top:1px solid #d7ddd4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.makers li{display:grid;grid-template-rows:60px auto;justify-items:center;align-items:center;gap:8px;text-align:center;padding-inline:8px}
+.makers img{width:auto;max-width:100%;max-height:100%;object-fit:contain}
+.makers .logo-cv{height:58px}
+.makers .logo-mr{width:155px}
+.makers b{font:400 clamp(26px,2.6vw,36px)/1 Georgia,serif;letter-spacing:-.045em;color:#243a31}
+@media(max-width:750px){
+ .visit-contact{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px}
+ .contato-cta{grid-column:1/-1;margin:0}
+ .contact-signature{width:78px}
+ .makers li{grid-template-rows:46px auto}
+ .makers span{letter-spacing:.02em}
+}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;padding:32px var(--pad);background:var(--basalto);color:var(--on-dark-2);font-size:var(--fs-2)}
 .foot-logo{height:32px;width:auto}
 .foot p{max-width:65ch}
@@ -302,10 +319,6 @@ svg.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wi
   .sim{padding:16px}
   .sim-fields{grid-template-columns:1fr}
   .sim-out{grid-template-columns:1fr}
-  .makers li{min-height:120px;padding:16px}
-  .makers .logo-cv{height:72px}
-  .makers .logo-mr{height:40px}
-  .makers .logo-eme-select{height:48px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 
