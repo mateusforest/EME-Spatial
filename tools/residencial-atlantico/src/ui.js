@@ -134,10 +134,19 @@
   if (FILM) {
     const vertical = matchMedia('(max-aspect-ratio: 4/5)').matches;
     filmBtn.hidden = false;
+    // 4K (AV1) só em tela grande, sem economia de dados e em aparelho que toca liso; no resto, 1080p
+    let uhd = false;
+    const telaGrande = Math.max(screen.width, screen.height) * devicePixelRatio >= 2400;
+    if (FILM.uhd && telaGrande && navigator.mediaCapabilities && !(navigator.connection && navigator.connection.saveData)) {
+      navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.12M.10"', width: 3840, height: 2160, bitrate: 11e6, framerate: 24 } })
+        .then(r => { uhd = r.supported && r.smooth; }).catch(() => {});
+    }
     filmBtn.addEventListener('click', () => {
-      filmVideo.src = vertical && FILM.vertical ? FILM.vertical : FILM.full;
+      filmVideo.src = vertical && FILM.vertical ? FILM.vertical : uhd ? FILM.uhd : FILM.full;
       film.showModal(); filmVideo.play().catch(() => {});
     });
+    // se o 4K falhar no meio do caminho, cai para o 1080p sem o visitante precisar fazer nada
+    filmVideo.addEventListener('error', () => { if (uhd) { uhd = false; filmVideo.src = FILM.full; filmVideo.play().catch(() => {}); } });
     const closeFilm = () => { filmVideo.pause(); film.close(); };
     $('#film-close').addEventListener('click', closeFilm);
     film.addEventListener('close', () => filmVideo.pause());

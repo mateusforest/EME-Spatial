@@ -83,6 +83,7 @@ const has = f => existsSync(resolve(root, 'public' + A + '/' + f));
 const ver = f => `${A}/${f}?v=${statSync(resolve(root, 'public' + A + '/' + f)).size.toString(36)}`;
 const FILM = has('filme.mp4') ? {
   full: ver('filme.mp4'), loop: `${A}/abertura.mp4`,
+  uhd: has('filme-4k.mp4') ? ver('filme-4k.mp4') : null,          // 4K em AV1, só para quem toca liso (ui.js decide)
   vertical: has('filme-vertical.mp4') ? ver('filme-vertical.mp4') : null,
   loopVertical: has('abertura-vertical.mp4') ? `${A}/abertura-vertical.mp4` : null,
 } : null;

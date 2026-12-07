@@ -619,7 +619,7 @@ html.locked { overflow: hidden; }
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FILM = {"full":"/assets/residencial-atlantico/filme.mp4?v=pryl8","loop":"/assets/residencial-atlantico/abertura.mp4","vertical":null,"loopVertical":null};
+  const FILM = {"full":"/assets/residencial-atlantico/filme.mp4?v=14lp0w","loop":"/assets/residencial-atlantico/abertura.mp4","uhd":"/assets/residencial-atlantico/filme-4k.mp4?v=1dwd6s","vertical":null,"loopVertical":null};
 
   // topo opaco depois da abertura; menu no celular
   const top = $('#top'), nav = $('#nav'), menuBtn = $('#menu-btn');
@@ -751,10 +751,19 @@ html.locked { overflow: hidden; }
   if (FILM) {
     const vertical = matchMedia('(max-aspect-ratio: 4/5)').matches;
     filmBtn.hidden = false;
+    // 4K (AV1) só em tela grande, sem economia de dados e em aparelho que toca liso; no resto, 1080p
+    let uhd = false;
+    const telaGrande = Math.max(screen.width, screen.height) * devicePixelRatio >= 2400;
+    if (FILM.uhd && telaGrande && navigator.mediaCapabilities && !(navigator.connection && navigator.connection.saveData)) {
+      navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.12M.10"', width: 3840, height: 2160, bitrate: 11e6, framerate: 24 } })
+        .then(r => { uhd = r.supported && r.smooth; }).catch(() => {});
+    }
     filmBtn.addEventListener('click', () => {
-      filmVideo.src = vertical && FILM.vertical ? FILM.vertical : FILM.full;
+      filmVideo.src = vertical && FILM.vertical ? FILM.vertical : uhd ? FILM.uhd : FILM.full;
       film.showModal(); filmVideo.play().catch(() => {});
     });
+    // se o 4K falhar no meio do caminho, cai para o 1080p sem o visitante precisar fazer nada
+    filmVideo.addEventListener('error', () => { if (uhd) { uhd = false; filmVideo.src = FILM.full; filmVideo.play().catch(() => {}); } });
     const closeFilm = () => { filmVideo.pause(); film.close(); };
     $('#film-close').addEventListener('click', closeFilm);
     film.addEventListener('close', () => filmVideo.pause());
