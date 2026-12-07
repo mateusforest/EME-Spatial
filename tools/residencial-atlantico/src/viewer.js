@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { buildTower, makeMaterials, floorHighlight, floorY, floorH, N_TIPO, Y_TOPO, mulberry, plateHalf } from './tower.js';
 import { construirInterior, PX, RECORTE } from '../planta3d/interior.js';
+import { descartar } from '../palco/descartar.js';
 
 const coarse = matchMedia('(pointer: coarse)').matches;
 const SHORE = -96; // linha d'água média (z)
@@ -44,10 +45,10 @@ export const VIEWS = {
   fachada: { label: 'Fachada', pos: [-30, 4, -34], target: [0, 26, 2] },
 };
 
-export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45 } = {}) {
+export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45, cidade = true, sombra = 4096, bloom: comBloom = true, mar = null, prMax = null } = {}) {
   const film = quality === 'film';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: film });
-  const PR = film ? 1 : Math.min(devicePixelRatio || 1, coarse ? 1.6 : 1.8);
+  const PR = film ? 1 : Math.min(devicePixelRatio || 1, prMax ?? (coarse ? 1.6 : 1.8));
   renderer.setPixelRatio(PR);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -56,12 +57,14 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = Math.PI * 0.497; controls.minDistance = 12; controls.maxDistance = 650;
   controls.enableZoom = false; // a rodinha só aproxima depois de clicar no 3D, para não prender a rolagem da página
-  canvas.addEventListener('pointerdown', () => { if (mode === 'orbit') controls.enableZoom = true; stopTour(); });
-  canvas.addEventListener('pointerleave', () => { controls.enableZoom = !!document.fullscreenElement && mode === 'orbit'; });
+  const aoTocar = () => { if (mode === 'orbit') controls.enableZoom = true; stopTour(); };
+  const aoSair = () => { controls.enableZoom = !!document.fullscreenElement && mode === 'orbit'; };
+  canvas.addEventListener('pointerdown', aoTocar);
+  canvas.addEventListener('pointerleave', aoSair);
   scene.fog = new THREE.Fog(0xcad8e0, 400, 3600);
 
   let composer = null, bloom = null;
-  if (!coarse || film) {
+  if (comBloom && (!coarse || film)) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
     composer.addPass(new RenderPass(scene, camera));
     bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.3, 0.38, 2.4); composer.addPass(bloom);
@@ -76,7 +79,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
 
   // ---------- luzes ----------
   const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true;
-  sun.shadow.mapSize.set(coarse ? 1024 : 4096, coarse ? 1024 : 4096);
+  sun.shadow.mapSize.set(coarse ? 1024 : sombra, coarse ? 1024 : sombra);
   Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 700 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target); sun.target.position.set(0, 0, -10);
   const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x8a7b66, 0.6); scene.add(hemi);
@@ -96,19 +99,21 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const planTex = new THREE.TextureLoader().load(planUrl); planTex.colorSpace = THREE.SRGBColorSpace; planTex.anisotropy = 8;
   const planMat = new THREE.MeshBasicMaterial({ map: planTex, side: THREE.DoubleSide, toneMapped: false });
   const plan = new THREE.Group(); plan.visible = false; scene.add(plan);
+  // lados[final]: o piso com a planta e o interior em volume de cada apartamento (01 em x < 0)
+  const lados = { '01': { piso: null, interior: null }, '02': { piso: null, interior: null } };
   for (const sgn of [-1, 1]) {
     const g = new THREE.ShapeGeometry(new THREE.Shape(plateHalf().map(([x, z]) => new THREE.Vector2(x * sgn, z)))).rotateX(Math.PI / 2);
     const P = g.attributes.position, uv = g.attributes.uv;
     // a planta (951 x 1653 px): eixo do prédio em x = 758 px, frente da sacada em y = 300 px, 46,2 px por metro
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); uv.setXY(i, (758 - Math.abs(x) * 46.2) / 951, 1 - (300 + z * 46.2) / 1653); }
-    plan.add(new THREE.Mesh(g, planMat));
+    const piso = new THREE.Mesh(g, planMat); lados[sgn < 0 ? '01' : '02'].piso = piso; plan.add(piso);
   }
   // paredes e móveis em volume sobre a planta, nos dois apartamentos do andar (o final 02 é o espelho)
   const interiorPronto = film ? Promise.resolve(null) : fetch(interiorUrl).then(r => r.json()).then(dados => {
     const x0 = (RECORTE[0] - 758) / PX, z0 = (RECORTE[1] - 300) / PX;
     for (const sgn of [1, -1]) {
       const g = construirInterior(dados, { altura: 2.75, clip: [cutPlane], sombras: !coarse });
-      g.scale.x = sgn; g.position.set(x0 * sgn, -0.04, z0); plan.add(g);
+      g.scale.x = sgn; g.position.set(x0 * sgn, -0.04, z0); plan.add(g); lados[sgn > 0 ? '01' : '02'].interior = g;
     }
     renderer.shadowMap.needsUpdate = true; sun.shadow.needsUpdate = true;
     return dados;
@@ -130,9 +135,10 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   town.position.set(0, -0.02, -17 + 1800); town.receiveShadow = true; scene.add(town);
   const beach = new THREE.Mesh(beachGeometry(), gm); beach.receiveShadow = true; scene.add(beach);
   const ave = makeAvenue(); scene.add(ave.group);
-  const city = makeCity(); scene.add(city.mesh);
+  // sem cidade (perfil leve): um substituto vazio, para o resto do código não precisar perguntar
+  const city = cidade ? makeCity() : { mesh: new THREE.Group(), setNight() {}, update() {} }; if (cidade) scene.add(city.mesh);
   // ---------- mar ----------
-  const sea = makeSea(coarse && !film ? 220 : 420); scene.add(sea.mesh);
+  const sea = makeSea(mar ?? (coarse && !film ? 220 : 420)); scene.add(sea.mesh);
 
   // ---------- estado ----------
   let mode = 'orbit', moment = 'amanhecer', night = 0, clock = 0, tour = null, filmT = null;
@@ -237,11 +243,12 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     if (composer) { composer.setPixelRatio(PR); composer.setSize(w, h); }
   }
-  new ResizeObserver(resize).observe(canvas.parentElement); resize();
+  const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement); resize();
 
   // ---------- laço ----------
   let visible = true, last = performance.now();
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(canvas);
+  const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }); io.observe(canvas);
+  let raf = 0;
   setMoment('amanhecer', true); camera.position.set(...VIEWS.praia.pos); controls.target.set(...VIEWS.praia.target); controls.update();
   function frame(dt) {
     clock += dt;
@@ -258,15 +265,33 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     if (composer) composer.render(); else renderer.render(scene, camera);
   }
   function loop(now) {
-    requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (filmT !== null || !visible) return;
     frame(dt);
   }
-  rebuildEnv(); if (!film) requestAnimationFrame(loop);
+  rebuildEnv(); if (!film) raf = requestAnimationFrame(loop);
   onReady && onReady();
 
+  // libera tudo: laço, observadores, eventos, geometrias, materiais, texturas e o contexto WebGL
+  let descartado = false;
+  function dispose() {
+    if (descartado) return; descartado = true;
+    cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+    canvas.removeEventListener('pointerdown', aoTocar); canvas.removeEventListener('pointerleave', aoSair);
+    controls.dispose();
+    if (!cidade) scene.add(city.mesh);
+    descartar(scene);
+    for (const m of Object.values(M)) if (m && m.isMaterial) m.dispose();
+    planTex.dispose(); nightTex.dispose();
+    if (scene.environment) scene.environment.dispose();
+    pmrem.dispose();
+    if (composer) { bloom && bloom.dispose(); composer.dispose(); }
+    renderer.dispose(); renderer.forceContextLoss();
+  }
+
   return {
+    dispose, lados,
     setMoment, setView, goBalcony, leaveBalcony, showFloor, startTour, stopTour, showCut, clearCut, flyTo, controls, interiorPronto,
     get cut() { return cutN; },
     get moment() { return moment; }, get mode() { return mode; }, tourLen, shots: SHOTS,
