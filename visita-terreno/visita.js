@@ -9,8 +9,9 @@ const quickLook = appleLink.relList.supports('ar') &&
    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 if (quickLook) {
   appleLink.hidden = false;
+  $('apple-mini').hidden = false;
   start.hidden = true;
-  $('placement').textContent = 'Aponte a câmera para uma superfície plana. Ao detectar o chão, arraste e gire a casa para alinhar a fachada.';
+  $('placement').textContent = 'Na sala, posicione a miniatura de 30 × 25 cm no chão. No terreno, escolha a casa em tamanho real, de 6 × 5 m.';
   status.textContent = 'O Safari abre a casa no Quick Look. Se aparecer em 3D, selecione RA para usar a câmera.';
 }
 function init() {
