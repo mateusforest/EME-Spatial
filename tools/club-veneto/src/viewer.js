@@ -1,6 +1,7 @@
 // Visita 3D do Residencial Club Vêneto: duas torres montadas a partir da planta do pavimento tipo,
 // clube de lazer na esquina e garagens cobertas, com a luz do sol calculada para Vacaria, RS.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -242,7 +243,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 8; controls.maxDistance = 520;
   // a rodinha do mouse só aproxima depois de clicar no 3D (ou em tela cheia), para não prender a rolagem da página
-  const fullView = () => document.fullscreenElement === canvas.parentElement || !!canvas.closest('dialog[open]');
+  const fullView = () => document.fullscreenElement === canvas.closest('.viewer') || !!canvas.closest('dialog[open]');
   controls.enableZoom = false;
   canvas.addEventListener('pointerdown', () => { controls.enableZoom = true; });
   canvas.addEventListener('pointerleave', () => { controls.enableZoom = fullView(); });
@@ -647,7 +648,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   const base = new THREE.ExtrudeGeometry(new THREE.Shape(FOOT.map(localPoint)), {depth: 0.2, bevelEnabled: false});
   base.rotateX(-Math.PI / 2); base.translate(0, -0.09, 0);
   details.push(paint(base, '#aea697'));
-  for (const [x0,y0,x1,y1] of PLAN.walls) pbox(details, TOWER_A,x0,x1,y0,y1,0.11,0.91,'#d1c7b7');
+  for (const [x0,y0,x1,y1] of PLAN.walls) pbox(details, TOWER_A,x0,x1,y0,y1,0.11,2.30,'#d1c7b7');
   const towerOrigin = new THREE.Vector3(TOWER_A.x, 0, TOWER_A.z);
   for (const u of UNITS) {
     furnishUnit(u, (...args) => pbox(details, TOWER_A, ...args));
@@ -671,7 +672,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     const badge = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, depthWrite:false, toneMapped:false}));
     badge.userData.final = u.final;
     const c = localPoint(centroid(u.poly));
-    badge.position.set(c.x,1.25,-c.y); badge.scale.set(2.85,1.34,1); badge.renderOrder = 5;
+    badge.position.set(c.x,2.45,-c.y); badge.scale.set(2.85,1.34,1); badge.renderOrder = 5;
     cutaway.add(badge);
     labels.push({badge, draw(active) {
       ctx.clearRect(0,0,256,120);
@@ -688,10 +689,15 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   let month = 12, day = 21, hour = 18.5;
   const sunDir = new THREE.Vector3(), warm = new THREE.Color(), tmp = new THREE.Color();
   function applySun() {
-    buildPath();
+    if (!apartment) buildPath();
     const { azimuth, elevation } = sunPosition(localToUtcMs(2026, month, day, hour), LAT, LON);
     const az = azimuth * Math.PI / 180, el = elevation * Math.PI / 180;
     sunDir.copy(NORTH).multiplyScalar(Math.cos(el) * Math.cos(az)).addScaledVector(EAST, Math.cos(el) * Math.sin(az)).add(new THREE.Vector3(0, Math.sin(el), 0)).normalize();
+    if (apartment) {
+      apartment.solar(sunDir,elevation);
+      onSun?.({azimuth,elevation,name:compassName(azimuth)});
+      return;
+    }
     sky.material.uniforms.sunPosition.value.copy(sunDir);
     const S = THREE.MathUtils.smoothstep;
     sky.visible = elevation > -7; scene.background = nightSky;
@@ -892,7 +898,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   });
   const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
   addEventListener('keydown', e => {
-    if (!walk.on || typing(e)) return;
+    if (apartment || !walk.on || typing(e) || document.querySelector('dialog[open]:not(.viewer-shell)')) return;
     const k = e.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { walk.keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); kick(); }
   });
@@ -900,6 +906,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   addEventListener('blur', () => walk.keys.clear());
 
   // ---------------------------------------------------------------- laço de desenho sob demanda, com qualidade adaptativa
+  let apartment = null;
   let need = true, raf = 0, lastMove = -1e9, hq = false;
   function invalidate() { need = true; if (!raf) raf = requestAnimationFrame(loop); }
   function kick() { lastMove = performance.now(); invalidate(); }   // mudança contínua: desenha rápido e refina ao parar
@@ -923,6 +930,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   let first = true;
   function loop(now) {
     raf = 0;
+    if (apartment) { apartment.draw(renderer); return; }
     let active = false;
     if (anim) {
       const k = Math.min(1, (now - anim.t0) / anim.d), e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
@@ -945,6 +953,26 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   resize(); applySun(); controls.update(); controls.dispatchEvent({ type: 'change' });
 
   return {
+    enterModel(factory, surface) {
+      apartment = factory({
+        Scene: THREE.Scene, PerspectiveCamera: THREE.PerspectiveCamera, Color: THREE.Color,
+        Object3D: THREE.Object3D, BoxGeometry: THREE.BoxGeometry, CylinderGeometry: THREE.CylinderGeometry,
+        SphereGeometry: THREE.SphereGeometry, MeshStandardMaterial: THREE.MeshStandardMaterial, InstancedMesh: THREE.InstancedMesh,
+        HemisphereLight: THREE.HemisphereLight, DirectionalLight: THREE.DirectionalLight, PointLight: THREE.PointLight,
+        CubeCamera: THREE.CubeCamera, WebGLCubeRenderTarget: THREE.WebGLCubeRenderTarget, Raycaster: THREE.Raycaster, Vector2: THREE.Vector2,
+        Euler: THREE.Euler, MathUtils: THREE.MathUtils, CanvasTexture: THREE.CanvasTexture,
+        EquirectangularReflectionMapping: THREE.EquirectangularReflectionMapping, RepeatWrapping: THREE.RepeatWrapping, RoundedBoxGeometry
+      },surface,invalidate);
+      applySun();
+      walk.keys.clear(); walk.goal = null;
+      controls.enabled = false; invalidate();
+    },
+    modelRoom(i) { apartment?.room(i); },
+    exitModel() {
+      if (!apartment) return;
+      apartment.dispose(); apartment = null; controls.enabled = !walk.on; applySun();
+      renderer.shadowMap.needsUpdate = true; kick();
+    },
     setView(v) {
       const wasWalking = walk.on;
       selected = 0;

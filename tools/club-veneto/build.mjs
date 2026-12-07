@@ -64,9 +64,10 @@ const head = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><met
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="${URL}">
 <meta property="og:image" content="https://www.emespatial.com${A}/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="As duas torres do Residencial Club Vêneto no fim de tarde, com o salão de festas na esquina">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.emespatial.com${A}/compartilhar.jpg"><link rel="canonical" href="${URL}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="${A}/outfit.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" as="image" href="${A}/capa.webp" fetchpriority="high">`;
 const html = `${head}<style>${css}</style></head>\n${body}\n<script>${viewerJs.replaceAll('</script', '<\\/script')}</script>\n<script>${ui}</script>\n</body></html>\n`;
 mkdirSync(outDir, { recursive: true });
+writeFileSync(resolve(outDir, 'apartamento-modelo.js'), readFileSync(src('model-tour.js')));
 writeFileSync(resolve(outDir, 'index.html'), html);
 console.log('ok', resolve(outDir, 'index.html'), (html.length / 1024).toFixed(0) + ' KB', 'viewer', (viewerJs.length / 1024).toFixed(0) + ' KB');

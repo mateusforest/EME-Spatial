@@ -1,54 +1,28 @@
 <body>
+
+
+<main>
+<div id="inicio"></div>
+<section class="section" id="visita" aria-label="Visita ao Residencial Club Vêneto">
+<dialog class="viewer-shell" id="viewer-shell" aria-label="Visita 3D em tela cheia"></dialog>
+<div class="viewer" id="viewer">
 <header class="top" id="top">
-<a class="brand" href="#inicio" aria-label="Residencial Club Vêneto, início"><img src="{{A}}/assinatura-club-veneto.svg" alt="Club Vêneto Residencial" width="448" height="161"></a>
+<h1><a class="brand" href="#inicio" aria-label="Residencial Club Vêneto, início"><img src="{{A}}/assinatura-club-veneto.svg" alt="Club Vêneto Residencial" width="448" height="161"></a></h1>
 <button type="button" class="menu-btn tip tip-below" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir o menu" data-tip="Abrir o menu"><svg class="ico ico-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></svg><svg class="ico ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
 <nav id="menu" aria-label="Navegação">
 <a href="#visita">Visita 3D</a>
-<a href="#apartamentos">Apartamentos</a>
-<a href="#lazer">Lazer</a>
-<a href="#decorado">Decorado</a>
-<a href="#condicoes">Valores</a>
+<a href="#apartamentos" data-panel="apartamentos">Plantas</a>
+<a href="#lazer" data-panel="lazer">Lazer</a>
+<a href="#decorado" data-panel="decorado">Decorado</a>
+<a href="#condicoes" data-conditions>Valores</a>
 </nav>
-<a class="top-cta" data-lead href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Club%20V%C3%AAneto%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es.">Falar no WhatsApp</a>
+<a class="top-cta" data-lead href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Club%20V%C3%AAneto%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es.">WhatsApp</a>
 </header>
-
-<main>
-<section class="hero" id="inicio">
-<img class="hero-img" src="{{A}}/capa.webp" width="1672" height="941" alt="As duas torres do Residencial Club Vêneto no fim de tarde, vistas do outro lado da rua, com as garagens cobertas e o salão de festas na esquina" fetchpriority="high">
-<video class="hero-img hero-film" data-src="{{A}}/capa-suave.mp4" loop muted playsinline preload="none" aria-hidden="true"></video>
-<button type="button" class="hero-film-toggle" hidden>Reproduzir vídeo</button>
-<div class="hero-copy">
-<h1 class="hero-logo"><img src="{{A}}/assinatura-club-veneto.svg" alt="Club Vêneto Residencial" width="448" height="161"></h1>
-<p>Duas torres em Vacaria, com apartamentos de 1 e 2 dormitórios e suíte, de 32 a 56 m², e um clube no térreo com piscina, quadra de areia e salão de festas.</p>
-<div class="hero-cta">
-<a class="btn btn-lit" href="#apartamentos">Escolher apartamento</a>
-<a class="btn btn-ghost" href="#visita">Ver em 3D</a>
-</div>
-</div>
-</section>
-
-<section class="section" id="visita" aria-labelledby="visita-t">
-<header class="head">
-<h2 id="visita-t">Passeie pelo condomínio</h2>
-<p>Gire em volta das duas torres, caminhe do portão até a portaria e abra um andar para ver os sete apartamentos. A luz segue o dia e a hora que você escolher.</p>
-</header>
-<dialog class="viewer-shell" id="viewer-shell" aria-label="Visita 3D em tela cheia"></dialog>
-<div class="viewer" id="viewer">
-<canvas id="model" tabindex="0" aria-label="Visita 3D do Residencial Club Vêneto. Arraste para girar e role para aproximar."></canvas>
+<div class="model-stage"><canvas id="model" tabindex="0" aria-label="Visita 3D do Residencial Club Vêneto. Arraste para girar e role para aproximar."></canvas>
 <div class="v-loading" id="v-loading" role="status"><p>Preparando a visita 3D</p></div>
-<button type="button" class="v-full tip tip-below" id="v-full" aria-pressed="false" aria-label="Abrir em tela cheia" data-tip="Abrir em tela cheia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Abrir em tela cheia</span></button>
-<aside class="v-views" aria-label="Escolha a vista">
-<span class="v-k">Vistas</span>
-<div class="v-list" role="group">
-<button type="button" data-view="geral" aria-pressed="true">Da esquina<i>01</i></button>
-<button type="button" data-view="aerea" aria-pressed="false">Vista aérea<i>02</i></button>
-<button type="button" data-view="frente" aria-pressed="false">Entrada do Bloco A<i>03</i></button>
-<button type="button" data-view="entre" aria-pressed="false">Entre as torres<i>04</i></button>
-<button type="button" data-view="lazer" aria-pressed="false">Clube de lazer<i>05</i></button>
-<button type="button" data-view="andar" aria-pressed="false">Abrir um andar<i>06</i></button>
-<button type="button" data-view="caminhar" aria-pressed="false">Caminhar<i>07</i></button>
+<div class="v-compass" aria-hidden="true"><div id="v-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="rgba(20,25,32,.6)" stroke="rgba(255,255,255,.35)"/><path d="M24 4l6 20h-12z" fill="#f0b35a"/><path d="M24 42l5-18h-10z" fill="rgba(255,255,255,.55)"/><text x="24" y="17" text-anchor="middle" font-size="13" font-weight="600" fill="#23272c">N</text></svg></div></div>
 </div>
-</aside>
+<div class="viewer-tools"><label class="view-choice">Vista <select id="view-choice"><option value="geral">Da esquina</option><option value="aerea">Vista aérea</option><option value="frente">Entrada do Bloco A</option><option value="entre">Entre as torres</option><option value="lazer">Clube de lazer</option><option value="andar">Abrir um andar</option><option value="caminhar">Caminhar</option></select></label><button type="button" data-conditions>Valores e parcelas</button><button type="button" id="light-toggle" aria-expanded="false" aria-controls="light-panel">Luz solar</button><button type="button" class="v-full tip tip-below" id="v-full" aria-pressed="false" aria-label="Abrir em tela cheia" data-tip="Abrir em tela cheia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Abrir em tela cheia</span></button></div>
 <div class="v-unit" id="v-unit" hidden>
 <div class="v-floor" role="group" aria-label="Andar">
 <span>Andar</span>
@@ -59,7 +33,7 @@
 <p class="v-unit-hint" id="v-unit-hint">Toque em um apartamento</p>
 <div class="v-unit-card" id="v-unit-card" hidden></div>
 </div>
-<div class="v-sun" aria-label="Horário da luz">
+<div id="light-panel" hidden><div class="v-sun" aria-label="Horário da luz">
 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
 <select id="sun-date" aria-label="Dia do ano"><option value="1-21">21 jan</option><option value="2-21">21 fev</option><option value="3-20">20 mar, outono</option><option value="4-21">21 abr</option><option value="5-21">21 mai</option><option value="6-21">21 jun, inverno</option><option value="7-21">21 jul</option><option value="8-21">21 ago</option><option value="9-22">22 set, primavera</option><option value="10-21">21 out</option><option value="11-21">21 nov</option><option value="12-21" selected>21 dez, verão</option></select>
 <input id="sun-hour" type="range" min="5" max="21" step="0.0833333" value="18.5" aria-label="Hora do dia">
@@ -67,53 +41,12 @@
 <button type="button" id="sun-play" class="sun-play tip" aria-pressed="false" aria-label="Ver o dia passar" data-tip="Ver o dia passar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button>
 <button type="button" id="sun-path" class="sun-path tip" aria-pressed="false" aria-label="Mostrar a trajetória do sol" data-tip="Mostrar a trajetória do sol"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg><span>Trajetória</span></button>
 </div>
-<div class="v-compass" aria-hidden="true"><div id="v-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="rgba(20,25,32,.6)" stroke="rgba(255,255,255,.35)"/><path d="M24 4l6 20h-12z" fill="#f0b35a"/><path d="M24 42l5-18h-10z" fill="rgba(255,255,255,.55)"/><text x="24" y="17" text-anchor="middle" font-size="13" font-weight="600" fill="#23272c">N</text></svg></div></div>
-<p class="v-suninfo" id="v-suninfo" aria-live="polite"></p>
-<p class="v-walk" aria-hidden="true">Toque no chão para ir até lá e arraste para olhar<span class="kb">. No teclado: W A S D ou setas, Shift para correr</span></p>
-<p class="v-hint" aria-hidden="true">Arraste para girar. Clique e role, ou use dois dedos, para aproximar</p>
-</div>
-<p class="note">Torres modeladas a partir da planta do andar tipo do Bloco A, com paredes, janelas e peitoris do projeto e pé-direito de 2,80 m. A implantação e o clube seguem as perspectivas de forma aproximada; o horizonte é ilustrativo. A luz é calculada para Vacaria, com a orientação do terreno ainda ilustrativa.</p>
-</section>
-
-<section class="section apts" id="apartamentos" aria-labelledby="apts-t">
-<header class="head">
-<h2 id="apts-t">Escolha o seu apartamento</h2>
-<p>São sete apartamentos por andar, em três modelos de planta. Toque em um apartamento na planta para ver os ambientes e as áreas.</p>
-</header>
-<div class="apts-grid">
-<figure class="plan">
-{{PLAN}}
-<figcaption><span><i style="--c:var(--t1)"></i>2 dormitórios</span><span><i style="--c:var(--t3)"></i>1 dormitório</span><span><i style="--c:var(--t4)"></i>Suíte e 1 dormitório</span></figcaption>
-</figure>
-<article class="unit" id="unit" aria-live="polite"></article>
-</div>
-<h3 class="sub">Os três modelos</h3>
-<div class="tipos" id="tipos"></div>
-<p class="note">Áreas dos ambientes conforme a planta baixa dos 3º, 4º e 5º pavimentos do Bloco A (projeto de 30/07/2025). Áreas dos modelos conforme o material de venda. Medidas e disponibilidade são confirmadas pela imobiliária.</p>
-</section>
-
-<section class="section lazer" id="lazer" aria-labelledby="lazer-t">
-<header class="head">
-<h2 id="lazer-t">O clube fica no térreo</h2>
-<p>Piscina com deck de madeira, quadra de areia, salão de festas e área verde com brinquedos, junto da garagem coberta. Cada torre tem hall de entrada com pé-direito duplo.</p>
-</header>
-<div class="gallery" id="mosaic"></div>
-<button type="button" class="btn btn-ghost all" data-lb="lazer" data-i="0">Ver as 21 imagens do projeto</button>
-</section>
-
-<section class="section decor" id="decorado" aria-labelledby="decor-t">
-<header class="head">
-<h2 id="decor-t">Por dentro do apartamento</h2>
-<p>Sala e cozinha integradas, churrasqueira em todos os apartamentos e espaço para a lavanderia. Ambientes do projeto de interiores do decorado.</p>
-</header>
-<div class="strip" id="strip" role="list" aria-label="Imagens do apartamento decorado"></div>
-</section>
-
-<section class="section cond" id="condicoes" aria-labelledby="cond-t">
-<div class="cond-box">
+<p class="v-suninfo" id="v-suninfo" aria-live="polite"></p></div>
+<dialog class="cond conditions-sheet" id="condicoes" aria-labelledby="cond-t">
+<form method="dialog" class="sheet-close"><button aria-label="Fechar condições">Fechar ×</button></form><div class="cond-box">
 <div class="cond-head">
-<h2 id="cond-t">Simule as parcelas</h2>
-<p>A imobiliária informa o valor de cada apartamento. Escolha o modelo, digite o valor e veja uma estimativa de entrada e parcelas.</p>
+<h2 id="cond-t">Valores e parcelas</h2>
+<p><span id="cond-context">Consulte o valor da unidade para simular.</span></p>
 <div class="cond-tipos" id="cond-tipos" role="group" aria-label="Modelo de planta"></div>
 <a class="btn btn-lit" data-lead id="cond-wa" href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Gostaria%20de%20saber%20os%20valores%20do%20Residencial%20Club%20V%C3%AAneto.">Pedir valores no WhatsApp</a>
 </div>
@@ -122,26 +55,78 @@
 <label class="wide">Valor do apartamento (R$)<input id="sim-price" type="number" min="0" step="1000" inputmode="decimal" placeholder="Ex.: 250000"></label>
 <label>Entrada (%)<input id="sim-down" type="number" min="0" max="100" step="1" value="20" inputmode="decimal"></label>
 <label>Parcelas mensais<input id="sim-months" type="number" min="1" max="420" step="1" value="120" inputmode="numeric"></label>
-<label>Juros (% ao mês)<input id="sim-rate" type="number" min="0" max="5" step=".05" value="0" inputmode="decimal"></label>
+</div><details class="sim-extra"><summary>Juros e reforços</summary><div class="sim-fields"><label>Juros (% ao mês)<input id="sim-rate" type="number" min="0" max="5" step=".05" value="0" inputmode="decimal"></label>
 <label>Reforço (R$)<input id="sim-balloon" type="number" min="0" step="500" value="0" inputmode="decimal"></label>
 <label>Reforços a cada<select id="sim-freq"><option value="6">6 meses</option><option value="12" selected>12 meses</option></select></label>
-</div>
+</div></details>
 <p class="sim-error" id="sim-error" role="alert" hidden></p>
 <div class="sim-out" aria-live="polite">
 <div><span id="r-down-l">Entrada</span><strong id="r-down">—</strong></div>
 <div class="hl"><span id="r-months-l">Parcelas</span><strong id="r-first">—</strong></div>
 <div><span>Total projetado</span><strong id="r-total">—</strong></div>
 </div>
-<div class="sim-foot"><p class="note">Cálculo pelo sistema Price, sem correção monetária, taxas, seguros ou tributos. Não é proposta de venda: valores, tabela e disponibilidade são confirmados pela imobiliária.</p><button type="button" class="btn-quiet" id="sim-reset">Limpar simulação</button></div>
+<div class="sim-foot"><p class="note">Estimativa pelo sistema Price, sem correção, taxas, seguros ou tributos. Confirme as condições com a imobiliária.</p><button type="button" class="btn-quiet" id="sim-reset">Limpar simulação</button></div>
 </div>
 </div>
+</dialog>
+<dialog id="apartamentos" class="visit-sheet apts" aria-labelledby="apts-t"><form method="dialog" class="sheet-close"><button>Voltar ao 3D</button></form>
+<header class="head">
+<h2 id="apts-t">Apartamentos</h2>
+<p>Selecione um apartamento na planta.</p>
+</header>
+<div class="apts-grid">
+<figure class="plan">
+{{PLAN}}
+<figcaption><span><i style="--c:var(--t1)"></i>2 dormitórios</span><span><i style="--c:var(--t3)"></i>1 dormitório</span><span><i style="--c:var(--t4)"></i>Suíte e 1 dormitório</span></figcaption>
+</figure>
+<article class="unit" id="unit" aria-live="polite"></article>
+</div>
+<details class="more"><summary>Comparar as três plantas</summary><div class="tipos" id="tipos"></div>
+<p class="note">Áreas conforme o projeto do Bloco A e o material de venda. Confirme medidas e disponibilidade com a imobiliária.</p></details>
+</dialog>
+<dialog id="lazer" class="visit-sheet lazer" aria-labelledby="lazer-t"><form method="dialog" class="sheet-close"><button>Voltar ao 3D</button></form>
+<header class="head">
+<h2 id="lazer-t">Clube e lazer</h2>
+
+</header>
+<details class="project-film"><summary>Filme do residencial</summary><video controls playsinline preload="none" poster="{{A}}/capa-mini.webp" src="{{A}}/capa-suave.mp4"></video></details>
+<div class="gallery" id="mosaic"></div>
+<button type="button" class="btn btn-ghost all" data-lb="lazer" data-i="0">Ver galeria completa</button>
+</dialog>
+<dialog id="decorado" class="visit-sheet decor" aria-labelledby="decor-t"><form method="dialog" class="sheet-close"><button>Voltar ao 3D</button></form>
+<header class="head">
+<h2 id="decor-t">Apartamento decorado</h2>
+
+</header>
+<button type="button" class="btn btn-lit" data-enter-model>Entrar no apartamento modelo</button><div class="strip" id="strip" role="list" aria-label="Imagens do apartamento decorado"></div>
+</dialog>
+<dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
+<img id="lb-img" alt="">
+<div class="lb-bar"><strong id="lb-cap" aria-live="polite"></strong><small id="lb-count"></small><button type="button" id="lb-prev" class="tip" aria-label="Ver a imagem anterior" data-tip="Ver a imagem anterior"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" id="lb-next" class="tip" aria-label="Ver a próxima imagem" data-tip="Ver a próxima imagem"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" id="lb-close">Fechar imagem</button></div>
+</dialog>
+<div id="model-tour" hidden>
+<div id="tour-look" tabindex="0" aria-label="Arraste ou use as setas para olhar ao redor"></div>
+<div class="tour-bar"><strong>Apartamento modelo</strong><label>Ambiente <select id="tour-room"><option>Sala</option><option>Cozinha</option><option>Lavanderia</option><option>Suíte</option><option>Quarto infantil</option><option>Banheiro</option><option>Banho da suíte</option><option>Da cozinha para a sala</option></select></label><button type="button" id="tour-exit">Voltar ao condomínio</button></div>
+<details class="tour-sun"><summary>Luz solar</summary><label>Data <select id="tour-date"></select></label><label>Hora <input id="tour-hour" type="range" min="5" max="21" step="0.0833333"></label><output id="tour-time"></output><small id="tour-position"></small></details>
+<p id="tour-status" role="status"></p></div>
+<p class="walk-help" hidden>Toque no chão para caminhar. Arraste para olhar. No teclado, use as setas ou WASD.</p>
+</div>
+<details class="fineprint"><summary>Sobre a maquete</summary><p>Torres baseadas na planta do Bloco A, com pé-direito de 2,80 m. Implantação, clube, horizonte e orientação do terreno são ilustrativos. Luz solar calculada para Vacaria.</p></details>
 </section>
+
+
+
+
+
+
+
+
 
 <section class="section contato" id="contato" aria-labelledby="contato-t">
 <div class="contato-grid">
 <div>
 <h2 id="contato-t">Agende uma visita</h2>
-<p>A EME Select mostra o terreno, envia a tabela de valores e faz a reserva do seu apartamento.</p>
+
 <div class="contato-cta"><a class="btn btn-lit" data-lead href="https://wa.me/5554992298585?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Club%20V%C3%AAneto%20e%20gostaria%20de%20agendar%20uma%20visita.">Agendar pelo WhatsApp</a><a class="btn btn-ink" href="tel:+555430580950">Ligar (54) 3058-0950</a></div>
 <address><a href="https://www.emeselect.com/">www.emeselect.com</a></address>
 </div>
@@ -155,10 +140,7 @@
 </section>
 </main>
 
-<dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
-<img id="lb-img" alt="">
-<div class="lb-bar"><strong id="lb-cap" aria-live="polite"></strong><small id="lb-count"></small><button type="button" id="lb-prev" class="tip" aria-label="Ver a imagem anterior" data-tip="Ver a imagem anterior"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" id="lb-next" class="tip" aria-label="Ver a próxima imagem" data-tip="Ver a próxima imagem"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" id="lb-close">Fechar imagem</button></div>
-</dialog>
+
 
 <footer class="foot">
 <img class="foot-logo" src="{{A}}/assinatura-club-veneto.svg" alt="Club Vêneto Residencial" width="448" height="161" loading="lazy">

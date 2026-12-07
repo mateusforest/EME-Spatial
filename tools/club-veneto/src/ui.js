@@ -49,7 +49,7 @@ let andar = 3, viewer = null;
   function showCard(final) {
     if (!final) { card.hidden = true; hint.hidden = false; return; }
     const u = unitOf(final), t = DATA.tipos[u.tipo];
-    card.innerHTML = `<b>Apartamento ${unitNum(andar, final)}</b><small>${t.titulo}, ${t.area} m² (${t.nome})</small><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul><a href="#apartamentos" data-goto="${final}">Ver a ficha completa</a> <button type="button" class="btn" data-overview>Ver andar inteiro</button>`;
+    card.innerHTML = `<strong>Apto. ${unitNum(andar, final)}</strong> · ${t.nome} · ${t.area} m² <button type="button" data-enter-model>Entrar no apartamento</button><button type="button" data-conditions="${final}">Parcelas</button><a href="#apartamentos" data-goto="${final}">Ficha</a><button type="button" data-overview>Ver andar inteiro</button>`;
     card.hidden = false; hint.hidden = true;
   }
   card.addEventListener('click', e => {
@@ -58,7 +58,7 @@ let andar = 3, viewer = null;
       document.querySelector('[data-floor][aria-pressed="true"]').focus({preventScroll:true});
       return;
     }
-    const a = e.target.closest('[data-goto]'); if (a) selectUnit(+a.dataset.goto, 'card'); });
+    const a = e.target.closest('[data-goto]'); if (a) { e.preventDefault(); selectUnit(+a.dataset.goto, 'card'); } });
 
   function start() {
     if (viewer || !window.SpatialCV) return;
@@ -69,6 +69,7 @@ let andar = 3, viewer = null;
         onSun: ({ azimuth, elevation, name, sunrise, sunset }) => {
           const h = v => { const m = Math.round(v * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
           const pos = elevation > 0 ? `Sol a ${Math.round(elevation)}° de altura, vindo do ${name}` : 'Sol abaixo do horizonte';
+          $('tour-position').textContent = pos;
           $('v-suninfo').textContent = sunrise != null ? `${pos}. Nasce às ${h(sunrise)} e se põe às ${h(sunset)}.` : pos;
         },
         onHeading: deg => { $('v-rose').style.transform = `rotate(${-deg}deg)`; },
@@ -82,14 +83,18 @@ let andar = 3, viewer = null;
   }
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { start(); o.disconnect(); } }, { rootMargin: '400px' }).observe(box);
 
-  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    panel.hidden = b.dataset.view !== 'andar';
-    box.classList.toggle('walking', b.dataset.view === 'caminhar');
+  const choice = $('view-choice'), light = $('light-toggle'), settings = $('light-panel');
+  choice.addEventListener('change', () => {
+    const view = choice.value;
+    panel.hidden = view !== 'andar';
+    box.querySelector('.walk-help').hidden = view !== 'caminhar';
     showCard(0);
-    start(); viewer?.setView(b.dataset.view);
-    done();
-  }));
+    start(); viewer?.setView(view); done();
+  });
+  light.addEventListener('click', () => {
+    settings.hidden = !settings.hidden;
+    light.setAttribute('aria-expanded', String(!settings.hidden));
+  });
   document.querySelectorAll('[data-floor]').forEach(b => b.addEventListener('click', () => {
     andar = +b.dataset.floor;
     document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -102,7 +107,11 @@ let andar = 3, viewer = null;
   // horário da luz
   const hour = $('sun-hour'), date = $('sun-date'), out = $('sun-time'), play = $('sun-play');
   const fmt = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
-  const push = () => { out.textContent = fmt(+hour.value); const [mo, d] = date.value.split('-').map(Number); viewer?.setTime(mo, d, +hour.value); };
+  const tourDate=$('tour-date'), tourHour=$('tour-hour');
+  tourDate.replaceChildren(...Array.from(date.options,o=>o.cloneNode(true)));
+  tourDate.onchange=()=>{date.value=tourDate.value;push();};
+  tourHour.oninput=()=>{hour.value=tourHour.value;push();};
+  const push = () => { tourDate.value=date.value;tourHour.value=hour.value;$('tour-time').textContent=fmt(+hour.value); out.textContent = fmt(+hour.value); const [mo, d] = date.value.split('-').map(Number); viewer?.setTime(mo, d, +hour.value); };
   hour.addEventListener('input', push); date.addEventListener('change', push);
   let raf = 0;
   play.addEventListener('click', () => {
@@ -125,6 +134,49 @@ let andar = 3, viewer = null;
   const path = $('sun-path');
   path.addEventListener('click', () => { const on = path.getAttribute('aria-pressed') !== 'true'; path.setAttribute('aria-pressed', String(on)); start(); viewer?.setSunPath(on); done(); });
 
+  const tour = $('model-tour'), room = $('tour-room'), status = $('tour-status');
+  let generation = 0, trigger = null;
+  async function enterModel(button) {
+    const request = ++generation;
+    trigger = button;
+    if (play.getAttribute('aria-pressed') === 'true') play.click();
+    start();
+    const from = button.closest('dialog');
+    if (from?.open) from.close();
+    tour.hidden = false; box.classList.add('tour-active');
+    status.textContent = 'Abrindo o apartamento modelo…'; room.disabled = true;
+    $('tour-exit').focus({preventScroll:true});
+    try {
+      const {createModel} = await import('/visitar/residencial-club-veneto/apartamento-modelo.js');
+      if (request !== generation) return;
+      viewer.enterModel(createModel, $('tour-look'));
+      room.selectedIndex = 7; room.disabled = false;
+      status.textContent = 'Toque no piso para andar · Arraste para olhar';
+    } catch (error) {
+      console.error(error);
+      status.textContent = 'Não foi possível abrir o modelo. Volte ao condomínio para tentar novamente.';
+    }
+  }
+  function exitModel() {
+    generation++; viewer?.exitModel(); box.classList.remove('tour-active'); tour.hidden = true;
+    const sheet = trigger?.closest('.visit-sheet');
+    if (sheet && !sheet.open) sheet.showModal();
+    trigger?.focus({preventScroll:true});
+  }
+  room.addEventListener('change', () => viewer?.modelRoom(room.selectedIndex));
+  $('tour-exit').addEventListener('click',exitModel);
+  tour.addEventListener('keydown',e => { if(e.key==='Escape'){e.preventDefault();exitModel();} });
+  document.addEventListener('click',e => {
+    const entry = e.target.closest('[data-enter-model]');
+    if(entry) { enterModel(entry); return; }
+    const link = e.target.closest('a[href="#apartamentos"],a[href="#lazer"],a[href="#decorado"]');
+    if(link && !link.hasAttribute('data-goto')) {
+      e.preventDefault(); const sheet = $(link.hash.slice(1)); if(!sheet.open) sheet.showModal();
+    }
+  });
+  $('lazer').addEventListener('close',()=> $('lazer').querySelector('video')?.pause());
+  if (['#apartamentos','#lazer','#decorado'].includes(location.hash)) $(location.hash.slice(1)).showModal();
+
   // tela cheia
   function sync() { const on = document.fullscreenElement === box || shell.open; box.classList.toggle('is-full', on); full.setAttribute('aria-pressed', String(on)); const t = on ? 'Sair da tela cheia' : 'Abrir em tela cheia'; full.lastElementChild.textContent = t; full.setAttribute('aria-label', t); full.dataset.tip = t; }
   shell.addEventListener('close', () => { shell.before(box); sync(); });
@@ -144,16 +196,16 @@ function renderUnit(final) {
   const msg = `${WA}.%20Tenho%20interesse%20no%20apartamento%20${unitNum(andar, final)}%20(${encodeURIComponent(t.titulo)}).`;
   $('unit').innerHTML = `<div class="u-floor" role="group" aria-label="Andar"><span>Andar</span>${[3, 4, 5].map(f => `<button type="button" data-uf="${f}" aria-pressed="${f === andar}">${f}º</button>`).join('')}</div>
 <div class="u-num"><b>${unitNum(andar, final)}</b><small>Apartamento final ${final}<br>${andar}º andar, planta ${t.nome.replace('Planta ', '')}</small></div>
-<h3>${t.titulo}, ${t.area} m²</h3><p class="u-desc">${t.resumo}</p>
-<ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul>
-<div class="u-actions"><a class="btn btn-lit" data-lead href="https://wa.me/5554992298585?text=${msg}">Consultar valor</a><button type="button" data-tipo="${u.tipo}">Ver a planta</button><button type="button" data-ver3d="${final}">Ver no 3D</button></div>`;
+<h3>${t.titulo}, ${t.area} m²</h3>
+<details class="room-list"><summary>Ambientes e áreas</summary><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul></details>
+<div class="u-actions"><button type="button" data-enter-model>Visitar apartamento modelo</button><button type="button" data-conditions="${final}">Simular parcelas</button><a class="btn btn-lit" data-lead href="https://wa.me/5554992298585?text=${msg}">Consultar valor</a><button type="button" data-tipo="${u.tipo}">Ver a planta</button><button type="button" data-ver3d="${final}">Ver no 3D</button></div>`;
 }
 function selectUnit(final, from) {
   current = final;
   document.querySelectorAll('.pu').forEach(g => g.classList.toggle('on', +g.dataset.final === final));
   renderUnit(final);
   if (from === 'plan') { viewer?.selectUnit(final); window.cvShowCard?.(final); }
-  if (from === 'card') document.getElementById('apartamentos').scrollIntoView({ behavior: 'smooth' });
+  if (from === 'card') $('apartamentos').showModal();
 }
 document.querySelectorAll('.pu').forEach(g => {
   const go = () => selectUnit(+g.dataset.final, 'plan');
@@ -166,9 +218,10 @@ $('unit').addEventListener('click', e => {
   if (fb) { andar = +fb.dataset.uf; document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.floor === andar))); viewer?.setFloor(andar); renderUnit(current); return; }
   if (t) openTipo(t.dataset.tipo);
   if (v) {
-    document.querySelector('[data-view="andar"]').click();
+    $('view-choice').value = 'andar';
+    $('view-choice').dispatchEvent(new Event('change'));
     viewer?.selectUnit(+v.dataset.ver3d); window.cvShowCard?.(+v.dataset.ver3d);
-    $('visita').scrollIntoView({ behavior: 'smooth' });
+    $('apartamentos').close();
   }
 });
 $('tipos').innerHTML = Object.entries(DATA.tipos).map(([k, t]) => `<button type="button" class="tipo" data-tipo="${k}"><img src="${A}${t.img}-mini.webp" alt="" loading="lazy"><div><b>${t.titulo}</b><small>${t.area} m², finais ${DATA.units.filter(u => u.tipo === k).map(u => u.final).join(', ').replace(/, (\d)$/, ' e $1')}. ${t.nome}.</small></div></button>`).join('');
@@ -221,8 +274,8 @@ const DECOR = [
   ['interiores-4k/apartamento-decorado', 'Apartamento decorado visto de cima'],
 ];
 const TIPO_IMGS = Object.entries(DATA.tipos).map(([k, t]) => [t.img, `${t.titulo}, ${t.area} m² (${t.nome})`, k]);
-$('mosaic').innerHTML = LAZER.slice(0, 5).map(([f, c], i) => `<figure${i ? '' : ' class="big"'}><button type="button" data-lb="lazer" data-i="${i}" aria-label="Ampliar: ${c}"><img src="${A}${f}-mini.webp" alt="" loading="lazy"></button><figcaption>${c}</figcaption></figure>`).join('');
-$('strip').innerHTML = DECOR.map(([f, c], i) => `<button type="button" role="listitem" data-lb="decor" data-i="${i}"><img src="${A}${f}-mini.webp" alt="${c}" loading="lazy"><span>${c}</span></button>`).join('');
+$('mosaic').innerHTML = LAZER.slice(0, 3).map(([f, c], i) => `<figure${i ? '' : ' class="big"'}><button type="button" data-lb="lazer" data-i="${i}" aria-label="Ampliar: ${c}"><img src="${A}${f}-mini.webp" alt="" loading="lazy"></button><figcaption>${c}</figcaption></figure>`).join('');
+$('strip').innerHTML = DECOR.slice(0, 3).map(([f, c], i) => `<button type="button" role="listitem" data-lb="decor" data-i="${i}"><img src="${A}${f}-mini.webp" alt="${c}" loading="lazy"><span>${c}</span></button>`).join('');
 
 const lb = $('lightbox');
 let set = LAZER, idx = 0;
@@ -248,6 +301,23 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
     const t = DATA.tipos[tipo];
     $('cond-wa').href = `https://wa.me/${LEADS[0]}?text=${WA}.%20Gostaria%20de%20saber%20o%20valor%20do%20apartamento%20de%20${encodeURIComponent(t.titulo)}%20(${encodeURIComponent(t.area)}%20m%C2%B2).`;
   });
+  const sheet = $('condicoes'), context = $('cond-context');
+  function openConditions(final) {
+    const unit = final && unitOf(final);
+    if (unit) sheet.querySelector('[data-ct="' + unit.tipo + '"]').click();
+    context.textContent = unit ? 'Apartamento ' + unitNum(andar,final) + ' · ' + DATA.tipos[unit.tipo].nome : 'Consulte o valor da unidade para simular.';
+    if (!sheet.open) sheet.showModal();
+  }
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-conditions]');
+    if (!button) return;
+    e.preventDefault();
+    const focused = $('v-unit-card').querySelector('[data-conditions]');
+    const fallback = !$('v-unit').hidden && !$('v-unit-card').hidden && focused;
+    openConditions(Number(button.dataset.conditions || fallback?.dataset.conditions));
+  });
+  $('cond-tipos').addEventListener('click', () => { context.textContent = 'Consulte o valor da unidade para simular.'; });
+  if (location.hash === '#condicoes') openConditions();
   function simulate(price, down, months, rate, balloon, freq) {
     if (![price, down, months, rate, balloon, freq].every(Number.isFinite) || price <= 0) return { error: '' };
     if (down < 0 || down > 100 || !Number.isInteger(months) || months < 1 || months > 420 || rate < 0 || rate > 5 || balloon < 0) return { error: 'A simulação aceita entrada de 0 a 100%, prazo de 1 a 420 meses e juros de até 5% ao mês. Ajuste o valor fora desse limite.' };
@@ -297,30 +367,4 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
   const vb = svg.viewBox.baseVal.width;
   const fit = () => fig.classList.toggle('compact', svg.getBoundingClientRect().width / vb * 9.5 < 12);
   new ResizeObserver(fit).observe(fig); addEventListener('resize', fit); fit();
-})();
-
-
-(() => {
-  const film = document.querySelector('.hero-film');
-  const toggle = document.querySelector('.hero-film-toggle');
-  if (!film || !toggle) return;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const start = () => {
-    if (!film.getAttribute('src')) film.src = film.dataset.src;
-    film.play().catch(() => {});
-  };
-  function preference() {
-    if (motion.matches || navigator.connection?.saveData) film.pause();
-    else start();
-  }
-  film.addEventListener('playing', () => {
-    film.classList.add('played');
-    toggle.textContent = 'Pausar vídeo';
-  });
-  film.addEventListener('pause', () => { toggle.textContent = 'Reproduzir vídeo'; });
-  film.addEventListener('error', () => { film.classList.remove('played'); toggle.hidden = true; });
-  toggle.addEventListener('click', () => film.paused ? start() : film.pause());
-  toggle.hidden = false;
-  motion.addEventListener('change', preference);
-  preference();
 })();

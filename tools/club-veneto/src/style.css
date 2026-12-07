@@ -1,3 +1,4 @@
+@font-face{font-family:Outfit;src:url(/assets/club-veneto/outfit.ttf) format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
 /* Residencial Club Vêneto
    Cores tiradas do próprio prédio e da serra: o grafite das faixas da fachada, o concreto claro,
    o verde das araucárias e a luz âmbar das janelas acesas no fim de tarde.
@@ -8,7 +9,7 @@
   --basalto:#23272c;--concreto:#e6e7e2;--papel:#f8f8f5;--araucaria:#243a2f;--musgo:#dde4da;--janela:#f0b35a;--janela-claro:#f6c57a;
   --line:rgba(35,39,44,.12);--line-dark:rgba(255,255,255,.14);--muted:#454a50;--on-dark:#eef0ec;--on-dark-2:#d3d7d4;
   --t1:#d0974a;--t3:#6f9488;--t4:#8b7fa8;
-  --serif:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;
+  --sans:Outfit,system-ui,sans-serif;--serif:var(--sans);
   --pad:clamp(16px,4.5vw,64px);--wide:1280px;--hit:48px;
   --fs-meta:12px;--fs-2:14px;--fs-1:16px;--fs-lead:20px;
 }
@@ -313,3 +314,142 @@ svg.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wi
 .hero-film.played{visibility:visible}
 .hero-film-toggle{position:absolute;top:16px;right:var(--pad);z-index:2;border:1px solid #ffffff70;border-radius:24px;padding:8px 14px;min-height:44px;background:#202830c9;color:white;font:inherit;font-size:14px;cursor:pointer}
 .hero-film-toggle[hidden]{display:none}
+
+/* A área de comandos faz parte do quadro, abaixo da imagem navegável. */
+.section{padding-block:clamp(28px,3.6vw,56px)}
+h2{font-size:clamp(30px,3vw,44px)}
+.head{margin-bottom:18px;gap:8px 24px}
+.hero{min-height:clamp(310px,51svh,540px)}
+.hero-logo img{width:clamp(200px,27vw,365px)}
+.hero-copy{padding-bottom:28px}.hero p,.hero-cta{margin-top:12px}
+.hero p{font-size:16px}.hero-cta{gap:8px}
+.viewer{display:flex;flex-direction:column;height:auto;background:var(--basalto);color:var(--on-dark)}
+.model-stage{position:relative;height:clamp(360px,67vh,740px);flex:none;overflow:hidden;background:#c8d3dc}
+.viewer.is-full{height:100%;overflow-y:auto}.viewer.is-full .model-stage{flex:1 0 140px;height:auto}
+.viewer-tools,.v-unit,.v-sun,.v-suninfo,.walk-help{position:static;inset:auto;width:auto;transform:none;border:0;border-radius:0;margin:0;background:var(--basalto);color:var(--on-dark)}
+.viewer-tools,.v-unit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 12px}
+.viewer-tools{border-top:1px solid var(--line-dark)}
+.viewer-tools button,.view-choice select,.v-unit-card button{background:transparent;color:inherit;border:0;font-size:14px;min-height:40px;padding:0 8px}
+.view-choice{display:flex;align-items:center;color:var(--on-dark-2);gap:4px;font-size:13px}
+.view-choice select{color:white;max-width:45vw;font-weight:600;cursor:pointer}.view-choice option{color:var(--basalto)}
+.viewer-tools #light-toggle{margin-left:auto}.viewer-tools button[aria-expanded=true]{color:var(--janela)}
+.viewer-tools .v-full{position:relative;inset:auto;min-width:40px;padding:0}.v-full span{display:none}
+.v-compass{width:32px;height:32px;right:8px;bottom:8px;top:auto}
+.v-unit{border-top:1px solid var(--line-dark);gap:8px 16px}
+.v-floor{gap:3px}.v-floor span{margin-right:4px}.v-floor button{min-height:36px;min-width:36px}
+.v-unit-hint,.v-unit-card{padding:0;margin:0;border:0;font-size:14px}
+.v-unit-card a,.v-unit-card button{padding:4px 8px;min-height:36px;color:var(--janela);text-decoration:underline}
+.v-sun{max-width:600px;gap:6px;padding:4px 12px;display:flex}
+.v-suninfo,.walk-help{padding:4px 12px 8px;white-space:normal;max-width:100%;font-size:13px}
+.viewer [hidden]{display:none!important}
+.more,.fineprint,.sim-extra,.room-list{font-size:14px}.more,.fineprint,.sim-extra{margin-top:12px}
+summary{cursor:pointer;padding-block:8px;font-weight:600}
+.fineprint p,.more .note{max-width:80ch;color:var(--muted)}
+.room-list{margin:8px 0}.more .tipos{margin-top:12px}
+.gallery,.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;grid-auto-flow:row}
+.gallery .big{display:block;grid-column:auto;grid-row:auto}
+.gallery img,.gallery .big img,.strip img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.unit,.sim,.cond-head{padding:clamp(16px,2vw,26px)}
+@media(max-width:680px){
+ .hero{min-height:330px}.section{padding-block:28px}
+ .model-stage{height:clamp(330px,55svh,540px)}
+ .viewer-tools{gap:2px;padding:3px 6px}.v-unit{padding:5px 8px}
+ .gallery,.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}
+ .gallery figure,.strip button{flex:0 0 70%;scroll-snap-align:start}
+ .sim-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* A faixa usa a onda verde fornecida para o projeto e abre espaço para a perspectiva à direita. */
+:root{--basalto:#122a2a;--concreto:#f2f5f1;--papel:#fafbf8;--janela:#96e1c3;--janela-claro:#c0f0da;--muted:#455754;--araucaria:#113833;--musgo:#d5e8df}
+.top{height:46px;gap:20px;background:#092b2b;color:#f0f8f4;border-bottom:1px solid #ffffff24}
+.brand img{height:26px}.brand,.top nav a{min-height:42px}
+.top nav a{font-size:13px;padding-inline:8px}
+.top-cta{min-height:32px;background:transparent;color:#d9f9ec;border:1px solid #83b6a7;border-radius:20px;padding:0 14px;font-weight:500}
+.top-cta:hover{background:#1b5248;color:white}
+.hero{min-height:0;align-items:center;isolation:isolate;background:#063533 url(/assets/club-veneto/onda-verde.webp) center 55%/cover}
+.hero .hero-img{inset:0 0 0 auto;width:50%;height:100%;object-fit:cover;object-position:center 46%;mask-image:linear-gradient(90deg,transparent,#000 32%)}
+.hero::after{pointer-events:none;background:linear-gradient(90deg,#001e25c7 0%,#052d2e70 42%,transparent 72%)}
+.hero-copy{padding:20px var(--pad);max-width:62%;color:#f7fffc}
+.hero h1{font:230 clamp(28px,3.1vw,47px)/1.04 var(--sans);text-transform:uppercase;letter-spacing:.125em}
+.hero p{font:400 13px/1.4 var(--sans);margin:6px 0 0;color:#dbede5}
+.hero p span{opacity:.5;padding:0 .3em}
+.hero-cta{margin-top:12px;gap:16px;align-items:center}
+.hero-cta .btn{min-height:32px;padding:4px 14px;font-size:13px;font-weight:500;border-radius:20px}
+.hero-cta .btn-lit{gap:10px;background:#d5f5e4;color:#12392f}
+.hero-cta .btn-ghost{min-height:32px;padding:4px 0;border:0;border-radius:0;color:white;text-decoration:underline;text-underline-offset:4px}
+.hero-film-toggle{top:auto;bottom:9px;right:12px;min-height:30px;padding:3px 10px;font-size:12px;background:#102a29dd}
+.section{padding-block:clamp(22px,2.4vw,36px)}
+h2{font:310 clamp(23px,2.25vw,34px)/1.12 var(--sans);letter-spacing:.045em}
+.head{margin-bottom:12px}.btn{border-radius:24px;padding:8px 16px;min-height:38px;font-size:14px}
+.viewer{border-radius:12px}.viewer-tools{background:#102e2d}
+#visita{padding-top:17px}.model-stage{height:clamp(360px,62vh,680px)}
+@media(max-width:980px){
+ .top nav{top:46px;background:#092b2b}.menu-btn{margin-left:auto;width:40px;height:40px;border:0}
+ .top-cta{margin-left:0}
+}
+@media(max-width:640px){
+ .top{gap:8px}.hero-copy{max-width:88%;padding:16px var(--pad)}
+ .hero h1{font-size:27px}.hero p{font-size:12px}.hero .hero-img{width:49%;mask-image:linear-gradient(90deg,transparent,#000 90%)}
+ .hero::after{background:linear-gradient(90deg,#001e25cb 0%,#032e3390 60%,transparent 95%)}
+ .hero-cta{margin-top:9px}.hero-film-toggle{font-size:11px;padding:3px 8px;right:6px;bottom:7px}
+ .model-stage{height:clamp(340px,54svh,560px)}
+}
+
+/* O canvas ocupa a cena inteira; navegação e ferramentas usam apenas a área do conteúdo. */
+#visita{padding:0}
+#visita>.viewer{max-width:none;border:0;border-radius:0;display:block;height:clamp(520px,89svh,1100px);overflow:hidden;background:#d5d9d6}
+#visita .model-stage,.viewer.is-full .model-stage{height:100%;width:100%}
+.viewer.is-full{display:block;height:100%;overflow:hidden}
+.viewer .top{position:absolute;inset:0 0 auto;height:62px;padding-inline:clamp(14px,3vw,48px);background:linear-gradient(#172025b8,transparent);border:0;z-index:4;pointer-events:none}
+.viewer .top>*{pointer-events:auto}.viewer .brand img{height:31px}
+.viewer .top nav a,.viewer .menu-btn{color:white;text-shadow:0 1px 4px #172123}
+.viewer .top-cta,.viewer .menu-btn{background:#233036ba;border-color:#ffffff75;color:white}
+.viewer-tools,.v-unit,#light-panel,.walk-help{position:absolute;z-index:3;background:#fafbf8f5;border:1px solid #cdd1ca;border-radius:12px;color:#213030;box-shadow:0 2px 14px #14201d21}
+.viewer-tools{left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);flex-wrap:nowrap;padding:2px 6px;gap:2px}
+.viewer-tools button,.view-choice select,.view-choice{color:#233431}.viewer-tools .v-full{background:transparent;border:0;color:#213030}
+.viewer-tools #light-toggle{margin:0}.viewer-tools button[aria-expanded=true]{color:#195642;text-decoration:underline}
+.v-unit{left:12px;right:auto;top:70px;bottom:auto;max-width:calc(100% - 24px);padding:4px 8px;gap:3px 8px}
+.v-floor span,.v-unit-hint,.v-unit-card a,.v-unit-card button{color:#344943}
+.v-floor button{color:#263933;border-color:#c3cdc8}.v-floor button[aria-pressed=true]{background:#344740;color:white}
+#light-panel{bottom:64px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 16px))}
+#light-panel .v-sun,#light-panel .v-suninfo{background:transparent;color:#243732}
+#light-panel select,#light-panel button{background:#e6ede8;color:#243732}
+.walk-help{left:12px;top:74px;max-width:calc(100% - 24px);padding:5px 10px}
+.viewer .v-compass{bottom:15px;right:12px}
+#visita>.fineprint{margin:0 auto;padding:2px var(--pad)}
+.conditions-sheet{position:fixed;inset:0 0 0 auto;width:min(475px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:18px;border:0;background:#f8faf7;color:#22332d;overflow:auto}
+.conditions-sheet::backdrop{background:#15212055}
+.conditions-sheet .cond-box{display:block}.conditions-sheet .cond-head,.conditions-sheet .sim{padding:12px 4px}
+.conditions-sheet .cond-tipos{margin-block:10px}.conditions-sheet .sim-out{display:grid;grid-template-columns:1fr;gap:4px}
+.conditions-sheet .sim-out>div{display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px}
+.sheet-close{text-align:right}.sheet-close button{border:0;border-radius:18px;padding:7px 12px;cursor:pointer;background:#e4ebe5}
+.project-film{margin:0 auto 12px}.project-film video{display:block;width:min(100%,700px);margin-top:6px}
+@media(max-width:980px){.viewer .top nav{top:54px;background:#293432;border-radius:12px;left:10px;right:10px}}
+@media(max-width:640px){
+ #visita>.viewer{height:82svh;min-height:450px}.viewer .top{height:54px}
+ .viewer-tools{gap:0}.viewer-tools button,.view-choice select{font-size:12px;padding:0 5px}.view-choice{font-size:0;gap:0}
+ .viewer-tools .v-full{min-width:34px}.viewer .v-compass{bottom:65px}
+ .v-unit{top:58px;left:8px;right:auto;font-size:12px}.v-unit-card,.v-unit-hint{font-size:12px}
+ .viewer:has(#light-panel:not([hidden])) .v-compass{visibility:hidden}
+}
+#visita>.viewer.is-full{height:100%;max-height:none}
+
+.visit-sheet{position:fixed;inset:0 0 0 auto;width:min(590px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:18px;border:0;background:#f6f8f4;color:#21312c;overflow:auto;overscroll-behavior:contain}
+.visit-sheet::backdrop{background:#14231d52}
+.visit-sheet .head,.visit-sheet .apts-grid{display:block}.visit-sheet .unit{position:static;margin-top:12px}
+.visit-sheet .sheet-close{position:sticky;top:0;z-index:2;pointer-events:none}.visit-sheet .sheet-close button{pointer-events:auto}
+.visit-sheet .gallery,.visit-sheet .strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+.visit-sheet .gallery figcaption,.visit-sheet .all{color:#263831}
+.visit-sheet .plan{padding:8px}.visit-sheet .head{margin:8px 0 14px}
+body:has(dialog[open]:not(.viewer-shell)){overflow:hidden}
+#model-tour,#tour-look{position:absolute;inset:0;z-index:4}
+#tour-look{touch-action:none;cursor:grab;z-index:0}
+.tour-bar,#tour-status{position:absolute;color:#243830;background:#fbfcf8f5;border-radius:12px;padding:6px 12px}
+.tour-bar{top:12px;left:12px;right:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:fit-content;max-width:calc(100% - 24px)}
+.tour-bar button,.tour-bar select{border:0;border-radius:6px;background:#e5ebe6;padding:7px}
+#tour-status{bottom:12px;left:12px;font-size:13px;pointer-events:none}
+.viewer.tour-active>.top,.viewer.tour-active>.viewer-tools,.viewer.tour-active>.v-unit,.viewer.tour-active>#light-panel,.viewer.tour-active>.walk-help,.viewer.tour-active .v-compass{display:none}
+
+.tour-sun{position:absolute;z-index:5;right:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:#fbfcf8f5;color:#243830;font-size:14px}
+.tour-sun summary{cursor:pointer}.tour-sun label,.tour-sun small{display:block;margin-top:6px}.tour-sun input{vertical-align:middle}
+@media(max-width:560px){#tour-status{max-width:55%;font-size:11px}.tour-bar{gap:5px;font-size:13px}}
