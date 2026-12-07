@@ -2,13 +2,10 @@
 // clube de lazer na esquina e garagens cobertas, com a luz do sol calculada para Vacaria, RS.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { sunPosition, localToUtcMs, sunTimes, compassName } from '../../bernardi-feliciano/src/solar.js';
 import { PLAN, FOOT, UNITS, TIPOS, PE_DIREITO, inside, centroid } from './site.js';
 
@@ -84,7 +81,7 @@ const WIN = (() => {
   return out;
 })();
 // cores da fachada conforme as perspectivas: cinza claro, com faixas grafite nos cantos e no eixo central
-const LIGHT = '#e2ded6', GRAPH = '#786d64', FRAME = '#d4d2cb';
+const LIGHT = '#d6d2c9', GRAPH = '#716b64', FRAME = '#b9bab6';
 const isDark = ([a, b]) => {
   const xs = [a[0], b[0]], ys = [a[1], b[1]], horiz = a[1] === b[1];
   if (!horiz && a[0] === 0) return Math.max(...ys) <= SINGLE_END || Math.min(...ys) >= PAIR_START;
@@ -143,7 +140,7 @@ function floorGeometry(T, door = null, upperLobby = false) {
       part(w.a, w.b, 0, t, 0.11, w.sill, color);
       part(w.a, w.b, 0, t, top, H - 0.11, color);
       // caixilho de alumínio escuro, de correr, com o vidro recuado
-      const fr = 0.05, n = 0.08;
+      const fr = 0.05, n = 0.12;
       part(w.a, w.b, n - 0.03, n + 0.03, w.sill, w.sill + fr, FRAME);
       part(w.a, w.b, n - 0.03, n + 0.03, top - fr, top, FRAME);
       part(w.a, w.a + fr, n - 0.03, n + 0.03, w.sill, top, FRAME);
@@ -151,16 +148,18 @@ function floorGeometry(T, door = null, upperLobby = false) {
       if (w.w >= 1) part((w.a + w.b) / 2 - 0.025, (w.a + w.b) / 2 + 0.025, n - 0.03, n + 0.03, w.sill, top, FRAME);
       pane(w.a + fr, w.b - fr, n + 0.02, w.sill + fr, top - fr);
       // peitoril de pedra
-      part(w.a - 0.04, w.b + 0.04, -0.05, 0.02, w.sill - 0.04, w.sill, '#e9e7e2');
+      part(w.a - 0.045, w.b + 0.045, -0.085, n, w.sill - 0.055, w.sill, '#c4c1b9');
       cur = w.b;
     }
     part(cur, hi, 0, t, 0.11, H - 0.11, color);
     if (upperLobby && front) {
       part(lo, Math.min(hi, door[0]), -0.025, 0, -0.11, 0.11, color);
       part(Math.max(lo, door[1]), hi, -0.025, 0, -0.11, 0.11, color);
-    } else
-    // friso na altura da laje
-    part(lo, hi, -0.025, 0, -0.11, 0.11, color);
+    } else {
+      part(lo, hi, -0.025, 0, -0.11, 0.11, color);
+      // Pingadeira com face inferior em sombra nas faixas da frente.
+      if (front && dark) part(lo, hi, -0.075, -0.025, -0.09, -0.035, '#585651');
+    }
     // Um quadro em relevo envolve o par de janelas de cada andar.
     if (front && lo >= PAIR_START && !door) {
       part(lo, hi, -0.36, 0, -0.11, 0.13, '#393b40');
@@ -225,8 +224,6 @@ function kelvin(k, out) {
 
 export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  // qualidade adaptativa: em movimento desenha com menos pixels e sem pós-processamento;
-  // parada, refaz o quadro em resolução cheia com oclusão e brilho
   const DPR = devicePixelRatio || 1;
   const PR_HI = Math.min(DPR, coarse ? 1.6 : 1.75);
   let pr = PR_HI;
@@ -249,24 +246,18 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   canvas.addEventListener('pointerleave', () => { controls.enableZoom = fullView(); });
   scene.fog = new THREE.Fog(0xcfd8de, 130, 720);
 
-  // pós-processamento só para o brilho das luzes, no computador
-  let composer = null, bloom = null;
-  if (!coarse) {
-    try {
-      composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
-      composer.addPass(new RenderPass(scene, camera));
-      // brilho suave das janelas, postes e do sol baixo
-      bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.2, 0.35, 1.45);
-      composer.addPass(bloom);
-      composer.addPass(new OutputPass());
-    } catch (e) { console.warn('sem oclusão de ambiente', e); composer = null; }
-  }
-
   const sky = new Sky(); sky.scale.setScalar(2500);
-  sky.material.uniforms.turbidity.value = 2.6; sky.material.uniforms.rayleigh.value = 1.2;
-  sky.material.uniforms.mieCoefficient.value = 0.005; sky.material.uniforms.mieDirectionalG.value = 0.82;
+  const atmosphere = sky.material.uniforms;
+  atmosphere.turbidity.value = 2.1; atmosphere.rayleigh.value = 1.15;
+  atmosphere.mieCoefficient.value = 0.003; atmosphere.mieDirectionalG.value = 0.8;
+  atmosphere.cloudCoverage.value = 0; // a camada de nuvens já é desenhada separadamente
+  const nightSky = new THREE.Color(0x25344b);
+  // O céu físico perde radiância após o poente. Mistura contínua com o azul da noite.
+  sky.material.fragmentShader = sky.material.fragmentShader.replace('gl_FragColor = vec4( texColor, 1.0 );', `
+    vec3 night = mix(vec3(0.039,0.060,0.092),vec3(0.009,0.017,0.035),smoothstep(0.0,0.62,direction.y));
+    float daylight = smoothstep(-0.15,0.065,vSunDirection.y);
+    gl_FragColor = vec4(mix(night, texColor * 0.78, daylight),1.0);`);
   scene.add(sky);
-  const nightSky = new THREE.Color(0x0c1422);
   // nuvens: camada alta que acompanha a cor do céu
   const clouds = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600).rotateX(Math.PI / 2), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
@@ -325,7 +316,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
       fragmentShader: `uniform sampler2D map; uniform vec3 fogCol; uniform vec3 veg; uniform vec3 concrete; uniform float lights; varying vec2 vUv;
         void main(){ vec4 t = texture2D(map, vUv); if (t.a < 0.5) discard;
           vec3 base = t.g < 0.5 ? veg * (0.55 + t.g * 1.4) : concrete * (0.45 + (t.g - 0.5) * 1.1);
-          vec3 col = mix(base, fogCol, t.r) + vec3(1.0, 0.78, 0.48) * t.b * lights * 1.6;
+          vec3 col = mix(base, fogCol, t.r) + vec3(0.86, 0.60, 0.34) * t.b * lights * 0.37;
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -336,8 +327,8 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     return {
       setLight(day, golden, night) {
         u.fogCol.value.copy(scene.fog.color);
-        u.veg.value.setRGB(0.2, 0.27, 0.16).multiplyScalar(0.15 + 0.85 * day).lerp(tmp.setRGB(0.3, 0.24, 0.14), golden * 0.35);
-        u.concrete.value.setRGB(0.62, 0.6, 0.57).multiplyScalar(0.12 + 0.88 * day);
+        u.veg.value.setRGB(0.2, 0.27, 0.16).multiplyScalar(0.035 + 0.965 * day).lerp(tmp.setRGB(0.3, 0.24, 0.14), golden * 0.35);
+        u.concrete.value.setRGB(0.62, 0.6, 0.57).multiplyScalar(0.045 + 0.955 * day);
         u.lights.value = night;
       },
     };
@@ -353,6 +344,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   const hemi = new THREE.HemisphereLight(0xdfe8f2, 0x8a7864, 0.5);
   scene.add(hemi);
   const pmrem = new THREE.PMREMGenerator(renderer);
+  let environmentTimer;
   let envRT = null, envEl = 0, envAz = 0;
 
   // ---------------------------------------------------------------- materiais
@@ -371,14 +363,14 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   // vidro: a cor do vértice diz o quanto aquela janela acende à noite
   const glazing = canvasTex(128, (ctx, size) => {
     const sky = ctx.createLinearGradient(0, 0, size * 0.4, size);
-    sky.addColorStop(0, '#849aaf'); sky.addColorStop(0.58, '#c0c9c9'); sky.addColorStop(1, '#706e62');
+    sky.addColorStop(0, '#677b8a'); sky.addColorStop(0.58, '#a2adb0'); sky.addColorStop(1, '#626864');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, size, size);
     for (let x = 0; x < size * 0.29; x += 3) {
       ctx.fillStyle = x % 2 ? '#c4c1b5' : '#dfd9cc';
       ctx.fillRect(x, 0, 3, size);
     }
   });
-  const glassMat = new THREE.MeshStandardMaterial({ map: glazing, color: 0xffffff, roughness: 0.16, metalness: 0.32, emissive: 0xffd49a, emissiveIntensity: 0, vertexColors: true });
+  const glassMat = new THREE.MeshStandardMaterial({ map: glazing, emissiveMap: glazing, color: 0xffffff, roughness: 0.16, metalness: 0.32, emissive: 0xffd49a, emissiveIntensity: 0, vertexColors: true });
   glassMat.onBeforeCompile = s => {
     s.fragmentShader = s.fragmentShader
       .replace('#include <color_fragment>', '')
@@ -587,7 +579,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     for (let f = 0; f < FLOORS; f++) {
       const geo = (f === 0 ? ground.glass : f === 1 ? mezzanine.glass : glass).clone(), col = geo.attributes.color, nWin = geo.attributes.position.count / per;
       for (let w = 0; w < nWin; w++) {
-        const r = rnd(), k = r < 0.28 ? 0.03 : 0.45 + rnd() * 0.75, cool = rnd() < 0.25;
+        const r = rnd(), k = r < 0.42 ? 0.025 : 0.32 + rnd() * 0.85, cool = rnd() < 0.25;
         for (let v = 0; v < per; v++) col.setXYZ(w * per + v, k * (cool ? 0.82 : 1), k * (cool ? 0.9 : 0.86), k * (cool ? 1.05 : 0.68));
       }
       const m = new THREE.Mesh(geo, glassMat); m.position.y = f * H; g.add(m); floors.push(m);
@@ -700,34 +692,45 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     }
     sky.material.uniforms.sunPosition.value.copy(sunDir);
     const S = THREE.MathUtils.smoothstep;
-    sky.visible = elevation > -7; scene.background = nightSky;
+    scene.background = nightSky;
     const day_ = S(elevation, -4, 8), night = 1 - S(elevation, -3, 16), golden = S(elevation, -2, 3) * (1 - S(elevation, 6, 22));
     sun.position.copy(sun.target.position).addScaledVector(sunDir, 220);
     // luz direta: avermelhada e fraca perto do horizonte (mais atmosfera no caminho), branca e forte com o sol alto
-    sun.intensity = 1.95 * S(elevation, -1, 7) * (0.8 + 0.2 * S(elevation, 7, 50));
+    sun.intensity = 1.72 * S(elevation, -1, 7) * (0.8 + 0.2 * S(elevation, 7, 50));
     kelvin(1850 + 3900 * S(elevation, -1, 38), sun.color);
     hemi.groundColor.setRGB(0.54, 0.47, 0.39).multiplyScalar(0.35 + 0.65 * day_);
-    if (bloom) bloom.strength = 0.20 * (1 - S(elevation, -4, 1));
-    hemi.intensity = 0.42 + 0.78 * day_; hemi.color.setRGB(0.55, 0.65, 0.9).lerp(tmp.setRGB(0.98, 0.96, 0.92), day_);
+    hemi.intensity = 0.52 + 0.43 * day_; hemi.color.setRGB(0.47, 0.59, 0.78).lerp(tmp.setRGB(0.84, 0.90, 0.98), day_);
     renderer.toneMappingExposure = 0.84 + 0.05 * day_;
-    glassMat.emissiveIntensity = 0.78 * night;
+    glassMat.emissiveIntensity = 0.62 * night;
     lampMat.emissiveIntensity = 2.2 * (1 - S(elevation, -2, 6));
-    horizon.setLight(day_, golden, 1 - S(elevation, -3, 8));
     lobbyMat.emissiveIntensity = 0.35 + 0.75 * night;
     // nuvens: brancas de dia, douradas no fim de tarde, escuras à noite
     const u = clouds.material.uniforms;
     warm.setRGB(1, 0.72, 0.52);
     u.lit.value.setRGB(0.95, 0.96, 0.98).lerp(warm, golden).multiplyScalar(0.12 + 0.88 * day_);
     u.shade.value.setRGB(0.6, 0.63, 0.7).lerp(tmp.setRGB(0.55, 0.45, 0.5), golden).multiplyScalar(0.1 + 0.9 * day_);
-    scene.fog.color.setRGB(0.8, 0.84, 0.87).lerp(tmp.setRGB(0.92, 0.8, 0.7), golden * 0.6).multiplyScalar(0.12 + 0.88 * day_).lerp(nightSky, 1 - S(elevation, -8, 0));
-    if (!envRT || Math.abs(elevation - envEl) > 1.5 || Math.abs(azimuth - envAz) > 5) { envEl = elevation; envAz = azimuth;
-    if (envRT) envRT.dispose();
-    const envScene = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(100);
-    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) s2.material.uniforms[k].value = sky.material.uniforms[k].value;
-    s2.material.uniforms.sunPosition.value.copy(sunDir); envScene.add(s2);
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4c5544 })); ground.position.y = -1; envScene.add(ground);
-    envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture; }
-    scene.environmentIntensity = 0.14 + 0.1 * day_;
+    scene.fog.color.setRGB(0.55, 0.66, 0.73).lerp(tmp.setRGB(0.92, 0.8, 0.7), golden * 0.6).multiplyScalar(0.12 + 0.88 * day_).lerp(nightSky, 1 - S(elevation, -8, 0));
+    horizon.setLight(day_, golden, 1 - S(elevation, -3, 8));
+    clearTimeout(environmentTimer);
+    if (!envRT || Math.abs(elevation-envEl)>1.5 || Math.abs(azimuth-envAz)>5){
+      const refreshEnvironment=()=>{
+        if(apartment)return;
+        envEl=elevation;envAz=azimuth;
+        if (envRT) envRT.dispose();
+        const envScene = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(100);
+        for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) s2.material.uniforms[k].value = sky.material.uniforms[k].value;
+        s2.material.uniforms.cloudCoverage.value = 0;
+        s2.material.uniforms.showSunDisc.value = 0; // a luz direcional já representa o disco solar
+        s2.material.uniforms.sunPosition.value.copy(sunDir); envScene.add(s2);
+        const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4c5544 })); ground.position.y = -1; envScene.add(ground);
+        envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture;
+        ground.geometry.dispose();ground.material.dispose();s2.geometry.dispose();s2.material.dispose();
+        invalidate();
+      };
+      if(!envRT)refreshEnvironment();
+      else environmentTimer=setTimeout(refreshEnvironment,160);
+    }
+    scene.environmentIntensity = 0.10 + 0.09 * day_;
     renderer.shadowMap.needsUpdate = true;
     placeSunMarker();
     onSun?.({ azimuth, elevation, name: compassName(azimuth), ...times });
@@ -918,13 +921,11 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.fov = walk.on ? 62 : w < 640 ? 55 : 42; camera.updateProjectionMatrix();
-    if (composer) { composer.setPixelRatio(PR_HI); composer.setSize(w, h); }
     hq = false; invalidate();
   }
   new ResizeObserver(resize).observe(canvas);
   const setPR = p => { if (p !== pr) { pr = p; renderer.setPixelRatio(p); } };
-  // brilho só quando há luz acesa (fim de tarde e noite); de dia o desenho direto é mais leve
-  function drawFull() { setPR(PR_HI); if (composer && bloom && bloom.strength > 0.03) composer.render(); else renderer.render(scene, camera); hq = true; }
+  function drawFull() { setPR(PR_HI); renderer.render(scene, camera); hq = true; }
   const drawFast = drawFull;
   const draw = drawFull;
   let first = true;
@@ -954,7 +955,10 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
 
   return {
     enterModel(factory, surface) {
+      apartment?.dispose(); apartment=null;
       apartment = factory({
+        Mesh:THREE.Mesh, PlaneGeometry:THREE.PlaneGeometry, CircleGeometry:THREE.CircleGeometry, Reflector,
+        OrbitControls, lounge, palmCrown, poolMaps, canvasTex, mergeGeometries, DoubleSide:THREE.DoubleSide,
         Scene: THREE.Scene, PerspectiveCamera: THREE.PerspectiveCamera, Color: THREE.Color,
         Object3D: THREE.Object3D, BoxGeometry: THREE.BoxGeometry, CylinderGeometry: THREE.CylinderGeometry,
         SphereGeometry: THREE.SphereGeometry, MeshStandardMaterial: THREE.MeshStandardMaterial, InstancedMesh: THREE.InstancedMesh,

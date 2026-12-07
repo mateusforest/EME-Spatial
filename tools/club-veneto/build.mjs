@@ -68,6 +68,8 @@ const head = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><met
 <link rel="preload" as="image" href="${A}/capa.webp" fetchpriority="high">`;
 const html = `${head}<style>${css}</style></head>\n${body}\n<script>${viewerJs.replaceAll('</script', '<\\/script')}</script>\n<script>${ui}</script>\n</body></html>\n`;
 mkdirSync(outDir, { recursive: true });
+writeFileSync(resolve(outDir,'tour-walk.js'),readFileSync(src('tour-walk.js')));
+writeFileSync(resolve(outDir,'area-de-lazer.js'),readFileSync(src('leisure-tour.js')));
 writeFileSync(resolve(outDir, 'apartamento-modelo.js'), readFileSync(src('model-tour.js')));
 writeFileSync(resolve(outDir, 'index.html'), html);
 console.log('ok', resolve(outDir, 'index.html'), (html.length / 1024).toFixed(0) + ' KB', 'viewer', (viewerJs.length / 1024).toFixed(0) + ' KB');

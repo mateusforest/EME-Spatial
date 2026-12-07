@@ -84,8 +84,44 @@ let andar = 3, viewer = null;
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { start(); o.disconnect(); } }, { rootMargin: '400px' }).observe(box);
 
   const choice = $('view-choice'), light = $('light-toggle'), settings = $('light-panel');
-  choice.addEventListener('change', () => {
-    const view = choice.value;
+  const options = $('view-options'), views = [...options.querySelectorAll('[data-view]')];
+  function toggleViews(open) {
+    options.hidden = !open;
+    choice.setAttribute('aria-expanded', String(open));
+    if (open) {
+      settings.hidden = true;
+      light.setAttribute('aria-expanded', 'false');
+      options.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    }
+  }
+  choice.addEventListener('click', () => toggleViews(options.hidden));
+  document.addEventListener('pointerdown', e => {
+    if (!options.hidden && !choice.parentElement.contains(e.target)) toggleViews(false);
+  });
+  choice.parentElement.addEventListener('focusout', e => {
+    if (!choice.parentElement.contains(e.relatedTarget)) toggleViews(false);
+  });
+  choice.parentElement.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !options.hidden) {
+      e.preventDefault(); e.stopPropagation(); toggleViews(false); choice.focus();
+    } else if (['ArrowDown','ArrowUp','Home','End'].includes(e.key)) {
+      e.preventDefault();
+      if (options.hidden) return toggleViews(true);
+      const i = views.indexOf(document.activeElement);
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? views.length - 1 :
+        (i + (e.key === 'ArrowDown' ? 1 : -1) + views.length) % views.length;
+      views[next].focus();
+    }
+  });
+  options.addEventListener('click', e => {
+    const item = e.target.closest('[data-view]');
+    if (!item) return;
+    const view = item.dataset.view;
+    for (const button of views) button.setAttribute('aria-pressed', String(button === item));
+    choice.firstElementChild.textContent = item.textContent;
+    choice.setAttribute('aria-label', 'Vista: ' + item.textContent);
+    toggleViews(false);
+    choice.focus({preventScroll:true});
     panel.hidden = view !== 'andar';
     box.querySelector('.walk-help').hidden = view !== 'caminhar';
     showCard(0);
@@ -111,19 +147,30 @@ let andar = 3, viewer = null;
   tourDate.replaceChildren(...Array.from(date.options,o=>o.cloneNode(true)));
   tourDate.onchange=()=>{date.value=tourDate.value;push();};
   tourHour.oninput=()=>{hour.value=tourHour.value;push();};
-  const push = () => { tourDate.value=date.value;tourHour.value=hour.value;$('tour-time').textContent=fmt(+hour.value); out.textContent = fmt(+hour.value); const [mo, d] = date.value.split('-').map(Number); viewer?.setTime(mo, d, +hour.value); };
-  hour.addEventListener('input', push); date.addEventListener('change', push);
+  let sunFrame=0;
+  const push = () => {
+    tourDate.value=date.value;
+    if(tourHour.value!==hour.value)tourHour.value=hour.value;
+    out.textContent=$('tour-time').textContent=fmt(+hour.value);
+    if(!sunFrame)sunFrame=requestAnimationFrame(()=>{
+      sunFrame=0;
+      const [mo,d]=date.value.split('-').map(Number);
+      viewer?.setTime(mo,d,+hour.value);
+    });
+  };
+  hour.addEventListener('input', () => {if(play.getAttribute('aria-pressed')==='true')play.click();push();}); date.addEventListener('change', push);
   let raf = 0;
   play.addEventListener('click', () => {
     const on = play.getAttribute('aria-pressed') !== 'true';
     play.setAttribute('aria-pressed', String(on));
     cancelAnimationFrame(raf);
     if (!on) return;
-    let last = performance.now();
+    let last = performance.now(), position=+hour.value;
     const step = now => {
-      let h = +hour.value + (now - last) / 1000 * 1.2; last = now;
-      if (h > 21) h = 5;
-      hour.value = h; push();
+      position+=Math.min(now-last,250)*.0012;last=now;
+      if(position>21)position=5+(position-21);
+      const previous=hour.value;hour.value=position;
+      if(hour.value!==previous)push();
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -135,6 +182,7 @@ let andar = 3, viewer = null;
   path.addEventListener('click', () => { const on = path.getAttribute('aria-pressed') !== 'true'; path.setAttribute('aria-pressed', String(on)); start(); viewer?.setSunPath(on); done(); });
 
   const tour = $('model-tour'), room = $('tour-room'), status = $('tour-status');
+  const apartmentRooms=Array.from(room.options,o=>o.text);
   let generation = 0, trigger = null;
   async function enterModel(button) {
     const request = ++generation;
@@ -144,13 +192,17 @@ let andar = 3, viewer = null;
     const from = button.closest('dialog');
     if (from?.open) from.close();
     tour.hidden = false; box.classList.add('tour-active');
-    status.textContent = 'Abrindo o apartamento modelo…'; room.disabled = true;
+    const leisure=button.hasAttribute('data-enter-leisure');
+    const name=leisure?'Área de lazer':'Apartamento modelo';
+    tour.querySelector('.tour-bar strong').textContent=name;
+    room.replaceChildren(...(leisure?['Piscina','Deck','Quadra de areia','Salão de festas']:apartmentRooms).map(label=>new Option(label)));
+    status.textContent = 'Carregando o 3D…'; room.disabled = true;
     $('tour-exit').focus({preventScroll:true});
     try {
-      const {createModel} = await import('/visitar/residencial-club-veneto/apartamento-modelo.js');
+      const {createModel} = leisure ? await import('/visitar/residencial-club-veneto/area-de-lazer.js') : await import('/visitar/residencial-club-veneto/apartamento-modelo.js');
       if (request !== generation) return;
       viewer.enterModel(createModel, $('tour-look'));
-      room.selectedIndex = 7; room.disabled = false;
+      room.selectedIndex = leisure?0:7; room.disabled = false;
       status.textContent = 'Toque no piso para andar · Arraste para olhar';
     } catch (error) {
       console.error(error);
@@ -167,7 +219,7 @@ let andar = 3, viewer = null;
   $('tour-exit').addEventListener('click',exitModel);
   tour.addEventListener('keydown',e => { if(e.key==='Escape'){e.preventDefault();exitModel();} });
   document.addEventListener('click',e => {
-    const entry = e.target.closest('[data-enter-model]');
+    const entry = e.target.closest('[data-enter-model],[data-enter-leisure]');
     if(entry) { enterModel(entry); return; }
     const link = e.target.closest('a[href="#apartamentos"],a[href="#lazer"],a[href="#decorado"]');
     if(link && !link.hasAttribute('data-goto')) {
@@ -218,8 +270,7 @@ $('unit').addEventListener('click', e => {
   if (fb) { andar = +fb.dataset.uf; document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.floor === andar))); viewer?.setFloor(andar); renderUnit(current); return; }
   if (t) openTipo(t.dataset.tipo);
   if (v) {
-    $('view-choice').value = 'andar';
-    $('view-choice').dispatchEvent(new Event('change'));
+    document.querySelector('[data-view="andar"]').click();
     viewer?.selectUnit(+v.dataset.ver3d); window.cvShowCard?.(+v.dataset.ver3d);
     $('apartamentos').close();
   }
@@ -312,9 +363,8 @@ lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
     const button = e.target.closest('[data-conditions]');
     if (!button) return;
     e.preventDefault();
-    const focused = $('v-unit-card').querySelector('[data-conditions]');
-    const fallback = !$('v-unit').hidden && !$('v-unit-card').hidden && focused;
-    openConditions(Number(button.dataset.conditions || fallback?.dataset.conditions));
+    const focused = document.querySelector('#v-unit:not([hidden]) #v-unit-card:not([hidden]) [data-conditions]');
+    openConditions(Number(button.dataset.conditions || focused?.dataset.conditions));
   });
   $('cond-tipos').addEventListener('click', () => { context.textContent = 'Consulte o valor da unidade para simular.'; });
   if (location.hash === '#condicoes') openConditions();

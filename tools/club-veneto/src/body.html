@@ -22,7 +22,17 @@
 <div class="v-loading" id="v-loading" role="status"><p>Preparando a visita 3D</p></div>
 <div class="v-compass" aria-hidden="true"><div id="v-rose"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="rgba(20,25,32,.6)" stroke="rgba(255,255,255,.35)"/><path d="M24 4l6 20h-12z" fill="#f0b35a"/><path d="M24 42l5-18h-10z" fill="rgba(255,255,255,.55)"/><text x="24" y="17" text-anchor="middle" font-size="13" font-weight="600" fill="#23272c">N</text></svg></div></div>
 </div>
-<div class="viewer-tools"><label class="view-choice">Vista <select id="view-choice"><option value="geral">Da esquina</option><option value="aerea">Vista aérea</option><option value="frente">Entrada do Bloco A</option><option value="entre">Entre as torres</option><option value="lazer">Clube de lazer</option><option value="andar">Abrir um andar</option><option value="caminhar">Caminhar</option></select></label><button type="button" data-conditions>Valores e parcelas</button><button type="button" id="light-toggle" aria-expanded="false" aria-controls="light-panel">Luz solar</button><button type="button" class="v-full tip tip-below" id="v-full" aria-pressed="false" aria-label="Abrir em tela cheia" data-tip="Abrir em tela cheia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Abrir em tela cheia</span></button></div>
+<div class="viewer-tools"><div class="view-picker">
+<button type="button" id="view-choice" aria-expanded="false" aria-controls="view-options" aria-label="Vista: Da esquina"><span>Da esquina</span></button>
+<div id="view-options" role="group" aria-label="Vistas do condomínio" hidden>
+<button type="button" data-view="geral" aria-pressed="true">Da esquina</button>
+<button type="button" data-view="aerea" aria-pressed="false">Vista aérea</button>
+<button type="button" data-view="frente" aria-pressed="false">Entrada do Bloco A</button>
+<button type="button" data-view="entre" aria-pressed="false">Entre as torres</button>
+<button type="button" data-view="lazer" aria-pressed="false">Clube de lazer</button>
+<button type="button" data-view="andar" aria-pressed="false">Abrir um andar</button>
+<button type="button" data-view="caminhar" aria-pressed="false">Caminhar</button>
+</div></div><button type="button" data-conditions>Valores e parcelas</button><button type="button" id="light-toggle" aria-expanded="false" aria-controls="light-panel">Luz solar</button><button type="button" class="v-full tip tip-below" id="v-full" aria-pressed="false" aria-label="Abrir em tela cheia" data-tip="Abrir em tela cheia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Abrir em tela cheia</span></button></div>
 <div class="v-unit" id="v-unit" hidden>
 <div class="v-floor" role="group" aria-label="Andar">
 <span>Andar</span>
@@ -89,6 +99,7 @@
 <h2 id="lazer-t">Clube e lazer</h2>
 
 </header>
+<button type="button" class="btn btn-lit" data-enter-leisure>Entrar na área de lazer</button>
 <details class="project-film"><summary>Filme do residencial</summary><video controls playsinline preload="none" poster="{{A}}/capa-mini.webp" src="{{A}}/capa-suave.mp4"></video></details>
 <div class="gallery" id="mosaic"></div>
 <button type="button" class="btn btn-ghost all" data-lb="lazer" data-i="0">Ver galeria completa</button>
