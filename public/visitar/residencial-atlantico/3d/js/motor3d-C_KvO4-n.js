@@ -4682,7 +4682,7 @@ varying float vGy; varying float vGx;`).replace(`#include <emissivemap_fragment>
 					float bloomAlpha = max( bloom.r, max( bloom.g, bloom.b ) );
 					gl_FragColor = vec4( bloom, bloomAlpha );
 
-				}`})}};Xd.BlurDirectionX=new K(1,0),Xd.BlurDirectionY=new K(0,1);const Zd={px:110,rx:11,ox:60,pz:85,rz:10,oz:75},Qd=[15723491,15261644,14276303,12832986,13162178,15524014,15123368,15986664,13943982],$d=[11096367,12149819,9190699,7172471,10988463,5858159,11754038],ef=[15526112,14472906,13225161,10467236,8363960,15064263],tf=[4151852,5073459,3559466,5992504,4677935];function nf(){let e=[-.5,0,-.5,.5,0,-.5,.5,1,0,-.5,1,0,-.5,0,.5,.5,0,.5],t=[0,3,2,0,2,1,4,5,2,4,2,3,0,4,3,1,2,5,0,1,5,0,5,4],n=new Pn;n.setAttribute(`position`,new Z(e,3)),n.setIndex(t);let r=n.toNonIndexed();return r.computeVertexNormals(),r}function rf(e,t){e.onBeforeCompile=e=>{Object.assign(e.uniforms,t),e.vertexShader=e.vertexShader.replace(`#include <common>`,`#include <common>
+				}`})}};Xd.BlurDirectionX=new K(1,0),Xd.BlurDirectionY=new K(0,1);const Zd={px:110,rx:11,ox:60,pz:85,rz:10,oz:75},Qd=[15723491,15261644,14276303,12832986,13162178,15524014,15123368,15986664,13943982],$d=[11096367,12149819,9190699,7172471,10988463,5858159,11754038],ef=[15526112,14472906,13225161,14274493,13620955,15064263],tf=[4151852,5073459,3559466,5992504,4677935];function nf(){let e=[-.5,0,-.5,.5,0,-.5,.5,1,0,-.5,1,0,-.5,0,.5,.5,0,.5],t=[0,3,2,0,2,1,4,5,2,4,2,3,0,4,3,1,2,5,0,1,5,0,5,4],n=new Pn;n.setAttribute(`position`,new Z(e,3)),n.setIndex(t);let r=n.toNonIndexed();return r.computeVertexNormals(),r}function rf(e,t){e.onBeforeCompile=e=>{Object.assign(e.uniforms,t),e.vertexShader=e.vertexShader.replace(`#include <common>`,`#include <common>
 varying vec3 vCW; varying vec3 vCN; varying float vSeed;`).replace(`#include <begin_vertex>`,`#include <begin_vertex>
 vec4 cw = modelMatrix * instanceMatrix * vec4(transformed,1.0); vCW = cw.xyz; vCN = normalize(mat3(modelMatrix * instanceMatrix) * objectNormal); vSeed = instanceMatrix[3].x*0.13 + instanceMatrix[3].z*0.71;`),e.fragmentShader=e.fragmentShader.replace(`#include <common>`,`#include <common>
       uniform float uLights; varying vec3 vCW; varying vec3 vCN; varying float vSeed;
@@ -4765,7 +4765,10 @@ vGW = (modelMatrix * vec4(transformed,1.0)).xyz;`),t.fragmentShader=t.fragmentSh
       varying vec3 vGW;
       uniform float uTempo;
       float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+      float vn0(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+      // duas grades giradas 37° somadas: o ruído de valor de uma grade só, cortado por smoothstep (grama/terra,
+      // restinga), virava um mosaico de quadrados visível da Planta; o contraste volta ao da grade única
+      float vn(vec2 p){ float a = vn0(p), b = vn0(mat2(0.8, -0.6, 0.6, 0.8) * p * 1.13 + 17.3); return clamp(0.5 + (a + b - 1.0) * 0.72, 0.0, 1.0); }
       float gMolhado = 0.0; vec2 gMarola = vec2(0.0); float gPraia = 0.0;`).replace(`#include <color_fragment>`,`#include <color_fragment>
       float sz = ${(-96).toFixed(1)} + 3.2*sin(vGW.x*0.021) + 1.4*sin(vGW.x*0.067+1.3);
       float n = vn(vGW.xz*0.35)*0.5 + vn(vGW.xz*2.3)*0.3 + vn(vGW.xz*0.04)*0.2;
@@ -4796,9 +4799,11 @@ vGW = (modelMatrix * vec4(transformed,1.0)).xyz;`),t.fragmentShader=t.fragmentSh
       sand = mix(sand, wet, gMolhado);
       gMolhado *= gPraia;
       // restinga em manchas sobre a duna, entre o calçadão e a areia
-      float vg = vn(vGW.xz*0.12)*0.6 + vn(vGW.xz*0.9)*0.4;
-      float restinga = smoothstep(-17.5, -21.0, vGW.z) * smoothstep(-48.0, -38.0, vGW.z) * smoothstep(0.32, 0.55, vg);
-      sand = mix(sand, vec3(0.36, 0.40, 0.23) * (0.8 + n*0.35), restinga);
+      // o contorno vem só das oitavas largas (a de 1 m, cortada pelo smoothstep, desenhava quadrados); a fina
+      // fica dentro da mancha, como touceiras mais escuras e mais claras
+      float vg = vn(vGW.xz*0.12)*0.7 + vn(vGW.xz*0.37)*0.3;
+      float restinga = smoothstep(-17.5, -21.0, vGW.z) * smoothstep(-48.0, -38.0, vGW.z) * smoothstep(0.36, 0.6, vg + (vn(vGW.xz*1.7) - 0.5)*0.06);
+      sand = mix(sand, vec3(0.36, 0.40, 0.23) * (0.74 + n*0.3 + vn(vGW.xz*0.9)*0.18), restinga);
       // bairro: ruas na grade das quadras (entorno.js), lotes com grama, terra e piso
       // distância ao eixo de cada rua, com a borda suavizada na largura de um pixel (fwidth): de longe, ruas e
       // meio-fios de 1,6 m viram menos de um pixel e, com borda dura, cintilavam quando a câmera se mexia
@@ -4812,9 +4817,12 @@ vGW = (modelMatrix * vec4(transformed,1.0)).xyz;`),t.fragmentShader=t.fragmentSh
       float fioX = smoothstep(hx - wx, hx + wx, dx) - smoothstep(hx + 1.6 - wx, hx + 1.6 + wx, dx);
       float fioZ = (smoothstep(hz - wz, hz + wz, dz) - smoothstep(hz + 1.6 - wz, hz + 1.6 + wz, dz)) * temZ;
       float meioFio = max(fioX, fioZ);
-      float gr = vn(vGW.xz*0.05)*0.55 + vn(vGW.xz*0.45)*0.45;
-      vec3 lote = mix(vec3(0.52, 0.47, 0.37), vec3(0.33, 0.41, 0.22), smoothstep(0.38, 0.62, gr)) * (0.88 + n*0.2);
-      lote = mix(lote, vec3(0.62, 0.60, 0.56), step(0.78, vn(vGW.xz*0.08 + 7.0)) * 0.8);
+      float gr = vn(vGW.xz*0.05)*0.7 + vn(vGW.xz*0.19)*0.3;
+      vec3 lote = mix(vec3(0.52, 0.47, 0.37), vec3(0.33, 0.41, 0.22), smoothstep(0.36, 0.64, gr)) * (0.86 + n*0.14 + vn(vGW.xz*0.45)*0.1);
+      // pátios cimentados: retângulos na grade dos lotes (9 x 7 m), recuados 0,6 m da divisa, borda de um pixel
+      vec2 cel = vGW.xz / vec2(9.0, 7.0), fc = fract(cel);
+      float aBorda = min(min(fc.x, 1.0 - fc.x) * 9.0, min(fc.y, 1.0 - fc.y) * 7.0), wB = max(fwidth(aBorda), 0.02);
+      lote = mix(lote, vec3(0.62, 0.60, 0.56) * (0.94 + n*0.08), step(0.88, h21(floor(cel) + 7.0)) * smoothstep(0.6 - wB, 0.6 + wB, aBorda) * 0.85);
       vec3 town = mix(lote, vec3(0.66, 0.64, 0.6), min(meioFio, 1.0) * (1.0 - rua));
       town = mix(town, vec3(0.19, 0.195, 0.205) * (0.9 + n*0.15), rua);
       diffuseColor.rgb = mix(sand, town, smoothstep(-17.0, -15.5, vGW.z));`).replace(`#include <roughnessmap_fragment>`,`#include <roughnessmap_fragment>
@@ -4837,4 +4845,4 @@ vGW = (modelMatrix * vec4(transformed,1.0)).xyz;`),t.fragmentShader=t.fragmentSh
         gl_FragColor = vec4(c, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }`,side:1,transparent:!0,depthWrite:!1,fog:!1}),n=new sr(new Ia(2300,48,24),t);return n.renderOrder=-1,n.frustumCulled=!1,n}const Sf=new J(.32,.26,-1).normalize(),Cf=new X(.74,.82,1);function wf(){let e=rd(3),t=1400,n=new Float32Array(t*3);for(let r=0;r<t;r++){let t=e()*Math.PI*2,i=Math.asin(.05+e()*.95);n.set([Math.cos(t)*Math.cos(i)*4e3,Math.sin(i)*4e3,Math.sin(t)*Math.cos(i)*4e3],r*3)}let r=new Pn;return r.setAttribute(`position`,new bn(n,3)),new ri(r,new Qr({color:14674175,size:2.2,sizeAttenuation:!1,transparent:!0,opacity:0,fog:!1,depthWrite:!1}))}export{o as $,ro as A,F as B,Ao as C,No as Ct,Nr as D,bo as Dt,Tr as E,Qe as Et,Zr as F,rt as G,ts as H,Xr as I,Ya as J,sr as K,c as L,O as M,Kr as N,Fn as O,Rr as P,s as Q,u as R,Oa as S,Ze as St,rs as T,J as Tt,Un as U,Do as V,G as W,i as X,Ja as Y,a as Z,di as _,Wi as _t,cd as a,Vn as at,Ve as b,En as bt,Hu as c,ri as ct,xo as d,q as dt,go as et,br as f,vo as ft,Pn as g,P as gt,bn as h,Na as ht,sd as i,qo as it,D as j,Ln as k,Mu as l,Qr as lt,ui as m,n as mt,gf as n,Qo as nt,Lu as o,Ma as ot,tn as p,ms as pt,Yn as q,ud as r,Ui as rt,Iu as s,Zo as st,hf as t,At as tt,ku as u,fs as ut,r as v,wr as vt,jt as w,K as wt,es as x,Yo as xt,X as y,yr as yt,l as z};
+      }`,side:1,transparent:!0,depthWrite:!1,fog:!1}),n=new sr(new Ia(2300,48,24),t);return n.renderOrder=-1,n.frustumCulled=!1,n}const Sf=new J(.32,.26,-1).normalize(),Cf=new X(.74,.82,1);function wf(){let e=rd(3),t=1400,n=new Float32Array(t*3);for(let r=0;r<t;r++){let t=e()*Math.PI*2,i=Math.asin(.05+e()*.95);n.set([Math.cos(t)*Math.cos(i)*4e3,Math.sin(i)*4e3,Math.sin(t)*Math.cos(i)*4e3],r*3)}let r=new Pn;return r.setAttribute(`position`,new bn(n,3)),new ri(r,new Qr({color:14674175,size:2.2,sizeAttenuation:!1,transparent:!0,opacity:0,fog:!1,depthWrite:!1}))}export{s as $,Ln as A,l as B,Oa as C,Ze as Ct,Tr as D,Qe as Dt,rs as E,J as Et,Rr as F,G,Do as H,Zr as I,Yn as J,rt as K,Xr as L,D as M,O as N,Nr as O,bo as Ot,Kr as P,a as Q,c as R,es as S,Yo as St,jt as T,K as Tt,ts as U,F as V,Un as W,Ja as X,Ya as Y,i as Z,oi as _,P as _t,cd as a,qo as at,X as b,yr as bt,Hu as c,Zo as ct,xo as d,fs as dt,o as et,br as f,q as ft,Pn as g,Na as gt,bn as h,n as ht,sd as i,Ui as it,ro as j,Fn as k,Mu as l,ri as lt,ui as m,ms as mt,gf as n,At as nt,Lu as o,Vn as ot,tn as p,vo as pt,sr as q,ud as r,Qo as rt,Iu as s,Ma as st,hf as t,go as tt,ku as u,Qr as ut,di as v,Wi as vt,Ao as w,No as wt,Ve as x,En as xt,r as y,wr as yt,u as z};

@@ -11,7 +11,8 @@ export const QUADRA = { px: 110, rx: 11, ox: 60, pz: 85, rz: 10, oz: 75 };
 
 const PAREDES = [0xefebe3, 0xe8dfcc, 0xd9d6cf, 0xc3d0da, 0xc8d6c2, 0xece0ae, 0xe6c3a8, 0xf3efe8, 0xd4c4ae];
 const TELHAS = [0xa9512f, 0xb9643b, 0x8c3d2b, 0x6d7177, 0xa7abaf, 0x59636f, 0xb35a36];
-const PREDIOS = [0xece8e0, 0xdcd6ca, 0xc9ccc9, 0x9fb7a4, 0x7f9fb8, 0xe5dcc7];
+// prédios do litoral: brancos, areias e cinzas claros (o azul e o verde saturados puxavam o olho para longe da torre)
+const PREDIOS = [0xece8e0, 0xdcd6ca, 0xc9ccc9, 0xd9cfbd, 0xcfd6db, 0xe5dcc7];
 const FOLHAS = [0x3f5a2c, 0x4d6a33, 0x36502a, 0x5b7038, 0x47612f];
 
 // prisma do telhado de duas águas: base 1 x 1 em y = 0, cumeeira ao longo de x na altura 1

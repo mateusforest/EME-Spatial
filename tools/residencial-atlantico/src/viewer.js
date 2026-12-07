@@ -484,7 +484,10 @@ function groundMaterial() {
       varying vec3 vGW;
       uniform float uTempo;
       float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+      float vn0(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+      // duas grades giradas 37° somadas: o ruído de valor de uma grade só, cortado por smoothstep (grama/terra,
+      // restinga), virava um mosaico de quadrados visível da Planta; o contraste volta ao da grade única
+      float vn(vec2 p){ float a = vn0(p), b = vn0(mat2(0.8, -0.6, 0.6, 0.8) * p * 1.13 + 17.3); return clamp(0.5 + (a + b - 1.0) * 0.72, 0.0, 1.0); }
       float gMolhado = 0.0; vec2 gMarola = vec2(0.0); float gPraia = 0.0;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float sz = ${SHORE.toFixed(1)} + 3.2*sin(vGW.x*0.021) + 1.4*sin(vGW.x*0.067+1.3);
@@ -516,9 +519,11 @@ function groundMaterial() {
       sand = mix(sand, wet, gMolhado);
       gMolhado *= gPraia;
       // restinga em manchas sobre a duna, entre o calçadão e a areia
-      float vg = vn(vGW.xz*0.12)*0.6 + vn(vGW.xz*0.9)*0.4;
-      float restinga = smoothstep(-17.5, -21.0, vGW.z) * smoothstep(-48.0, -38.0, vGW.z) * smoothstep(0.32, 0.55, vg);
-      sand = mix(sand, vec3(0.36, 0.40, 0.23) * (0.8 + n*0.35), restinga);
+      // o contorno vem só das oitavas largas (a de 1 m, cortada pelo smoothstep, desenhava quadrados); a fina
+      // fica dentro da mancha, como touceiras mais escuras e mais claras
+      float vg = vn(vGW.xz*0.12)*0.7 + vn(vGW.xz*0.37)*0.3;
+      float restinga = smoothstep(-17.5, -21.0, vGW.z) * smoothstep(-48.0, -38.0, vGW.z) * smoothstep(0.36, 0.6, vg + (vn(vGW.xz*1.7) - 0.5)*0.06);
+      sand = mix(sand, vec3(0.36, 0.40, 0.23) * (0.74 + n*0.3 + vn(vGW.xz*0.9)*0.18), restinga);
       // bairro: ruas na grade das quadras (entorno.js), lotes com grama, terra e piso
       // distância ao eixo de cada rua, com a borda suavizada na largura de um pixel (fwidth): de longe, ruas e
       // meio-fios de 1,6 m viram menos de um pixel e, com borda dura, cintilavam quando a câmera se mexia
@@ -532,9 +537,12 @@ function groundMaterial() {
       float fioX = smoothstep(hx - wx, hx + wx, dx) - smoothstep(hx + 1.6 - wx, hx + 1.6 + wx, dx);
       float fioZ = (smoothstep(hz - wz, hz + wz, dz) - smoothstep(hz + 1.6 - wz, hz + 1.6 + wz, dz)) * temZ;
       float meioFio = max(fioX, fioZ);
-      float gr = vn(vGW.xz*0.05)*0.55 + vn(vGW.xz*0.45)*0.45;
-      vec3 lote = mix(vec3(0.52, 0.47, 0.37), vec3(0.33, 0.41, 0.22), smoothstep(0.38, 0.62, gr)) * (0.88 + n*0.2);
-      lote = mix(lote, vec3(0.62, 0.60, 0.56), step(0.78, vn(vGW.xz*0.08 + 7.0)) * 0.8);
+      float gr = vn(vGW.xz*0.05)*0.7 + vn(vGW.xz*0.19)*0.3;
+      vec3 lote = mix(vec3(0.52, 0.47, 0.37), vec3(0.33, 0.41, 0.22), smoothstep(0.36, 0.64, gr)) * (0.86 + n*0.14 + vn(vGW.xz*0.45)*0.1);
+      // pátios cimentados: retângulos na grade dos lotes (9 x 7 m), recuados 0,6 m da divisa, borda de um pixel
+      vec2 cel = vGW.xz / vec2(9.0, 7.0), fc = fract(cel);
+      float aBorda = min(min(fc.x, 1.0 - fc.x) * 9.0, min(fc.y, 1.0 - fc.y) * 7.0), wB = max(fwidth(aBorda), 0.02);
+      lote = mix(lote, vec3(0.62, 0.60, 0.56) * (0.94 + n*0.08), step(0.88, h21(floor(cel) + 7.0)) * smoothstep(0.6 - wB, 0.6 + wB, aBorda) * 0.85);
       vec3 town = mix(lote, vec3(0.66, 0.64, 0.6), min(meioFio, 1.0) * (1.0 - rua));
       town = mix(town, vec3(0.19, 0.195, 0.205) * (0.9 + n*0.15), rua);
       diffuseColor.rgb = mix(sand, town, smoothstep(-17.0, -15.5, vGW.z));`)

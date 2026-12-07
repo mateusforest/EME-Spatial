@@ -33,6 +33,41 @@ function laje(s, material) {
   return m;
 }
 
+// a planta do apartamento fechado, apagada, no topo da laje: mostra o que fica embaixo sem parecer aberto.
+// Vem de planta-01.webp (46,2 px/m, eixo do prédio em x = 758 px, frente da sacada em y = 300 px); o Final 02 é o
+// espelho, então a mesma imagem serve aos dois lados com o u invertido. A UV do topo da ExtrudeGeometry é a própria
+// coordenada da forma (x da laje, z do mundo).
+function plantaFantasma() {
+  const PX = 46.2, EIXO = 758, FRENTE = 300, W = 951, H = 1653;
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const base = new THREE.CanvasTexture(canvas);
+  base.colorSpace = THREE.SRGBColorSpace; base.anisotropy = 8;
+  const img = new Image();
+  img.onload = () => {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, W, H);
+    const d = ctx.getImageData(0, 0, W, H), p = d.data;
+    // cinza quente de pouco contraste: parede a 78% do tom da laje, piso e móveis claros quase somem
+    for (let i = 0; i < p.length; i += 4) {
+      const l = (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) / 255;
+      const g = 0.78 + 0.22 * Math.min(1, l * 1.15);
+      p[i] = 255 * g; p[i + 1] = 252 * g; p[i + 2] = 246 * g;
+    }
+    ctx.putImageData(d, 0, 0);
+    base.needsUpdate = true; for (const t of copias) t.needsUpdate = true;
+  };
+  img.src = '/assets/residencial-atlantico/planta-01.webp';
+  const copias = [];
+  return {
+    lado(s) {
+      const t = base.clone(); copias.push(t);
+      // u = (EIXO + x*PX)/W no Final 01 (x < 0); no 02 (x > 0) a imagem espelha: u = (EIXO - x*PX)/W
+      t.repeat.set(-s * PX / W, -PX / H); t.offset.set(EIXO / W, 1 - FRENTE / H);
+      return t;
+    },
+  };
+}
+
 // hall de escadas e elevadores no vão da laje: piso de pedra clara e as paredes do núcleo cortadas na altura do
 // corte, com o topo escuro como o resto da planta. Sem isto, pelo vão se via o andar de baixo (uma faixa azul)
 function nucleo(s) {
@@ -75,9 +110,11 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
 
   // lajes dos dois lados, fora do corte (sem clippingPlanes), começando abertas
   const lajes = {};
+  const fantasma = plantaFantasma();
   for (const [f, s] of [['01', -1], ['02', 1]]) {
-    const mat = new THREE.MeshStandardMaterial({ color: '#d9d4cc', roughness: 0.9, transparent: true, opacity: 0, depthWrite: false });
-    const m = laje(s, mat); m.visible = false; v.scene.add(m);
+    const topo = new THREE.MeshStandardMaterial({ color: '#dcd7cf', roughness: 0.9, transparent: true, opacity: 0, depthWrite: false, map: fantasma.lado(s) });
+    const borda = new THREE.MeshStandardMaterial({ color: '#c9c3b9', roughness: 0.9, transparent: true, opacity: 0, depthWrite: false });
+    const m = laje(s, [topo, borda]); m.visible = false; v.scene.add(m);
     lajes[f] = m;
   }
   const nucleos = [nucleo(-1), nucleo(1)];
@@ -88,8 +125,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
       const m = lajes[f], kf = k[f];
       m.visible = kf > 0.001;
       m.position.y = Y + CORTE + 3 * (1 - kf);
-      m.material.opacity = kf;
-      m.material.depthWrite = kf > 0.98;
+      for (const mt of m.material) { mt.opacity = kf; mt.depthWrite = kf > 0.98; }
       const lado = v.lados[f], aberto = kf < 0.98;
       if (lado.interior && lado.interior.visible !== aberto) v.renderer.shadowMap.needsUpdate = true;
       if (lado.interior) lado.interior.visible = aberto;
