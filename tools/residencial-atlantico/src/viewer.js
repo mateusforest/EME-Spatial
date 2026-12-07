@@ -8,6 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { buildTower, makeMaterials, floorHighlight, floorY, floorH, N_TIPO, Y_TOPO, mulberry, plateHalf } from './tower.js';
+import { construirInterior, PX, RECORTE } from '../planta3d/interior.js';
 
 const coarse = matchMedia('(pointer: coarse)').matches;
 const SHORE = -96; // linha d'água média (z)
@@ -43,7 +44,7 @@ export const VIEWS = {
   fachada: { label: 'Fachada', pos: [-30, 4, -34], target: [0, 26, 2] },
 };
 
-export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp' } = {}) {
+export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45 } = {}) {
   const film = quality === 'film';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: film });
   const PR = film ? 1 : Math.min(devicePixelRatio || 1, coarse ? 1.6 : 1.8);
@@ -102,10 +103,20 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); uv.setXY(i, (758 - Math.abs(x) * 46.2) / 951, 1 - (300 + z * 46.2) / 1653); }
     plan.add(new THREE.Mesh(g, planMat));
   }
+  // paredes e móveis em volume sobre a planta, nos dois apartamentos do andar (o final 02 é o espelho)
+  const interiorPronto = film ? Promise.resolve(null) : fetch(interiorUrl).then(r => r.json()).then(dados => {
+    const x0 = (RECORTE[0] - 758) / PX, z0 = (RECORTE[1] - 300) / PX;
+    for (const sgn of [1, -1]) {
+      const g = construirInterior(dados, { altura: 2.75, clip: [cutPlane], sombras: !coarse });
+      g.scale.x = sgn; g.position.set(x0 * sgn, -0.04, z0); plan.add(g);
+    }
+    renderer.shadowMap.needsUpdate = true; sun.shadow.needsUpdate = true;
+    return dados;
+  }).catch(() => null);
   let cutN = null;
   function showCut(n) {
     stopTour(); leaveBalcony();
-    const y = floorY(n); cutN = n; cutPlane.constant = y + 1.1; plan.position.y = y + 0.05; plan.visible = n <= N_TIPO; city.mesh.visible = false; // as coberturas têm outra planta
+    const y = floorY(n); cutN = n; cutPlane.constant = y + cutAt; plan.position.y = y + 0.05; plan.visible = n <= N_TIPO; city.mesh.visible = false; // as coberturas têm outra planta
     renderer.shadowMap.needsUpdate = true; sun.shadow.needsUpdate = true;
     // do lado da cidade, olhando a planta com o mar ao fundo
     flyTo([-15, y + 25, 41], [0, y, 8], 2.4);
@@ -256,7 +267,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   onReady && onReady();
 
   return {
-    setMoment, setView, goBalcony, leaveBalcony, showFloor, startTour, stopTour, showCut, clearCut,
+    setMoment, setView, goBalcony, leaveBalcony, showFloor, startTour, stopTour, showCut, clearCut, flyTo, controls, interiorPronto,
     get cut() { return cutN; },
     get moment() { return moment; }, get mode() { return mode; }, tourLen, shots: SHOTS,
     // filme: desenha o quadro do instante t (s), sem depender do relógio
