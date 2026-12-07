@@ -1,6 +1,7 @@
 // Cenário Prédio: a torre inteira por fora, com a praia, o mar, a cidade e o céu.
 // Sol pela data e hora (barra do sol), pontos de vista e o passeio de câmera.
 // Perfil leve: sem a planta e o interior (são da Planta), sombra de 2048 px e brilho só no desktop.
+import { PointLight } from 'three';
 import { startViewer, VIEWS } from '../../src/viewer.js';
 import { moldura } from '../moldura.js';
 import { barraSol } from '../sol.js';
@@ -36,7 +37,23 @@ export async function criar(alvo, params = {}, aoProgresso) {
   passeio = acoes.querySelector('[data-passeio]');
   passeio.addEventListener('click', () => (v.mode === 'tour' ? v.stopTour() : v.startTour()));
   acoes.querySelector('[data-vista]').addEventListener('change', (e) => v.setView(e.target.value));
-  sol = barraSol(mol, 'acoes', (s) => v.setSol(s));
+  const acesso = new URLSearchParams(location.search).get('vista') === 'acesso';
+  if (acesso) {
+    acoes.querySelector('[data-vista]').value = 'acesso';
+    v.camera.position.set(...VIEWS.acesso.pos); v.controls.target.set(...VIEWS.acesso.target); v.controls.update();
+  }
+  // Luz rasante no revestimento e luz sob a marquise, com alcance restrito ao térreo.
+  const luminarias = [[1.1, 2.48, -0.65, 28], [6.8, 2.48, -0.65, 32],
+    [-3.4, 0.66, -2.15, 8], [-8.6, 0.66, -2.15, 8], [-11.9, 0.45, -1.6, 26]]
+    .map(([x,y,z,potencia]) => {
+      const luz = new PointLight(0xffc084, 0, 8); luz.position.set(x,y,z); v.scene.add(luz);
+      return { luz, potencia };
+    });
+  sol = barraSol(mol, 'acoes', (s) => {
+    v.setSol(s);
+    const k = Math.min(1, Math.max(0, (12 - s.altura) / 12));
+    for (const { luz, potencia } of luminarias) luz.intensity = potencia * (0.12 + 0.88 * k);
+  }, { hora: acesso ? 19 : null });
 
   mol.pôr('aviso', 'Maquete ilustrativa: torre a partir das plantas e perspectivas da Sonego; vizinhança e medidas aproximadas.');
   aoProgresso && aoProgresso(1);

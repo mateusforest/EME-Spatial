@@ -105,8 +105,27 @@ export function makeMaterials() {
     pool: new THREE.MeshPhysicalMaterial({ color: 0x2bb3c9, roughness: 0.05, metalness: 0, envMapIntensity: 1.0, emissive: 0x2fd0e6, emissiveIntensity: 0 }),
     deck: new THREE.MeshStandardMaterial({ color: 0x9a7556, roughness: 0.8 }),
     stone: new THREE.MeshStandardMaterial({ color: 0x8d877f, roughness: 0.9 }),
+    foliage: new THREE.MeshStandardMaterial({ color: 0x576934, roughness: 0.85, side: THREE.DoubleSide }),
     garden: new THREE.MeshStandardMaterial({ color: 0x47573a, roughness: 0.95 }),
     highlight: new THREE.MeshBasicMaterial({ color: 0xd9b27c, transparent: true, opacity: 0.9, depthWrite: false }),
+  };
+  M.stone.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPedra;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPedra = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vPedra;
+      float grao(vec2 p) { return fract(sin(mod(dot(p, vec2(37.17, 91.93)), 6.2831)) * 4375.5453); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 p = vec2(vPedra.x + 0.48 * vPedra.z, vPedra.y) * vec2(2.8, 7.5);
+        float fiada = floor(p.y);
+        p.x += grao(vec2(fiada, 4.0));
+        vec2 bloco = floor(p);
+        vec2 junta = min(fract(p), 1.0 - fract(p));
+        float relevo = smoothstep(0.01, 0.065, min(junta.x, junta.y));
+        float detalhe = 1.0 - smoothstep(0.15, 0.55, max(fwidth(p.x), fwidth(p.y)));
+        float pedra = mix(0.54, 0.79 + 0.28 * grao(bloco), relevo);
+        diffuseColor.rgb *= mix(0.91, pedra, detalhe);
+      `);
   };
   // vidro aceso: a luz de dentro é mais forte perto do teto e cai em direção ao piso
   for (const m of [M.glass, M.glassLit, M.glassWarm]) m.onBeforeCompile = sh => {
@@ -213,17 +232,46 @@ export function buildTower(M, { rand = mulberry(7) } = {}) {
 
   // embasamento (garagem e acesso), ocupando o lote
   const base = new THREE.Group(); base.name = 'embasamento';
-  const GB = { dark: [], stone: [], glassWarm: [], frame: [], white: [], garden: [], deck: [], pool: [], rail: [], led: [] };
+  const GB = { foliage: [], dark: [], stone: [], glassWarm: [], frame: [], white: [], garden: [], deck: [], pool: [], rail: [], led: [] };
   const LOT = [[-10.5, -0.6], [10.5, -0.6], [10.5, 31], [-10.5, 31]];
-  GB.dark.push(slab(LOT, 0, H_TERREO - 0.02));
-  // hall de entrada envidraçado e porta da garagem na frente
-  GB.glassWarm.push(vquad(-8.6, -0.62, -2.2, -0.62, 0.15, 3.1, 0, -1, 0.01));
-  for (let x = -8.6; x <= -2.15; x += 1.6) GB.frame.push(box(0.06, 2.95, 0.08, x, 1.62, -0.66));
-  GB.stone.push(box(5.2, 3.0, 0.05, 4.9, 1.6, -0.64));
-  GB.frame.push(box(4.2, 2.6, 0.06, 4.9, 1.3, -0.68));
-  GB.led.push(box(17.5, 0.05, 0.05, 0, 3.32, -0.66));
+  // O pórtico claro avança além da faixa escura. A porta fica no fundo do vão.
+  GB.dark.push(box(21, H_TERREO, 28.6, 0, H_TERREO / 2, 16.7));
+  GB.dark.push(box(10.4, 2.65, 3.1, -5.3, 1.325, 0.87), box(2.3, 2.65, 3.1, 9.35, 1.325, 0.87));
+  GB.dark.push(box(21, 1.65, 3.18, 0, 3.38, 0.88));
+  GB.stone.push(box(10.42, 2.53, 0.12, -5.3, 1.26, -0.74));
+  GB.white.push(box(8.76, 0.28, 2.7, 4.12, 2.93, -0.65));
+  for (const x of [-0.15, 8.39]) GB.white.push(box(0.26, 2.82, 2.7, x, 1.41, -0.65));
+  GB.deck.push(box(8.26, 0.07, 2.61, 4.12, 2.76, -0.62));
+  GB.stone.push(box(8.29, 0.09, 6.0, 4.12, 0.045, -0.56));
+  GB.frame.push(box(5.2, 2.65, 0.14, 5.4, 1.35, 2.28));
+  for (let y = 0.18; y < 2.62; y += 0.16) GB.dark.push(box(5.14, 0.024, 0.05, 5.4, y, 2.18));
+  GB.glassWarm.push(vquad(0.12, 2.27, 2.65, 2.27, 0.09, 2.7, 0, -1));
+  for (const x of [0.15, 1.4, 2.65]) GB.frame.push(box(0.05, 2.61, 0.08, x, 1.4, 2.2));
+  GB.led.push(box(8.14, 0.026, 0.045, 4.12, 2.72, -1.81));
+  GB.led.push(box(10.25, 0.028, 0.055, -5.32, 2.55, -0.82));
+
+  // Canteiro contínuo abaixo do letreiro, com folhagem em camadas.
+  const plantar = mulberry(41);
+  GB.stone.push(box(10.1, 0.22, 1.36, -5.33, 0.11, -1.48));
+  for (let i = 0; i < 66; i++) {
+    const x = -10.15 + plantar() * 9.68, z = -1.88 + plantar() * 0.9;
+    const h = 0.28 + plantar() * 0.47;
+    const copa = new THREE.IcosahedronGeometry(1, 1);
+    copa.scale(0.3 + plantar() * 0.26, h, 0.35).rotateY(plantar() * 6).translate(x, 0.24 + h * 0.45, z);
+    GB.garden.push(copa);
+    for (let j = 0; j < 9; j++) {
+      const a = plantar() * Math.PI * 2, l = 0.21 + plantar() * 0.32;
+      const folha = new THREE.BufferGeometry();
+      folha.setAttribute('position', new THREE.Float32BufferAttribute([
+        0, 0, 0, l * 0.48, 0.15, -0.07, l, 0.19, 0,
+        0, 0, 0, l, 0.19, 0, l * 0.48, 0.12, 0.07
+      ], 3));
+      folha.computeVertexNormals(); folha.rotateY(a).translate(x, 0.22 + h, z);
+      GB.foliage.push(folha);
+    }
+  }
   // laje do lazer: o pavimento de lazer ocupa a projeção da torre; o resto do lote é terraço
-  GB.white.push(slab(LOT.map(([x, z]) => [x * 1.003, z]), H_TERREO - 0.02, 0.22));
+  GB.dark.push(slab(LOT.map(([x, z]) => [x * 1.003, z]), H_TERREO - 0.02, 0.22));
   // deck e piscina na frente do lazer (pavimento lazer, voltado para o mar)
   GB.deck.push(box(9.6, 0.06, 4.8, -4.9, H_TERREO + 0.23, 2.0));
   GB.pool.push(box(6.6, 0.05, 2.6, -5.6, H_TERREO + 0.27, 1.75));
@@ -233,9 +281,9 @@ export function buildTower(M, { rand = mulberry(7) } = {}) {
   }
   add(base, GB);
   // letreiro
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.1), new THREE.MeshBasicMaterial({ map: signTexture(), toneMapped: false }));
-  sign.position.set(-5.4, 3.75, -0.69); sign.rotation.y = Math.PI; base.add(sign);
-  const signPanel = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.3, 0.08), M.dark); signPanel.position.set(-5.4, 3.75, -0.64); base.add(signPanel);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.15, 0.89), new THREE.MeshBasicMaterial({ map: signTexture(), transparent: true, depthWrite: false, toneMapped: false }));
+  sign.position.set(-6.45, 3.37, -0.745); sign.rotation.y = Math.PI; base.add(sign);
+
   root.add(base);
 
   // pavimento de lazer: vidro em volta, salão iluminado
@@ -320,7 +368,7 @@ export function floorHighlight(M) {
 
 function signTexture() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 216; const x = c.getContext('2d');
-  x.fillStyle = '#16181a'; x.fillRect(0, 0, 1024, 216);
+  x.clearRect(0, 0, 1024, 216);
   x.fillStyle = '#f1ebe1'; x.textAlign = 'center';
   x.font = '300 34px "Jost", "Helvetica Neue", Arial, sans-serif'; x.fillText('R E S I D E N C I A L', 512, 70);
   x.font = '500 104px "Jost", "Helvetica Neue", Arial, sans-serif'; x.fillText('ATLÂNTICO', 512, 178);

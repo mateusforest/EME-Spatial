@@ -52,6 +52,57 @@ function comJanelas(mat, uni) {
   };
 }
 
+// As palmeiras próximas usam folíolos individuais; as distantes mantêm a copa simples.
+function coqueirosDoAcesso(group) {
+  const plantas = [[-11.4, -0.9, 8.8, 0.4], [-12.3, 2.0, 7.4, 2.8],
+    [-11.9, 5.0, 9.3, 1.6], [11.9, 2.7, 7.5, 4.2],
+    [-14.5, -17.6, 12.8, 4.5], [25, -17.6, 13.5, 1.1]];
+  const v = [], cores = [], indices = [];
+  const cor = new THREE.Color();
+  const aleatorio = mulberry(53);
+  function folha(a, b, c, d, tom) {
+    const i = v.length / 3;
+    for (const p of [a, b, c, d]) v.push(...p);
+    cor.setHex(tom);
+    for (const luz of [0.62, 1.0, 0.75, 0.88]) cores.push(cor.r * luz, cor.g * luz, cor.b * luz);
+    indices.push(i, i+1, i+2, i, i+2, i+3);
+  }
+  for (let k = 0; k < 18; k++) {
+    const ang = k * 2.39996, dx = Math.cos(ang), dz = Math.sin(ang);
+    const nivel = (k % 3) / 2, comp = 3.8 - nivel + aleatorio() * 0.5;
+    function ponto(t, lado = 0, queda = 0) {
+      const dist = comp * t;
+      return [dx * dist - dz * lado, (3.8 + nivel * 3.3) * t - 5.5 * t*t - queda, dz * dist + dx * lado];
+    }
+    for (let j = 0; j < 20; j++) {
+      const t = j / 20, fim = (j+1)/20;
+      folha(ponto(t,-0.032), ponto(t,0.032), ponto(fim,0.025), ponto(fim,-0.025), 0x82924b);
+      const largura = (0.15 + Math.sin(Math.PI * t) * 0.62) * (1 - 0.35 * nivel);
+      for (const lado of [-1,1]) {
+        const l = largura * lado;
+        folha(ponto(t), ponto(t+0.026,l*0.48,0.045), ponto(t+0.11,l,largura*0.77),
+          ponto(t+0.001,l*0.47,0.08), k % 3 === 0 ? 0x688441 : 0x476932);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(cores,3));
+  g.setIndex(indices); g.computeVertexNormals();
+  const copas = new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:0.87}),plantas.length);
+  const casca = new THREE.CylinderGeometry(0.14,0.28,1,10,12).translate(0,0.5,0);
+  const pos = casca.attributes.position;
+  for (let i=0;i<pos.count;i++) pos.setX(i,pos.getX(i)+0.72*pos.getY(i)**2);
+  casca.computeVertexNormals();
+  const troncos = new THREE.InstancedMesh(casca,new THREE.MeshStandardMaterial({color:0x857460,roughness:1}),plantas.length);
+  const obj = new THREE.Object3D();
+  plantas.forEach(([x,z,h,ang],i) => {
+    obj.position.set(x,0,z); obj.scale.set(1,h,1); obj.rotation.y=ang; obj.updateMatrix(); troncos.setMatrixAt(i,obj.matrix);
+    obj.position.set(x+0.72*Math.cos(ang),h,z-0.72*Math.sin(ang)); obj.scale.setScalar(h/10); obj.updateMatrix(); copas.setMatrixAt(i,obj.matrix);
+  });
+  for (const mesh of [copas,troncos]) {mesh.castShadow=true; mesh.receiveShadow=true; group.add(mesh);}
+}
+
 export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
   const r = mulberry(11);
   const X = leve ? 760 : 1150, Z = leve ? 560 : 900;
@@ -187,12 +238,16 @@ export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
   }
   const coroaGeo = mergeGeometries(folhas); coroaGeo.computeVertexNormals();
   const coroa = new THREE.InstancedMesh(coroaGeo, new THREE.MeshStandardMaterial({ color: 0x4f6e30, roughness: 0.9, side: THREE.DoubleSide }), nCoq);
+  let usados = 0;
   for (let i = 0; i < nCoq; i++) {
     const x = -(leve ? 700 : 1050) + 15 + i * 30, h = 7 + r() * 3;
-    m4.compose(new THREE.Vector3(x, 0, -17.6), q.identity(), new THREE.Vector3(1, h, 1)); caule.setMatrixAt(i, m4);
+    if (Math.abs(x) < 32) continue;
+    m4.compose(new THREE.Vector3(x, 0, -17.6), q.identity(), new THREE.Vector3(1, h, 1)); caule.setMatrixAt(usados, m4);
     q.setFromEuler(e.set(0, r() * 6, 0));
-    m4.compose(new THREE.Vector3(x, h + 0.2, -17.6), q, new THREE.Vector3(1, 1, 1)); coroa.setMatrixAt(i, m4);
+    m4.compose(new THREE.Vector3(x, h + 0.2, -17.6), q, new THREE.Vector3(1, 1, 1)); coroa.setMatrixAt(usados++, m4);
   }
+  caule.count = coroa.count = usados;
+  coqueirosDoAcesso(group);
   caule.castShadow = true; coroa.castShadow = true; group.add(caule, coroa);
 
   return {

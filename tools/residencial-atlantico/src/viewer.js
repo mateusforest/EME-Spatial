@@ -81,6 +81,7 @@ export const VIEWS = {
   praia: { label: 'Da praia', pos: [39, 3.5, -65], target: [0, 23.7, 6] },
   mar: { label: 'Do mar', pos: [26, 22, -250], target: [0, 22, 0] },
   aerea: { label: 'Aérea', pos: [150, 150, -170], target: [0, 12, 8] },
+  acesso: { label: 'Entrada', pos: [-9, 7, -32], target: [0, 4.3, 0] },
   fachada: { label: 'Fachada', pos: [-30, 4, -34], target: [0, 26, 2] },
 };
 
@@ -633,7 +634,7 @@ function makeAvenue() {
   const N = 70, pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.1, 7, 6), new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.5, metalness: 0.5 }), N);
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xffcc8c });
   const lamp = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.12, 0.32), lampMat, N);
-  for (let i = 0; i < N; i++) { const x = -1050 + i * 30; m4.makeTranslation(x, 3.5, -15.6); pole.setMatrixAt(i, m4); m4.makeTranslation(x, 6.95, -15.2); lamp.setMatrixAt(i, m4); }
+  for (let i = 0; i < N; i++) { const x = -1038 + i * 30; m4.makeTranslation(x, 3.5, -15.6); pole.setMatrixAt(i, m4); m4.makeTranslation(x, 6.95, -15.2); lamp.setMatrixAt(i, m4); }
   pole.castShadow = true; group.add(pole, lamp);
   return { group, lamps: lampMat };
 }
