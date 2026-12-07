@@ -4,7 +4,7 @@
 <meta property="og:image" content="https://www.emespatial.com/assets/residencial-atlantico/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A torre do Residencial Atlântico ao pôr do sol, entre coqueiros">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.emespatial.com/assets/residencial-atlantico/compartilhar.jpg"><link rel="canonical" href="https://www.emespatial.com/visitar/residencial-atlantico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="/assets/residencial-atlantico/voo-poster.webp" fetchpriority="high"><style>/* Residencial Atlântico · direção "oceano ao entardecer": azul-petróleo do mar à noite, marfim, areia */
+<link rel="preload" as="image" href="/assets/residencial-atlantico/vistas/nuvens.webp" fetchpriority="high"><style>/* Residencial Atlântico · direção "oceano ao entardecer": azul-petróleo do mar à noite, marfim, areia */
 :root {
   --bg: #0b161d; --bg2: #0f1f28; --panel: #13262f; --panel2: #18303a;
   --line: rgba(243, 238, 230, .16); --line2: rgba(243, 238, 230, .28);
@@ -52,29 +52,68 @@ p { margin: 0 0 var(--s4); }
 .top { position: fixed; inset: 0 0 auto; z-index: 20; transition: background .3s var(--ease), border-color .3s; border-bottom: 1px solid transparent; }
 .top.solid { background: rgba(11, 22, 29, .96); border-color: var(--line); }
 .top-in { max-width: var(--wrap); margin: 0 auto; padding: var(--s3) var(--s5); display: flex; align-items: center; gap: var(--s5); }
+.brand { display: inline-flex; align-items: center; min-height: 48px; }
 .brand img { width: 132px; height: auto; }
 .nav { display: flex; gap: var(--s1); margin-left: auto; }
 .nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--s3); text-decoration: none; font-size: 15px; color: var(--ink); border-radius: 999px; }
 .nav a:hover { background: rgba(243, 238, 230, .08); }
 .menu-btn { display: none; }
 
-/* abertura */
-/* abertura: o voo anda com a rolagem; a seção é alta e o vídeo fica preso na tela */
-.flight { position: relative; height: 520vh; }
-.flight-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; background: #0b161d; }
-.flight-sticky video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.flight-scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6, 13, 18, .55) 0%, rgba(6, 13, 18, 0) 22%, rgba(6, 13, 18, 0) 50%, rgba(6, 13, 18, .78) 100%); }
-.flight-caps { position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: calc(var(--s8) + 24px); }
-.cap { position: absolute; left: var(--s5); right: var(--s5); bottom: calc(var(--s8) + 24px); opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); pointer-events: none; }
-.cap.on { opacity: 1; transform: none; pointer-events: auto; }
-.cap .display { max-width: 11em; margin: 0; font-size: clamp(44px, 7vw, 104px); }
-.cap .eyebrow { margin-bottom: var(--s3); }
-.cap .actions { margin-top: var(--s5); }
-.flight-bar { position: absolute; left: var(--s5); right: var(--s5); bottom: var(--s5); height: 2px; background: rgba(243, 238, 230, .2); border-radius: 2px; overflow: hidden; }
-.flight-bar span { display: block; height: 100%; width: 100%; background: var(--sand); transform-origin: 0 50%; transform: scaleX(0); }
-.flight-hint { position: absolute; right: var(--s5); bottom: calc(var(--s5) + 14px); margin: 0; font-size: 15px; color: var(--ink); transition: opacity .4s; }
-.flight-hint.gone { opacity: 0; }
-.flight-note { position: absolute; left: var(--s5); top: 88px; margin: 0; padding: var(--s1) var(--s3); border-radius: var(--r-s, 8px); background: rgba(6, 13, 18, .82); font-size: 13px; color: var(--ink); }
+/* abertura: palco com a vista parada (render nítido), a passagem em vídeo por cima e a entrada */
+.hero { position: relative; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate; background: #0b161d; }
+.hero-stage { position: absolute; inset: 0; z-index: -1; }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+#fusao { opacity: 0; }
+#fusao.on { opacity: 1; transition: opacity .3s var(--ease); }
+#passagem { opacity: 0; transition: opacity .2s linear; }
+#passagem.on { opacity: 1; }
+#entrada { transition: opacity .3s var(--ease-in, cubic-bezier(.4, 0, 1, 1)); }
+#entrada.done { opacity: 0; pointer-events: none; }
+/* escurece só onde há texto: embaixo à esquerda (o painel da direita já é opaco); o topo leva só um véu leve para o logo */
+.hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 13, 18, .45) 0%, rgba(6, 13, 18, 0) 16%); transition: opacity .3s var(--ease); }
+.hero-scrim::before { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(6, 13, 18, .94) 0%, rgba(6, 13, 18, .9) 30%, rgba(6, 13, 18, .86) 54%, rgba(6, 13, 18, .55) 66%, rgba(6, 13, 18, 0) 80%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 58%, transparent 86%); mask-image: linear-gradient(90deg, #000 0%, #000 58%, transparent 86%); }
+/* menu do topo sobre a foto: cápsula opaca em vez de escurecer o céu */
+.top:not(.solid) .nav { background: rgba(9, 18, 24, .88); border: 1px solid var(--line); border-radius: 999px; padding: 0 var(--s1); }
+.hero-copy { position: absolute; left: max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)); right: 336px; bottom: var(--s8); max-width: 40rem; }
+.hero-name { font-size: clamp(44px, 6vw, 84px); line-height: 1.02; margin: 0 0 var(--s3); }
+.hero-line { font-size: clamp(16px, 1.4vw, 19px); color: var(--ink); margin: 0 0 var(--s5); max-width: 34em; }
+.hero-view { display: flex; align-items: baseline; gap: var(--s3); margin: 0 0 var(--s2); }
+.hero-num { font: 500 14px/1 var(--sans); letter-spacing: .12em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.hero-title { font: italic 400 clamp(26px, 2.6vw, 36px)/1.15 var(--serif); color: var(--sand); }
+.hero-sub { font-size: clamp(16px, 1.4vw, 19px); color: var(--ink); max-width: 34em; margin: 0; }
+.hero .actions { margin-top: var(--s5); }
+/* entra em 300 ms com ease-out; sai em 200 ms com ease-in */
+.hero-copy > *, .views, .hero-note { transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.hero-copy.out .hero-view, .hero-copy.out .hero-sub { opacity: 0; transform: translateY(8px); transition: opacity .2s cubic-bezier(.4, 0, 1, 1), transform .2s cubic-bezier(.4, 0, 1, 1); }
+.hero.intro .hero-copy > :not(.hero-name):not(.hero-line), .hero.intro .views, .hero.intro .hero-note { opacity: 0; transform: translateY(14px); pointer-events: none; }
+.hero-copy > :nth-child(2) { transition-delay: 30ms; } .hero-copy > :nth-child(3) { transition-delay: 60ms; } .hero-copy > :nth-child(4) { transition-delay: 90ms; } .hero-copy > :nth-child(5) { transition-delay: 120ms; }
+.hero-copy.out > * { transition-delay: 0ms; }
+/* lado direito: som em cima, painel de vistas centrado no espaço que sobra */
+.hero-side { position: absolute; right: var(--s5); top: 88px; bottom: var(--s5); width: 288px; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s3); pointer-events: none; }
+.hero-side > * { pointer-events: auto; }
+.sound-btn { flex: none; }
+.sound-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.views { width: 100%; min-height: 0; margin-block: auto; overflow-y: auto; padding: var(--s3) var(--s2) var(--s2); border-radius: var(--r-m); background: rgba(9, 18, 24, .9); border: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.views-t { font: 500 14px/1.3 var(--sans); color: var(--mute); margin: 0 var(--s2) var(--s2); }
+.views ul { list-style: none; margin: 0; padding: 0; }
+.views li + li { border-top: 1px solid var(--line); }
+.views button { position: relative; display: grid; grid-template-columns: 72px 1fr; gap: var(--s3); align-items: center; width: 100%; min-height: 56px; padding: var(--s1) var(--s2); border: 0; border-radius: var(--r-s); background: transparent; color: var(--ink); text-align: left; cursor: pointer; transition: background .2s var(--ease); }
+.views button:hover { background: rgba(243, 238, 230, .08); }
+.views button img { width: 72px; height: 40px; object-fit: cover; border-radius: 6px; }
+.views button span { font-size: 15px; line-height: 1.25; }
+.views button small { display: block; font-size: 13px; color: var(--mute); margin-top: 2px; }
+.views button[aria-current="true"] { background: rgba(243, 238, 230, .12); }
+.views button[aria-current="true"] img { outline: 2px solid var(--sand); outline-offset: 2px; }
+/* passagem ainda baixando: anel sobre a miniatura (aparece só se a espera passar de 120 ms) */
+.views button[aria-busy="true"]::after { content: ""; position: absolute; left: calc(var(--s2) + 26px); top: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(243, 238, 230, .35); border-top-color: var(--ink); animation: spin 1s linear infinite; }
+/* dica do botão de som, igual ao aria-label, no hover e no foco */
+.tip { position: relative; }
+.tip::after { content: attr(data-tip); position: absolute; right: 0; top: calc(100% + var(--s2)); white-space: nowrap; padding: var(--s2) var(--s3); border-radius: var(--r-s); background: var(--ink); color: var(--bg); font: 500 14px/1.2 var(--sans); opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .15s var(--ease), transform .15s var(--ease); z-index: 3; }
+.tip:focus-visible::after { opacity: 1; transform: none; }
+@media (hover: hover) { .tip:hover::after { opacity: 1; transform: none; } }
+.hero-note { position: absolute; left: max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)); top: 88px; margin: 0; padding: var(--s1) var(--s3); border-radius: var(--r-s); background: rgba(6, 13, 18, .82); font-size: 13px; color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* números */
@@ -152,14 +191,6 @@ p { margin: 0 0 var(--s4); }
 .rail figcaption { padding-top: var(--s3); font-size: 15px; color: var(--mute); }
 .rail figcaption b { display: block; font: 400 22px/1.3 var(--serif); color: var(--ink); }
 
-/* lazer */
-.leisure { padding: var(--s10) 0; }
-.leisure-in { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--s8); align-items: center; }
-.leisure-big { margin: 0; }
-.leisure-big img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-l); }
-.leisure-text > p { color: var(--mute); }
-.leisure-small { margin: var(--s6) 0 0; }
-.leisure-small img { width: 100%; border-radius: var(--r-m); aspect-ratio: 16 / 9; object-fit: cover; }
 
 /* coberturas */
 .pent { position: relative; min-height: 88vh; display: flex; align-items: flex-end; isolation: isolate; overflow: hidden; }
@@ -210,7 +241,7 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
 .film video { width: min(100%, 1400px); max-height: calc(100vh - 140px); border-radius: var(--r-m); background: #000; }
 
 /* entrada suave das seções */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
 .reveal.in { opacity: 1; transform: none; }
 
 @media (max-width: 1080px) {
@@ -223,7 +254,7 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
   .balcony-form { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
-  .facts-in, .visit-head, .apt-in, .leisure-in, .place { grid-template-columns: 1fr; gap: var(--s6); }
+  .facts-in, .visit-head, .apt-in, .place { grid-template-columns: 1fr; gap: var(--s6); }
   .facts { padding: var(--s9) 0 var(--s8); }
   .stage { aspect-ratio: 4 / 5; max-height: 78vh; width: calc(100% - 2 * var(--s4)); border-radius: var(--r-m); }
   .panel { grid-template-columns: 1fr; }
@@ -232,7 +263,6 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
   .place-text { padding: var(--s7) var(--s5) var(--s8); }
   .apt-in { margin-top: var(--s7); }
   .apt-hero { height: 56vh; }
-  .leisure-big img { aspect-ratio: 4 / 5; }
 }
 @media (max-width: 520px) {
   .wrap { padding: 0 var(--s4); }
@@ -263,28 +293,85 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
   .spinner { animation-duration: 3s; }
 }
 
-/* corretora virtual */
-.broker { padding: var(--s10) 0 var(--s4); }
-.broker-in { display: grid; grid-template-columns: 1fr 1.5fr; gap: var(--s8); align-items: center; }
-.broker-text .hint { margin: var(--s4) 0 var(--s5); }
-.broker-media { margin: 0; border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--line); background: #0d1a22; aspect-ratio: 16 / 9; }
-.broker-media video { width: 100%; height: 100%; display: block; object-fit: cover; }
+/* visita guiada com a Sofia */
+.broker { padding: var(--s10) 0 var(--s9); }
+.broker-in { display: grid; grid-template-columns: auto 1fr; gap: var(--s7); align-items: center; max-width: 980px; }
+.broker-face { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line2); background: var(--panel); }
+.broker-text .display { margin-bottom: var(--s4); }
+.broker-text .lead { color: var(--ink); margin: 0; }
+.broker-text .actions { margin-top: var(--s5); }
+.broker-text .hint { margin-top: var(--s4); }
 @media (max-width: 860px) {
-  .broker-in { grid-template-columns: 1fr; gap: var(--s6); }
+  .broker-in { grid-template-columns: 1fr; gap: var(--s5); }
+  .broker-face { width: 112px; height: 112px; }
   .facts-grid { grid-template-columns: repeat(2, 1fr); }
   .facts-grid > div { border-right: 0 !important; padding-left: 0 !important; }
   .facts-grid > div:nth-child(odd) { border-right: 1px solid var(--line) !important; }
   .facts-grid > div:nth-child(even) { padding-left: var(--s4) !important; }
-  .flight { height: 440vh; }
-  .flight-hint { left: var(--s5); right: auto; bottom: calc(var(--s5) + 14px); }
-  .cap { bottom: calc(var(--s8) + 40px); }
+}
+/* abertura no celular: título embaixo, vistas numa faixa que corre para o lado */
+@media (max-width: 860px) {
+  .hero { min-height: 560px; }
+  /* no celular o texto ocupa mais da metade de baixo: véu quase opaco até o nome (contraste AAA) */
+  .hero-scrim::before { -webkit-mask-image: none; mask-image: none;
+    background: linear-gradient(0deg, rgba(6, 13, 18, .95) 0%, rgba(6, 13, 18, .91) 64%, rgba(6, 13, 18, .6) 74%, rgba(6, 13, 18, 0) 86%); }
+  .hero-copy { left: var(--s4); right: var(--s4); bottom: 152px; }
+  .hero-name { font-size: clamp(40px, 11vw, 56px); margin-bottom: var(--s2); }
+  .hero-line { margin-bottom: var(--s4); }
+  .hero-title { font-size: 24px; }
+  .hero .actions { margin-top: var(--s4); }
+  .hero .actions { gap: var(--s2); }
+  .hero .actions .btn { flex: 0 1 auto; min-height: 48px; padding: 0 var(--s4); font-size: 15px; }
+  .hero-side { left: var(--s3); right: var(--s3); top: 80px; bottom: var(--s3); width: auto; }
+  .views { margin: auto 0 0; padding: 0; overflow: hidden; }
+  .views-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .views ul { display: flex; gap: var(--s2); padding: var(--s2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--s2); scrollbar-width: none; }
+  .views ul::-webkit-scrollbar { display: none; }
+  .views li { flex: 0 0 104px; scroll-snap-align: start; }
+  .views li + li { border-top: 0; }
+  .views button { grid-template-columns: 1fr; gap: var(--s1); padding: var(--s1); text-align: center; min-height: 0; }
+  .views button img { width: 100%; height: 54px; }
+  .views button span { font-size: 14px; min-height: 2.5em; }
+  .views button[aria-busy="true"]::after { left: calc(50% - 10px); top: 22px; }
+  .views button small { display: none; }
+  .hero-note { left: var(--s3); top: 80px; max-width: calc(100% - 96px); font-size: 13px; }
+}
+@media (max-width: 860px) and (max-height: 700px) {
+  .hero-sub { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flight { height: auto; }
-  .flight-sticky { position: relative; }
-  .cap { transition: none; }
-  .flight-hint, .flight-bar { display: none; }
+  #fusao.on, .hero-copy > *, .views, .hero-note, .hero-scrim, .tip::after { transition: none; }
+  .hero-copy.out .hero-view, .hero-copy.out .hero-sub, .hero.intro .hero-copy > * { transform: none; }
+  .views button[aria-busy="true"]::after { animation-duration: 3s; }
+  #entrada { display: none; }
 }
+
+/* galeria única de ambientes e lazer */
+.rooms { position: relative; }
+.anchor { position: absolute; top: 0; }
+.rooms-list { color: var(--mute); max-width: 44em; margin: var(--s4) 0 0; }
+.rail .zoomable { position: relative; }
+.zoom-i { position: absolute; right: var(--s3); bottom: var(--s3); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: rgba(9, 18, 24, .88); border: 1px solid var(--line2); color: var(--ink); pointer-events: none; }
+.zoom-i svg.i { width: 18px; height: 18px; }
+.rail-tip { margin-top: var(--s4); }
+@media (hover: hover) { .rail-tip { display: none; } }
+
+/* diferenciais: seis à vista, o resto no botão */
+.extras-top { list-style: none; margin: var(--s6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--s7); border-top: 1px solid var(--line); }
+.extras-top li { padding: var(--s4) 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+.extras-more { margin-top: var(--s5); }
+.extras-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.extras-grid { margin-top: var(--s7); }
+@media (max-width: 860px) { .extras-top { grid-template-columns: 1fr; } }
+
+/* visita guiada por cima da página, em tela cheia */
+html.locked { overflow: hidden; }
+.tour[open] { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; background: #05090c; animation: fade-in .25s var(--ease); }
+.tour::backdrop { background: #05090c; }
+.tour iframe { display: block; width: 100%; height: 100%; border: 0; background: #05090c; }
+.tour-close { position: fixed; top: max(var(--s3), env(safe-area-inset-top)); right: max(var(--s3), env(safe-area-inset-right)); z-index: 2; background: rgba(9, 18, 24, .94); border-color: var(--ink); }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tour[open] { animation: none; } }
 </style></head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -295,10 +382,10 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
     </a>
     <nav class="nav" id="nav" aria-label="Seções">
       <a href="#visita">3D</a>
+      <a href="#apresentacao" data-visita>Visita guiada</a>
       <a href="#apartamento">Apartamento</a>
       <a href="#ambientes">Ambientes</a>
-      <a href="#lazer">Lazer</a>
-      <a href="#local">Localização</a>
+      <a href="#local">Local</a>
     </nav>
     <a class="btn btn-sm top-cta" href="https://wa.me/554891590915?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Atl%C3%A2ntico%20e%20gostaria%20de%20agendar%20uma%20apresenta%C3%A7%C3%A3o." target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Agendar apresentação</span></a>
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
@@ -306,30 +393,45 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
 </header>
 
 <main id="conteudo">
-<!-- abertura: voo que anda com a rolagem -->
-<section class="flight" id="inicio" aria-labelledby="hero-t">
-  <div class="flight-sticky">
-    <video id="voo-v" muted playsinline preload="auto" poster="/assets/residencial-atlantico/voo-poster.webp" aria-hidden="true" tabindex="-1" data-src="/assets/residencial-atlantico/voo.mp4" data-src-small="/assets/residencial-atlantico/voo-mini.mp4"></video>
-    <div class="flight-scrim"></div>
-    <div class="flight-caps wrap">
-      <div class="cap on" data-from="0" data-to="0.2">
-        <p class="eyebrow">Sonego Empreendimentos · Balneário Rincão, SC</p>
-        <h1 id="hero-t" class="display">Residencial <em>Atlântico</em></h1>
-      </div>
-      <div class="cap" data-from="0.24" data-to="0.44" aria-hidden="true"><p class="display">Lazer <em>de frente para o mar.</em></p></div>
-      <div class="cap" data-from="0.5" data-to="0.7" aria-hidden="true"><p class="display">Sacada com <em>churrasqueira.</em></p></div>
-      <div class="cap" data-from="0.76" data-to="1.01" aria-hidden="true">
-        <p class="display">156 m². <em>3 suítes.</em></p>
-        <div class="actions">
-          <a class="btn" href="#visita"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Entrar no 3D</span></a>
-          <button class="btn btn-ghost" type="button" id="film-open" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Assistir ao filme</span></button>
-        </div>
-      </div>
-    </div>
-    <div class="flight-bar" aria-hidden="true"><span id="voo-bar"></span></div>
-    <p class="flight-hint" id="voo-hint">Role para voar até o apartamento</p>
-    <p class="flight-note">Voo ilustrativo criado a partir das perspectivas da Sonego</p>
+<!-- abertura: entrada que desce do céu sozinha; depois o visitante escolhe a vista no painel -->
+<section class="hero" id="inicio" aria-labelledby="hero-t">
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('inicio').classList.add('intro');</script>
+  <div class="hero-stage">
+    <img id="vista" class="layer" src="/assets/residencial-atlantico/vistas/fachada.webp" alt="A torre ao pôr do sol vista da avenida, entre coqueiros" width="1920" height="1080" fetchpriority="high">
+    <img id="fusao" class="layer" alt="" aria-hidden="true">
+    <video id="passagem" class="layer" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <video id="entrada" class="layer" playsinline preload="auto" poster="/assets/residencial-atlantico/vistas/nuvens.webp" aria-hidden="true" tabindex="-1"></video>
+    <div class="hero-scrim"></div>
   </div>
+  <div class="hero-copy" id="hero-copy">
+    <h1 id="hero-t" class="hero-name display">Residencial Atlântico</h1>
+    <p class="hero-line">Frente-mar em Balneário Rincão, SC. 24 apartamentos, dois por andar.</p>
+    <p class="hero-view"><span class="hero-num" id="v-num">02 / 09</span> <span class="hero-title" id="v-nome">Fachada</span></p>
+    <p class="hero-sub" id="v-texto">De frente para o mar, na Avenida Beira-Mar de Balneário Rincão.</p>
+    <div class="actions">
+      <a class="btn" href="#visita"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Entrar no 3D</span></a>
+      <button class="btn btn-ghost" type="button" id="film-open" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Assistir ao filme</span></button>
+    </div>
+  </div>
+  <div class="hero-side">
+    <button class="icon-btn sound-btn tip" id="sound-btn" type="button" aria-pressed="false" aria-label="Ligar o som" data-tip="Ligar o som"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg></button>
+    <nav class="views" id="views" aria-label="Escolha a vista">
+      <h2 class="views-t">Escolha a vista</h2>
+      <ul>
+      <li><button type="button" data-v="nuvens"><img src="/assets/residencial-atlantico/vistas/nuvens-p.webp" alt="" width="104" height="58" loading="lazy"><span>Acima das nuvens<small>O alto da torre</small></span></button></li>
+      <li><button type="button" data-v="fachada" aria-current="true"><img src="/assets/residencial-atlantico/vistas/fachada-p.webp" alt="" width="104" height="58" loading="lazy"><span>Fachada<small>Frente-mar</small></span></button></li>
+      <li><button type="button" data-v="piscina"><img src="/assets/residencial-atlantico/vistas/piscina-p.webp" alt="" width="104" height="58" loading="lazy"><span>Piscina<small>Vista para o mar</small></span></button></li>
+      <li><button type="button" data-v="sacada"><img src="/assets/residencial-atlantico/vistas/sacada-p.webp" alt="" width="104" height="58" loading="lazy"><span>Sacada<small>Com churrasqueira</small></span></button></li>
+      <li><button type="button" data-v="estar"><img src="/assets/residencial-atlantico/vistas/estar-p.webp" alt="" width="104" height="58" loading="lazy"><span>Living à noite<small>Piso a teto</small></span></button></li>
+      <li><button type="button" data-v="living"><img src="/assets/residencial-atlantico/vistas/living-p.webp" alt="" width="104" height="58" loading="lazy"><span>Living<small>Integrado</small></span></button></li>
+      <li><button type="button" data-v="cozinha"><img src="/assets/residencial-atlantico/vistas/cozinha-p.webp" alt="" width="104" height="58" loading="lazy"><span>Cozinha<small>Voltada para a vista</small></span></button></li>
+      <li><button type="button" data-v="lobby"><img src="/assets/residencial-atlantico/vistas/lobby-p.webp" alt="" width="104" height="58" loading="lazy"><span>Lobby<small>Entregue mobiliado</small></span></button></li>
+      <li><button type="button" data-v="academia"><img src="/assets/residencial-atlantico/vistas/academia-p.webp" alt="" width="104" height="58" loading="lazy"><span>Academia<small>Equipada</small></span></button></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="hero-note">Imagens ilustrativas. Passagens criadas a partir das perspectivas da Sonego.</p>
+  <p class="sr-only" id="v-live" aria-live="polite"></p>
 </section>
 
 <!-- números -->
@@ -407,24 +509,26 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
   <p class="wrap fine">Modelo 3D ilustrativo, feito pela EME Spatial a partir das plantas e perspectivas divulgadas. Medidas, vizinhança e numeração dos andares são aproximadas.</p>
 </section>
 
-<!-- corretora virtual -->
+<!-- visita guiada com a Sofia (player em /visitar/visita-residencial-atlantico, aberto por cima da página) -->
 <section class="broker" id="apresentacao" aria-labelledby="broker-t">
   <div class="wrap broker-in">
+    <img class="broker-face" src="/assets/visita-residencial-atlantico/corretora/sofia.webp" alt="Retrato da Sofia, a corretora virtual" width="256" height="256" loading="lazy">
     <div class="broker-text reveal">
-      <p class="eyebrow">Apresentação</p>
-      <h2 id="broker-t" class="display">Em 30 segundos, <em>o essencial.</em></h2>
-      <p class="hint">A apresentadora é virtual, criada com inteligência artificial. Os dados são do material da Sonego.</p>
-      <a class="btn btn-ghost" href="https://wa.me/554891590915?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Atl%C3%A2ntico%20e%20gostaria%20de%20agendar%20uma%20apresenta%C3%A7%C3%A3o." target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Falar com um corretor de verdade</span></a>
+      <p class="eyebrow">Corretora virtual</p>
+      <h2 id="broker-t" class="display">Visita guiada <em>com a Sofia.</em></h2>
+      <p class="lead">Uma corretora virtual te leva da recepção à sacada, parada por parada, e conta o que há em cada ambiente.</p>
+      <div class="actions">
+        <a class="btn" href="/visitar/visita-residencial-atlantico/" data-visita><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Começar a visita</span></a>
+        <a class="btn btn-ghost" href="https://wa.me/554891590915?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Atl%C3%A2ntico%20e%20gostaria%20de%20agendar%20uma%20apresenta%C3%A7%C3%A3o." target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Falar com um corretor</span></a>
+      </div>
+      <p class="hint">A Sofia é virtual, criada com inteligência artificial. Os dados vêm do material da Sonego.</p>
     </div>
-    <figure class="broker-media reveal">
-      <video id="broker-v" controls playsinline preload="none" poster="/assets/residencial-atlantico/corretora-poster.webp" src="/assets/residencial-atlantico/corretora.mp4" aria-label="Vídeo: apresentadora virtual apresenta o Residencial Atlântico"></video>
-    </figure>
   </div>
 </section>
 
 <!-- apartamento -->
 <section class="apt" id="apartamento" aria-labelledby="apt-t">
-  <figure class="apt-hero reveal">
+  <figure class="apt-hero">
     <img src="/assets/residencial-atlantico/estar-mar.webp" srcset="/assets/residencial-atlantico/estar-mar-mini.webp 720w, /assets/residencial-atlantico/estar-mar.webp 1669w" sizes="100vw" alt="Living do apartamento ao entardecer, com janelas de piso a teto voltadas para o mar" loading="lazy" width="1669" height="942">
   </figure>
   <div class="wrap apt-in">
@@ -444,7 +548,7 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
       </div>
       <p class="hint">Os finais 01 e 02 são espelhados, um de cada lado do eixo da torre.</p>
     </div>
-    <figure class="plan reveal" id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
+    <figure class="plan" id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
       <button class="plan-zoom" type="button" data-zoom="/assets/residencial-atlantico/planta-01.webp" id="plan-zoom" aria-label="Ampliar a planta do final 01">
         <img id="plan-img" src="/assets/residencial-atlantico/planta-01.webp" alt="Planta humanizada do apartamento final 01: sacada com churrasqueira e living de frente para o mar, cozinha, área de serviço, lavabo e três suítes" loading="lazy" width="951" height="1653">
       </button>
@@ -453,46 +557,32 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
   </div>
 </section>
 
-<!-- ambientes -->
+<!-- ambientes e lazer: uma galeria só, com deslize lateral; tocar amplia -->
 <section class="rooms" id="ambientes" aria-labelledby="rooms-t">
-  <div class="wrap rooms-head reveal">
-    <div>
-      <p class="eyebrow">Ambientes</p>
+  <span id="lazer" class="anchor" aria-hidden="true"></span>
+  <div class="wrap rooms-head">
+    <div class="reveal">
+      <p class="eyebrow">Ambientes e lazer</p>
       <h2 id="rooms-t" class="display">Em cada espaço, <em>a luz do mar.</em></h2>
+      <p class="rooms-list">Piscina com vista mar e área gourmet · Salão de festas mobiliado · Academia equipada · Hall de entrada mobiliado</p>
     </div>
     <div class="rail-nav">
       <button class="icon-btn" type="button" data-rail="-1" aria-label="Imagem anterior"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <button class="icon-btn" type="button" data-rail="1" aria-label="Próxima imagem"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </div>
-  <ul class="rail" id="rail" aria-label="Galeria de ambientes">
-    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/living.webp" data-caption="Living integrado. Sala de estar e jantar com janelas de piso a teto para o mar." aria-label="Ampliar: Living integrado"><img src="/assets/residencial-atlantico/living-mini.webp" alt="Living integrado ao entardecer, com casal olhando o mar pela janela" loading="lazy" width="720" height="540"></button><figcaption><b>Living integrado</b>Sala de estar e jantar com janelas de piso a teto para o mar.</figcaption></figure></li>
-    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/sacada.webp" data-caption="Sacada com churrasqueira. Churrasqueira a carvão e mesa de frente para o mar." aria-label="Ampliar: Sacada com churrasqueira"><img src="/assets/residencial-atlantico/sacada-mini.webp" alt="Sacada com churrasqueira, mesa redonda e o mar ao pôr do sol" loading="lazy" width="720" height="540"></button><figcaption><b>Sacada com churrasqueira</b>Churrasqueira a carvão e mesa de frente para o mar.</figcaption></figure></li>
-    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/cozinha.webp" data-caption="Cozinha. Integrada ao living, com bancada e cooktop voltados para a vista." aria-label="Ampliar: Cozinha"><img src="/assets/residencial-atlantico/cozinha-mini.webp" alt="Cozinha integrada com bancada, cooktop e o living ao fundo" loading="lazy" width="720" height="540"></button><figcaption><b>Cozinha</b>Integrada ao living, com bancada e cooktop voltados para a vista.</figcaption></figure></li>
-    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/jantar.webp" data-caption="Jantar. Mesa ampla entre a cozinha e o living." aria-label="Ampliar: Jantar"><img src="/assets/residencial-atlantico/jantar-mini.webp" alt="Sala de jantar integrada à cozinha e ao living" loading="lazy" width="720" height="540"></button><figcaption><b>Jantar</b>Mesa ampla entre a cozinha e o living.</figcaption></figure></li>
-    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/hall.webp" data-caption="Hall de entrada. Entregue mobiliado, com pé-direito alto." aria-label="Ampliar: Hall de entrada"><img src="/assets/residencial-atlantico/hall-mini.webp" alt="Hall de entrada com sofás, luminárias e porta em madeira" loading="lazy" width="720" height="540"></button><figcaption><b>Hall de entrada</b>Entregue mobiliado, com pé-direito alto.</figcaption></figure></li>
-    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/lobby.webp" data-caption="Lobby. Espera com vista para a praia." aria-label="Ampliar: Lobby"><img src="/assets/residencial-atlantico/lobby-mini.webp" alt="Lobby com luminária em anéis, plantas e vista para o mar" loading="lazy" width="720" height="540"></button><figcaption><b>Lobby</b>Espera com vista para a praia.</figcaption></figure></li>
-    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/academia.webp" data-caption="Academia. Equipada, com janelas para o mar." aria-label="Ampliar: Academia"><img src="/assets/residencial-atlantico/academia-mini.webp" alt="Academia equipada com esteiras, bicicletas e janelas para o mar" loading="lazy" width="720" height="540"></button><figcaption><b>Academia</b>Equipada, com janelas para o mar.</figcaption></figure></li>
-    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/acesso.webp" data-caption="Acesso. Fachada em vidro e letreiro iluminado na chegada." aria-label="Ampliar: Acesso"><img src="/assets/residencial-atlantico/acesso-mini.webp" alt="Acesso do prédio com o letreiro Atlântico e o deck da piscina ao pôr do sol" loading="lazy" width="720" height="540"></button><figcaption><b>Acesso</b>Fachada em vidro e letreiro iluminado na chegada.</figcaption></figure></li>
+  <ul class="rail" id="rail" aria-label="Galeria de ambientes e lazer. Deslize para o lado; toque numa foto para ampliar.">
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/piscina.webp" data-caption="Piscina. Com vista para o mar e área gourmet." aria-label="Ampliar: Piscina"><img src="/assets/residencial-atlantico/piscina-mini.webp" alt="Piscina com deck de madeira, guarda-sol e o mar ao fundo no fim da tarde" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Piscina</b>Com vista para o mar e área gourmet.</figcaption></figure></li>
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/living.webp" data-caption="Living integrado. Sala de estar e jantar com janelas de piso a teto para o mar." aria-label="Ampliar: Living integrado"><img src="/assets/residencial-atlantico/living-mini.webp" alt="Living integrado ao entardecer, com casal olhando o mar pela janela" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Living integrado</b>Sala de estar e jantar com janelas de piso a teto para o mar.</figcaption></figure></li>
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/sacada.webp" data-caption="Sacada com churrasqueira. Churrasqueira a carvão e mesa de frente para o mar." aria-label="Ampliar: Sacada com churrasqueira"><img src="/assets/residencial-atlantico/sacada-mini.webp" alt="Sacada com churrasqueira, mesa redonda e o mar ao pôr do sol" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Sacada com churrasqueira</b>Churrasqueira a carvão e mesa de frente para o mar.</figcaption></figure></li>
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/cozinha.webp" data-caption="Cozinha. Integrada ao living, com bancada e cooktop voltados para a vista." aria-label="Ampliar: Cozinha"><img src="/assets/residencial-atlantico/cozinha-mini.webp" alt="Cozinha integrada com bancada, cooktop e o living ao fundo" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Cozinha</b>Integrada ao living, com bancada e cooktop voltados para a vista.</figcaption></figure></li>
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/jantar.webp" data-caption="Jantar. Mesa ampla entre a cozinha e o living." aria-label="Ampliar: Jantar"><img src="/assets/residencial-atlantico/jantar-mini.webp" alt="Sala de jantar integrada à cozinha e ao living" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Jantar</b>Mesa ampla entre a cozinha e o living.</figcaption></figure></li>
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/hall.webp" data-caption="Hall de entrada. Entregue mobiliado, com pé-direito alto." aria-label="Ampliar: Hall de entrada"><img src="/assets/residencial-atlantico/hall-mini.webp" alt="Hall de entrada com sofás, luminárias e porta em madeira" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Hall de entrada</b>Entregue mobiliado, com pé-direito alto.</figcaption></figure></li>
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/lobby.webp" data-caption="Lobby. Espera com vista para a praia." aria-label="Ampliar: Lobby"><img src="/assets/residencial-atlantico/lobby-mini.webp" alt="Lobby com luminária em anéis, plantas e vista para o mar" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Lobby</b>Espera com vista para a praia.</figcaption></figure></li>
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/academia.webp" data-caption="Academia. Equipada, com janelas para o mar." aria-label="Ampliar: Academia"><img src="/assets/residencial-atlantico/academia-mini.webp" alt="Academia equipada com esteiras, bicicletas e janelas para o mar" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Academia</b>Equipada, com janelas para o mar.</figcaption></figure></li>
+    <li><figure><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/acesso.webp" data-caption="Acesso. Fachada em vidro e letreiro iluminado na chegada." aria-label="Ampliar: Acesso"><img src="/assets/residencial-atlantico/acesso-mini.webp" alt="Acesso do prédio com o letreiro Atlântico e o deck da piscina ao pôr do sol" loading="lazy" width="720" height="540"><span class="zoom-i"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span></button><figcaption><b>Acesso</b>Fachada em vidro e letreiro iluminado na chegada.</figcaption></figure></li>
   </ul>
-</section>
-
-<!-- lazer -->
-<section class="leisure" id="lazer" aria-labelledby="leisure-t">
-  <div class="wrap leisure-in">
-    <figure class="leisure-big reveal"><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/piscina.webp" aria-label="Ampliar: piscina com deck e vista para o mar"><img src="/assets/residencial-atlantico/piscina.webp" alt="Piscina com deck de madeira, guarda-sol e o mar ao fundo no fim da tarde" loading="lazy" width="1254" height="1254"></button></figure>
-    <div class="leisure-text reveal">
-      <p class="eyebrow">Lazer</p>
-      <h2 id="leisure-t" class="display">O dia se estende <em>até onde a vista alcança.</em></h2>
-      <ul class="spec">
-        <li><b>Piscina com vista mar</b> e área gourmet</li>
-        <li><b>Salão de festas</b> mobiliado</li>
-        <li><b>Academia</b> equipada</li>
-        <li><b>Hall de entrada</b> mobiliado</li>
-      </ul>
-      <figure class="leisure-small"><button type="button" class="zoomable" data-zoom="/assets/residencial-atlantico/academia.webp" aria-label="Ampliar: academia"><img src="/assets/residencial-atlantico/academia-mini.webp" alt="Academia com equipamentos e janelas para o mar" loading="lazy" width="720" height="405"></button></figure>
-    </div>
-  </div>
+  <p class="wrap fine rail-tip" aria-hidden="true">Deslize para o lado · toque para ampliar</p>
 </section>
 
 <!-- coberturas -->
@@ -513,7 +603,12 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
       <p class="eyebrow">Diferenciais</p>
       <h2 id="extras-t" class="display">Cada detalhe, <em>uma decisão.</em></h2>
     </div>
-    <div class="extras-grid reveal">
+    <ul class="extras-top">
+      <li>Sacada com churrasqueira</li><li>Persianas automatizadas</li><li>Fechadura digital</li>
+      <li>Fachada em vidro</li><li>Piscina com vista mar</li><li>Preparado para carregador de carro elétrico</li>
+    </ul>
+    <button class="btn btn-ghost extras-more" type="button" id="extras-more" aria-expanded="false" aria-controls="extras-all"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>Ver todos os 23 diferenciais</span></button>
+    <div class="extras-grid" id="extras-all" hidden>
       <div><h3>No apartamento</h3><ul>
         <li>Sacada com churrasqueira</li><li>Suítes com sacada</li><li>Amplo living integrado</li><li>Persianas automatizadas</li><li>Fechadura digital</li><li>Porcelanato retificado</li><li>Rebaixo em gesso</li><li>Nichos nos banheiros</li><li>Esquadrias em PVC</li>
       </ul></div>
@@ -529,7 +624,7 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
 
 <!-- localização -->
 <section class="place" id="local" aria-labelledby="place-t">
-  <figure class="place-media reveal"><img src="/assets/residencial-atlantico/aerea.webp" srcset="/assets/residencial-atlantico/aerea-mini.webp 720w, /assets/residencial-atlantico/aerea.webp 1536w" sizes="(min-width: 960px) 60vw, 100vw" alt="Vista aérea ilustrativa da orla de Balneário Rincão ao nascer do sol, com a torre na beira-mar" loading="lazy" width="1536" height="1024"></figure>
+  <figure class="place-media"><img src="/assets/residencial-atlantico/aerea.webp" srcset="/assets/residencial-atlantico/aerea-mini.webp 720w, /assets/residencial-atlantico/aerea.webp 1536w" sizes="(min-width: 960px) 60vw, 100vw" alt="Vista aérea ilustrativa da orla de Balneário Rincão ao nascer do sol, com a torre na beira-mar" loading="lazy" width="1536" height="1024"></figure>
   <div class="place-text reveal">
     <p class="eyebrow">Localização</p>
     <h2 id="place-t" class="display">Beira-mar de Balneário Rincão. <em>A poucos passos da areia.</em></h2>
@@ -561,6 +656,10 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
   <button class="icon-btn lb-close" type="button" id="lb-close" aria-label="Fechar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
   <img id="lb-img" alt="">
   <p id="lb-cap"></p>
+</dialog>
+<dialog class="tour" id="tour" aria-label="Visita guiada com a Sofia">
+  <button class="icon-btn tour-close" type="button" id="tour-close" aria-label="Fechar a visita"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  <iframe id="tour-frame" title="Visita guiada com a Sofia" allow="autoplay; fullscreen" tabindex="0"></iframe>
 </dialog>
 <dialog class="film" id="film" aria-label="Filme do Residencial Atlântico">
   <button class="icon-btn lb-close" type="button" id="film-close" aria-label="Fechar o filme"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
@@ -5341,34 +5440,115 @@ vec4 cw = modelMatrix * instanceMatrix * vec4(transformed,1.0); vCW = cw.xyz; vC
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.reveal').forEach(el => io.observe(el));
 
-  // abertura: o voo anda junto com a rolagem
-  const flight = $('#inicio'), vv = $('#voo-v'), caps = $$('.cap'), bar = $('#voo-bar'), vooHint = $('#voo-hint');
-  const small = matchMedia('(max-width: 860px)').matches;
-  let vDur = 0, vWant = 0, vCur = 0, vRaf = 0;
-  function flightP() { const total = flight.offsetHeight - innerHeight; return total > 0 ? Math.min(1, Math.max(0, -flight.getBoundingClientRect().top / total)) : 0; }
-  function setCaps(p) {
-    caps.forEach(c => { const on = p >= +c.dataset.from && p < +c.dataset.to; c.classList.toggle('on', on); c.setAttribute('aria-hidden', String(!on)); });
-    bar.style.transform = `scaleX(${p})`; vooHint.classList.toggle('gone', p > 0.04);
-  }
-  function seekLoop() {
-    vRaf = 0; const d = vWant - vCur; if (Math.abs(d) < 0.01) return;
-    vCur += d * 0.18; if (!vv.seeking) vv.currentTime = vCur;
-    vRaf = requestAnimationFrame(seekLoop);
-  }
-  function onFlight() {
-    const p = flightP(); setCaps(p);
-    if (vDur) { vWant = p * (vDur - 0.05); if (!vRaf) vRaf = requestAnimationFrame(seekLoop); }
-  }
-  if (!reduce) {
-    // baixa o voo inteiro antes: assim dá para ir e voltar em qualquer ponto, mesmo em servidor sem Range
-    const vSrc = small ? vv.dataset.srcSmall : vv.dataset.src;
-    fetch(vSrc).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { vv.src = URL.createObjectURL(b); }).catch(() => { vv.src = vSrc; });
-    vv.addEventListener('loadedmetadata', () => { vDur = vv.duration; vv.play().then(() => vv.pause()).catch(() => {}); onFlight(); });
-    addEventListener('scroll', onFlight, { passive: true }); addEventListener('resize', onFlight);
-  } else { caps.forEach((c, i) => c.classList.toggle('on', i === 0)); }
-  onFlight();
+  // abertura: a entrada desce do céu sozinha e para diante da fachada; depois o visitante escolhe a vista
+  const HERO = {"VA":"/assets/residencial-atlantico/vistas","start":"fachada","views":[{"id":"nuvens","nome":"Acima das nuvens","texto":"No alto, as duas coberturas duplex com piscina privativa.","alt":"Ilustração: o alto da torre acima das nuvens, com o sol no horizonte","img":"/assets/residencial-atlantico/vistas/nuvens.webp"},{"id":"fachada","nome":"Fachada","texto":"De frente para o mar, na Avenida Beira-Mar de Balneário Rincão.","alt":"A torre ao pôr do sol vista da avenida, entre coqueiros","img":"/assets/residencial-atlantico/vistas/fachada.webp"},{"id":"piscina","nome":"Piscina","texto":"Piscina com vista para o mar e área gourmet.","alt":"Deck da piscina com o mar ao fundo no fim da tarde","img":"/assets/residencial-atlantico/vistas/piscina.webp"},{"id":"sacada","nome":"Sacada","texto":"Churrasqueira a carvão e mesa de frente para o mar.","alt":"Sacada com churrasqueira, mesa redonda e o mar ao pôr do sol","img":"/assets/residencial-atlantico/vistas/sacada.webp"},{"id":"estar","nome":"Living à noite","texto":"Janelas de piso a teto e o mar no horizonte.","alt":"Living à noite, com poltrona diante das janelas e o mar ao fundo","img":"/assets/residencial-atlantico/vistas/estar.webp"},{"id":"living","nome":"Living","texto":"Estar e jantar integrados, abertos para o mar.","alt":"Living integrado ao entardecer, com casal olhando o mar pela janela","img":"/assets/residencial-atlantico/living.webp"},{"id":"cozinha","nome":"Cozinha","texto":"Bancada e cooktop integrados ao living.","alt":"Cozinha integrada com bancada, cooktop e o living ao fundo","img":"/assets/residencial-atlantico/cozinha.webp"},{"id":"lobby","nome":"Lobby","texto":"Espera mobiliada, com vista para a praia.","alt":"Lobby com luminária em anéis, plantas e vista para o mar","img":"/assets/residencial-atlantico/lobby.webp"},{"id":"academia","nome":"Academia","texto":"Academia equipada, com janelas para o mar.","alt":"Academia equipada com esteiras, bicicletas e janelas para o mar","img":"/assets/residencial-atlantico/academia.webp"}],"pass":["nuvens-fachada","fachada-piscina","piscina-sacada","sacada-estar"]};
+  const hero = $('#inicio'), copy = $('#hero-copy'), vista = $('#vista'), fusao = $('#fusao'), pass = $('#passagem'), ent = $('#entrada');
+  const soundBtn = $('#sound-btn'), live = $('#v-live'), viewBtns = $$('#views button');
+  const VOL = "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/></svg>", VOLX = "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><line x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\"/><line x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\"/></svg>";
+  const byId = Object.fromEntries(HERO.views.map((v, i) => [v.id, { ...v, i }]));
+  const PASS = new Set(HERO.pass.flatMap(p => { const [a, b] = p.split('-'); return [`${a}-${b}`, `${b}-${a}`]; }));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // vídeos recortados para tela em pé: só quando a tela é mais estreita que 2:3, assim o último quadro casa com a foto
+  const narrow = () => matchMedia('(max-aspect-ratio: 2/3)').matches;
+  let cur = HERO.start, busy = false, queued = null, soundOn = false, introOn = hero.classList.contains('intro');
+  const whoosh = new Audio(HERO.VA + '/passagem.mp3'); whoosh.preload = 'none'; whoosh.volume = .8;
 
-  // filme completo, no botão do fim do voo
+  function setSound(on) {
+    soundOn = on;
+    soundBtn.setAttribute('aria-pressed', String(on));
+    const t = on ? 'Desligar o som' : 'Ligar o som';
+    soundBtn.setAttribute('aria-label', t); soundBtn.dataset.tip = t; soundBtn.innerHTML = on ? VOL : VOLX;
+    if (introOn) ent.muted = !on;
+  }
+  soundBtn.addEventListener('click', () => setSound(!soundOn));
+
+  function showCopy(id) {
+    const v = byId[id];
+    $('#v-num').textContent = String(v.i + 1).padStart(2, '0') + ' / ' + String(HERO.views.length).padStart(2, '0');
+    $('#v-nome').textContent = v.nome; $('#v-texto').textContent = v.texto;
+    live.textContent = `Vista ${v.i + 1} de ${HERO.views.length}: ${v.nome}. ${v.texto}`;
+  }
+  function markBtns() {
+    viewBtns.forEach(b => {
+      const on = b.dataset.v === cur;
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      // traz a vista atual para dentro do painel, sem mexer na página se a abertura já saiu da tela
+      if (on && !introOn && hero.getBoundingClientRect().bottom > innerHeight * .5) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  const cache = {};
+  const getBlob = src => cache[src] || (cache[src] = fetch(src).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)));
+  const passSrc = key => `${HERO.VA}/${key}${narrow() ? '-m' : ''}.mp4`;
+  // baixa só as passagens que saem da vista atual
+  const prep = id => [...PASS].filter(k => k.startsWith(id + '-')).forEach(k => getBlob(passSrc(k)).catch(() => {}));
+
+  async function fly(key, btn) {
+    // se a passagem ainda não chegou, o botão mostra que está carregando; depois de 6 s desiste e funde as fotos
+    const slow = setTimeout(() => btn && btn.setAttribute('aria-busy', 'true'), 120);
+    const src = await Promise.race([getBlob(passSrc(key)), wait(6000).then(() => null)]).catch(() => null);
+    clearTimeout(slow); if (btn) btn.removeAttribute('aria-busy');
+    if (!src) return false;
+    pass.src = src; pass.playbackRate = 1.25;
+    try { await pass.play(); } catch { return false; }
+    pass.classList.add('on');
+    if (soundOn) { whoosh.currentTime = 0; whoosh.play().catch(() => {}); }
+    await new Promise(r => { pass.onended = r; setTimeout(r, ((pass.duration || 10) / 1.25) * 1000 + 1500); });
+    return true;
+  }
+  async function fade(id) {
+    fusao.src = byId[id].img;
+    await fusao.decode().catch(() => {});
+    fusao.classList.add('on');
+    await wait(reduce ? 0 : 320);
+  }
+  async function go(id) {
+    if (introOn) endIntro();
+    if (busy) { queued = id; return; }
+    if (id === cur) return;
+    busy = true;
+    const from = cur; cur = id; markBtns();
+    copy.classList.add('out');
+    await wait(reduce ? 0 : 250);
+    const flown = !reduce && PASS.has(`${from}-${id}`) && await fly(`${from}-${id}`, viewBtns.find(b => b.dataset.v === id));
+    if (!flown) await fade(id);
+    vista.src = byId[id].img; vista.alt = byId[id].alt;
+    await vista.decode().catch(() => {});
+    pass.classList.remove('on'); fusao.classList.remove('on');
+    showCopy(id); copy.classList.remove('out');
+    busy = false; prep(id);
+    const q = queued; queued = null;
+    if (q && q !== cur) go(q);
+  }
+  viewBtns.forEach((b, i) => {
+    b.addEventListener('click', () => go(b.dataset.v));
+    b.addEventListener('keydown', e => {
+      const d = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(e.key) ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const n = viewBtns[(i + d + viewBtns.length) % viewBtns.length]; n.focus(); go(n.dataset.v);
+    });
+  });
+
+  // entrada: tenta com som; se o navegador não deixar, segue sem som e o botão de som fica à mão
+  function endIntro() {
+    if (!introOn) return;
+    introOn = false; hero.classList.remove('intro'); ent.classList.add('done');
+    setTimeout(() => { ent.pause(); ent.hidden = true; }, 900);
+    markBtns(); prep(cur);
+  }
+  if (introOn) {
+    ent.src = `${HERO.VA}/entrada${narrow() ? '-m' : ''}.mp4`;
+    const giveUp = setTimeout(endIntro, 4000);        // rede lenta: não segura a página esperando a entrada
+    ent.addEventListener('playing', () => clearTimeout(giveUp), { once: true });
+    ent.addEventListener('timeupdate', () => { if (ent.currentTime > 3.6) hero.classList.remove('intro'); });
+    ent.addEventListener('ended', endIntro);
+    ent.addEventListener('error', endIntro);
+    ent.muted = false;
+    ent.play().then(() => setSound(true)).catch(() => { ent.muted = true; ent.play().catch(endIntro); });
+  } else { ent.hidden = true; prep(cur); }
+
+  // filme completo, no botão da abertura
   const filmBtn = $('#film-open'), film = $('#film'), filmVideo = $('#film-video');
   if (FILM) {
     const vertical = matchMedia('(max-aspect-ratio: 4/5)').matches;
@@ -5382,6 +5562,46 @@ vec4 cw = modelMatrix * instanceMatrix * vec4(transformed,1.0); vCW = cw.xyz; vC
     film.addEventListener('close', () => filmVideo.pause());
     film.addEventListener('click', e => { if (e.target === film) closeFilm(); });
   }
+
+  // visita guiada com a Sofia: o player abre por cima da página e, ao fechar, volta ao mesmo ponto
+  const tour = $('#tour'), tourFrame = $('#tour-frame');
+  const TOUR_SRC = '/visitar/visita-residencial-atlantico/?embed=1';
+  let tourFrom = null, tourY = 0;
+  function openTour(from) {
+    tourFrom = from; tourY = scrollY;
+    if (nav.classList.contains('open')) closeMenu();
+    document.documentElement.classList.add('locked');
+    tourFrame.src = TOUR_SRC;
+    tour.showModal();
+    tourFrame.focus();
+  }
+  function closeTour() { if (tour.open) tour.close(); }
+  tour.addEventListener('close', () => {
+    // se o fechamento veio de dentro do player (postMessage), o foco ainda está no iframe: tira de lá primeiro
+    tourFrame.blur(); window.focus();
+    tourFrame.src = 'about:blank';               // para a voz e o vídeo do player
+    document.documentElement.classList.remove('locked');
+    scrollTo({ top: tourY, behavior: 'instant' });
+    const back = tourFrom && tourFrom.isConnected ? tourFrom : $('#apresentacao [data-visita]');
+    back.focus({ preventScroll: true });
+    requestAnimationFrame(() => { if (document.activeElement !== back) back.focus({ preventScroll: true }); });
+  });
+  $('#tour-close').addEventListener('click', closeTour);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-visita]'); if (!a) return;
+    e.preventDefault(); openTour(a.closest('#nav') ? $('#apresentacao [data-visita]') : a);
+  });
+  addEventListener('message', e => {
+    if (e.origin === location.origin && e.data && e.data.tipo === 'visita:fechar') closeTour();
+  });
+
+  // diferenciais: seis à vista, os outros no botão
+  const more = $('#extras-more'), all = $('#extras-all');
+  more.addEventListener('click', () => {
+    const open = all.hidden; all.hidden = !open;
+    more.setAttribute('aria-expanded', String(open));
+    more.querySelector('span').textContent = open ? 'Mostrar menos' : 'Ver todos os 23 diferenciais';
+  });
 
   // imagem ampliada
   const lb = $('#lightbox'), lbImg = $('#lb-img'), lbCap = $('#lb-cap');

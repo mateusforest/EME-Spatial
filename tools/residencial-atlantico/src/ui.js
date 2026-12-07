@@ -21,34 +21,115 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.reveal').forEach(el => io.observe(el));
 
-  // abertura: o voo anda junto com a rolagem
-  const flight = $('#inicio'), vv = $('#voo-v'), caps = $$('.cap'), bar = $('#voo-bar'), vooHint = $('#voo-hint');
-  const small = matchMedia('(max-width: 860px)').matches;
-  let vDur = 0, vWant = 0, vCur = 0, vRaf = 0;
-  function flightP() { const total = flight.offsetHeight - innerHeight; return total > 0 ? Math.min(1, Math.max(0, -flight.getBoundingClientRect().top / total)) : 0; }
-  function setCaps(p) {
-    caps.forEach(c => { const on = p >= +c.dataset.from && p < +c.dataset.to; c.classList.toggle('on', on); c.setAttribute('aria-hidden', String(!on)); });
-    bar.style.transform = `scaleX(${p})`; vooHint.classList.toggle('gone', p > 0.04);
-  }
-  function seekLoop() {
-    vRaf = 0; const d = vWant - vCur; if (Math.abs(d) < 0.01) return;
-    vCur += d * 0.18; if (!vv.seeking) vv.currentTime = vCur;
-    vRaf = requestAnimationFrame(seekLoop);
-  }
-  function onFlight() {
-    const p = flightP(); setCaps(p);
-    if (vDur) { vWant = p * (vDur - 0.05); if (!vRaf) vRaf = requestAnimationFrame(seekLoop); }
-  }
-  if (!reduce) {
-    // baixa o voo inteiro antes: assim dá para ir e voltar em qualquer ponto, mesmo em servidor sem Range
-    const vSrc = small ? vv.dataset.srcSmall : vv.dataset.src;
-    fetch(vSrc).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { vv.src = URL.createObjectURL(b); }).catch(() => { vv.src = vSrc; });
-    vv.addEventListener('loadedmetadata', () => { vDur = vv.duration; vv.play().then(() => vv.pause()).catch(() => {}); onFlight(); });
-    addEventListener('scroll', onFlight, { passive: true }); addEventListener('resize', onFlight);
-  } else { caps.forEach((c, i) => c.classList.toggle('on', i === 0)); }
-  onFlight();
+  // abertura: a entrada desce do céu sozinha e para diante da fachada; depois o visitante escolhe a vista
+  const HERO = /*HERO*/null;
+  const hero = $('#inicio'), copy = $('#hero-copy'), vista = $('#vista'), fusao = $('#fusao'), pass = $('#passagem'), ent = $('#entrada');
+  const soundBtn = $('#sound-btn'), live = $('#v-live'), viewBtns = $$('#views button');
+  const VOL = '/*VOL*/', VOLX = '/*VOLX*/';
+  const byId = Object.fromEntries(HERO.views.map((v, i) => [v.id, { ...v, i }]));
+  const PASS = new Set(HERO.pass.flatMap(p => { const [a, b] = p.split('-'); return [`${a}-${b}`, `${b}-${a}`]; }));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // vídeos recortados para tela em pé: só quando a tela é mais estreita que 2:3, assim o último quadro casa com a foto
+  const narrow = () => matchMedia('(max-aspect-ratio: 2/3)').matches;
+  let cur = HERO.start, busy = false, queued = null, soundOn = false, introOn = hero.classList.contains('intro');
+  const whoosh = new Audio(HERO.VA + '/passagem.mp3'); whoosh.preload = 'none'; whoosh.volume = .8;
 
-  // filme completo, no botão do fim do voo
+  function setSound(on) {
+    soundOn = on;
+    soundBtn.setAttribute('aria-pressed', String(on));
+    const t = on ? 'Desligar o som' : 'Ligar o som';
+    soundBtn.setAttribute('aria-label', t); soundBtn.dataset.tip = t; soundBtn.innerHTML = on ? VOL : VOLX;
+    if (introOn) ent.muted = !on;
+  }
+  soundBtn.addEventListener('click', () => setSound(!soundOn));
+
+  function showCopy(id) {
+    const v = byId[id];
+    $('#v-num').textContent = String(v.i + 1).padStart(2, '0') + ' / ' + String(HERO.views.length).padStart(2, '0');
+    $('#v-nome').textContent = v.nome; $('#v-texto').textContent = v.texto;
+    live.textContent = `Vista ${v.i + 1} de ${HERO.views.length}: ${v.nome}. ${v.texto}`;
+  }
+  function markBtns() {
+    viewBtns.forEach(b => {
+      const on = b.dataset.v === cur;
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      // traz a vista atual para dentro do painel, sem mexer na página se a abertura já saiu da tela
+      if (on && !introOn && hero.getBoundingClientRect().bottom > innerHeight * .5) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  const cache = {};
+  const getBlob = src => cache[src] || (cache[src] = fetch(src).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)));
+  const passSrc = key => `${HERO.VA}/${key}${narrow() ? '-m' : ''}.mp4`;
+  // baixa só as passagens que saem da vista atual
+  const prep = id => [...PASS].filter(k => k.startsWith(id + '-')).forEach(k => getBlob(passSrc(k)).catch(() => {}));
+
+  async function fly(key, btn) {
+    // se a passagem ainda não chegou, o botão mostra que está carregando; depois de 6 s desiste e funde as fotos
+    const slow = setTimeout(() => btn && btn.setAttribute('aria-busy', 'true'), 120);
+    const src = await Promise.race([getBlob(passSrc(key)), wait(6000).then(() => null)]).catch(() => null);
+    clearTimeout(slow); if (btn) btn.removeAttribute('aria-busy');
+    if (!src) return false;
+    pass.src = src; pass.playbackRate = 1.25;
+    try { await pass.play(); } catch { return false; }
+    pass.classList.add('on');
+    if (soundOn) { whoosh.currentTime = 0; whoosh.play().catch(() => {}); }
+    await new Promise(r => { pass.onended = r; setTimeout(r, ((pass.duration || 10) / 1.25) * 1000 + 1500); });
+    return true;
+  }
+  async function fade(id) {
+    fusao.src = byId[id].img;
+    await fusao.decode().catch(() => {});
+    fusao.classList.add('on');
+    await wait(reduce ? 0 : 320);
+  }
+  async function go(id) {
+    if (introOn) endIntro();
+    if (busy) { queued = id; return; }
+    if (id === cur) return;
+    busy = true;
+    const from = cur; cur = id; markBtns();
+    copy.classList.add('out');
+    await wait(reduce ? 0 : 250);
+    const flown = !reduce && PASS.has(`${from}-${id}`) && await fly(`${from}-${id}`, viewBtns.find(b => b.dataset.v === id));
+    if (!flown) await fade(id);
+    vista.src = byId[id].img; vista.alt = byId[id].alt;
+    await vista.decode().catch(() => {});
+    pass.classList.remove('on'); fusao.classList.remove('on');
+    showCopy(id); copy.classList.remove('out');
+    busy = false; prep(id);
+    const q = queued; queued = null;
+    if (q && q !== cur) go(q);
+  }
+  viewBtns.forEach((b, i) => {
+    b.addEventListener('click', () => go(b.dataset.v));
+    b.addEventListener('keydown', e => {
+      const d = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(e.key) ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const n = viewBtns[(i + d + viewBtns.length) % viewBtns.length]; n.focus(); go(n.dataset.v);
+    });
+  });
+
+  // entrada: tenta com som; se o navegador não deixar, segue sem som e o botão de som fica à mão
+  function endIntro() {
+    if (!introOn) return;
+    introOn = false; hero.classList.remove('intro'); ent.classList.add('done');
+    setTimeout(() => { ent.pause(); ent.hidden = true; }, 900);
+    markBtns(); prep(cur);
+  }
+  if (introOn) {
+    ent.src = `${HERO.VA}/entrada${narrow() ? '-m' : ''}.mp4`;
+    const giveUp = setTimeout(endIntro, 4000);        // rede lenta: não segura a página esperando a entrada
+    ent.addEventListener('playing', () => clearTimeout(giveUp), { once: true });
+    ent.addEventListener('timeupdate', () => { if (ent.currentTime > 3.6) hero.classList.remove('intro'); });
+    ent.addEventListener('ended', endIntro);
+    ent.addEventListener('error', endIntro);
+    ent.muted = false;
+    ent.play().then(() => setSound(true)).catch(() => { ent.muted = true; ent.play().catch(endIntro); });
+  } else { ent.hidden = true; prep(cur); }
+
+  // filme completo, no botão da abertura
   const filmBtn = $('#film-open'), film = $('#film'), filmVideo = $('#film-video');
   if (FILM) {
     const vertical = matchMedia('(max-aspect-ratio: 4/5)').matches;
@@ -62,6 +143,46 @@
     film.addEventListener('close', () => filmVideo.pause());
     film.addEventListener('click', e => { if (e.target === film) closeFilm(); });
   }
+
+  // visita guiada com a Sofia: o player abre por cima da página e, ao fechar, volta ao mesmo ponto
+  const tour = $('#tour'), tourFrame = $('#tour-frame');
+  const TOUR_SRC = '/visitar/visita-residencial-atlantico/?embed=1';
+  let tourFrom = null, tourY = 0;
+  function openTour(from) {
+    tourFrom = from; tourY = scrollY;
+    if (nav.classList.contains('open')) closeMenu();
+    document.documentElement.classList.add('locked');
+    tourFrame.src = TOUR_SRC;
+    tour.showModal();
+    tourFrame.focus();
+  }
+  function closeTour() { if (tour.open) tour.close(); }
+  tour.addEventListener('close', () => {
+    // se o fechamento veio de dentro do player (postMessage), o foco ainda está no iframe: tira de lá primeiro
+    tourFrame.blur(); window.focus();
+    tourFrame.src = 'about:blank';               // para a voz e o vídeo do player
+    document.documentElement.classList.remove('locked');
+    scrollTo({ top: tourY, behavior: 'instant' });
+    const back = tourFrom && tourFrom.isConnected ? tourFrom : $('#apresentacao [data-visita]');
+    back.focus({ preventScroll: true });
+    requestAnimationFrame(() => { if (document.activeElement !== back) back.focus({ preventScroll: true }); });
+  });
+  $('#tour-close').addEventListener('click', closeTour);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-visita]'); if (!a) return;
+    e.preventDefault(); openTour(a.closest('#nav') ? $('#apresentacao [data-visita]') : a);
+  });
+  addEventListener('message', e => {
+    if (e.origin === location.origin && e.data && e.data.tipo === 'visita:fechar') closeTour();
+  });
+
+  // diferenciais: seis à vista, os outros no botão
+  const more = $('#extras-more'), all = $('#extras-all');
+  more.addEventListener('click', () => {
+    const open = all.hidden; all.hidden = !open;
+    more.setAttribute('aria-expanded', String(open));
+    more.querySelector('span').textContent = open ? 'Mostrar menos' : 'Ver todos os 23 diferenciais';
+  });
 
   // imagem ampliada
   const lb = $('#lightbox'), lbImg = $('#lb-img'), lbCap = $('#lb-cap');

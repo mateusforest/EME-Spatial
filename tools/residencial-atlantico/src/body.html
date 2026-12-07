@@ -7,10 +7,10 @@
     </a>
     <nav class="nav" id="nav" aria-label="Seções">
       <a href="#visita">3D</a>
+      <a href="#apresentacao" data-visita>Visita guiada</a>
       <a href="#apartamento">Apartamento</a>
       <a href="#ambientes">Ambientes</a>
-      <a href="#lazer">Lazer</a>
-      <a href="#local">Localização</a>
+      <a href="#local">Local</a>
     </nav>
     <a class="btn btn-sm top-cta" href="{{WA}}" target="_blank" rel="noopener">{{I:msg}}<span>Agendar apresentação</span></a>
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu">{{I:menu}}</button>
@@ -18,30 +18,37 @@
 </header>
 
 <main id="conteudo">
-<!-- abertura: voo que anda com a rolagem -->
-<section class="flight" id="inicio" aria-labelledby="hero-t">
-  <div class="flight-sticky">
-    <video id="voo-v" muted playsinline preload="auto" poster="{{A}}/voo-poster.webp" aria-hidden="true" tabindex="-1" data-src="{{A}}/voo.mp4" data-src-small="{{A}}/voo-mini.mp4"></video>
-    <div class="flight-scrim"></div>
-    <div class="flight-caps wrap">
-      <div class="cap on" data-from="0" data-to="0.2">
-        <p class="eyebrow">Sonego Empreendimentos · Balneário Rincão, SC</p>
-        <h1 id="hero-t" class="display">Residencial <em>Atlântico</em></h1>
-      </div>
-      <div class="cap" data-from="0.24" data-to="0.44" aria-hidden="true"><p class="display">Lazer <em>de frente para o mar.</em></p></div>
-      <div class="cap" data-from="0.5" data-to="0.7" aria-hidden="true"><p class="display">Sacada com <em>churrasqueira.</em></p></div>
-      <div class="cap" data-from="0.76" data-to="1.01" aria-hidden="true">
-        <p class="display">156 m². <em>3 suítes.</em></p>
-        <div class="actions">
-          <a class="btn" href="#visita">{{I:cube}}<span>Entrar no 3D</span></a>
-          <button class="btn btn-ghost" type="button" id="film-open" hidden>{{I:play}}<span>Assistir ao filme</span></button>
-        </div>
-      </div>
-    </div>
-    <div class="flight-bar" aria-hidden="true"><span id="voo-bar"></span></div>
-    <p class="flight-hint" id="voo-hint">Role para voar até o apartamento</p>
-    <p class="flight-note">Voo ilustrativo criado a partir das perspectivas da Sonego</p>
+<!-- abertura: entrada que desce do céu sozinha; depois o visitante escolhe a vista no painel -->
+<section class="hero" id="inicio" aria-labelledby="hero-t">
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('inicio').classList.add('intro');</script>
+  <div class="hero-stage">
+    <img id="vista" class="layer" src="{{V:img}}" alt="{{V:alt}}" width="1920" height="1080" fetchpriority="high">
+    <img id="fusao" class="layer" alt="" aria-hidden="true">
+    <video id="passagem" class="layer" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <video id="entrada" class="layer" playsinline preload="auto" poster="{{A}}/vistas/nuvens.webp" aria-hidden="true" tabindex="-1"></video>
+    <div class="hero-scrim"></div>
   </div>
+  <div class="hero-copy" id="hero-copy">
+    <h1 id="hero-t" class="hero-name display">Residencial Atlântico</h1>
+    <p class="hero-line">Frente-mar em Balneário Rincão, SC. 24 apartamentos, dois por andar.</p>
+    <p class="hero-view"><span class="hero-num" id="v-num">{{V:num}}</span> <span class="hero-title" id="v-nome">{{V:nome}}</span></p>
+    <p class="hero-sub" id="v-texto">{{V:texto}}</p>
+    <div class="actions">
+      <a class="btn" href="#visita">{{I:cube}}<span>Entrar no 3D</span></a>
+      <button class="btn btn-ghost" type="button" id="film-open" hidden>{{I:play}}<span>Assistir ao filme</span></button>
+    </div>
+  </div>
+  <div class="hero-side">
+    <button class="icon-btn sound-btn tip" id="sound-btn" type="button" aria-pressed="false" aria-label="Ligar o som" data-tip="Ligar o som">{{I:volx}}</button>
+    <nav class="views" id="views" aria-label="Escolha a vista">
+      <h2 class="views-t">Escolha a vista</h2>
+      <ul>
+      {{VIEWS}}
+      </ul>
+    </nav>
+  </div>
+  <p class="hero-note">Imagens ilustrativas. Passagens criadas a partir das perspectivas da Sonego.</p>
+  <p class="sr-only" id="v-live" aria-live="polite"></p>
 </section>
 
 <!-- números -->
@@ -119,24 +126,26 @@
   <p class="wrap fine">Modelo 3D ilustrativo, feito pela EME Spatial a partir das plantas e perspectivas divulgadas. Medidas, vizinhança e numeração dos andares são aproximadas.</p>
 </section>
 
-<!-- corretora virtual -->
+<!-- visita guiada com a Sofia (player em /visitar/visita-residencial-atlantico, aberto por cima da página) -->
 <section class="broker" id="apresentacao" aria-labelledby="broker-t">
   <div class="wrap broker-in">
+    <img class="broker-face" src="/assets/visita-residencial-atlantico/corretora/sofia.webp" alt="Retrato da Sofia, a corretora virtual" width="256" height="256" loading="lazy">
     <div class="broker-text reveal">
-      <p class="eyebrow">Apresentação</p>
-      <h2 id="broker-t" class="display">Em 30 segundos, <em>o essencial.</em></h2>
-      <p class="hint">A apresentadora é virtual, criada com inteligência artificial. Os dados são do material da Sonego.</p>
-      <a class="btn btn-ghost" href="{{WA}}" target="_blank" rel="noopener">{{I:msg}}<span>Falar com um corretor de verdade</span></a>
+      <p class="eyebrow">Corretora virtual</p>
+      <h2 id="broker-t" class="display">Visita guiada <em>com a Sofia.</em></h2>
+      <p class="lead">Uma corretora virtual te leva da recepção à sacada, parada por parada, e conta o que há em cada ambiente.</p>
+      <div class="actions">
+        <a class="btn" href="/visitar/visita-residencial-atlantico/" data-visita>{{I:play}}<span>Começar a visita</span></a>
+        <a class="btn btn-ghost" href="{{WA}}" target="_blank" rel="noopener">{{I:msg}}<span>Falar com um corretor</span></a>
+      </div>
+      <p class="hint">A Sofia é virtual, criada com inteligência artificial. Os dados vêm do material da Sonego.</p>
     </div>
-    <figure class="broker-media reveal">
-      <video id="broker-v" controls playsinline preload="none" poster="{{A}}/corretora-poster.webp" src="{{A}}/corretora.mp4" aria-label="Vídeo: apresentadora virtual apresenta o Residencial Atlântico"></video>
-    </figure>
   </div>
 </section>
 
 <!-- apartamento -->
 <section class="apt" id="apartamento" aria-labelledby="apt-t">
-  <figure class="apt-hero reveal">
+  <figure class="apt-hero">
     <img src="{{A}}/estar-mar.webp" srcset="{{A}}/estar-mar-mini.webp 720w, {{A}}/estar-mar.webp 1669w" sizes="100vw" alt="Living do apartamento ao entardecer, com janelas de piso a teto voltadas para o mar" loading="lazy" width="1669" height="942">
   </figure>
   <div class="wrap apt-in">
@@ -156,7 +165,7 @@
       </div>
       <p class="hint">Os finais 01 e 02 são espelhados, um de cada lado do eixo da torre.</p>
     </div>
-    <figure class="plan reveal" id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
+    <figure class="plan" id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
       <button class="plan-zoom" type="button" data-zoom="{{A}}/planta-01.webp" id="plan-zoom" aria-label="Ampliar a planta do final 01">
         <img id="plan-img" src="{{A}}/planta-01.webp" alt="Planta humanizada do apartamento final 01: sacada com churrasqueira e living de frente para o mar, cozinha, área de serviço, lavabo e três suítes" loading="lazy" width="951" height="1653">
       </button>
@@ -165,39 +174,24 @@
   </div>
 </section>
 
-<!-- ambientes -->
+<!-- ambientes e lazer: uma galeria só, com deslize lateral; tocar amplia -->
 <section class="rooms" id="ambientes" aria-labelledby="rooms-t">
-  <div class="wrap rooms-head reveal">
-    <div>
-      <p class="eyebrow">Ambientes</p>
+  <span id="lazer" class="anchor" aria-hidden="true"></span>
+  <div class="wrap rooms-head">
+    <div class="reveal">
+      <p class="eyebrow">Ambientes e lazer</p>
       <h2 id="rooms-t" class="display">Em cada espaço, <em>a luz do mar.</em></h2>
+      <p class="rooms-list">Piscina com vista mar e área gourmet · Salão de festas mobiliado · Academia equipada · Hall de entrada mobiliado</p>
     </div>
     <div class="rail-nav">
       <button class="icon-btn" type="button" data-rail="-1" aria-label="Imagem anterior">{{I:left}}</button>
       <button class="icon-btn" type="button" data-rail="1" aria-label="Próxima imagem">{{I:right}}</button>
     </div>
   </div>
-  <ul class="rail" id="rail" aria-label="Galeria de ambientes">
+  <ul class="rail" id="rail" aria-label="Galeria de ambientes e lazer. Deslize para o lado; toque numa foto para ampliar.">
     {{GALLERY}}
   </ul>
-</section>
-
-<!-- lazer -->
-<section class="leisure" id="lazer" aria-labelledby="leisure-t">
-  <div class="wrap leisure-in">
-    <figure class="leisure-big reveal"><button type="button" class="zoomable" data-zoom="{{A}}/piscina.webp" aria-label="Ampliar: piscina com deck e vista para o mar"><img src="{{A}}/piscina.webp" alt="Piscina com deck de madeira, guarda-sol e o mar ao fundo no fim da tarde" loading="lazy" width="1254" height="1254"></button></figure>
-    <div class="leisure-text reveal">
-      <p class="eyebrow">Lazer</p>
-      <h2 id="leisure-t" class="display">O dia se estende <em>até onde a vista alcança.</em></h2>
-      <ul class="spec">
-        <li><b>Piscina com vista mar</b> e área gourmet</li>
-        <li><b>Salão de festas</b> mobiliado</li>
-        <li><b>Academia</b> equipada</li>
-        <li><b>Hall de entrada</b> mobiliado</li>
-      </ul>
-      <figure class="leisure-small"><button type="button" class="zoomable" data-zoom="{{A}}/academia.webp" aria-label="Ampliar: academia"><img src="{{A}}/academia-mini.webp" alt="Academia com equipamentos e janelas para o mar" loading="lazy" width="720" height="405"></button></figure>
-    </div>
-  </div>
+  <p class="wrap fine rail-tip" aria-hidden="true">Deslize para o lado · toque para ampliar</p>
 </section>
 
 <!-- coberturas -->
@@ -218,7 +212,12 @@
       <p class="eyebrow">Diferenciais</p>
       <h2 id="extras-t" class="display">Cada detalhe, <em>uma decisão.</em></h2>
     </div>
-    <div class="extras-grid reveal">
+    <ul class="extras-top">
+      <li>Sacada com churrasqueira</li><li>Persianas automatizadas</li><li>Fechadura digital</li>
+      <li>Fachada em vidro</li><li>Piscina com vista mar</li><li>Preparado para carregador de carro elétrico</li>
+    </ul>
+    <button class="btn btn-ghost extras-more" type="button" id="extras-more" aria-expanded="false" aria-controls="extras-all">{{I:down}}<span>Ver todos os 23 diferenciais</span></button>
+    <div class="extras-grid" id="extras-all" hidden>
       <div><h3>No apartamento</h3><ul>
         <li>Sacada com churrasqueira</li><li>Suítes com sacada</li><li>Amplo living integrado</li><li>Persianas automatizadas</li><li>Fechadura digital</li><li>Porcelanato retificado</li><li>Rebaixo em gesso</li><li>Nichos nos banheiros</li><li>Esquadrias em PVC</li>
       </ul></div>
@@ -234,7 +233,7 @@
 
 <!-- localização -->
 <section class="place" id="local" aria-labelledby="place-t">
-  <figure class="place-media reveal"><img src="{{A}}/aerea.webp" srcset="{{A}}/aerea-mini.webp 720w, {{A}}/aerea.webp 1536w" sizes="(min-width: 960px) 60vw, 100vw" alt="Vista aérea ilustrativa da orla de Balneário Rincão ao nascer do sol, com a torre na beira-mar" loading="lazy" width="1536" height="1024"></figure>
+  <figure class="place-media"><img src="{{A}}/aerea.webp" srcset="{{A}}/aerea-mini.webp 720w, {{A}}/aerea.webp 1536w" sizes="(min-width: 960px) 60vw, 100vw" alt="Vista aérea ilustrativa da orla de Balneário Rincão ao nascer do sol, com a torre na beira-mar" loading="lazy" width="1536" height="1024"></figure>
   <div class="place-text reveal">
     <p class="eyebrow">Localização</p>
     <h2 id="place-t" class="display">Beira-mar de Balneário Rincão. <em>A poucos passos da areia.</em></h2>
@@ -266,6 +265,10 @@
   <button class="icon-btn lb-close" type="button" id="lb-close" aria-label="Fechar">{{I:x}}</button>
   <img id="lb-img" alt="">
   <p id="lb-cap"></p>
+</dialog>
+<dialog class="tour" id="tour" aria-label="Visita guiada com a Sofia">
+  <button class="icon-btn tour-close" type="button" id="tour-close" aria-label="Fechar a visita">{{I:x}}</button>
+  <iframe id="tour-frame" title="Visita guiada com a Sofia" allow="autoplay; fullscreen" tabindex="0"></iframe>
 </dialog>
 <dialog class="film" id="film" aria-label="Filme do Residencial Atlântico">
   <button class="icon-btn lb-close" type="button" id="film-close" aria-label="Fechar o filme">{{I:x}}</button>
