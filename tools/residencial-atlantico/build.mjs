@@ -68,11 +68,11 @@ const VIEWS = [
   ['cozinha', 'Cozinha', 'Voltada para a vista', 'Bancada e cooktop integrados ao living.', 'Cozinha integrada com bancada, cooktop e o living ao fundo'],
   ['lobby', 'Lobby', 'Entregue mobiliado', 'Espera mobiliada, com vista para a praia.', 'Lobby com luminária em anéis, plantas e vista para o mar'],
   ['academia', 'Academia', 'Equipada', 'Academia equipada, com janelas para o mar.', 'Academia equipada com esteiras, bicicletas e janelas para o mar'],
-].map(([id, nome, curto, texto, alt], i) => ({ id, nome, curto, texto, alt, img: i < 5 ? `${VA}/${id}.webp` : `${A}/${id}.webp` }));
+].map(([id, nome, curto, texto, alt], i) => ({ id, nome, curto, texto, alt, img: `${VA}/${id}.webp` }));
 const START = 'fachada';
 const viewsHtml = VIEWS.map(v => `<li><button type="button" data-v="${v.id}"${v.id === START ? ' aria-current="true"' : ''}><img src="${VA}/${v.id}-p.webp" alt="" width="104" height="58" loading="lazy"><span>${v.nome}<small>${v.curto}</small></span></button></li>`).join('\n      ');
 const sv = VIEWS.find(v => v.id === START);
-const HERO = { VA, start: START, views: VIEWS.map(({ id, nome, texto, alt, img }) => ({ id, nome, texto, alt, img })), pass: ['nuvens-fachada', 'fachada-piscina', 'piscina-sacada', 'sacada-estar'] };
+const HERO = { VA, start: START, views: VIEWS.map(({ id, nome, texto, alt, img }) => ({ id, nome, texto, alt, img })), pass: ['nuvens-fachada', 'fachada-piscina', 'piscina-sacada', 'sacada-estar', 'estar-living', 'living-cozinha', 'cozinha-lobby', 'lobby-academia'] };
 
 // 4. andares para a vista da sacada
 const FLOORS = [...Array(11)].map((_, i) => `<option value="${i + 1}"${i === 7 ? ' selected' : ''}>${i + 1}º andar</option>`).join('') + '<option value="13">Cobertura duplex</option>';

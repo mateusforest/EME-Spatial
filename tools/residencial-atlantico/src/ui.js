@@ -89,14 +89,17 @@
     if (id === cur) return;
     busy = true;
     const from = cur; cur = id; markBtns();
+    // com passagem em vídeo, o nome e o texto saem da frente até a câmera chegar; na fusão de fotos só troca a legenda
+    const willFly = !reduce && PASS.has(`${from}-${id}`);
     copy.classList.add('out');
+    if (willFly) { hero.classList.add('moving'); copy.inert = true; }
     await wait(reduce ? 0 : 250);
-    const flown = !reduce && PASS.has(`${from}-${id}`) && await fly(`${from}-${id}`, viewBtns.find(b => b.dataset.v === id));
-    if (!flown) await fade(id);
+    const flown = willFly && await fly(`${from}-${id}`, viewBtns.find(b => b.dataset.v === id));
+    if (!flown) { hero.classList.remove('moving'); await fade(id); }
     vista.src = byId[id].img; vista.alt = byId[id].alt;
     await vista.decode().catch(() => {});
     pass.classList.remove('on'); fusao.classList.remove('on');
-    showCopy(id); copy.classList.remove('out');
+    showCopy(id); copy.classList.remove('out'); hero.classList.remove('moving'); copy.inert = false;
     busy = false; prep(id);
     const q = queued; queued = null;
     if (q && q !== cur) go(q);
@@ -104,7 +107,9 @@
   viewBtns.forEach((b, i) => {
     b.addEventListener('click', () => go(b.dataset.v));
     b.addEventListener('keydown', e => {
-      const d = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(e.key) ? -1 : 0;
+      // no computador as vistas ficam em grade: para os lados anda uma, para cima e para baixo anda uma linha
+      const cols = getComputedStyle(b.closest('ul')).display === 'grid' ? 3 : 1;
+      const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
       if (!d) return;
       e.preventDefault();
       const n = viewBtns[(i + d + viewBtns.length) % viewBtns.length]; n.focus(); go(n.dataset.v);
