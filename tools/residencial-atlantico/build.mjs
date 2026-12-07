@@ -1,7 +1,7 @@
 // Monta public/visitar/residencial-atlantico/index.html a partir das fontes em tools/residencial-atlantico/src.
 //   node tools/residencial-atlantico/build.mjs
 import { rolldown } from 'rolldown';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -79,9 +79,11 @@ const FLOORS = [...Array(11)].map((_, i) => `<option value="${i + 1}"${i === 7 ?
 
 // 5. filme (quando existir)
 const has = f => existsSync(resolve(root, 'public' + A + '/' + f));
+// a versão no endereço (tamanho do arquivo) faz o navegador buscar o filme novo quando ele é trocado
+const ver = f => `${A}/${f}?v=${statSync(resolve(root, 'public' + A + '/' + f)).size.toString(36)}`;
 const FILM = has('filme.mp4') ? {
-  full: `${A}/filme.mp4`, loop: `${A}/abertura.mp4`,
-  vertical: has('filme-vertical.mp4') ? `${A}/filme-vertical.mp4` : null,
+  full: ver('filme.mp4'), loop: `${A}/abertura.mp4`,
+  vertical: has('filme-vertical.mp4') ? ver('filme-vertical.mp4') : null,
   loopVertical: has('abertura-vertical.mp4') ? `${A}/abertura-vertical.mp4` : null,
 } : null;
 
