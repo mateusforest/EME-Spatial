@@ -41,17 +41,34 @@ const D = (az, el) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; re
 export const MOMENTS = {
   amanhecer: { label: 'Amanhecer', sun: D(-24, 5), color: 0xffb27a, power: 2.6, hemi: 0.55, lights: 0.18, exposure: 0.7, turbidity: 3.2, rayleigh: 1.6, fog: 0xe9c6a9, env: 0.75 },
   tarde: { label: 'Tarde', sun: D(-125, 34), color: 0xfff0dc, power: 2.8, hemi: 0.55, lights: 0, exposure: 0.3, turbidity: 2.4, rayleigh: 1.0, fog: 0xb9cad6, env: 0.24 },
-  entardecer: { label: 'Entardecer', sun: D(-150, 2.2), color: 0xff8d55, power: 1.5, hemi: 0.45, lights: 0.7, exposure: 0.78, turbidity: 6, rayleigh: 1.3, fog: 0xb59a8e, env: 0.8 },
+  entardecer: { label: 'Entardecer', sun: D(-150, 2.2), color: 0xff8d55, power: 2.0, hemi: 0.42, lights: 0.7, exposure: 0.78, turbidity: 6, rayleigh: 1.3, fog: 0xb59a8e, env: 0.8 },
   noite: { label: 'Noite', sun: D(-150, -16), color: 0x9fb4d6, power: 0.32, hemi: 0.34, lights: 1, exposure: 1.0, turbidity: 2, rayleigh: 1, fog: 0x0c1520, night: true, env: 0.7 },
 };
 
-// mistura os momentos pela altura do sol: noite abaixo de −7°, dourado perto do horizonte, dia claro acima de 20°
+// mistura os momentos pela altura do sol: noite abaixo de −7°, dourado perto do horizonte, dia claro acima de 13°
+const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new Map();
+// Exposição pela altura do sol, medida na Planta vista de cima e no Prédio (brilho médio da tela a cada 0,2 h, com a
+// exposição forçada em seis valores): sobe aos poucos enquanto o sol desce de 22° a 5°, como uma câmera que compensa a
+// tarde, e só no crepúsculo a cena escurece. Com a exposição fixa do dia até 13° e um salto depois, o chão perdia
+// metade do brilho às 17h e clareava de novo ao pôr do sol
+const EXPO = [[-7, 1.0], [-4.6, 0.88], [-2.5, 0.82], [0, 0.82], [3, 0.85], [5, 0.84], [8, 0.66], [10, 0.55], [12, 0.47], [16, 0.38], [22, 0.3]];
+function expoDoSol(altura) {
+  if (altura <= EXPO[0][0]) return EXPO[0][1];
+  for (let i = 1; i < EXPO.length; i++) if (altura <= EXPO[i][0]) { const [a0, e0] = EXPO[i - 1], [a1, e1] = EXPO[i]; return e0 + (e1 - e0) * (altura - a0) / (a1 - a0); }
+  return EXPO[EXPO.length - 1][1];
+}
 export function momentoDoSol(altura, manha) {
   const N = MOMENTS.noite, A = manha ? MOMENTS.amanhecer : MOMENTS.entardecer, T = MOMENTS.tarde;
   const liso = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
-  const [a, b, k] = altura < 1 ? [N, A, liso((altura + 7) / 8)] : [A, T, liso((altura - 4) / 16)];
+  // o dia claro vale a partir de 13° de sol (eram 20°) e o dourado fica para os últimos 3° a 13°: com a mistura
+  // antiga, a 10° a luz do céu já pesava três vezes mais que a do sol e as sombras compridas mal apareciam
+  const [a, b, k] = altura < 1 ? [N, A, liso((altura + 7) / 8)] : [A, T, liso((altura - 3) / 10)];
   const r = {};
-  for (const p of ['power', 'hemi', 'lights', 'exposure', 'turbidity', 'rayleigh', 'env']) r[p] = a[p] + (b[p] - a[p]) * k;
+  for (const p of ['power', 'hemi', 'lights', 'turbidity', 'rayleigh']) r[p] = a[p] + (b[p] - a[p]) * k;
+  // o peso do céu no reflexo só sobe quando o céu de fato escurece (abaixo de 6°); a exposição vem da tabela medida
+  const ke = altura < 1 ? k : liso((altura - 1) / 5);
+  r.env = a.env + (b.env - a.env) * ke;
+  r.exposure = expoDoSol(altura);
   r.night = (a.night ? 1 : 0) * (1 - k) + (b.night ? 1 : 0) * k;
   r.color = new THREE.Color(a.color).lerp(new THREE.Color(b.color), k);
   r.fog = new THREE.Color(a.fog).lerp(new THREE.Color(b.fog), k);
@@ -64,6 +81,16 @@ export const VIEWS = {
   aerea: { label: 'Aérea', pos: [150, 150, -170], target: [0, 12, 8] },
   fachada: { label: 'Fachada', pos: [-30, 4, -34], target: [0, 26, 2] },
 };
+
+// A sombra do sol some aos poucos perto da borda do mapa de sombra. O mapa cobre um quadrado em volta da torre;
+// sem isto, com o sol baixo, as sombras compridas das casas terminavam numa linha reta no chão (dentro do quadrado
+// há sombra, fora não), e a saída antiga, apagar toda a sombra abaixo de 17° de sol, tirava as sombras longas do
+// fim da tarde justo quando elas mais aparecem.
+{
+  const antes = 'return mix( 1.0, shadow, shadowIntensity );';
+  const depois = 'return mix( 1.0, shadow, shadowIntensity * ( 1.0 - smoothstep( 0.36, 0.5, max( abs( shadowCoord.x - 0.5 ), abs( shadowCoord.y - 0.5 ) ) ) ) );';
+  if (THREE.ShaderChunk.shadowmap_pars_fragment.includes(antes)) THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll(antes, depois);
+}
 
 export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45, cidade = true, sombra = 4096, bloom: comBloom = true, mar = null, praia = null, prMax = null } = {}) {
   const film = quality === 'film';
@@ -94,6 +121,12 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   // ---------- céu ----------
   const sky = new Sky(); sky.scale.setScalar(5000); scene.add(sky);
   const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudCoverage.value = 0.32; U.cloudDensity.value = 0.45; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.004; // disco do sol visível, sem estourar o brilho
+  // ombro no brilho do céu: com o sol baixo a exposição sobe para o chão não escurecer e o clarão em volta do sol
+  // virava uma mancha branca de um terço da tela. Acima de um limiar (já contada a exposição) o céu comprime e o
+  // degradê em volta do sol continua visível; o azul comum fica como estava. Só no céu que se vê, não no refletido
+  U.uExpo = { value: 0.3 };
+  sky.material.fragmentShader = sky.material.fragmentShader.replace('uniform float showSunDisc;', 'uniform float showSunDisc; uniform float uExpo;')
+    .replace('gl_FragColor = vec4( texColor, 1.0 );', 'texColor /= 1.0 + max( 0.0, dot( texColor, vec3( 0.2126, 0.7152, 0.0722 ) ) * uExpo - 0.3 ) * 0.6; gl_FragColor = vec4( texColor, 1.0 );');
   // crepúsculo e noite: o shader do Sky apaga com o sol 2° abaixo do horizonte. Esta cúpula, calculada pela altura do
   // sol, cobre o Sky aos poucos (de +4,5° a 0°) e escurece sem degraus até a noite fechada (−14°)
   const ceu = makeCeuCrepusculo(); scene.add(ceu);
@@ -114,7 +147,10 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   // ---------- luzes ----------
   const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true;
   sun.shadow.mapSize.set(coarse ? 1024 : sombra, coarse ? 1024 : sombra);
-  Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 10, far: 700 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+  // quadrado de 300 m em volta da torre (eram 190): os prédios vizinhos também projetam sombra; a borda some aos poucos
+  const SOMBRA_MEIA = 150;
+  Object.assign(sun.shadow.camera, { left: -SOMBRA_MEIA, right: SOMBRA_MEIA, top: SOMBRA_MEIA, bottom: -SOMBRA_MEIA, near: 10, far: 700 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+  sun.shadow.radius = 2.2; // penumbra de uns 30 cm: a sombra dos balanços das sacadas deixa de parecer serrilhado
   scene.add(sun, sun.target); sun.target.position.set(0, 0, -10);
   const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x8a7b66, 0.6); scene.add(hemi);
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -187,7 +223,8 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     mt = instant ? 1 : 0; if (instant) applyMoment(1);
     envDirty = true; renderer.shadowMap.needsUpdate = true;
   }
-  let envDirty = true, ultimoEnv = -1;
+  let envDirty = true, ultimoEnv = -1, envFino = false;
+  if (Q.has('depurar')) window.__v = { renderer, scene, cur }; // para calibrar a luz: ler e forçar exposição e peso do céu
   function applyMoment(k) {
     const e = k * k * (3 - 2 * k);
     cur.sun.copy(from.sun).lerp(to.sun, e).normalize(); cur.color.copy(from.color).lerp(to.color, e);
@@ -202,9 +239,15 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     // acompanha (senão a sombra termina numa linha reta no mar) e, rente ao horizonte, ela some aos poucos
     const se = Math.max(0.02, cur.sun.y), far = Math.min(8000, 420 + 110 / se);
     if (Math.abs(sun.shadow.camera.far - far) > 1) { sun.shadow.camera.far = far; sun.shadow.camera.updateProjectionMatrix(); }
-    sun.shadow.intensity = Math.max(THREE.MathUtils.smoothstep(cur.sun.y, 0.08, 0.3), cur.night * 0.55); // rente ao horizonte, a borda do mapa de sombra virava uma faixa clara no chão
+    // a folga de profundidade é em metros, não em fração do alcance (que vai de 700 m a 8 km): 5 cm mais o que um
+    // texel do mapa varre no chão com a luz rasante (texel / tangente da altura). Fixa em fração, ela virava metros
+    // de folga com o sol baixo e a sombra descolava da base; pequena demais, o chão sombreava a si mesmo em listras
+    const luzY = Math.max(0.02, (sun.position.y - sun.target.position.y) / 400), texel = 2 * SOMBRA_MEIA / sun.shadow.mapSize.x;
+    sun.shadow.bias = -(0.05 + Math.min(4, 0.7 * texel * Math.sqrt(1 - luzY * luzY) / luzY)) / (far - sun.shadow.camera.near);
+    // a sombra vale até o sol encostar no horizonte (some entre 3° e 0,5°, quando a luz direta já é quase nenhuma)
+    sun.shadow.intensity = Math.max(THREE.MathUtils.smoothstep(cur.sun.y, 0.01, 0.055), cur.night * 0.55);
     hemi.intensity = cur.hemi; hemi.color.setRGB(0.75, 0.85, 1).lerp(new THREE.Color(0x6f86b8), cur.night);
-    renderer.toneMappingExposure = cur.exposure; scene.environmentIntensity = cur.env;
+    renderer.toneMappingExposure = cur.exposure; U.uExpo.value = cur.exposure; scene.environmentIntensity = cur.env;
     scene.fog.color.copy(cur.fog);
     ceu.material.uniforms.uSol.value.copy(cur.sun);
     sky.visible = cur.sun.y > -0.01; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2); for (const m of lua.children) m.material.opacity = m.material.userData.o * Math.max(0, cur.night * 1.3 - 0.3); lua.visible = cur.night > 0.25;
@@ -217,12 +260,14 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     city.setNight(L); sea.setNight(cur.night);
     if (bloom) { const nb = cur.night; bloom.enabled = nb > 0.02; bloom.strength = 0.42 * nb; bloom.threshold = 2.4 - 1.1 * nb; } // só com o céu escuro: com sol baixo, o brilho do céu virava um clarão branco sobre a torre
   }
-  function rebuildEnv() {
-    const env = new THREE.Scene();
-    // o reflexo vê o mesmo céu da tela: o Sky enquanto o sol está acima de −3° e a cúpula do crepúsculo por cima
-    if (sky.visible) { const s = new Sky(); s.scale.setScalar(100); Object.assign(s.material.uniforms.sunPosition.value, cur.sun); for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudCoverage', 'cloudDensity']) s.material.uniforms[k].value = U[k].value; s.material.uniforms.showSunDisc.value = 0; env.add(s); }
-    const domo = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), ceu.material); env.add(domo);
-    const rt = pmrem.fromScene(env, 0, 0.1, 1000);
+  // o reflexo vê o mesmo céu da tela: o Sky enquanto o sol está acima do horizonte e a cúpula do crepúsculo por cima.
+  // A cena do reflexo é montada uma vez; a cada chamada só mudam os uniformes
+  const envCena = new THREE.Scene(), envCeu = new Sky(); envCeu.scale.setScalar(100); envCeu.material.uniforms.showSunDisc.value = 0;
+  envCena.add(envCeu, new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), ceu.material));
+  function rebuildEnv(tamanho = 256) {
+    envCeu.visible = sky.visible; envCeu.material.uniforms.sunPosition.value.copy(cur.sun);
+    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudCoverage', 'cloudDensity']) envCeu.material.uniforms[k].value = U[k].value;
+    const rt = pmrem.fromScene(envCena, 0, 0.1, 1000, { size: tamanho });
     if (scene.environment) scene.environment.dispose();
     scene.environment = rt.texture; scene.environmentIntensity = cur.env;
     sun.shadow.needsUpdate = true;
@@ -293,8 +338,13 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   setMoment('amanhecer', true); camera.position.set(...VIEWS.praia.pos); controls.target.set(...VIEWS.praia.target); controls.update();
   function frame(dt) {
     clock += dt;
-    if (mt < 1) { mt = Math.min(1, mt + dt / 1.6); applyMoment(mt); if (mt >= 1 || (mt > 0.5 && envDirty === 'half')) envDirty = true; }
-    if (envDirty === true && mt >= 1 && clock - ultimoEnv > 0.3) { rebuildEnv(); envDirty = false; ultimoEnv = clock; }
+    if (mt < 1) { mt = Math.min(1, mt + dt / 1.6); applyMoment(mt); envDirty = true; }
+    // o céu refletido acompanha o sol no mesmo quadro. Com o intervalo de 0,3 s que havia aqui, arrastar a barra do sol
+    // punha a luz e a exposição novas sobre o reflexo velho: clarão branco ao anoitecer, quadro escuro ao voltar para
+    // o dia, e a mesma hora clara num quadro e escura no seguinte. Em movimento o cubo é pequeno (barato); com o sol
+    // parado há 0,3 s, sai um último em tamanho cheio
+    if (envDirty) { rebuildEnv(coarse ? 64 : 128); envDirty = false; ultimoEnv = clock; envFino = false; }
+    else if (!envFino && clock - ultimoEnv > 0.3) { rebuildEnv(); envFino = true; }
     if (tour) { tour.t += dt; if (tour.t >= tourLen) { stopTour(); } else applyShot(tour.t); }
     else if (fly) {
       fly.k = Math.min(1, fly.k + dt / fly.dur); const e = fly.k < 0.5 ? 4 * fly.k ** 3 : 1 - (-2 * fly.k + 2) ** 3 / 2;

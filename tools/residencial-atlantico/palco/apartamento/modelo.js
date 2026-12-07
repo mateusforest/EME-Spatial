@@ -86,7 +86,9 @@ export function luzInterior(cena, noite) {
     const { altura } = s;
     const kNoite = Math.min(1, Math.max(0, (2 - altura) / 8));
     if (noite) noite.definir(kNoite);
-    const dia = altura < 2 ? 0.95 : Math.min(1, 0.95 + (altura - 2) / 13 * 0.05);
+    // o interior de dia perde luz com o sol baixo (de 12° a 1°): com o atlas do dia inteiro até o pôr do sol, o teto
+    // da sacada ficava mais claro que o céu do crepúsculo e parecia um recorte do próprio céu
+    const t = Math.min(1, Math.max(0, (altura - 1) / 11)), dia = 0.7 + 0.3 * t * t * (3 - 2 * t);
     const k = noite?.pronta ? dia + (1 - dia) * kNoite : dia + (0.42 - dia) * kNoite;
     for (const m of tintas) m.color.setScalar(k);
   }
