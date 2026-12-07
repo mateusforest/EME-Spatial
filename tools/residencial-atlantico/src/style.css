@@ -367,3 +367,5 @@ html.locked { overflow: hidden; }
 @keyframes fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tour[open] { animation: none; } }
 .plan-3d { margin-top: var(--s4); }
+.site-plan { margin-top: var(--s8); }
+.site-plan-t { margin: 0 0 var(--s4); font: 400 clamp(26px, 3vw, 34px)/1.15 var(--serif); color: var(--ink); }
