@@ -9,14 +9,31 @@ const DISP = ['predio', 'planta'];
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('rota: hash vazio abre o primeiro disponível', () =>
-  assert.deepEqual(lerRota('', '', DISP), { cena: 'predio', final: '01' }));
+  assert.deepEqual(lerRota('', '', DISP), { cena: 'predio', final: '01', andar: null, embed: false }));
 test('rota: planta no final 02', () =>
-  assert.deepEqual(lerRota('#planta', '?final=02', DISP), { cena: 'planta', final: '02' }));
+  assert.deepEqual(lerRota('#planta', '?final=02', DISP), { cena: 'planta', final: '02', andar: null, embed: false }));
+test('rota: andar válido, cobertura e inválido', () => {
+  assert.equal(lerRota('#vista', '?andar=13', DISP).andar, 13);
+  assert.equal(lerRota('#vista', '?andar=5', DISP).andar, 5);
+  assert.equal(lerRota('#vista', '?andar=12', DISP).andar, null);
+  assert.equal(lerRota('#vista', '?andar=x', DISP).andar, null);
+});
+test('rota: embed é preservado na escrita', () =>
+  assert.deepEqual(escreverRota({ cena: 'vista', final: '02', andar: 13, embed: true }), { hash: '#vista', search: '?embed=1&final=02&andar=13' }));
 test('rota: cena que ainda não existe cai no prédio', () =>
   assert.equal(lerRota('#lazer', '', DISP).cena, 'predio'));
 test('rota: ida e volta', () => {
   assert.deepEqual(escreverRota({ cena: 'planta', final: '02' }), { hash: '#planta', search: '?final=02' });
   assert.deepEqual(escreverRota({ cena: 'predio', final: '01' }), { hash: '#predio', search: '' });
+});
+
+test('rota: ambiente só no apartamento, e só com nome simples', () => {
+  const D = [...DISP, 'apartamento'];
+  assert.deepEqual(lerRota('#apartamento', '?final=02&ambiente=suite1', D), { cena: 'apartamento', final: '02', andar: null, embed: false, ambiente: 'suite1' });
+  assert.equal(lerRota('#apartamento', '?ambiente=%3Cx%3E', D).ambiente, null);
+  assert.equal('ambiente' in lerRota('#planta', '?ambiente=suite1', D), false);
+  assert.deepEqual(escreverRota({ cena: 'apartamento', final: '01', ambiente: 'cozinha' }), { hash: '#apartamento', search: '?ambiente=cozinha' });
+  assert.deepEqual(escreverRota({ cena: 'planta', final: '01', ambiente: 'cozinha' }), { hash: '#planta', search: '' });
 });
 
 test('descartar: libera cada geometria, material e textura uma vez', () => {

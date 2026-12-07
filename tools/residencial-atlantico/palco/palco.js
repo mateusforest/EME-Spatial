@@ -1,11 +1,14 @@
 // Palco do 3D do Residencial Atlântico: um cenário por vez. Cada cenário baixa o próprio código só quando
-// o visitante entra nele e libera tudo ao sair. O cenário vai no hash (#predio, #planta); o final, na query.
+// o visitante entra nele e libera tudo ao sair. O cenário vai no hash (#predio, #planta, #apartamento, #vista); final, andar e ambiente, na query.
+// ?embed=1: aberto por cima da página do empreendimento (a página tem o próprio botão de fechar).
 import { lerRota, escreverRota } from './rota.js';
 import { criarTrocador } from './trocador.js';
 
 const CENAS = {
   predio: { nome: 'Prédio', carregar: () => import('./cenas/predio.js') },
   planta: { nome: 'Planta', carregar: () => import('./cenas/planta.js') },
+  apartamento: { nome: 'Apartamento', carregar: () => import('./cenas/apartamento.js') },
+  vista: { nome: 'Vista da sacada', carregar: () => import('./cenas/vista.js') },
 };
 const ids = Object.keys(CENAS);
 const $ = (s) => document.querySelector(s);
@@ -45,15 +48,26 @@ const trocador = criarTrocador({
 });
 
 let rota = lerRota(location.hash, location.search, ids);
+document.documentElement.classList.toggle('embed', rota.embed);
+// por cima da página: Esc dentro do 3D também fecha (o foco está no iframe, e a página não recebe a tecla)
+if (rota.embed && parent !== window) addEventListener('keydown', (e) => { if (e.key === 'Escape') parent.postMessage({ tipo: 'palco:fechar' }, location.origin); });
 function abrir() {
   marcarBarra(rota.cena);
-  return trocador.ir(rota.cena, { final: rota.final, ui });
+  return trocador.ir(rota.cena, { final: rota.final, andar: rota.andar, ambiente: rota.ambiente, ui });
 }
 
-window.addEventListener('hashchange', () => { rota = lerRota(location.hash, location.search, ids); abrir(); });
-alvo.addEventListener('palco:ir', (e) => { location.hash = '#' + e.detail.cena; });
+// popstate cobre os links da barra (#cena) e o voltar do navegador, inclusive depois de um pushState
+window.addEventListener('popstate', () => { rota = lerRota(location.hash, location.search, ids); abrir(); });
+// palco:ir leva a outro cenário, podendo levar o final, o andar e o ambiente junto
+alvo.addEventListener('palco:ir', (e) => {
+  const { cena, ...resto } = e.detail;
+  rota = { ...rota, ...resto, cena };
+  const { hash, search } = escreverRota(rota);
+  history.pushState(null, '', location.pathname + search + hash);
+  abrir();
+});
 alvo.addEventListener('palco:rota', (e) => {
-  rota = { ...rota, final: e.detail.final };
+  rota = { ...rota, ...e.detail };
   const { hash, search } = escreverRota(rota);
   history.replaceState(null, '', location.pathname + search + hash);
 });

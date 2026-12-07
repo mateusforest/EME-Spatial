@@ -31,6 +31,17 @@ h1 em { font-style: italic; color: var(--sand); }
 .finais { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: rgba(11,22,29,.94); }
 .finais button { min-height: 48px; min-width: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; }
 .finais button[aria-pressed="true"] { background: var(--sand); color: var(--sand-ink); }
+.finais { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.finais button { white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.campo { display: inline-flex; flex: none; }
+.campo select { min-height: 48px; padding: 0 40px 0 18px; border: 1px solid var(--line2); border-radius: 999px; background: rgba(19,38,47,.96) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f3eee6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; color: var(--ink); font: 500 15px/1 var(--sans); appearance: none; cursor: pointer; }
+.campo select:hover { border-color: var(--sand); }
+.campo option { background: var(--panel); color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* aberto por cima da página: a página tem o botão de fechar no canto superior direito */
+.embed .voltar { display: none; }
+.embed .topo { padding-right: 88px; }
 
 .base { position: fixed; left: 0; right: 0; bottom: 0; padding: 32px 24px calc(16px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "aviso aviso" "acoes cenas"; align-items: center; gap: 10px 16px; background: linear-gradient(transparent, rgba(11,22,29,.96) 45%); pointer-events: none; }
 .base > * { pointer-events: auto; }
@@ -52,6 +63,7 @@ h1 em { font-style: italic; color: var(--sand); }
 .dica { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(11,22,29,.94); color: var(--ink); font-size: 14px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .erro button { min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--sand); color: var(--sand-ink); font: 500 14px/1 var(--sans); cursor: pointer; }
 :focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; }
+.cena-canvas:focus-visible { outline-offset: -3px; } /* o canvas ocupa a tela: o contorno vai para dentro */
 
 @media (max-width: 640px) {
   .topo { padding: 12px; flex-direction: column; align-items: stretch; gap: 8px; }
@@ -61,6 +73,8 @@ h1 em { font-style: italic; color: var(--sand); }
   .base { padding: 24px 12px calc(12px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); grid-template-areas: "aviso" "acoes" "cenas"; gap: 8px; }
   .aviso { justify-self: stretch; max-width: none; text-align: left; font-size: 11px; }
   .cenas ul { justify-content: center; }
+  .embed .topo { padding-right: 72px; }
+  .acoes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .rotulo { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .rotulo, .veu { transition: none; } }
@@ -72,7 +86,7 @@ h1 em { font-style: italic; color: var(--sand); }
   <div id="rotulos"></div>
   <header class="topo">
     <div class="titulo">
-      <a class="voltar" href="../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Voltar à página</span></a>
+      <a class="voltar" href="../#visita"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Voltar à página</span></a>
       <p class="eyebrow">Residencial Atlântico</p>
       <div id="cabeca"></div>
     </div>

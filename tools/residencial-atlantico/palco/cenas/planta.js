@@ -1,4 +1,4 @@
-// Cenário Planta: a torre cortada no 10º andar, com os dois apartamentos mobiliados em volume.
+// Cenário Planta: a torre cortada no andar escolhido (1º ao 11º; padrão 10º), com os dois apartamentos mobiliados em volume.
 // Ao escolher um final, uma laje desce sobre o outro e o fecha; o núcleo de escadas e elevadores fica à vista.
 // Perfil leve: sem cidade, sem brilho, sombra de 2048 px e mar com malha menor.
 import * as THREE from 'three';
@@ -7,8 +7,10 @@ import { floorY, plateHalf } from '../../src/tower.js';
 import { AMBIENTES, PX, RECORTE } from '../../planta3d/interior.js';
 import { estadoLajes, NUCLEO } from '../lajes.js';
 import { moldura } from '../moldura.js';
+import { ANDARES } from '../rota.js';
 
-const ANDAR = 10, CORTE = 1.3, Y = floorY(ANDAR);
+const CORTE = 1.3, PADRAO = 10;
+const andarValido = (n) => (n >= 1 && n <= 11 ? n : PADRAO); // coberturas: a planta não foi divulgada
 const coarse = matchMedia('(pointer: coarse)').matches;
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dur = (s) => (reduz ? 0.001 : s);
@@ -29,18 +31,19 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   const ui = params.ui;
   let final = params.final === '02' ? '02' : '01';
   const lado = () => (final === '02' ? 1 : -1);
+  let andar = andarValido(params.andar), Y = floorY(andar);
 
   const canvas = document.createElement('canvas');
   canvas.className = 'cena-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'A torre do Residencial Atlântico cortada no 10º andar, com o apartamento escolhido mobiliado e o outro fechado por uma laje. Arraste para girar, use dois dedos ou a roda do mouse para aproximar.');
+  canvas.setAttribute('aria-label', `A torre do Residencial Atlântico cortada no ${andar}º andar, com o apartamento escolhido mobiliado e o outro fechado por uma laje. Arraste para girar, use dois dedos ou a roda do mouse para aproximar.`);
   alvo.appendChild(canvas);
 
   const v = startViewer(canvas, { cutAt: CORTE, cidade: false, bloom: false, sombra: 2048, mar: 120, praia: [240, 40], prMax: coarse ? 1.5 : 2 });
   // tudo parado menos o mar: a sombra só é refeita quando algo muda (interior carregado, laje fechada)
   v.renderer.shadowMap.autoUpdate = false;
   v.setMoment('tarde', true);
-  v.showCut(ANDAR);
+  v.showCut(andar);
   Object.assign(v.controls, { minDistance: 2.5, maxDistance: 140, enableZoom: true });
 
   // lajes dos dois lados, fora do corte (sem clippingPlanes), começando abertas
@@ -74,7 +77,9 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     const s = lado(), largo = canvas.clientWidth / canvas.clientHeight > 1;
     v.flyTo(largo ? [9 * s, Y + 24, 42] : [5 * s, Y + 36, 48], [4 * s, Y, largo ? 5 : 8], dur(2.4));
   }
+  let foco = null; // último ambiente escolhido: é onde o visitante entra no apartamento
   function irPara(a) {
+    foco = a.id;
     const p = mundo(a), s = lado();
     v.flyTo([p.x + 2.2 * s, Y + 5.2, p.z + 5.4], [p.x, Y + 0.4, p.z - 0.4], dur(1.6));
   }
@@ -87,9 +92,9 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
 
   // interface: título, finais, ambientes, aviso, rótulos
   const mol = moldura(ui);
-  const cabeca = mol.pôr('cabeca', '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub">156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>');
+  const cabeca = mol.pôr('cabeca', '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub"><span class="sub-andar"></span> · 156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>');
   const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>');
-  const acoes = mol.pôr('acoes', '<button type="button" class="icone" data-geral>Ver tudo</button><ul class="chips"></ul>');
+  const acoes = mol.pôr('acoes', `<button type="button" class="icone" data-geral>Ver tudo</button><label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.filter((n) => n <= 11).map((n) => `<option value="${n}">${n}º andar</option>`).join('')}</select></label><button type="button" class="icone destaque" data-entrar>Entrar no apartamento</button><button type="button" class="icone" data-vista>Vista da sacada</button><ul class="chips"></ul>`);
   mol.pôr('aviso', 'Maquete ilustrativa: paredes da planta humanizada divulgada pela Sonego; móveis, entorno e andar aproximados. Medidas e acabamentos conforme o memorial.');
   const camadaRotulos = mol.pôr('rotulos', '');
   const lista = acoes.querySelector('.chips');
@@ -105,6 +110,20 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     return { a, el };
   });
   acoes.querySelector('[data-geral]').addEventListener('click', visaoGeral);
+  acoes.querySelector('[data-entrar]').addEventListener('click', () => alvo.dispatchEvent(new CustomEvent('palco:ir', { detail: { cena: 'apartamento', final, ambiente: foco || 'living' } })));
+  acoes.querySelector('[data-vista]').addEventListener('click', () => alvo.dispatchEvent(new CustomEvent('palco:ir', { detail: { cena: 'vista', final, andar } })));
+  const selAndar = acoes.querySelector('[data-andar]');
+  function trocarAndar(n) {
+    andar = andarValido(n); Y = floorY(andar);
+    selAndar.value = String(andar);
+    cabeca.querySelector('.sub-andar').textContent = `${andar}º andar`;
+    canvas.setAttribute('aria-label', canvas.getAttribute('aria-label').replace(/no \d+º andar/, `no ${andar}º andar`));
+    v.showCut(andar); pintarLajes(); v.renderer.shadowMap.needsUpdate = true;
+    visaoGeral();
+  }
+  selAndar.addEventListener('change', () => { trocarAndar(Number(selAndar.value)); alvo.dispatchEvent(new CustomEvent('palco:rota', { detail: { andar } })); });
+  selAndar.value = String(andar);
+  cabeca.querySelector('.sub-andar').textContent = `${andar}º andar`;
 
   function marcar() {
     direita.querySelectorAll('[data-final]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.final === final)));
@@ -147,7 +166,11 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
 
   return {
     info: () => ({ ...v.renderer.info.render, ...v.renderer.info.memory }),
-    aplicar(novo = {}) { const f = novo.final === '02' ? '02' : '01'; if (f !== final) escolher(f); },
+    aplicar(novo = {}) {
+      const f = novo.final === '02' ? '02' : '01';
+      if (novo.andar != null && andarValido(novo.andar) !== andar) trocarAndar(novo.andar);
+      if (f !== final) escolher(f);
+    },
     sair() {
       cancelAnimationFrame(raf);
       v.dispose();
