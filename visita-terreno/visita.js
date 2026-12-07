@@ -12,7 +12,7 @@ if (quickLook) {
   $('apple-mini').hidden = false;
   start.hidden = true;
   $('placement').textContent = 'Na sala, posicione a miniatura de 30 × 25 cm no chão. No terreno, escolha a casa em tamanho real, de 6 × 5 m.';
-  status.textContent = 'O Safari abre a casa no Quick Look. Se aparecer em 3D, selecione RA para usar a câmera.';
+
 }
 function init() {
   const renderer = new T.WebGLRenderer({alpha:true,antialias:true});
@@ -117,12 +117,12 @@ function init() {
     let supported=false;
     try { supported=await navigator.xr?.isSessionSupported('immersive-ar'); } catch {}
     start.disabled=!supported;
-    status.textContent=supported?ready:'Explore a prévia acima. Para usar a câmera, abra este site no Safari de um iPhone compatível ou no Chrome de um Android com ARCore.';
+    document.querySelector('.actions').hidden = !supported;
   }
   if (!quickLook) check();
 }
 try { init(); } catch {
   steps.forEach(button=>button.disabled=true);
-  stage.textContent='Ative a aceleração gráfica ou abra a visita em um navegador com WebGL 2.';
+  stage.textContent='A prévia 3D está indisponível neste navegador.';
   if (!quickLook) status.textContent='O navegador não conseguiu iniciar a visualização 3D.';
 }

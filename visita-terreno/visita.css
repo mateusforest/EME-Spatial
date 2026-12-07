@@ -4,3 +4,5 @@
 .apple-ar::after{content:attr(aria-label)}
 
 .apple-ar:not([hidden]){margin:0 4px 6px 0}
+
+.actions[hidden], #status:empty{display:none}
