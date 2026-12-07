@@ -40,8 +40,9 @@ function nucleo(s) {
   const x0 = 0.02 * s, x1 = NUCLEO.meiaLargura * s, cx = (x0 + x1) / 2, w = Math.abs(x1 - x0), d = NUCLEO.z1 - NUCLEO.z0, cz = (NUCLEO.z0 + NUCLEO.z1) / 2;
   // tons fixos, como o apartamento assado ao lado: no poço entre as lajes, com a exposição do dia, o hall iluminado
   // pela cena ficava azulado e escuro
-  const piso = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.04, d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#cfc9bf', toneMapped: false }));
-  piso.position.set(cx - 0.02 * s, 0.03, cz); // encosta no eixo: sem a fresta escura entre as duas metades g.add(piso);
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.04, d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#cfc9bf', toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  // encosta no eixo (sem fresta escura entre as metades) e fica 6 cm acima da laje da torre, com prioridade de desenho
+  piso.position.set(cx - 0.02 * s, 0.06, cz); g.add(piso);
   const parede = new THREE.MeshBasicMaterial({ color: '#e4dfd6', toneMapped: false }), lateral = new THREE.MeshBasicMaterial({ color: '#d2ccc2', toneMapped: false }), topo = new THREE.MeshBasicMaterial({ color: '#2a2724' });
   const E = 0.16, H = CORTE - 0.02;
   for (const [px, pz, lx, lz] of [[cx, NUCLEO.z0, w, E], [cx, NUCLEO.z1, w, E], [x1, cz, E, d]]) {
