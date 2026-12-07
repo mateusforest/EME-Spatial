@@ -96,6 +96,18 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudCoverage.value = 0.32; U.cloudDensity.value = 0.45; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.004; // disco do sol visível, sem estourar o brilho
   const nightTex = gradientTex(['#020611', '#06101d', '#0d1d2e', '#1b2c3e']);
   const stars = makeStars(); scene.add(stars);
+  // lua sobre o mar (crescente alta a leste): dá a trilha prateada na água, sem ela o mar de noite era um vão preto
+  const lua = new THREE.Group();
+  { // disco nítido e um halo em degradê (círculos chapados viravam anéis)
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(0.25, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const halo = new THREE.CanvasTexture(c); halo.colorSpace = THREE.SRGBColorSpace;
+    const base = { color: 0xf3efe2, transparent: true, opacity: 0, fog: false, depthWrite: false, toneMapped: false };
+    lua.add(new THREE.Mesh(new THREE.CircleGeometry(34, 48), new THREE.MeshBasicMaterial({ ...base, userData: { o: 1 } })));
+    lua.add(new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshBasicMaterial({ ...base, map: halo, userData: { o: 1 } })));
+  }
+  lua.position.copy(LUA).multiplyScalar(3900); lua.lookAt(0, 0, 0); scene.add(lua);
 
   // ---------- luzes ----------
   const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true;
@@ -180,7 +192,8 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     for (const p of ['power', 'hemi', 'lights', 'exposure', 'turbidity', 'rayleigh', 'night', 'env']) cur[p] = from[p] + (to[p] - from[p]) * e;
     cur.fog.copy(from.fog).lerp(to.fog, e);
     U.sunPosition.value.copy(cur.sun); U.turbidity.value = cur.turbidity; U.rayleigh.value = cur.rayleigh;
-    sun.position.copy(cur.sun).multiplyScalar(400).add(sun.target.position);
+    // de noite a luz direcional passa a vir da lua: a areia e a espuma aparecem prateadas em vez de sumir no preto
+    sun.position.copy(cur.sun).lerp(LUA, cur.night).normalize().multiplyScalar(400).add(sun.target.position);
     // abaixo do horizonte, a "luz do sol" vira a luz difusa do céu que sobra (ou a lua)
     sun.color.copy(cur.color); sun.intensity = cur.power;
     // sol baixo: a sombra da torre se estende por centenas de metros praia e mar adentro. O fundo da câmera de sombra
@@ -191,7 +204,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     hemi.intensity = cur.hemi; hemi.color.setRGB(0.75, 0.85, 1).lerp(new THREE.Color(0x6f86b8), cur.night);
     renderer.toneMappingExposure = cur.exposure; scene.environmentIntensity = cur.env;
     scene.fog.color.copy(cur.fog);
-    sky.visible = cur.night < 0.98; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2);
+    sky.visible = cur.night < 0.98; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2); for (const m of lua.children) m.material.opacity = m.material.userData.o * Math.max(0, cur.night * 1.3 - 0.3); lua.visible = cur.night > 0.25;
     scene.background = cur.night > 0.5 ? nightTex : null;
     const L = cur.lights;
     M.glassLit.emissiveIntensity = 0.5 * L; M.glassWarm.emissiveIntensity = 0.62 * L; M.glass.emissiveIntensity = 0.0;
@@ -286,7 +299,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
       camera.lookAt(controls.target);
       if (fly.k >= 1) { const d = fly.done; fly = null; d && d(); controls.update(); }
     } else controls.update();
-    sea.update(clock, camera); city.update(camera); U.time.value = clock;
+    sea.update(clock, camera); city.update(camera); U.time.value = clock; gm.userData.tempo.value = clock;
     if (composer) composer.render(); else renderer.render(scene, camera);
   }
   function loop(now) {
@@ -327,7 +340,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
       const { s } = shotAt(t);
       if (s !== lastShot && s.moment) { lastShot = s; setMoment(s.moment, true); rebuildEnv(); }
       applyShot(t, true);
-      sea.update(clock, camera); city.update(camera); U.time.value = clock;
+      sea.update(clock, camera); city.update(camera); U.time.value = clock; gm.userData.tempo.value = clock;
       if (composer) composer.render(); else renderer.render(scene, camera);
       return dtf;
     },
@@ -385,6 +398,7 @@ function makeSea(seg) {
       vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform float uTime; uniform float uNight; varying vec3 vWPos;
+      vec3 gNW = vec3(0.0, 1.0, 0.0);
       float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       vec2 dwave(vec2 q, vec2 dir, float k, float a, float w, float t){ float ph = dot(q, dir)*k + t*w; return dir * (a*k*cos(ph)); }
@@ -421,8 +435,20 @@ function makeSea(seg) {
         s += near2 * dwave(q, normalize(vec2(-0.93,-0.35)), 6.1, 0.007, 6.9, t);
         s *= mix(1.0, 0.35, smoothstep(150.0, 1500.0, camD2));
         vec3 nW = normalize(vec3(-s.x, 1.0, -s.y));
+        gNW = nW;
         normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
-      }`);
+      }`)
+      .replace('#include <opaque_fragment>', `
+      if (uNight > 0.0) {
+        // noite: o brilho do céu rente ao horizonte e a trilha da lua, quebrada pelas ondas em pontos de luz
+        vec3 V = normalize(cameraPosition - vWPos), R = reflect(-V, gNW);
+        float fres = pow(1.0 - max(dot(V, gNW), 0.0), 4.0);
+        vec3 L = vec3(${LUA.x.toFixed(4)}, ${LUA.y.toFixed(4)}, ${LUA.z.toFixed(4)});
+        float rl = max(dot(R, L), 0.0);
+        float trilha = pow(rl, 900.0) * 6.0 + pow(rl, 60.0) * 0.12;
+        outgoingLight += uNight * (vec3(0.05, 0.08, 0.12) * fres + vec3(0.85, 0.86, 0.82) * trilha);
+      }
+      #include <opaque_fragment>`);
   };
   mat.transparent = true; mat.depthWrite = true;
   const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.renderOrder = 1; mesh.position.y = SEA_Y;
@@ -438,21 +464,46 @@ function makeSea(seg) {
 
 // ---------- chão: areia na frente, cidade atrás ----------
 function groundMaterial() {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, envMapIntensity: 0.7 });
+  m.userData.tempo = { value: 0 };
   m.onBeforeCompile = sh => {
+    sh.uniforms.uTempo = m.userData.tempo;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGW = (modelMatrix * vec4(transformed,1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vGW;
+      uniform float uTempo;
       float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }`)
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+      float gMolhado = 0.0; vec2 gMarola = vec2(0.0); float gPraia = 0.0;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float sz = ${SHORE.toFixed(1)} + 3.2*sin(vGW.x*0.021) + 1.4*sin(vGW.x*0.067+1.3);
       float n = vn(vGW.xz*0.35)*0.5 + vn(vGW.xz*2.3)*0.3 + vn(vGW.xz*0.04)*0.2;
-      // areia clara e quente, com marolas do vento e pegadas de quem passou
-      float marola = sin(vGW.x*0.9 + vGW.z*2.6 + vn(vGW.xz*0.3)*5.0) * 0.5 + 0.5;
-      vec3 sand = vec3(0.88, 0.74, 0.54) * (0.88 + n*0.16 + marola*0.05) - vec3(0.05) * step(0.86, vn(vGW.xz*1.7));
-      vec3 wet = vec3(0.56, 0.46, 0.33);
-      sand = mix(wet, sand, smoothstep(0.0, 9.0, vGW.z - sz));
+      float dAgua = vGW.z - sz;                       // metros praia acima a partir da linha d'água
+      float camD = length(cameraPosition - vGW);
+      gPraia = smoothstep(-15.5, -17.0, vGW.z);
+      // areia seca: clara e quente, em manchas largas que o vento junta e espalha
+      float manchas = vn(vGW.xz*0.025)*0.6 + vn(vGW.xz*0.11)*0.4;
+      // albedo de areia de verdade (~0,5) e saturado: o ACES lava os tons claros para cinza
+      vec3 sand = mix(vec3(0.70, 0.50, 0.26), vec3(0.80, 0.62, 0.36), manchas) * (0.92 + n*0.1);
+      // marolas do vento: cristas paralelas à praia, tortas, que somem ao longe (sem serrilhado)
+      float perto = 1.0 - smoothstep(25.0, 140.0, camD);
+      vec2 dirM = normalize(vec2(0.25, 1.0));
+      float fase = dot(vGW.xz, dirM) * 9.0 + vn(vGW.xz*0.4)*6.0;
+      gMarola = dirM * cos(fase) * 0.22 * perto * smoothstep(3.0, 12.0, dAgua);
+      sand *= 1.0 + sin(fase) * 0.035 * perto;
+      // pegadas e conchinhas na areia fofa de cima
+      float pis = step(0.9, vn(vGW.xz*2.2 + 3.0)) * smoothstep(14.0, 30.0, dAgua);
+      sand = mix(sand, sand * 0.84, pis * 0.7);
+      sand += vec3(0.08) * step(0.985, h21(floor(vGW.xz*9.0))) * perto;
+      // linha da maré alta: alga e conchas secas, uma faixa fina e irregular
+      float mare = 15.0 + 2.5*sin(vGW.x*0.05) + 1.2*vn(vGW.xz*0.3);
+      sand = mix(sand, sand * vec3(0.72, 0.68, 0.62), smoothstep(2.2, 0.0, abs(dAgua - mare)) * (0.25 + 0.45*vn(vGW.xz*1.3)));
+      // areia molhada: escura e lisa, espelhando o céu; a borda sobe e desce com o vaivém das ondas
+      float vaivem = 1.6 + 1.4*sin(uTempo*0.6 + vGW.x*0.05);
+      gMolhado = 1.0 - smoothstep(vaivem + 2.0, vaivem + 9.0, dAgua);
+      vec3 wet = vec3(0.36, 0.25, 0.14) * (0.95 + n*0.08);
+      sand = mix(sand, wet, gMolhado);
+      gMolhado *= gPraia;
       // restinga em manchas sobre a duna, entre o calçadão e a areia
       float vg = vn(vGW.xz*0.12)*0.6 + vn(vGW.xz*0.9)*0.4;
       float restinga = smoothstep(-17.5, -21.0, vGW.z) * smoothstep(-48.0, -38.0, vGW.z) * smoothstep(0.32, 0.55, vg);
@@ -467,7 +518,11 @@ function groundMaterial() {
       lote = mix(lote, vec3(0.62, 0.60, 0.56), step(0.78, vn(vGW.xz*0.08 + 7.0)) * 0.8);
       vec3 town = mix(lote, vec3(0.66, 0.64, 0.6), min(meioFio, 1.0) * (1.0 - rua));
       town = mix(town, vec3(0.19, 0.195, 0.205) * (0.9 + n*0.15), rua);
-      diffuseColor.rgb = mix(sand, town, smoothstep(-17.0, -15.5, vGW.z));`);
+      diffuseColor.rgb = mix(sand, town, smoothstep(-17.0, -15.5, vGW.z));`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, 0.22, gMolhado);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      normal = normalize(normal + (viewMatrix * vec4(-gMarola.x, 0.0, -gMarola.y, 0.0)).xyz * gPraia);`);
   };
   return m;
 }
@@ -498,6 +553,8 @@ function gradientTex(stops) {
   const g = x.createLinearGradient(0, 0, 0, 256); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; return t;
 }
+const LUA = new THREE.Vector3(0.32, 0.26, -1).normalize();
+
 function makeStars() {
   const r = mulberry(3), n = 1400, p = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, e = Math.asin(0.05 + r() * 0.95); p.set([Math.cos(a) * Math.cos(e) * 4000, Math.sin(e) * 4000, Math.sin(a) * Math.cos(e) * 4000], i * 3); }

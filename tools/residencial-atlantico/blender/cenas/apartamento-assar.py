@@ -2,7 +2,7 @@
 
 Fases (Blender 5.3 sem janela; os parâmetros de luz são os mesmos das prévias de apartamento.py):
   node dados-apartamento.mjs                    # pontos e laje vindos do palco (rodar de novo se pontos.js mudar)
-  blender -b --factory-startup -P apartamento-assar.py -- fase=assar [amostras=256] [exposicao=-1.8] [ceu=1.5]
+  blender -b --factory-startup -P apartamento-assar.py -- fase=assar [amostras=256] [exposicao=-1.8] [ceu=1.5] [noite=1]
   blender -b --factory-startup -P apartamento-assar.py -- fase=panorama [amostras=128]
   python limpar-assado.py                       # tira o ruído dos atlas e converte o panorama (depois das duas fases)
   blender -b assado/apartamento-assado.blend -P apartamento-assar.py -- fase=exportar
@@ -131,17 +131,28 @@ def assar(sc):
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_depth = '8'
     separar_folhas()
     partes = fatiar(juntar_assar())
-    for nome, z0, z1, tam in FAIXAS:
-        ob = partes.get(nome)
-        if not ob: continue
-        uv_lightmap(ob)
-        tam //= int(ARGS.get('reduzir', 1))
-        img = bpy.data.images.new('atlas_' + nome, tam, tam, float_buffer=True)
-        alvo_em_todos_materiais(img)
-        selecionar([ob])
-        print('assando', nome, len(ob.data.polygons), 'faces', tam, flush=True)
-        bpy.ops.object.bake(type='COMBINED')
-        img.save_render(os.path.join(SAIDA, f'atlas-{nome}.png'), scene=sc)
+    for nome, *_ in FAIXAS:
+        if partes.get(nome): uv_lightmap(partes[nome])
+
+    def assar_faixas(sufixo):
+        for nome, z0, z1, tam in FAIXAS:
+            ob = partes.get(nome)
+            if not ob: continue
+            tam //= int(ARGS.get('reduzir', 1))
+            img = bpy.data.images.new(f'atlas_{nome}{sufixo}', tam, tam, float_buffer=True)
+            alvo_em_todos_materiais(img)
+            selecionar([ob])
+            print('assando', nome + sufixo, len(ob.data.polygons), 'faces', tam, flush=True)
+            bpy.ops.object.bake(type='COMBINED')
+            img.save_render(os.path.join(SAIDA, f'atlas-{nome}{sufixo}.png'), scene=sc)
+
+    assar_faixas('')
+    # noite: o mesmo apartamento, na mesma UV, só com as luzes da casa acesas e um céu escuro de lua nas janelas
+    if ARGS.get('noite', '1') == '1':
+        nt = sc.world.node_tree; bg = next(n for n in nt.nodes if n.type == 'BACKGROUND')
+        for l in list(bg.inputs['Color'].links): nt.links.remove(l)
+        bg.inputs['Color'].default_value = (0.012, 0.02, 0.04, 1); bg.inputs['Strength'].default_value = 1.0
+        assar_faixas('-noite')
     # material final de cada faixa: o atlas na UV de lightmap
     for nome, ob in partes.items():
         mt = bpy.data.materials.new('assado_' + nome); mt.use_nodes = True

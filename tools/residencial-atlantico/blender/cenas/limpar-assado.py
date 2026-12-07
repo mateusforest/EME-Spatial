@@ -14,11 +14,17 @@ PUBLICO = os.path.abspath(os.path.join(AQUI, '..', '..', '..', '..', 'public', '
 ARGS = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 FORCA = float(ARGS.get('forca', 6))
 
-for f in sorted(glob.glob(os.path.join(SAIDA, 'atlas-?.png'))):
+for f in sorted(glob.glob(os.path.join(SAIDA, 'atlas-?.png')) + glob.glob(os.path.join(SAIDA, 'atlas-?-noite.png'))):
     im = cv2.imread(f, cv2.IMREAD_COLOR)
     limpo = cv2.fastNlMeansDenoisingColored(im, None, FORCA, FORCA, 5, 15)
     cv2.imwrite(f.replace('.png', '-limpo.png'), limpo)
     print('limpo', os.path.basename(f), im.shape[1], 'px')
+    # os atlas da noite não vão no GLB: o palco só baixa quando o visitante leva o sol para baixo do horizonte
+    if f.endswith('-noite.png'):
+        os.makedirs(PUBLICO, exist_ok=True)
+        destino = os.path.join(PUBLICO, os.path.basename(f).replace('.png', '.webp'))
+        Image.fromarray(cv2.cvtColor(limpo, cv2.COLOR_BGR2RGB)).save(destino, 'WEBP', quality=80, method=6)
+        print('noite', os.path.basename(destino), os.path.getsize(destino) // 1024, 'KB')
 
 vista = os.path.join(SAIDA, 'vista.png')
 if os.path.exists(vista):

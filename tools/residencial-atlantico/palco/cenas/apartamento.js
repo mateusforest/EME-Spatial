@@ -29,10 +29,10 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
 
   // download primeiro, contexto WebGL depois: quem sai no meio do carregamento não deixa placa de vídeo presa
   let modelo;
-  try { modelo = await carregarApartamento((p) => aoProgresso(Math.min(0.95, p * 0.95))); }
+  try { modelo = await carregarApartamento((p) => aoProgresso(Math.min(0.95, p * 0.95)), { noite: true }); }
   catch (e) { if (cancelado()) return { sair() {}, aplicar() {}, info: () => ({}) }; throw e; }
   if (cancelado()) { descartar(modelo.cena); return { sair() {}, aplicar() {}, info: () => ({}) }; }
-  const { cena: casa, obstaculos } = modelo;
+  const { cena: casa, obstaculos, noite } = modelo;
 
   const canvas = document.createElement('canvas');
   canvas.className = 'cena-canvas';
@@ -52,13 +52,21 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   // clipIntersection: some só o que está ao mesmo tempo acima do piso e abaixo do teto, isto é, a faixa do andar
   const faixa = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
   for (const m of Object.values(v.materiais)) if (m && m.isMaterial) { m.clippingPlanes = faixa; m.clipIntersection = true; m.needsUpdate = true; }
-  // o interior foi assado no fim da tarde: de dia fica um pouco mais claro, de noite escurece com a rua
+  // dia: o atlas assado com o céu claro, um pouco mais claro com o sol alto. Noite: o atlas assado com as
+  // luminárias acesas, misturado no crepúsculo (sol de 2° a -6°). Enquanto ele não chega, escurece o do dia.
   const tintas = [];
   casa.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.color && !m.transparent && !tintas.includes(m)) tintas.push(m); });
-  function luzInterior({ altura }) {
-    const k = altura < -6 ? 0.42 : altura < 2 ? 0.42 + (altura + 6) / 8 * 0.53 : Math.min(1.1, 0.95 + (altura - 2) / 13 * 0.15);
+  let solInterior = null;
+  function luzInterior(s) {
+    solInterior = s;
+    const { altura } = s;
+    const kNoite = Math.min(1, Math.max(0, (2 - altura) / 8));
+    if (noite) noite.definir(kNoite);
+    const dia = altura < 2 ? 0.95 : Math.min(1.1, 0.95 + (altura - 2) / 13 * 0.15);
+    const k = noite?.pronta ? dia + (1 - dia) * kNoite : dia + (0.42 - dia) * kNoite;
     for (const m of tintas) m.color.setScalar(k);
   }
+  if (noite) noite.aoFicarPronta = () => { if (solInterior) luzInterior(solInterior); };
   const camera = v.camera;
   camera.fov = coarse ? 74 : 68; camera.near = 0.08; camera.updateProjectionMatrix();
   camera.rotation.order = 'YXZ';
@@ -226,6 +234,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
       canvas.removeEventListener('pointerdown', aoBaixar); canvas.removeEventListener('pointermove', aoMover);
       canvas.removeEventListener('pointerup', aoSoltar); canvas.removeEventListener('pointercancel', aoPerder);
       canvas.removeEventListener('lostpointercapture', aoPerder); canvas.removeEventListener('keydown', aoTecla);
+      if (noite) { noite.aoFicarPronta = null; noite.descartar(); }
       v.dispose(); canvas.remove(); mol.limpar(); // o visualizador libera a cena inteira, o modelo e os anéis junto
     },
   };

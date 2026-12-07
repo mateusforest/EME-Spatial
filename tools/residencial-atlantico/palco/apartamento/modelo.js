@@ -12,20 +12,65 @@ function carregarGlb(url, aoProgresso) {
   return new Promise((ok, falha) => loader.load(url, (g) => { draco.dispose(); ok(g); }, (e) => e.total && aoProgresso(e.loaded / e.total), (e) => { draco.dispose(); falha(e); }));
 }
 
-// { cena, obstaculos }: obstaculos = tudo menos vidro (o que barra o toque). clip: planos de corte opcionais.
-export async function carregarApartamento(aoProgresso = () => {}, { clip = null } = {}) {
+// Noite: o Blender assou cada faixa duas vezes, com o céu do dia e com o céu escuro e as luminárias acesas
+// (atlas-<faixa>-noite.webp, mesma UV). O shader mistura as duas pela altura do sol; a de noite só baixa quando
+// a hora pede. Devolve { definir(k) } com k de 0 (dia) a 1 (noite) e { pronta } quando as texturas chegaram.
+function misturaNoite(faixas) {
+  const uNoite = { value: 0 };
+  let pedida = null, pronta = false, ultimo = 0;
+  const api = { aoFicarPronta: null };
+  for (const { material } of faixas) {
+    material.userData.mapNoite = { value: null };
+    material.onBeforeCompile = (sh) => {
+      sh.uniforms.uNoite = uNoite; sh.uniforms.mapNoite = material.userData.mapNoite;
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>
+        uniform float uNoite;
+        uniform sampler2D mapNoite;`)
+        .replace('#include <map_fragment>', `#ifdef USE_MAP
+          diffuseColor *= mix(texture2D(map, vMapUv), texture2D(mapNoite, vMapUv), uNoite);
+        #endif`);
+    };
+  }
+  function baixar() {
+    const loader = new THREE.TextureLoader();
+    pedida = Promise.all(faixas.map(({ letra, material }) => loader.loadAsync(`${BASE}apartamento/atlas-${letra}-noite.webp`).then((t) => {
+      const dia = material.map;
+      t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      if (dia) { t.channel = dia.channel; t.wrapS = dia.wrapS; t.wrapT = dia.wrapT; }
+      material.userData.mapNoite.value = t;
+    }))).then(() => { pronta = true; uNoite.value = ultimo; api.aoFicarPronta?.(); }, () => { pedida = null; });
+  }
+  return Object.assign(api, {
+    get pronta() { return pronta; },
+    definir(k) {
+      ultimo = k;
+      if (k > 0 && !pedida) baixar();
+      uNoite.value = pronta ? k : 0;
+    },
+    descartar() { for (const { material } of faixas) material.userData.mapNoite.value?.dispose(); },
+  });
+}
+
+// { cena, obstaculos, noite }: obstaculos = tudo menos vidro (o que barra o toque). clip: planos de corte opcionais.
+// noite: só com { noite: true } (o cenário Planta tem o próprio shader de corte e fica sempre de dia).
+export async function carregarApartamento(aoProgresso = () => {}, { clip = null, noite = false } = {}) {
   const gltf = await carregarGlb(BASE + 'apartamento/apartamento.glb', aoProgresso);
-  const obstaculos = [];
+  const obstaculos = [], faixas = [];
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     const velho = o.material, comum = clip ? { clippingPlanes: clip, toneMapped: false } : { toneMapped: false };
     if (o.name.startsWith('vidros')) o.material = new THREE.MeshBasicMaterial({ color: 0xc9dde4, transparent: true, opacity: 0.1, depthWrite: false, ...comum });
     else {
       if (o.name.startsWith('folhas')) o.material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, ...comum });
-      else { o.material = new THREE.MeshBasicMaterial({ map: velho.map, side: clip ? THREE.DoubleSide : velho.side, ...comum }); if (velho.map) velho.map.anisotropy = 4; }
+      else {
+        o.material = new THREE.MeshBasicMaterial({ map: velho.map, side: clip ? THREE.DoubleSide : velho.side, ...comum }); if (velho.map) velho.map.anisotropy = 4;
+        const letra = /^faixa_([a-z])/.exec(o.name)?.[1];
+        if (letra && velho.map && !faixas.some((f) => f.material === o.material)) faixas.push({ letra, material: o.material });
+      }
       obstaculos.push(o);
     }
     velho.dispose();
   });
-  return { cena: gltf.scene, obstaculos };
+  return { cena: gltf.scene, obstaculos, noite: noite && faixas.length ? misturaNoite(faixas) : null };
 }
