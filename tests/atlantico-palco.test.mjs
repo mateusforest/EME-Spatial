@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { lerRota, escreverRota } from '../tools/residencial-atlantico/palco/rota.js';
+import { descartar } from '../tools/residencial-atlantico/palco/descartar.js';
+import { criarTrocador } from '../tools/residencial-atlantico/palco/trocador.js';
+
+const DISP = ['predio', 'planta'];
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('rota: hash vazio abre o primeiro disponível', () =>
+  assert.deepEqual(lerRota('', '', DISP), { cena: 'predio', final: '01' }));
+test('rota: planta no final 02', () =>
+  assert.deepEqual(lerRota('#planta', '?final=02', DISP), { cena: 'planta', final: '02' }));
+test('rota: cena que ainda não existe cai no prédio', () =>
+  assert.equal(lerRota('#lazer', '', DISP).cena, 'predio'));
+test('rota: ida e volta', () => {
+  assert.deepEqual(escreverRota({ cena: 'planta', final: '02' }), { hash: '#planta', search: '?final=02' });
+  assert.deepEqual(escreverRota({ cena: 'predio', final: '01' }), { hash: '#predio', search: '' });
+});
+
+test('descartar: libera cada geometria, material e textura uma vez', () => {
+  const espia = (o) => { o.n = 0; const d = o.dispose.bind(o); o.dispose = () => { o.n++; d(); }; return o; };
+  const geoA = espia(new THREE.BoxGeometry()), geoB = espia(new THREE.PlaneGeometry());
+  const tex = espia(new THREE.Texture());
+  const m1 = espia(new THREE.MeshStandardMaterial({ map: tex })), m2 = espia(new THREE.MeshBasicMaterial()), m3 = espia(new THREE.MeshBasicMaterial());
+  const raiz = new THREE.Group();
+  raiz.add(new THREE.Mesh(geoA, m1), new THREE.Mesh(geoA, m1), new THREE.Mesh(geoB, [m2, m3]));
+  assert.deepEqual(descartar(raiz), { geometrias: 2, materiais: 3, texturas: 1 });
+  for (const o of [geoA, geoB, tex, m1, m2, m3]) assert.equal(o.n, 1);
+});
+
+// cenas falsas que registram o que acontece com elas
+function cenasFalsas(log, atrasos = {}) {
+  const cena = (id) => async () => ({
+    async criar(alvo, params) {
+      log.push('criar:' + id);
+      if (atrasos[id] === 'erro') throw new Error('falhou');
+      if (atrasos[id]) await espera(atrasos[id]);
+      return { sair: () => log.push('sair:' + id), aplicar: (p) => log.push('aplicar:' + id + ':' + p.final) };
+    },
+  });
+  return { predio: cena('predio'), planta: cena('planta') };
+}
+
+test('trocador: clique rápido deixa só o último ativo', async () => {
+  const log = [];
+  const t = criarTrocador({ cenas: cenasFalsas(log, { planta: 50 }), alvo: {} });
+  t.ir('planta', {}); t.ir('predio', {});
+  await espera(80);
+  assert.equal(t.atual(), 'predio');
+  const conta = (x) => log.filter((l) => l === x).length;
+  assert.equal(conta('sair:planta'), conta('criar:planta')); // a planta não fica viva
+  assert.equal(conta('sair:predio'), 0);
+});
+
+test('trocador: cenário que termina de carregar atrasado é descartado', async () => {
+  const log = [];
+  const t = criarTrocador({ cenas: cenasFalsas(log, { planta: 50 }), alvo: {} });
+  t.ir('planta', {}); await espera(10); // a planta já está montando
+  await t.ir('predio', {});
+  await espera(80);
+  assert.equal(t.atual(), 'predio');
+  assert.deepEqual(log, ['criar:planta', 'criar:predio', 'sair:planta']);
+});
+
+test('trocador: trocar sai do anterior antes de criar o próximo', async () => {
+  const log = [];
+  const t = criarTrocador({ cenas: cenasFalsas(log), alvo: {} });
+  await t.ir('predio', {}); await t.ir('planta', {});
+  assert.deepEqual(log, ['criar:predio', 'sair:predio', 'criar:planta']);
+});
+
+test('trocador: mesma cena com outro final só aplica', async () => {
+  const log = [];
+  const t = criarTrocador({ cenas: cenasFalsas(log), alvo: {} });
+  await t.ir('planta', { final: '01' }); await t.ir('planta', { final: '02' });
+  assert.deepEqual(log, ['criar:planta', 'aplicar:planta:02']);
+});
+
+test('trocador: erro ao carregar avisa e não deixa cena ativa', async () => {
+  const log = [], fases = [];
+  const t = criarTrocador({ cenas: cenasFalsas(log, { planta: 'erro' }), alvo: {}, aoMudar: (e) => fases.push(e.fase) });
+  await t.ir('planta', {});
+  assert.equal(t.atual(), null);
+  assert.deepEqual(fases, ['carregando', 'erro']);
+});
