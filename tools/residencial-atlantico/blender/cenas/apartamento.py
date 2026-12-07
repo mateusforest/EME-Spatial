@@ -523,6 +523,22 @@ def suites(MT):
 
 
 # ---------------------------------------------------------------- luzes (só valem para a assadura e as prévias)
+def escala_luzes(k):
+    """Luzes da casa a uma fração da força de projeto (k=1: tudo aceso, como à noite). De dia a luz vem do céu
+    pelas janelas; as luminárias quase apagadas deixam piso, parede e madeira com o tom de cada um."""
+    for l in bpy.data.lights:
+        if 'base' not in l: l['base'] = l.energy
+        l.energy = l['base'] * k
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if not b: continue
+        if 'forca' not in m:
+            if b.inputs['Emission Strength'].default_value <= 0: continue
+            m['forca'] = b.inputs['Emission Strength'].default_value
+        b.inputs['Emission Strength'].default_value = m['forca'] * max(k, 0.25)
+
+
 def luzes():
     Q = (1.0, 0.74, 0.5)
 
@@ -559,7 +575,10 @@ def mundo(sc):
     tipos = [i.identifier for i in sky.bl_rna.properties['sky_type'].enum_items]
     for t in ('MULTIPLE_SCATTERING', 'NISHITA', 'SINGLE_SCATTERING'):
         if t in tipos: sky.sky_type = t; break
-    for attr, val in (('sun_disc', False), ('sun_elevation', math.radians(-1.5)), ('sun_rotation', math.radians(180)),
+    # sol=<graus>: -1.5 é o entardecer das prévias; o dia assado usa o sol alto, sem disco (luz de céu neutra, sem
+    # mancha de sol fixa no piso, que estaria errada nas outras horas)
+    elev = float(dict(a.split('=') for a in ARGS if '=' in a).get('sol', -1.5))
+    for attr, val in (('sun_disc', False), ('sun_elevation', math.radians(elev)), ('sun_rotation', math.radians(180)),
                       ('altitude', 40.0), ('air_density', 1.2), ('aerosol_density', 2.0), ('dust_density', 2.0)):
         if hasattr(sky, attr):
             try: setattr(sky, attr, val)
@@ -591,6 +610,12 @@ def render(sc, amostras):
     try: sc.view_settings.view_transform = 'AgX'
     except TypeError: sc.view_settings.view_transform = 'Filmic'
     sc.view_settings.exposure = float(dict(a.split('=') for a in ARGS if '=' in a).get('exposicao', 0.0))
+    look = dict(a.split('=') for a in ARGS if '=' in a).get('look')  # ex.: look=Medium_High_Contrast
+    if look:
+        nome = look.replace('_', ' ')
+        for alvo in (f'AgX - {nome}', nome, f'Filmic - {nome}'):
+            try: sc.view_settings.look = alvo; print('look', alvo, flush=True); break
+            except TypeError: continue
     sc.cycles.max_bounces = 6
 
 
@@ -631,6 +656,8 @@ if __name__ == '__main__':
     sc = montar()
     amostras = int(dict(a.split('=') for a in ARGS if '=' in a).get('amostras', 64))
     render(sc, amostras)
+    if any(a.startswith('luzes=') for a in ARGS):
+        escala_luzes(float(dict(a.split('=') for a in ARGS if '=' in a)['luzes']))
     if '--salvar' in ARGS:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, 'apartamento.blend'))
     if '--previa' in ARGS:

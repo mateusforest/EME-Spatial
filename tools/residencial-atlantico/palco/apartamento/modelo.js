@@ -15,6 +15,15 @@ function carregarGlb(url, aoProgresso) {
 // Noite: o Blender assou cada faixa duas vezes, com o céu do dia e com o céu escuro e as luminárias acesas
 // (atlas-<faixa>-noite.webp, mesma UV). O shader mistura as duas pela altura do sol; a de noite só baixa quando
 // a hora pede. Devolve { definir(k) } com k de 0 (dia) a 1 (noite) e { pronta } quando as texturas chegaram.
+// Acerto de cor do atlas: o assado sai claro e rosado, com piso, parede e madeira no mesmo tom. Aqui ele ganha
+// contraste, um pouco de cor e um branco mais neutro de dia (de noite a luz quente das luminárias fica).
+// x contraste, y saturação, z exposição, w esfriar. Com ?depurar, ?cor=1.15,1.05,0.97,0.035 troca os valores.
+const COR = (() => {
+  const q = new URLSearchParams(location.search), c = q.has('depurar') && q.get('cor');
+  const v = c ? c.split(',').map(Number) : [1.06, 1.06, 1.0, 0.0];
+  return { value: new THREE.Vector4(...v) };
+})();
+
 function misturaNoite(faixas) {
   const uNoite = { value: 0 };
   let pedida = null, pronta = false, ultimo = 0;
@@ -22,13 +31,23 @@ function misturaNoite(faixas) {
   for (const { material } of faixas) {
     material.userData.mapNoite = { value: null };
     material.onBeforeCompile = (sh) => {
-      sh.uniforms.uNoite = uNoite; sh.uniforms.mapNoite = material.userData.mapNoite;
+      sh.uniforms.uNoite = uNoite; sh.uniforms.mapNoite = material.userData.mapNoite; sh.uniforms.uCor = COR;
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
         uniform float uNoite;
-        uniform sampler2D mapNoite;`)
+        uniform sampler2D mapNoite;
+        uniform vec4 uCor;
+        vec3 acertarCor(vec3 c) {
+          vec3 p = pow(max(c, 0.0), vec3(1.0 / 2.2));
+          float frio = uCor.w * (1.0 - 0.8 * uNoite);
+          p *= vec3(1.0 - frio, 1.0 - frio * 0.2, 1.0 + frio * 0.7) * uCor.z;
+          p = (p - 0.5) * uCor.x + 0.5;
+          p = mix(vec3(dot(p, vec3(0.299, 0.587, 0.114))), p, uCor.y);
+          return pow(clamp(p, 0.0, 1.0), vec3(2.2));
+        }`)
         .replace('#include <map_fragment>', `#ifdef USE_MAP
-          diffuseColor *= mix(texture2D(map, vMapUv), texture2D(mapNoite, vMapUv), uNoite);
+          vec4 atlas = mix(texture2D(map, vMapUv), texture2D(mapNoite, vMapUv), uNoite);
+          diffuseColor *= vec4(acertarCor(atlas.rgb), atlas.a);
         #endif`);
     };
   }
@@ -64,7 +83,7 @@ export function luzInterior(cena, noite) {
     const { altura } = s;
     const kNoite = Math.min(1, Math.max(0, (2 - altura) / 8));
     if (noite) noite.definir(kNoite);
-    const dia = altura < 2 ? 0.95 : Math.min(1.1, 0.95 + (altura - 2) / 13 * 0.15);
+    const dia = altura < 2 ? 0.95 : Math.min(1, 0.95 + (altura - 2) / 13 * 0.05);
     const k = noite?.pronta ? dia + (1 - dia) * kNoite : dia + (0.42 - dia) * kNoite;
     for (const m of tintas) m.color.setScalar(k);
   }

@@ -42,7 +42,7 @@ export const MOMENTS = {
   amanhecer: { label: 'Amanhecer', sun: D(-24, 5), color: 0xffb27a, power: 2.6, hemi: 0.55, lights: 0.18, exposure: 0.56, turbidity: 3.2, rayleigh: 1.6, fog: 0xe9c6a9, env: 0.75 },
   tarde: { label: 'Tarde', sun: D(-125, 34), color: 0xfff0dc, power: 2.8, hemi: 0.55, lights: 0, exposure: 0.3, turbidity: 2.4, rayleigh: 1.0, fog: 0xb9cad6, env: 0.24 },
   entardecer: { label: 'Entardecer', sun: D(-150, 2.2), color: 0xff8d55, power: 1.5, hemi: 0.45, lights: 0.7, exposure: 0.78, turbidity: 6, rayleigh: 1.3, fog: 0xb59a8e, env: 0.8 },
-  noite: { label: 'Noite', sun: D(-150, -16), color: 0x9fb4d6, power: 0.32, hemi: 0.16, lights: 1, exposure: 1.0, turbidity: 2, rayleigh: 1, fog: 0x0c1520, night: true, env: 0.7 },
+  noite: { label: 'Noite', sun: D(-150, -16), color: 0x9fb4d6, power: 0.32, hemi: 0.34, lights: 1, exposure: 1.0, turbidity: 2, rayleigh: 1, fog: 0x0c1520, night: true, env: 0.7 },
 };
 
 // mistura os momentos pela altura do sol: noite abaixo de −7°, dourado perto do horizonte, dia claro acima de 20°
@@ -167,7 +167,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   // ---------- chão, areia, avenida ----------
   const gm = groundMaterial();
   const town = new THREE.Mesh(new THREE.PlaneGeometry(7000, 3600).rotateX(-Math.PI / 2), gm);
-  town.position.set(0, -0.02, -17 + 1800); town.receiveShadow = true; scene.add(town);
+  town.position.set(0, -0.08, -17 + 1800); town.receiveShadow = true; scene.add(town);
   const beach = new THREE.Mesh(beachGeometry(praia || undefined), gm); beach.receiveShadow = true; scene.add(beach);
   const ave = makeAvenue(); scene.add(ave.group);
   // sem cidade (perfil leve): um substituto vazio, para o resto do código não precisar perguntar
@@ -499,7 +499,7 @@ function groundMaterial() {
       gMarola = dirM * cos(fase) * 0.22 * perto * smoothstep(3.0, 12.0, dAgua);
       sand *= 1.0 + sin(fase) * 0.035 * perto;
       // pegadas e conchinhas na areia fofa de cima
-      float pis = step(0.9, vn(vGW.xz*2.2 + 3.0)) * smoothstep(14.0, 30.0, dAgua);
+      float pis = step(0.9, vn(vGW.xz*2.2 + 3.0)) * smoothstep(14.0, 30.0, dAgua) * (1.0 - smoothstep(60.0, 180.0, camD)); // some ao longe: manchas menores que um pixel cintilam
       sand = mix(sand, sand * 0.84, pis * 0.7);
       sand += vec3(0.08) * step(0.985, h21(floor(vGW.xz*9.0))) * perto;
       // linha da maré alta: alga e conchas secas, uma faixa fina e irregular
@@ -516,10 +516,18 @@ function groundMaterial() {
       float restinga = smoothstep(-17.5, -21.0, vGW.z) * smoothstep(-48.0, -38.0, vGW.z) * smoothstep(0.32, 0.55, vg);
       sand = mix(sand, vec3(0.36, 0.40, 0.23) * (0.8 + n*0.35), restinga);
       // bairro: ruas na grade das quadras (entorno.js), lotes com grama, terra e piso
-      float gx = mod(vGW.x + ${QUADRA.ox.toFixed(1)}, ${QUADRA.px.toFixed(1)});
-      float gz = vGW.z > ${QUADRA.oz.toFixed(1)} ? mod(vGW.z - ${QUADRA.oz.toFixed(1)}, ${QUADRA.pz.toFixed(1)}) : 99.0;
-      float rua = max(step(gx, ${QUADRA.rx.toFixed(1)}), step(gz, ${QUADRA.rz.toFixed(1)}));
-      float meioFio = max(step(gx, ${QUADRA.rx.toFixed(1)} + 1.6) * step(${QUADRA.rx.toFixed(1)} - 0.01, gx) + step(gx, 1.6), step(gz, ${QUADRA.rz.toFixed(1)} + 1.6) * step(${QUADRA.rz.toFixed(1)} - 0.01, gz) + step(gz, 1.6) * step(0.0, ${QUADRA.rz.toFixed(1)}));
+      // distância ao eixo de cada rua, com a borda suavizada na largura de um pixel (fwidth): de longe, ruas e
+      // meio-fios de 1,6 m viram menos de um pixel e, com borda dura, cintilavam quando a câmera se mexia
+      float hx = ${(QUADRA.rx / 2).toFixed(2)}, hz = ${(QUADRA.rz / 2).toFixed(2)};
+      float dx = abs(mod(vGW.x + ${(QUADRA.ox - QUADRA.rx / 2 + QUADRA.px / 2).toFixed(2)}, ${QUADRA.px.toFixed(1)}) - ${(QUADRA.px / 2).toFixed(2)});
+      float dz = abs(mod(vGW.z - ${(QUADRA.oz + QUADRA.rz / 2 - QUADRA.pz / 2).toFixed(2)}, ${QUADRA.pz.toFixed(1)}) - ${(QUADRA.pz / 2).toFixed(2)});
+      float wx = max(fwidth(dx), 0.02), wz = max(fwidth(dz), 0.02);
+      float temZ = smoothstep(${(QUADRA.oz - 2.4).toFixed(1)}, ${(QUADRA.oz - 1.8).toFixed(1)}, vGW.z);
+      float ruaX = 1.0 - smoothstep(hx - wx, hx + wx, dx), ruaZ = (1.0 - smoothstep(hz - wz, hz + wz, dz)) * temZ;
+      float rua = max(ruaX, ruaZ);
+      float fioX = smoothstep(hx - wx, hx + wx, dx) - smoothstep(hx + 1.6 - wx, hx + 1.6 + wx, dx);
+      float fioZ = (smoothstep(hz - wz, hz + wz, dz) - smoothstep(hz + 1.6 - wz, hz + 1.6 + wz, dz)) * temZ;
+      float meioFio = max(fioX, fioZ);
       float gr = vn(vGW.xz*0.05)*0.55 + vn(vGW.xz*0.45)*0.45;
       vec3 lote = mix(vec3(0.52, 0.47, 0.37), vec3(0.33, 0.41, 0.22), smoothstep(0.38, 0.62, gr)) * (0.88 + n*0.2);
       lote = mix(lote, vec3(0.62, 0.60, 0.56), step(0.78, vn(vGW.xz*0.08 + 7.0)) * 0.8);
@@ -537,15 +545,17 @@ function groundMaterial() {
 function makeAvenue() {
   const group = new THREE.Group();
   const W = 7000;
-  const asphalt = new THREE.Mesh(new THREE.PlaneGeometry(W, 9.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.9 }));
-  asphalt.position.set(0, 0.0, -10.4); asphalt.receiveShadow = true; group.add(asphalt);
+  // asfalto e faixa um pouco acima do chão e com deslocamento de profundidade: de longe, 2 cm não bastam
+  // para o buffer de profundidade separar as camadas e a rua piscava ao mover a câmera
+  const asphalt = new THREE.Mesh(new THREE.PlaneGeometry(W, 9.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  asphalt.position.set(0, 0.02, -10.4); asphalt.receiveShadow = true; group.add(asphalt);
   const walkA = new THREE.Mesh(new THREE.BoxGeometry(W, 0.16, 4.8), new THREE.MeshStandardMaterial({ color: 0xb9b1a5, roughness: 0.9 }));
   walkA.position.set(0, 0.06, -3.3); walkA.receiveShadow = true; group.add(walkA);
   const walkB = new THREE.Mesh(new THREE.BoxGeometry(W, 0.16, 3.2), new THREE.MeshStandardMaterial({ color: 0xa8584e, roughness: 0.9 })); // ciclovia da orla
   walkB.position.set(0, 0.06, -16.7); walkB.receiveShadow = true; group.add(walkB);
   // faixa central tracejada
-  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(3, 0.14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd8d2c4 }), 400);
-  const m4 = new THREE.Matrix4(); for (let i = 0; i < 400; i++) { m4.makeTranslation(-1200 + i * 6, 0.02, -10.4); dash.setMatrixAt(i, m4); } group.add(dash);
+  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(3, 0.14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xd8d2c4, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), 400);
+  const m4 = new THREE.Matrix4(); for (let i = 0; i < 400; i++) { m4.makeTranslation(-1200 + i * 6, 0.05, -10.4); dash.setMatrixAt(i, m4); } group.add(dash);
   // postes do calçadão
   const N = 70, pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.1, 7, 6), new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.5, metalness: 0.5 }), N);
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xffcc8c });

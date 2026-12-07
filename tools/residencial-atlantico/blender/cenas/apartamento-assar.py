@@ -2,7 +2,7 @@
 
 Fases (Blender 5.3 sem janela; os parâmetros de luz são os mesmos das prévias de apartamento.py):
   node dados-apartamento.mjs                    # pontos e laje vindos do palco (rodar de novo se pontos.js mudar)
-  blender -b --factory-startup -P apartamento-assar.py -- fase=assar [amostras=256] [exposicao=-1.8] [ceu=1.5] [noite=1]
+  blender -b --factory-startup -P apartamento-assar.py -- fase=assar [amostras=256] [sol=35] [ceu=1.5] [exposicao=-0.5] [luzes=0.12] [look=Medium_High_Contrast] [exposicao_noite=-1.8] [noite=1]
   blender -b --factory-startup -P apartamento-assar.py -- fase=panorama [amostras=128]
   python limpar-assado.py                       # tira o ruído dos atlas e converte o panorama (depois das duas fases)
   blender -b assado/apartamento-assado.blend -P apartamento-assar.py -- fase=exportar
@@ -146,7 +146,14 @@ def assar(sc):
             bpy.ops.object.bake(type='COMBINED')
             img.save_render(os.path.join(SAIDA, f'atlas-{nome}{sufixo}.png'), scene=sc)
 
+    # dia: luz do céu pelas janelas, luminárias quase apagadas (luzes=0.12) e o look de contraste das prévias
+    A.escala_luzes(float(ARGS.get('luzes', 1.0)))
     assar_faixas('')
+    # a noite mantém a calibração que já estava aprovada: tudo aceso, exposição própria, sem look
+    A.escala_luzes(1.0)
+    sc.view_settings.exposure = float(ARGS.get('exposicao_noite', -1.8))
+    try: sc.view_settings.look = 'None'
+    except Exception: pass
     # noite: o mesmo apartamento, na mesma UV, só com as luzes da casa acesas e um céu escuro de lua nas janelas
     if ARGS.get('noite', '1') == '1':
         nt = sc.world.node_tree; bg = next(n for n in nt.nodes if n.type == 'BACKGROUND')
