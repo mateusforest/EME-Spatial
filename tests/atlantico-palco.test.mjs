@@ -96,3 +96,29 @@ test('lajes: troca no meio da animação parte de onde estava', () => {
 });
 test('lajes: t fora de 0..1 é limitado', () =>
   assert.deepEqual(estadoLajes('02', 7, { '01': 0, '02': 1 }), { '01': 1, '02': 0 }));
+
+test('trocador: voltar à cena ativa durante o fade não deixa o véu preso', async () => {
+  const log = [], fases = [];
+  const t = criarTrocador({ cenas: cenasFalsas(log), alvo: {}, transicao: () => espera(30), aoMudar: (e) => fases.push(e.fase + ':' + e.id) });
+  await t.ir('predio', {});
+  fases.length = 0;
+  const a = t.ir('planta', {}); t.ir('predio', { final: '02' });
+  await a; await espera(60);
+  assert.equal(t.atual(), 'predio');
+  assert.equal(fases.at(-1), 'pronto:predio');
+  assert.ok(!log.includes('criar:planta'));
+  assert.ok(log.includes('aplicar:predio:02'));
+});
+
+test('trocador: avisa a cena abandonada para ela parar de montar', async () => {
+  const visto = [];
+  const cenas = {
+    planta: async () => ({ async criar(alvo, params, aoProgresso, cancelado) { await espera(40); visto.push(cancelado()); return { sair() {} }; } }),
+    predio: async () => ({ async criar() { return { sair() {} }; } }),
+  };
+  const t = criarTrocador({ cenas, alvo: {} });
+  t.ir('planta', {}); await espera(5);
+  await t.ir('predio', {});
+  await espera(60);
+  assert.deepEqual(visto, [true]);
+});

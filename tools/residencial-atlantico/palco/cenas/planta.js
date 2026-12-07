@@ -25,7 +25,7 @@ function laje(s, material) {
   return m;
 }
 
-export async function criar(alvo, params = {}, aoProgresso) {
+export async function criar(alvo, params = {}, aoProgresso, cancelado = () => false) {
   const ui = params.ui;
   let final = params.final === '02' ? '02' : '01';
   const lado = () => (final === '02' ? 1 : -1);
@@ -81,6 +81,8 @@ export async function criar(alvo, params = {}, aoProgresso) {
 
   // espera o interior em volume: até lá, o palco mostra o carregamento e o cenário não mexe na moldura
   await v.interiorPronto;
+  // o visitante já foi para outro cenário: libera tudo agora, sem montar a interface
+  if (cancelado()) { v.dispose(); canvas.remove(); return { sair() {}, aplicar() {} }; }
   aoProgresso && aoProgresso(1);
 
   // interface: título, finais, ambientes, aviso, rótulos

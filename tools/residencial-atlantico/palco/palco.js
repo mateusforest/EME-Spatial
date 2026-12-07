@@ -27,12 +27,14 @@ function marcarBarra(id) {
   barra.querySelectorAll('a').forEach((a) => { if (a.dataset.cena === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const trocador = criarTrocador({
   cenas: Object.fromEntries(ids.map((id) => [id, CENAS[id].carregar])),
   alvo,
+  transicao: () => espera(FADE), // o véu escurece antes de o cenário atual sair
   aoMudar({ fase, id, progresso }) {
     if (fase === 'carregando') {
-      erro.hidden = true; carregando.hidden = false;
+      veu.classList.add('ativo'); erro.hidden = true; carregando.hidden = false;
       carregando.textContent = progresso > 0 && progresso < 1 ? `Carregando ${CENAS[id].nome.toLowerCase()}… ${Math.round(progresso * 100)}%` : `Carregando ${CENAS[id].nome.toLowerCase()}…`;
     } else if (fase === 'pronto') {
       carregando.hidden = true; veu.classList.remove('ativo');
@@ -43,15 +45,9 @@ const trocador = criarTrocador({
 });
 
 let rota = lerRota(location.hash, location.search, ids);
-const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function abrir() {
+function abrir() {
   marcarBarra(rota.cena);
-  const params = { final: rota.final, ui };
-  if (trocador.atual() === rota.cena) return trocador.ir(rota.cena, params);
-  if (trocador.atual() !== null) { veu.classList.add('ativo'); await espera(FADE); }
-  else veu.classList.add('ativo');
-  return trocador.ir(rota.cena, params);
+  return trocador.ir(rota.cena, { final: rota.final, ui });
 }
 
 window.addEventListener('hashchange', () => { rota = lerRota(location.hash, location.search, ids); abrir(); });
