@@ -366,3 +366,4 @@ html.locked { overflow: hidden; }
 .tour-close { position: fixed; top: max(var(--s3), env(safe-area-inset-top)); right: max(var(--s3), env(safe-area-inset-right)); z-index: 2; background: rgba(9, 18, 24, .94); border-color: var(--ink); }
 @keyframes fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tour[open] { animation: none; } }
+.plan-3d { margin-top: var(--s4); }

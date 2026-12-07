@@ -372,6 +372,7 @@ html.locked { overflow: hidden; }
 .tour-close { position: fixed; top: max(var(--s3), env(safe-area-inset-top)); right: max(var(--s3), env(safe-area-inset-right)); z-index: 2; background: rgba(9, 18, 24, .94); border-color: var(--ink); }
 @keyframes fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tour[open] { animation: none; } }
+.plan-3d { margin-top: var(--s4); }
 </style></head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -547,6 +548,7 @@ html.locked { overflow: hidden; }
         <button type="button" role="tab" id="tab-02" aria-selected="false" aria-controls="plan-panel" data-plan="02" tabindex="-1">Final 02</button>
       </div>
       <p class="hint">Os finais 01 e 02 são espelhados, um de cada lado do eixo da torre.</p>
+      <a class="btn plan-3d" id="plan-3d" href="planta-3d/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Ver a planta em 3D</span></a>
     </div>
     <figure class="plan" id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
       <button class="plan-zoom" type="button" data-zoom="/assets/residencial-atlantico/planta-01.webp" id="plan-zoom" aria-label="Ampliar a planta do final 01">
@@ -5632,6 +5634,7 @@ vec4 cw = modelMatrix * instanceMatrix * vec4(transformed,1.0); vCW = cw.xyz; vC
     const p = tab.dataset.plan, src = planImg.src.replace(/planta-0\d/, 'planta-' + p);
     planImg.src = src; planImg.alt = ALT[p]; planZoom.dataset.zoom = src; planZoom.setAttribute('aria-label', 'Ampliar a planta do final ' + p);
     planPanel.setAttribute('aria-labelledby', tab.id);
+    const p3d = $('#plan-3d'); if (p3d) p3d.href = 'planta-3d/' + (p === '02' ? '?final=02' : '');
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => pickPlan(t));
