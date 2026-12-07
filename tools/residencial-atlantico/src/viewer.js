@@ -39,7 +39,7 @@ function beachGeometry([sx, sz] = [700, 90]) {
 // momentos do dia: direção do sol (x = norte negativo, -z = leste/mar), cor, força, luzes
 const D = (az, el) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); };
 export const MOMENTS = {
-  amanhecer: { label: 'Amanhecer', sun: D(-24, 5), color: 0xffb27a, power: 2.6, hemi: 0.55, lights: 0.18, exposure: 0.56, turbidity: 3.2, rayleigh: 1.6, fog: 0xe9c6a9, env: 0.75 },
+  amanhecer: { label: 'Amanhecer', sun: D(-24, 5), color: 0xffb27a, power: 2.6, hemi: 0.55, lights: 0.18, exposure: 0.7, turbidity: 3.2, rayleigh: 1.6, fog: 0xe9c6a9, env: 0.75 },
   tarde: { label: 'Tarde', sun: D(-125, 34), color: 0xfff0dc, power: 2.8, hemi: 0.55, lights: 0, exposure: 0.3, turbidity: 2.4, rayleigh: 1.0, fog: 0xb9cad6, env: 0.24 },
   entardecer: { label: 'Entardecer', sun: D(-150, 2.2), color: 0xff8d55, power: 1.5, hemi: 0.45, lights: 0.7, exposure: 0.78, turbidity: 6, rayleigh: 1.3, fog: 0xb59a8e, env: 0.8 },
   noite: { label: 'Noite', sun: D(-150, -16), color: 0x9fb4d6, power: 0.32, hemi: 0.34, lights: 1, exposure: 1.0, turbidity: 2, rayleigh: 1, fog: 0x0c1520, night: true, env: 0.7 },
@@ -94,10 +94,9 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   // ---------- céu ----------
   const sky = new Sky(); sky.scale.setScalar(5000); scene.add(sky);
   const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudCoverage.value = 0.32; U.cloudDensity.value = 0.45; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.004; // disco do sol visível, sem estourar o brilho
-  const nightTex = gradientTex(['#020611', '#06101d', '#0d1d2e', '#1b2c3e']);
-  // crepúsculo: o shader do céu apaga com o sol 2° abaixo do horizonte; daí até a noite fechada, este degradê (claro na linha do horizonte)
-  const twilightTex = gradientTex(['#081226', '#15284a', '#5e5f7c', '#262c40', '#0e121c']);
-  const fundoNoite = (n) => (n > 0.75 ? nightTex : twilightTex);
+  // crepúsculo e noite: o shader do Sky apaga com o sol 2° abaixo do horizonte. Esta cúpula, calculada pela altura do
+  // sol, cobre o Sky aos poucos (de +4,5° a 0°) e escurece sem degraus até a noite fechada (−14°)
+  const ceu = makeCeuCrepusculo(); scene.add(ceu);
   const stars = makeStars(); scene.add(stars);
   // lua sobre o mar (crescente alta a leste): dá a trilha prateada na água, sem ela o mar de noite era um vão preto
   const lua = new THREE.Group();
@@ -203,12 +202,12 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     // acompanha (senão a sombra termina numa linha reta no mar) e, rente ao horizonte, ela some aos poucos
     const se = Math.max(0.02, cur.sun.y), far = Math.min(8000, 420 + 110 / se);
     if (Math.abs(sun.shadow.camera.far - far) > 1) { sun.shadow.camera.far = far; sun.shadow.camera.updateProjectionMatrix(); }
-    sun.shadow.intensity = Math.max(THREE.MathUtils.smoothstep(cur.sun.y, 0.0, 0.08), cur.night * 0.55);
+    sun.shadow.intensity = Math.max(THREE.MathUtils.smoothstep(cur.sun.y, 0.08, 0.3), cur.night * 0.55); // rente ao horizonte, a borda do mapa de sombra virava uma faixa clara no chão
     hemi.intensity = cur.hemi; hemi.color.setRGB(0.75, 0.85, 1).lerp(new THREE.Color(0x6f86b8), cur.night);
     renderer.toneMappingExposure = cur.exposure; scene.environmentIntensity = cur.env;
     scene.fog.color.copy(cur.fog);
-    sky.visible = cur.night <= 0.35; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2); for (const m of lua.children) m.material.opacity = m.material.userData.o * Math.max(0, cur.night * 1.3 - 0.3); lua.visible = cur.night > 0.25;
-    scene.background = cur.night > 0.35 ? fundoNoite(cur.night) : null;
+    ceu.material.uniforms.uSol.value.copy(cur.sun);
+    sky.visible = cur.sun.y > -0.01; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2); for (const m of lua.children) m.material.opacity = m.material.userData.o * Math.max(0, cur.night * 1.3 - 0.3); lua.visible = cur.night > 0.25;
     const L = cur.lights;
     M.glassLit.emissiveIntensity = 0.5 * L; M.glassWarm.emissiveIntensity = 0.62 * L; M.glass.emissiveIntensity = 0.0;
     M.soffit.emissiveIntensity = 0.55 * L; M.pool.emissiveIntensity = 0.9 * L;
@@ -216,12 +215,13 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     M.downlight.color.setRGB(1, 0.93, 0.8).multiplyScalar(0.8 + 6 * L);
     ave.lamps.color.setRGB(1, 0.8, 0.55).multiplyScalar(0.6 + 6 * L);
     city.setNight(L); sea.setNight(cur.night);
-    if (bloom) { bloom.enabled = L > 0.05; bloom.strength = 0.42 * L; bloom.threshold = 2.4 - 1.1 * L; } // de dia, o brilho embaçava o topo da torre contra o céu
+    if (bloom) { const nb = cur.night; bloom.enabled = nb > 0.02; bloom.strength = 0.42 * nb; bloom.threshold = 2.4 - 1.1 * nb; } // só com o céu escuro: com sol baixo, o brilho do céu virava um clarão branco sobre a torre
   }
   function rebuildEnv() {
     const env = new THREE.Scene();
-    if (cur.night > 0.35) { env.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map: fundoNoite(cur.night), side: THREE.BackSide }))); }
-    else { const s = new Sky(); s.scale.setScalar(100); Object.assign(s.material.uniforms.sunPosition.value, cur.sun); for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudCoverage', 'cloudDensity']) s.material.uniforms[k].value = U[k].value; s.material.uniforms.showSunDisc.value = 0; env.add(s); }
+    // o reflexo vê o mesmo céu da tela: o Sky enquanto o sol está acima de −3° e a cúpula do crepúsculo por cima
+    if (sky.visible) { const s = new Sky(); s.scale.setScalar(100); Object.assign(s.material.uniforms.sunPosition.value, cur.sun); for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudCoverage', 'cloudDensity']) s.material.uniforms[k].value = U[k].value; s.material.uniforms.showSunDisc.value = 0; env.add(s); }
+    const domo = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), ceu.material); env.add(domo);
     const rt = pmrem.fromScene(env, 0, 0.1, 1000);
     if (scene.environment) scene.environment.dispose();
     scene.environment = rt.texture; scene.environmentIntensity = cur.env;
@@ -302,6 +302,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
       camera.lookAt(controls.target);
       if (fly.k >= 1) { const d = fly.done; fly = null; d && d(); controls.update(); }
     } else controls.update();
+    ceu.position.copy(camera.position);
     sea.update(clock, camera); city.update(camera); U.time.value = clock; gm.userData.tempo.value = clock;
     if (composer) composer.render(); else renderer.render(scene, camera);
   }
@@ -324,7 +325,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     if (!cidade) scene.add(city.mesh);
     descartar(scene);
     for (const m of Object.values(M)) if (m && m.isMaterial) m.dispose();
-    planTex.dispose(); nightTex.dispose();
+    planTex.dispose(); ceu.geometry.dispose(); ceu.material.dispose();
     if (scene.environment) scene.environment.dispose();
     pmrem.dispose();
     if (composer) { bloom && bloom.dispose(); composer.dispose(); }
@@ -426,16 +427,19 @@ function makeSea(seg) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
         vec2 q = vWPos.xz; float t = uTime; vec2 s = vec2(0.0);
-        s += dwave(q, normalize(vec2(0.05,1.0)), 0.11, 0.34, 0.9, t);
-        s += dwave(q, normalize(vec2(0.35,0.94)), 0.21, 0.18, 1.35, t);
-        s += dwave(q, normalize(vec2(-0.5,0.86)), 0.37, 0.09, 1.9, t);
+        // cada onda some quando o comprimento dela cabe em ~1 pixel da água (fp = metros por pixel aqui):
+        // ondas menores que o pixel viravam listras de moiré ao longe, sobretudo na vista alta da sacada
+        float fp = max(length(dFdx(q)), length(dFdy(q)));
+        #define AA(k) (1.0 - smoothstep(0.3, 1.1, (k) * fp))
+        s += AA(0.11) * dwave(q, normalize(vec2(0.05,1.0)), 0.11, 0.34, 0.9, t);
+        s += AA(0.21) * dwave(q, normalize(vec2(0.35,0.94)), 0.21, 0.18, 1.35, t);
+        s += AA(0.37) * dwave(q, normalize(vec2(-0.5,0.86)), 0.37, 0.09, 1.9, t);
         float camD2 = length(vWPos - cameraPosition);
-        // ondas finas somem com a distância (evita o quadriculado de serrilhado)
-        float near1 = 1.0 - smoothstep(60.0, 420.0, camD2), near2 = 1.0 - smoothstep(25.0, 160.0, camD2);
-        s += near1 * dwave(q, normalize(vec2(0.8,0.6)), 1.3, 0.035, 3.1, t);
-        s += near1 * dwave(q, normalize(vec2(-0.7,0.7)), 2.1, 0.022, 4.0, t);
-        s += near2 * dwave(q, normalize(vec2(0.2,-0.98)), 3.7, 0.012, 5.3, t);
-        s += near2 * dwave(q, normalize(vec2(-0.93,-0.35)), 6.1, 0.007, 6.9, t);
+        s += AA(1.3) * dwave(q, normalize(vec2(0.8,0.6)), 1.3, 0.035, 3.1, t);
+        s += AA(2.1) * dwave(q, normalize(vec2(-0.7,0.7)), 2.1, 0.022, 4.0, t);
+        s += AA(3.7) * dwave(q, normalize(vec2(0.2,-0.98)), 3.7, 0.012, 5.3, t);
+        s += AA(6.1) * dwave(q, normalize(vec2(-0.93,-0.35)), 6.1, 0.007, 6.9, t);
+        #undef AA
         s *= mix(1.0, 0.35, smoothstep(150.0, 1500.0, camD2));
         vec3 nW = normalize(vec3(-s.x, 1.0, -s.y));
         gNW = nW;
@@ -565,11 +569,44 @@ function makeAvenue() {
   return { group, lamps: lampMat };
 }
 
-function gradientTex(stops) {
-  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 256); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; return t;
+// cúpula do crepúsculo: degradê do horizonte ao zênite e o brilho do lado do sol, tudo em função da altura do sol
+// (t = 0 com o sol no horizonte, 1 com ele a −14°). Fica transparente com o sol acima de 4,5°, onde vale o Sky.
+function makeCeuCrepusculo() {
+  const cor = (h) => new THREE.Color(h);
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      uSol: { value: new THREE.Vector3(0, -1, 0) },
+      uZ: { value: [cor('#2a4f86'), cor('#0f1b3a'), cor('#030813')] },
+      uH: { value: [cor('#c98a62'), cor('#2f3a58'), cor('#0e1826')] },
+      uBrilho: { value: cor('#ff6a1f').multiplyScalar(1.4) },
+      uForca: { value: 0.7 },
+    },
+    vertexShader: `varying vec3 vDir;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vDir = w.xyz - modelMatrix[3].xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 uSol; uniform vec3 uZ[3]; uniform vec3 uH[3]; uniform vec3 uBrilho; uniform float uForca; varying vec3 vDir;
+      vec3 tres(vec3 a, vec3 b, vec3 c, float t) { return t < 0.5 ? mix(a, b, t * 2.0) : mix(b, c, t * 2.0 - 1.0); }
+      void main() {
+        vec3 d = normalize(vDir);
+        float alt = degrees(asin(clamp(uSol.y, -1.0, 1.0)));
+        float t = smoothstep(0.0, 1.0, clamp(-alt / 14.0, 0.0, 1.0));
+        vec3 zen = tres(uZ[0], uZ[1], uZ[2], t), hor = tres(uH[0], uH[1], uH[2], t);
+        float h = max(d.y, 0.0);
+        vec3 c = mix(hor, zen, pow(smoothstep(0.0, 0.7, h), 0.55));
+        float lado = max(dot(normalize(d.xz + 1e-5), normalize(uSol.xz + 1e-5)), 0.0);
+        float faixa = exp(-h * 10.0), resta = pow(1.0 - t, 4.0); // o laranja some na primeira metade do crepúsculo
+        c += uBrilho * (pow(lado, 5.0) * 0.9 + 0.05) * faixa * resta;
+        c *= uForca;
+        float a = 1.0 - smoothstep(0.0, 4.5, alt); // o Sky rente ao horizonte é escuro demais: até 4,5° a cúpula manda
+        gl_FragColor = vec4(c, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.BackSide, transparent: true, depthWrite: false, fog: false,
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(2300, 48, 24), material);
+  m.renderOrder = -1; m.frustumCulled = false; return m;
 }
+
 const LUA = new THREE.Vector3(0.32, 0.26, -1).normalize(), LUAR = new THREE.Color(0.74, 0.82, 1.0);
 
 function makeStars() {

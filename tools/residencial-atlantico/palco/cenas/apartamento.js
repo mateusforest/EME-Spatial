@@ -18,6 +18,11 @@ const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VOO = reduz ? 0 : 0.9; // s
 const ESCURO = reduz ? 0 : 180; // ms: meia troca com a cena escura, para os pontos que não se veem
 const RAIO_ALVO = 0.55; // m: área de toque de cada ponto no chão, folgada para o dedo
+// aba Vista: recuado dentro da sacada, para o teto, o guarda-corpo e as paredes laterais emoldurarem o mar
+// (colado no vidro, só se via água e a pessoa parecia flutuar). Com ?depurar&vz=&vp= dá para testar outros valores
+const _q = new URLSearchParams(location.search);
+const VISTA_Z = _q.has('depurar') && _q.get('vz') ? Number(_q.get('vz')) : 3.0;
+const VISTA_PITCH = _q.has('depurar') && _q.get('vp') ? Number(_q.get('vp')) : -0.08;
 const nomeAndar = (n) => (n >= 13 ? 'Cobertura duplex' : n + 'º andar');
 
 
@@ -112,7 +117,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
     // na cobertura, do fundo do terraço olhando o mar (a planta do duplex não está modelada)
     // na aba Vista, encostado no guarda-corpo e olhando um pouco para baixo: mar, praia e orla no quadro
     const para = cobertura() ? { x: (final === '02' ? 1 : -1) * 4, z: 5.5, yaw: 0, pitch: -0.12 }
-      : vista && p.id === 'sacada' ? { ...mundo({ ...p, z: 0.78 }), pitch: -0.11 } : mundo(p);
+      : vista && p.id === 'sacada' ? { ...mundo({ ...p, z: VISTA_Z }), pitch: VISTA_PITCH } : mundo(p);
     // saindo do meio de um voo ou de um corte, a câmera não está em ponto nenhum: o caminho seguro é o corte
     const de = voo || troca ? null : onde;
     atual = p.id;

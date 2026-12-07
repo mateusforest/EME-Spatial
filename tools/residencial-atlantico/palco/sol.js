@@ -55,27 +55,30 @@ export function barraSol(mol, espaco, aoMudar, { hora = null } = {}) {
   { const [m, d] = data(); faixa.value = String(hora ?? lembrado?.hora ?? 10); } // 10h: sol vindo do mar, fachada iluminada
 
   let ultimo = null;
-  function mudar() {
-    const [m, d] = data(), h = Number(faixa.value), s = solEm(m, d, h), t = horarios(m, d);
+  // hContinua: a hora exata enquanto o dia passa sozinho. A barra anda em passos de 5 min e arredonda o valor;
+  // ler a hora dela a cada quadro prendia o play no mesmo lugar (cada quadro soma bem menos que 5 min)
+  function mudar(hContinua = null) {
+    const [m, d] = data(), h = hContinua ?? Number(faixa.value), s = solEm(m, d, h), t = horarios(m, d);
     texto.textContent = fmtHora(h);
     faixa.setAttribute('aria-valuetext', fmtHora(h));
     const pos = s.altura > 0 ? `Sol a ${Math.round(s.altura)}° de altura, vindo do ${s.de}` : 'Sol abaixo do horizonte';
     info.innerHTML = `<span class="h">${fmtHora(h)} · </span>${pos}. Nasce às ${fmtHora(t.nasce)} e se põe às ${fmtHora(t.poe)}.`;
     ultimo = s; lembrado = { dia: dia.value, hora: h }; aoMudar(s);
   }
-  faixa.addEventListener('input', mudar);
-  dia.addEventListener('change', mudar);
+  faixa.addEventListener('input', () => { if (raf) parar(); mudar(); });
+  dia.addEventListener('change', () => mudar(raf ? hAnim : null));
 
-  let raf = 0;
+  let raf = 0, hAnim = 10;
   function parar() { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.setAttribute('aria-label', 'Ver o dia passar'); play.innerHTML = PLAY; }
   play.addEventListener('click', () => {
     if (raf) { parar(); return; }
     play.setAttribute('aria-pressed', 'true'); play.setAttribute('aria-label', 'Parar o dia'); play.innerHTML = PAUSA;
     let antes = performance.now();
+    hAnim = Number(faixa.value) >= 20.5 ? 5 : Number(faixa.value);
     const passo = (agora) => {
-      let h = Number(faixa.value) + ((agora - antes) / 1000) * 0.8; antes = agora; // 0,8 h por segundo
-      if (h > 20.5) h = 5;
-      faixa.value = String(h); mudar();
+      hAnim += (Math.min(100, agora - antes) / 1000) * 0.6; antes = agora; // 0,6 h por segundo: o dia inteiro em ~26 s
+      if (hAnim > 20.5) hAnim = 5;
+      faixa.value = String(hAnim); mudar(hAnim);
       raf = requestAnimationFrame(passo);
     };
     raf = requestAnimationFrame(passo);

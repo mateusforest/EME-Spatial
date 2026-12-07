@@ -62,6 +62,9 @@ function misturaNoite(faixas) {
   }
   return Object.assign(api, {
     get pronta() { return pronta; },
+    /** baixa a luz da noite antes de precisar dela: sem isso, ao chegar no crepúsculo o interior escurecia e
+     * depois saltava para o atlas da noite quando ele chegava */
+    preparar() { if (!pedida) baixar(); },
     definir(k) {
       ultimo = k;
       if (k > 0 && !pedida) baixar();
@@ -87,7 +90,11 @@ export function luzInterior(cena, noite) {
     const k = noite?.pronta ? dia + (1 - dia) * kNoite : dia + (0.42 - dia) * kNoite;
     for (const m of tintas) m.color.setScalar(k);
   }
-  if (noite) noite.aoFicarPronta = () => { if (ultimo) aplicar(ultimo); };
+  if (noite) {
+    noite.aoFicarPronta = () => { if (ultimo) aplicar(ultimo); };
+    const ocioso = globalThis.requestIdleCallback || ((f) => setTimeout(f, 1500));
+    ocioso(() => noite.preparar(), { timeout: 4000 });
+  }
   return { aplicar, descartar() { if (noite) { noite.aoFicarPronta = null; noite.descartar(); } } };
 }
 

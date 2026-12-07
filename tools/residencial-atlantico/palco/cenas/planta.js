@@ -33,6 +33,24 @@ function laje(s, material) {
   return m;
 }
 
+// hall de escadas e elevadores no vão da laje: piso de pedra clara e as paredes do núcleo cortadas na altura do
+// corte, com o topo escuro como o resto da planta. Sem isto, pelo vão se via o andar de baixo (uma faixa azul)
+function nucleo(s) {
+  const g = new THREE.Group();
+  const x0 = 0.02 * s, x1 = NUCLEO.meiaLargura * s, cx = (x0 + x1) / 2, w = Math.abs(x1 - x0), d = NUCLEO.z1 - NUCLEO.z0, cz = (NUCLEO.z0 + NUCLEO.z1) / 2;
+  // tons fixos, como o apartamento assado ao lado: no poço entre as lajes, com a exposição do dia, o hall iluminado
+  // pela cena ficava azulado e escuro
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.04, d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#cfc9bf', toneMapped: false }));
+  piso.position.set(cx - 0.02 * s, 0.03, cz); // encosta no eixo: sem a fresta escura entre as duas metades g.add(piso);
+  const parede = new THREE.MeshBasicMaterial({ color: '#e4dfd6', toneMapped: false }), lateral = new THREE.MeshBasicMaterial({ color: '#d2ccc2', toneMapped: false }), topo = new THREE.MeshBasicMaterial({ color: '#2a2724' });
+  const E = 0.16, H = CORTE - 0.02;
+  for (const [px, pz, lx, lz] of [[cx, NUCLEO.z0, w, E], [cx, NUCLEO.z1, w, E], [x1, cz, E, d]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(lx, H, lz), [lateral, lateral, topo, parede, parede, parede]);
+    m.position.set(px, H / 2, pz); m.castShadow = true; g.add(m);
+  }
+  return g;
+}
+
 export async function criar(alvo, params = {}, aoProgresso, cancelado = () => false) {
   const ui = params.ui;
   let final = params.final === '02' ? '02' : '01';
@@ -61,6 +79,8 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     const m = laje(s, mat); m.visible = false; v.scene.add(m);
     lajes[f] = m;
   }
+  const nucleos = [nucleo(-1), nucleo(1)];
+  for (const n of nucleos) { n.position.y = Y; v.scene.add(n); }
   let k = { '01': 0, '02': 0 }, de = { ...k }, t = 1;
   function pintarLajes() {
     for (const f of ['01', '02']) {
@@ -82,7 +102,8 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   }
   function visaoGeral() {
     const s = lado(), largo = canvas.clientWidth / canvas.clientHeight > 1;
-    v.flyTo(largo ? [9 * s, Y + 19, 34] : [5 * s, Y + 30, 40], [4.2 * s, Y, largo ? 9 : 11], dur(2.4));
+    // de cima e um pouco de lado: o apartamento inteiro no quadro, da sacada às suítes, lendo como planta
+    v.flyTo(largo ? [8 * s, Y + 36, 32] : [5 * s, Y + 46, 34], [4.3 * s, Y, largo ? 11.5 : 12.5], dur(2.4));
   }
   let foco = null; // último ambiente escolhido: é onde o visitante entra no apartamento
   function irPara(a) {
@@ -110,6 +131,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   const casas = { '01': modelo.cena, '02': modelo.cena.clone() };
   function porNoAndar() {
     corte.constant = Y + CORTE;
+    for (const n of nucleos) n.position.y = Y;
     for (const [f, s] of [['01', 1], ['02', -1]]) {
       casas[f].scale.x = s; casas[f].position.set(-EIXO_X * s, Y + 0.01, -FRENTE_Z);
     }
