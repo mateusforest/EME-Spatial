@@ -49,10 +49,16 @@ let andar = 3, viewer = null;
   function showCard(final) {
     if (!final) { card.hidden = true; hint.hidden = false; return; }
     const u = unitOf(final), t = DATA.tipos[u.tipo];
-    card.innerHTML = `<b>Apartamento ${unitNum(andar, final)}</b><small>${t.titulo}, ${t.area} m² (${t.nome})</small><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul><a href="#apartamentos" data-goto="${final}">Ver a ficha completa</a>`;
+    card.innerHTML = `<b>Apartamento ${unitNum(andar, final)}</b><small>${t.titulo}, ${t.area} m² (${t.nome})</small><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul><a href="#apartamentos" data-goto="${final}">Ver a ficha completa</a> <button type="button" class="btn" data-overview>Ver andar inteiro</button>`;
     card.hidden = false; hint.hidden = true;
   }
-  card.addEventListener('click', e => { const a = e.target.closest('[data-goto]'); if (a) selectUnit(+a.dataset.goto, 'card'); });
+  card.addEventListener('click', e => {
+    if (e.target.closest('[data-overview]')) {
+      viewer.selectUnit(0); showCard(0);
+      document.querySelector('[data-floor][aria-pressed="true"]').focus({preventScroll:true});
+      return;
+    }
+    const a = e.target.closest('[data-goto]'); if (a) selectUnit(+a.dataset.goto, 'card'); });
 
   function start() {
     if (viewer || !window.SpatialCV) return;
@@ -80,6 +86,7 @@ let andar = 3, viewer = null;
     document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     panel.hidden = b.dataset.view !== 'andar';
     box.classList.toggle('walking', b.dataset.view === 'caminhar');
+    showCard(0);
     start(); viewer?.setView(b.dataset.view);
     done();
   }));
@@ -145,7 +152,7 @@ function selectUnit(final, from) {
   current = final;
   document.querySelectorAll('.pu').forEach(g => g.classList.toggle('on', +g.dataset.final === final));
   renderUnit(final);
-  if (from !== 'viewer') viewer?.selectUnit(final);
+  if (from === 'plan') { viewer?.selectUnit(final); window.cvShowCard?.(final); }
   if (from === 'card') document.getElementById('apartamentos').scrollIntoView({ behavior: 'smooth' });
 }
 document.querySelectorAll('.pu').forEach(g => {
