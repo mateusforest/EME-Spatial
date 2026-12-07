@@ -95,6 +95,9 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const sky = new Sky(); sky.scale.setScalar(5000); scene.add(sky);
   const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudCoverage.value = 0.32; U.cloudDensity.value = 0.45; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.004; // disco do sol visível, sem estourar o brilho
   const nightTex = gradientTex(['#020611', '#06101d', '#0d1d2e', '#1b2c3e']);
+  // crepúsculo: o shader do céu apaga com o sol 2° abaixo do horizonte; daí até a noite fechada, este degradê (claro na linha do horizonte)
+  const twilightTex = gradientTex(['#081226', '#15284a', '#5e5f7c', '#262c40', '#0e121c']);
+  const fundoNoite = (n) => (n > 0.75 ? nightTex : twilightTex);
   const stars = makeStars(); scene.add(stars);
   // lua sobre o mar (crescente alta a leste): dá a trilha prateada na água, sem ela o mar de noite era um vão preto
   const lua = new THREE.Group();
@@ -204,8 +207,8 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     hemi.intensity = cur.hemi; hemi.color.setRGB(0.75, 0.85, 1).lerp(new THREE.Color(0x6f86b8), cur.night);
     renderer.toneMappingExposure = cur.exposure; scene.environmentIntensity = cur.env;
     scene.fog.color.copy(cur.fog);
-    sky.visible = cur.night < 0.98; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2); for (const m of lua.children) m.material.opacity = m.material.userData.o * Math.max(0, cur.night * 1.3 - 0.3); lua.visible = cur.night > 0.25;
-    scene.background = cur.night > 0.5 ? nightTex : null;
+    sky.visible = cur.night <= 0.35; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2); for (const m of lua.children) m.material.opacity = m.material.userData.o * Math.max(0, cur.night * 1.3 - 0.3); lua.visible = cur.night > 0.25;
+    scene.background = cur.night > 0.35 ? fundoNoite(cur.night) : null;
     const L = cur.lights;
     M.glassLit.emissiveIntensity = 0.5 * L; M.glassWarm.emissiveIntensity = 0.62 * L; M.glass.emissiveIntensity = 0.0;
     M.soffit.emissiveIntensity = 0.55 * L; M.pool.emissiveIntensity = 0.9 * L;
@@ -213,11 +216,11 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     M.downlight.color.setRGB(1, 0.93, 0.8).multiplyScalar(0.8 + 6 * L);
     ave.lamps.color.setRGB(1, 0.8, 0.55).multiplyScalar(0.6 + 6 * L);
     city.setNight(L); sea.setNight(cur.night);
-    if (bloom) { bloom.strength = 0.12 + 0.42 * L; bloom.threshold = 2.4 - 1.1 * L; }
+    if (bloom) { bloom.enabled = L > 0.05; bloom.strength = 0.42 * L; bloom.threshold = 2.4 - 1.1 * L; } // de dia, o brilho embaçava o topo da torre contra o céu
   }
   function rebuildEnv() {
     const env = new THREE.Scene();
-    if (cur.night > 0.5) { env.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map: nightTex, side: THREE.BackSide }))); }
+    if (cur.night > 0.35) { env.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map: fundoNoite(cur.night), side: THREE.BackSide }))); }
     else { const s = new Sky(); s.scale.setScalar(100); Object.assign(s.material.uniforms.sunPosition.value, cur.sun); for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudCoverage', 'cloudDensity']) s.material.uniforms[k].value = U[k].value; s.material.uniforms.showSunDisc.value = 0; env.add(s); }
     const rt = pmrem.fromScene(env, 0, 0.1, 1000);
     if (scene.environment) scene.environment.dispose();
@@ -438,6 +441,10 @@ function makeSea(seg) {
         gNW = nW;
         normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
       }`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      // de noite o reflexo da lua é a trilha desenhada abaixo; o especular da luz direcional virava um clarão.
+      // De dia, o brilho do sol na água fica limitado para não estourar
+      reflectedLight.directSpecular = min(reflectedLight.directSpecular * (1.0 - 0.97 * uNight), vec3(4.0));`)
       .replace('#include <opaque_fragment>', `
       if (uNight > 0.0) {
         // noite: o brilho do céu rente ao horizonte e a trilha da lua, quebrada pelas ondas em pontos de luz
@@ -445,7 +452,7 @@ function makeSea(seg) {
         float fres = pow(1.0 - max(dot(V, gNW), 0.0), 4.0);
         vec3 L = vec3(${LUA.x.toFixed(4)}, ${LUA.y.toFixed(4)}, ${LUA.z.toFixed(4)});
         float rl = max(dot(R, L), 0.0);
-        float trilha = pow(rl, 900.0) * 6.0 + pow(rl, 60.0) * 0.12;
+        float trilha = min(pow(rl, 900.0) * 3.0, 1.2) + pow(rl, 60.0) * 0.1;
         outgoingLight += uNight * (vec3(0.05, 0.08, 0.12) * fres + vec3(0.85, 0.86, 0.82) * trilha);
       }
       #include <opaque_fragment>`);
