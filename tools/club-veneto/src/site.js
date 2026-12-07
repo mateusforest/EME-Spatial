@@ -43,3 +43,12 @@ export function inside(poly, x, y) {
 // ambientes de cada apartamento, com as áreas da planta
 export const roomsOf = u => PLAN.rooms.filter(r => inside(u.poly, r[0], r[1]) && r[3]).map(([x, y, nome, area]) => ({ x, y, nome, area }));
 export const centroid = poly => { let x = 0, y = 0; for (const p of poly) { x += p[0]; y += p[1]; } return [x / poly.length, y / poly.length]; };
+
+// Inventário ilustrativo do seletor. A chave inclui andar e final.
+export const ESTOQUE = {
+  demonstrativo: true,
+  unidades: Object.fromEntries([3,4,5].flatMap(andar => [1,2,3,4,5,6,7].map(final => {
+    const numero = String(andar) + final;
+    return [numero, numero==='33' ? 'Disponível' : numero==='34' ? 'Reservado' : 'Vendido'];
+  }))),
+};

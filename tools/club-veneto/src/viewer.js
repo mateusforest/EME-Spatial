@@ -7,7 +7,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sunPosition, localToUtcMs, sunTimes, compassName } from '../../bernardi-feliciano/src/solar.js';
-import { PLAN, FOOT, UNITS, TIPOS, PE_DIREITO, inside, centroid } from './site.js';
+import { PLAN, FOOT, UNITS, TIPOS, PE_DIREITO, inside, centroid, ESTOQUE } from './site.js';
 
 import { lounge, palmCrown, poolMaps } from './pool.js';
 import { decoratedLiving, livingView } from './decorated-living.js';
@@ -680,7 +680,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading, onGarag
       ctx.strokeStyle = type.cor; ctx.lineWidth = 7; ctx.stroke();
       ctx.fillStyle = active ? '#272c2f' : '#ffffff'; ctx.textAlign = 'center';
       ctx.font = 'bold 48px sans-serif'; ctx.fillText('Apto ' + floor + u.final,128,54);
-      ctx.font = '38px sans-serif'; ctx.fillText(type.nome,128,99); tex.needsUpdate = true;
+      ctx.font = '36px sans-serif'; ctx.fillText(ESTOQUE.unidades[String(floor)+u.final],128,99); tex.needsUpdate = true;
     }});
   }
 

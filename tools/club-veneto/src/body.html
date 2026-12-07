@@ -8,10 +8,11 @@
 <div class="viewer" id="viewer">
 <header class="top" id="top">
 <h1><a class="brand" href="#inicio" aria-label="Residencial Club Vêneto, início"><img src="{{A}}/assinatura-club-veneto.svg" alt="Club Vêneto Residencial" width="448" height="161"></a></h1>
+<a class="mobile-units" href="#apartamentos">Apartamentos</a>
 <button type="button" class="menu-btn tip tip-below" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir o menu" data-tip="Abrir o menu"><svg class="ico ico-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></svg><svg class="ico ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
 <nav id="menu" aria-label="Navegação">
 <a href="#visita">Visita 3D</a>
-<a href="#apartamentos" data-panel="apartamentos">Plantas</a>
+<a href="#apartamentos" data-panel="apartamentos">Apartamentos</a>
 <a href="#lazer" data-panel="lazer">Lazer</a>
 <a href="#decorado" data-panel="decorado">Decorado</a>
 <a href="#condicoes" data-conditions>Valores</a>
@@ -34,13 +35,14 @@
 <button type="button" data-view="caminhar" aria-pressed="false">Caminhar</button>
 </div></div><button type="button" data-conditions>Valores e parcelas</button><button type="button" id="light-toggle" aria-expanded="false" aria-controls="light-panel">Luz solar</button><button type="button" class="v-full tip tip-below" id="v-full" aria-pressed="false" aria-label="Abrir em tela cheia" data-tip="Abrir em tela cheia"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Abrir em tela cheia</span></button></div>
 <div class="v-unit" id="v-unit" hidden>
+<button type="button" class="floor-close" data-leave-view aria-label="Fechar vista do andar">Fechar ×</button>
 <div class="v-floor" role="group" aria-label="Andar">
-<span>Andar</span>
+<span id="floor-stock-label">Andar</span>
 <button type="button" data-floor="3" aria-pressed="true">3º</button>
 <button type="button" data-floor="4" aria-pressed="false">4º</button>
 <button type="button" data-floor="5" aria-pressed="false">5º</button>
 </div>
-<p class="v-unit-hint" id="v-unit-hint">Toque em um apartamento</p>
+<a class="v-unit-hint" id="v-unit-hint" href="#apartamentos">Selecionar apartamento</a>
 <div class="v-unit-card" id="v-unit-card" hidden></div>
 </div>
 <div id="light-panel" hidden><div class="v-sun" aria-label="Horário da luz">
@@ -79,17 +81,18 @@
 </div>
 </div>
 </dialog>
-<dialog id="apartamentos" class="visit-sheet apts" aria-labelledby="apts-t"><form method="dialog" class="sheet-close"><button>Voltar ao 3D</button></form>
+<dialog id="apartamentos" class="visit-sheet apts" aria-labelledby="apts-t"><form method="dialog" class="sheet-close"><button aria-label="Fechar apartamentos">Fechar ×</button></form>
 <header class="head">
 <h2 id="apts-t">Apartamentos</h2>
-<p>Selecione um apartamento na planta.</p>
+<p id="stock-summary"></p>
 </header>
 <div class="apts-grid">
-<figure class="plan">
+<div class="unit-picker" id="unit-picker"></div>
+<article class="unit" id="unit" aria-live="polite"></article>
+<details class="floor-plan"><summary>Planta do andar</summary><figure class="plan">
 {{PLAN}}
 <figcaption><span><i style="--c:var(--t1)"></i>2 dormitórios</span><span><i style="--c:var(--t3)"></i>1 dormitório</span><span><i style="--c:var(--t4)"></i>Suíte e 1 dormitório</span></figcaption>
-</figure>
-<article class="unit" id="unit" aria-live="polite"></article>
+</figure></details>
 </div>
 <details class="more"><summary>Comparar as três plantas</summary><div class="tipos" id="tipos"></div>
 <p class="note">Áreas conforme o projeto do Bloco A e o material de venda. Confirme medidas e disponibilidade com a imobiliária.</p></details>
@@ -125,6 +128,7 @@
 <small id="tour-position"></small></div></details>
 <p id="tour-status" role="status"></p></div>
 <aside id="garage-tour" hidden><strong id="garage-unit"></strong><span id="garage-status" role="status"></span><button type="button" id="garage-return">Voltar ao apartamento</button></aside>
+<button id="walk-exit" type="button" data-leave-view hidden>Sair da caminhada</button>
 <p class="walk-help" hidden>Toque no chão para caminhar. Arraste para olhar. No teclado, use as setas ou WASD.</p>
 </div>
 <details class="fineprint"><summary>Sobre a maquete</summary><p>Torres baseadas na planta do Bloco A, com pé-direito de 2,80 m. Implantação, clube, horizonte e orientação do terreno são ilustrativos. Luz solar calculada para Vacaria.</p></details>

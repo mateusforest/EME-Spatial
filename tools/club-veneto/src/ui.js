@@ -39,21 +39,28 @@ const unitNum = (andar, final) => `${andar}${final}`;
 const demoBay = (floor,final) => (floor-3)*7+Number(final);
 const bayLabel = (floor,final) => 'Vaga '+String(demoBay(floor,final)).padStart(2,'0')+' · demonstrativa';
 const unitOf = final => DATA.units.find(u => u.final === final);
-let andar = 3, viewer = null;
+const stock=DATA.estoque;
+const available=Object.keys(stock.unidades).filter(n=>stock.unidades[n]==='Disponível');
+const initial=available[0]||Object.keys(stock.unidades)[0];
+const statusOf=(floor,final)=>stock.unidades[unitNum(floor,final)];
+const stockClass=status=>({'Disponível':'available','Reservado':'reserved','Vendido':'sold'})[status];
+const stockTag=status=>`<span class="stock-tag ${stockClass(status)}">${status}</span>`;
+let andar=Number(initial.slice(0,-1)),viewer=null;
 
 /* ---- visita 3D ---- */
 (() => {
   const canvas = $('model'), box = $('viewer'), shell = $('viewer-shell'), full = $('v-full');
   const panel = $('v-unit'), card = $('v-unit-card'), hint = $('v-unit-hint');
+  $('floor-stock-label').textContent=stock.demonstrativo?'Andar · demonstrativo':'Andar';
   const done = () => box.classList.add('used');
   canvas.addEventListener('pointerdown', done, { once: true });
   canvas.addEventListener('wheel', done, { once: true, passive: true });
 
-  let garageFinal=0;
+  let garageFinal=0, visitedBay=null;
   function showCard(final) {
     if (!final) { card.hidden = true; hint.hidden = false; return; }
     const u = unitOf(final), t = DATA.tipos[u.tipo];
-    card.innerHTML = `<strong>Apto. ${unitNum(andar, final)}</strong> · ${t.nome} · ${t.area} m² <button type="button" data-enter-model>Entrar no apartamento</button><button type="button" data-garage="${final}">Visitar ${bayLabel(andar,final).toLowerCase()}</button><button type="button" data-conditions="${final}">Parcelas</button><a href="#apartamentos" data-goto="${final}">Ficha</a><button type="button" data-overview>Ver andar inteiro</button>`;
+    card.innerHTML = `<strong>Apto. ${unitNum(andar, final)}</strong> ${stockTag(statusOf(andar,final))} · ${t.nome} · ${t.area} m² <button type="button" data-enter-model>Entrar no apartamento</button><button type="button" data-garage="${final}">Visitar ${bayLabel(andar,final).toLowerCase()}</button>${statusOf(andar,final)==='Disponível'?`<button type="button" data-conditions="${final}">Parcelas</button>`:''}<a href="#apartamentos" data-goto="${final}">Ficha</a><button type="button" data-overview>Ver andar inteiro</button>`;
     card.hidden = false; hint.hidden = true;
   }
   card.addEventListener('click', e => {
@@ -77,7 +84,7 @@ let andar = 3, viewer = null;
           $('v-suninfo').textContent = sunrise != null ? `${pos}. Nasce às ${h(sunrise)} e se põe às ${h(sunset)}.` : pos;
         },
         onGarage: state => {
-          $('garage-status').textContent=(state==='arrived'?'Na garagem coberta':'Caminhada livre')+' · '+bayLabel(andar,current);
+          $('garage-status').textContent=(state==='arrived'?'Na garagem coberta':'Caminhada livre')+' · '+bayLabel(visitedBay.floor,visitedBay.final);
         },
         onHeading: deg => { $('v-rose').style.transform = `rotate(${-deg}deg)`; },
       });
@@ -130,12 +137,18 @@ let andar = 3, viewer = null;
     toggleViews(false);
     choice.focus({preventScroll:true});
     panel.hidden = view !== 'andar';
-    box.querySelector('.walk-help').hidden = view !== 'caminhar';
+    $('walk-exit').hidden=view!=='caminhar';
     showCard(0);
     const guide=view==='caminhar' && garageFinal ? demoBay(andar,garageFinal) : 0;
     $('garage-tour').hidden=!guide;
     box.querySelector('.walk-help').hidden=view!=='caminhar' || guide;
     start(); viewer?.setView(view,guide); done();
+  });
+  box.addEventListener('click',e=>{
+    if(!e.target.closest('[data-leave-view]'))return;
+    options.querySelector('[data-view="geral"]').click();
+    settings.hidden=true;light.setAttribute('aria-expanded','false');
+    choice.focus({preventScroll:true});
   });
   document.addEventListener('click',e=>{
     const button=e.target.closest('[data-garage]');
@@ -143,6 +156,7 @@ let andar = 3, viewer = null;
     garageFinal=Number(button.dataset.garage);
     const sheet=button.closest('dialog');if(sheet?.open)sheet.close();
     selectUnit(garageFinal,'garage');
+    visitedBay={floor:andar,final:garageFinal};
     $('garage-unit').textContent='Apto. '+unitNum(andar,garageFinal);
     $('garage-status').textContent='Do Bloco A à '+bayLabel(andar,garageFinal).toLowerCase();
     options.querySelector('[data-view="caminhar"]').click();
@@ -151,6 +165,8 @@ let andar = 3, viewer = null;
     $('garage-return').focus({preventScroll:true});
   });
   $('garage-return').onclick=()=>{
+    setFloor(visitedBay.floor);
+    selectUnit(visitedBay.final,'garage');
     options.querySelector('[data-view="andar"]').click();
     viewer?.selectUnit(current);showCard(current);
     card.querySelector('[data-garage]').focus({preventScroll:true});
@@ -160,11 +176,7 @@ let andar = 3, viewer = null;
     light.setAttribute('aria-expanded', String(!settings.hidden));
   });
   document.querySelectorAll('[data-floor]').forEach(b => b.addEventListener('click', () => {
-    andar = +b.dataset.floor;
-    document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    viewer?.setFloor(andar);
-    renderUnit(current);
-    if (!card.hidden) showCard(current);
+    setFloor(+b.dataset.floor);
   }));
   window.cvShowCard = showCard;
 
@@ -240,9 +252,11 @@ let andar = 3, viewer = null;
     if (from?.open) from.close();
     tour.hidden = false; box.classList.add('tour-active');
     const leisure=button.hasAttribute('data-enter-leisure');
+    $('tour-exit').textContent=from?.id==='apartamentos'?'Voltar aos apartamentos':from?.id==='lazer'?'Voltar ao lazer':from?.id==='decorado'?'Voltar ao decorado':'Fechar visita';
     const name=leisure?'Área de lazer':'Apartamento modelo';
     tour.querySelector('.tour-bar strong').textContent=name;
     room.replaceChildren(...(leisure?['Piscina','Deck','Quadra de areia','Salão de festas']:apartmentRooms).map(label=>new Option(label)));
+    status.classList.remove('gesture-hint');
     status.textContent = 'Carregando o 3D…'; room.disabled = true;
     $('tour-exit').focus({preventScroll:true});
     try {
@@ -250,6 +264,7 @@ let andar = 3, viewer = null;
       if (request !== generation) return;
       viewer.enterModel(createModel, $('tour-look'));
       room.selectedIndex = leisure?0:7; room.disabled = false;
+      status.classList.add('gesture-hint');
       status.textContent = 'Toque no piso para andar · Arraste para olhar';
     } catch (error) {
       console.error(error);
@@ -289,21 +304,56 @@ let andar = 3, viewer = null;
 })();
 
 /* ---- apartamentos: planta, ficha e modelos ---- */
-let current = 1;
+let current=Number(initial.slice(-1));
+$('stock-summary').textContent=(stock.demonstrativo?'Disponibilidade demonstrativa · ':'')+
+  (available.length===1?'1 apartamento disponível':available.length+' apartamentos disponíveis');
+function renderPicker(){
+  const picker=$('unit-picker');
+  picker.innerHTML=`<div class="pick-line"><div class="pick-floor" role="group" aria-label="Andar"><span>Andar</span>${[3,4,5].map(f=>`<button type="button" data-uf="${f}" aria-pressed="${f===andar}">${f}º</button>`).join('')}</div>
+  ${available.length===1 && unitNum(andar,current)!==available[0]?'<button type="button" data-available>Ver disponível</button>':''}</div>
+  <div class="pick-grid" role="group" aria-label="Apartamentos do andar">${DATA.units.map(u=>{
+    const status=statusOf(andar,u.final);
+    return `<button type="button" data-pick="${u.final}" aria-pressed="${u.final===current}"><b>${unitNum(andar,u.final)}</b>${stockTag(status)}</button>`;
+  }).join('')}</div>`;
+  document.querySelectorAll('.pu').forEach(g=>{
+    const f=+g.dataset.final;
+    g.setAttribute('aria-label','Apartamento '+unitNum(andar,f)+' · '+statusOf(andar,f));
+  });
+}
+function setFloor(floor){
+  andar=floor;
+  document.querySelectorAll('[data-floor]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.floor===floor)));
+  viewer?.setFloor(floor);
+  renderUnit(current);renderPicker();
+  if(!$('v-unit-card').hidden)window.cvShowCard?.(current);
+}
+$('unit-picker').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-uf')){
+    setFloor(+b.dataset.uf);
+    $('unit-picker').querySelector('[data-uf="'+andar+'"]').focus({preventScroll:true});
+    return;
+  }
+  const final=b.hasAttribute('data-available')?Number(available[0].slice(-1)):+b.dataset.pick;
+  if(b.hasAttribute('data-available'))setFloor(Number(available[0].slice(0,-1)));
+  selectUnit(final,'plan');
+  $('unit-picker').querySelector('[data-pick="'+final+'"]').focus({preventScroll:true});
+});
 function renderUnit(final) {
   const u = unitOf(final), t = DATA.tipos[u.tipo];
   const msg = `${WA}.%20Tenho%20interesse%20no%20apartamento%20${unitNum(andar, final)}%20(${encodeURIComponent(t.titulo)}).`;
-  $('unit').innerHTML = `<div class="u-floor" role="group" aria-label="Andar"><span>Andar</span>${[3, 4, 5].map(f => `<button type="button" data-uf="${f}" aria-pressed="${f === andar}">${f}º</button>`).join('')}</div>
-<div class="u-num"><b>${unitNum(andar, final)}</b><small>Apartamento final ${final}<br>${andar}º andar, planta ${t.nome.replace('Planta ', '')}</small></div>
+  const status=statusOf(andar,final);
+  $('unit').innerHTML = `<div class="selected-unit"><strong>Apto. ${unitNum(andar,final)}</strong>${stockTag(status)}</div>
 <h3>${t.titulo}, ${t.area} m²</h3>
+<button class="apartment-entry" type="button" data-enter-model>Visitar apartamento modelo</button>
 <details class="room-list"><summary>Ambientes e áreas</summary><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul></details>
-<button class="unit-garage" type="button" data-garage="${final}"><img src="${A}externas-4k/14-mini.webp" alt="" loading="lazy"><span><b>Garagem coberta</b><small>${bayLabel(andar,final)}</small></span><span>Visitar →</span></button>
-<div class="u-actions"><button type="button" data-enter-model>Visitar apartamento modelo</button><button type="button" data-conditions="${final}">Simular parcelas</button><a class="btn btn-lit" data-lead href="https://wa.me/5554992298585?text=${msg}">Consultar valor</a><button type="button" data-tipo="${u.tipo}">Ver a planta</button><button type="button" data-ver3d="${final}">Ver no 3D</button></div>`;
+<button class="unit-garage" type="button" data-garage="${final}"><img src="${A}externas-4k/14-mini.webp" alt="" loading="lazy"><span><b>Garagem coberta</b><small>${bayLabel(andar,final)}</small></span><span>Ver vaga →</span></button>
+<div class="u-actions">${status==='Disponível'?`<button type="button" data-conditions="${final}">Simular parcelas</button><a class="btn btn-lit" data-lead href="https://wa.me/5554992298585?text=${msg}">Consultar valor</a>`:''}<button type="button" data-tipo="${u.tipo}">Ver a planta</button><button type="button" data-ver3d="${final}">Ver no 3D</button></div>`;
 }
 function selectUnit(final, from) {
   current = final;
   document.querySelectorAll('.pu').forEach(g => g.classList.toggle('on', +g.dataset.final === final));
-  renderUnit(final);
+  renderUnit(final);renderPicker();
   if (from === 'plan') { viewer?.selectUnit(final); window.cvShowCard?.(final); }
   if (from === 'card') $('apartamentos').showModal();
 }
@@ -314,8 +364,6 @@ document.querySelectorAll('.pu').forEach(g => {
 });
 $('unit').addEventListener('click', e => {
   const t = e.target.closest('[data-tipo]'), v = e.target.closest('[data-ver3d]');
-  const fb = e.target.closest('[data-uf]');
-  if (fb) { andar = +fb.dataset.uf; document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.floor === andar))); viewer?.setFloor(andar); renderUnit(current); if(!$('v-unit-card').hidden)window.cvShowCard?.(current); return; }
   if (t) openTipo(t.dataset.tipo);
   if (v) {
     document.querySelector('[data-view="andar"]').click();
@@ -325,7 +373,7 @@ $('unit').addEventListener('click', e => {
 });
 $('tipos').innerHTML = Object.entries(DATA.tipos).map(([k, t]) => `<button type="button" class="tipo" data-tipo="${k}"><img src="${A}${t.img}-mini.webp" alt="" loading="lazy"><div><b>${t.titulo}</b><small>${t.area} m², finais ${DATA.units.filter(u => u.tipo === k).map(u => u.final).join(', ').replace(/, (\d)$/, ' e $1')}. ${t.nome}.</small></div></button>`).join('');
 $('tipos').addEventListener('click', e => { const b = e.target.closest('[data-tipo]'); if (b) openTipo(b.dataset.tipo); });
-selectUnit(1, 'init');
+selectUnit(current, 'init');
 
 /* ---- imagens ---- */
 const LAZER = [

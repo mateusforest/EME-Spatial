@@ -4,7 +4,7 @@ import { rolldown } from 'rolldown';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLAN, FOOT, UNITS, TIPOS, CORE, roomsOf, centroid } from './src/site.js';
+import { PLAN, FOOT, UNITS, TIPOS, CORE, roomsOf, centroid, ESTOQUE } from './src/site.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = f => resolve(here, 'src', f);
@@ -47,7 +47,7 @@ ${units}
 
 // dados que a interface usa (apartamentos com seus ambientes)
 const DATA = {
-  tipos: TIPOS,
+  tipos: TIPOS, estoque: ESTOQUE,
   units: UNITS.map(u => ({ final: u.final, tipo: u.tipo, rooms: roomsOf(u).map(r => ({ nome: roomName(u, r), area: r.area })) })),
 };
 
