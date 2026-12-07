@@ -107,7 +107,7 @@ p { margin: 0 0 var(--s4); }
 .tip::after { content: attr(data-tip); position: absolute; right: 0; top: calc(100% + var(--s2)); white-space: nowrap; padding: var(--s2) var(--s3); border-radius: var(--r-s); background: var(--ink); color: var(--bg); font: 500 14px/1.2 var(--sans); opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .15s var(--ease), transform .15s var(--ease); z-index: 3; }
 .tip:focus-visible::after { opacity: 1; transform: none; }
 @media (hover: hover) { .tip:hover::after { opacity: 1; transform: none; } }
-.hero-note { position: absolute; left: max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)); top: 88px; margin: 0; padding: var(--s1) var(--s3); border-radius: var(--r-s); background: rgba(6, 13, 18, .82); font-size: 13px; color: var(--ink); }
+.hero-note { position: absolute; left: max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)); top: 88px; margin: 0; padding: var(--s1) var(--s3); border-radius: var(--r-s); background: rgba(6, 13, 18, .95); border: 1px solid rgba(255, 255, 255, .14); font-size: 13px; color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* números */
