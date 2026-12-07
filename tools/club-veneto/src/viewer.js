@@ -222,7 +222,7 @@ function kelvin(k, out) {
   return out.setRGB(c(r), c(g), c(b), THREE.SRGBColorSpace);
 }
 
-export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) {
+export function startViewer(canvas, { onReady, onUnit, onSun, onHeading, onGarage } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const DPR = devicePixelRatio || 1;
   const PR_HI = Math.min(DPR, coarse ? 1.6 : 1.75);
@@ -483,6 +483,13 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     box(metal, x0, x1, 2.55, 2.62, z0, z1, '#4a5563');
     const along = Math.abs(x1 - x0) > Math.abs(z1 - z0);
     const n = Math.ceil((along ? x1 - x0 : z1 - z0) / 5);
+    // Marcação transversal acompanha o sentido de cada fileira coberta.
+    const bays=Math.round((along?x1-x0:z1-z0)/2.5);
+    for(let i=0;i<=bays;i++){
+      const t=i/bays, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t;
+      if(along)box(parts,x-.032,x+.032,.071,.075,z0+.12,z1-.12,'#ddd7c6');
+      else box(parts,x0+.12,x1-.12,.071,.075,z-.032,z+.032,'#ddd7c6');
+    }
     for (let i = 0; i <= n; i++) {
       const k = i / n;
       if (along) box(metal, x0 + (x1 - x0) * k - 0.06, x0 + (x1 - x0) * k + 0.06, 0, 2.55, (z0 + z1) / 2 - 0.06, (z0 + z1) / 2 + 0.06, '#5d636b');
@@ -841,6 +848,38 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   }
   const AREA = { x0: 0.7, x1: LOT_W - 0.7, z0: -49.3, z1: -0.7 };
   const walk = { on: false, yaw: 0, pitch: -0.04, keys: new Set(), goal: null, last: 0, drag: null };
+  const bayCanvas=document.createElement('canvas');
+  bayCanvas.width=256;bayCanvas.height=480;
+  const bayTexture=new THREE.CanvasTexture(bayCanvas);
+  bayTexture.colorSpace=THREE.SRGBColorSpace;
+  const bayMarker=new THREE.Mesh(new THREE.PlaneGeometry(2.38,4.38).rotateX(-Math.PI/2),
+    new THREE.MeshBasicMaterial({map:bayTexture,transparent:true,depthWrite:false}));
+  bayMarker.visible=false;scene.add(bayMarker);
+  function markDemoBay(number){
+    // As duas fileiras ladeiam o mesmo corredor, com 14 módulos de 2,50 m cada.
+    const right=number<=14, centerX=LOT_W-(right?46.3:53), z=-6.25-((number-1)%14)*2.5;
+    const ctx=bayCanvas.getContext('2d');
+    ctx.clearRect(0,0,256,480);ctx.fillStyle='rgba(75,155,128,.40)';ctx.fillRect(0,0,256,480);
+    ctx.strokeStyle='#c8f3d7';ctx.lineWidth=5;ctx.strokeRect(5,5,246,470);
+    ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 96px sans-serif';
+    ctx.fillText(String(number).padStart(2,'0'),128,220);
+    ctx.font='bold 19px sans-serif';ctx.fillText('DEMONSTRATIVA',128,252);
+    bayTexture.needsUpdate=true;bayMarker.position.set(centerX,.084,z);
+    bayMarker.rotation.y=right?-Math.PI/2:Math.PI/2;bayMarker.visible=true;
+    return new THREE.Vector3(right?LOT_W-48.45:LOT_W-50.85,EYE,z);
+  }
+  let garageRoute=null;
+  function cancelGuide(){
+    if(garageRoute){garageRoute=null;walk.goal=null;onGarage?.('manual');}
+  }
+  function nextGaragePoint(){
+    if(!garageRoute)return;
+    walk.goal=garageRoute.shift();
+    if(!walk.goal){
+      garageRoute=null;walk.yaw=-bayMarker.rotation.y;walk.pitch=-.53;
+      applyLook();invalidate();onGarage?.('arrived');
+    }
+  }
   function collide(p) {
     p.x = clamp(p.x, AREA.x0, AREA.x1); p.z = clamp(p.z, AREA.z0, AREA.z1);
     const r = 0.22;
@@ -872,12 +911,12 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     if (mx || mz) { walk.goal = null; const l = Math.hypot(mx, mz); camera.position.x += mx / l * speed * dt; camera.position.z += mz / l * speed * dt; }
     else if (walk.goal) {
       const dx = walk.goal.x - camera.position.x, dz = walk.goal.z - camera.position.z, d = Math.hypot(dx, dz);
-      if (d < 0.12) walk.goal = null;
+      if (d < 0.12) {walk.goal=null;nextGaragePoint();}
       else {
         const st = Math.min(d, 4.5 * dt); camera.position.x += dx / d * st; camera.position.z += dz / d * st;
         const want = Math.atan2(dx, -dz); let dy = want - walk.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); walk.yaw += dy * Math.min(1, dt * 3);
         const bx = camera.position.x, bz = camera.position.z; collide(camera.position);
-        if (Math.hypot(camera.position.x - bx, camera.position.z - bz) > st * 0.6) walk.goal = null; // encostou numa parede
+        if (Math.hypot(camera.position.x - bx, camera.position.z - bz) > st * 0.6) { cancelGuide();walk.goal=null; } // encostou numa parede
       }
     }
     const moved = !!(mx || mz || walk.goal || turned);
@@ -885,7 +924,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     return moved;
   }
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitP = new THREE.Vector3(), rc = new THREE.Raycaster(), np = new THREE.Vector2();
-  canvas.addEventListener('pointerdown', e => { if (!walk.on) return; walk.drag = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture?.(e.pointerId); });
+  canvas.addEventListener('pointerdown', e => { if (!walk.on) return; cancelGuide();walk.drag = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture?.(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
     if (!walk.on || !walk.drag) return;
     const dx = e.clientX - walk.drag.x, dy = e.clientY - walk.drag.y; walk.drag.x = e.clientX; walk.drag.y = e.clientY; walk.drag.moved += Math.abs(dx) + Math.abs(dy);
@@ -903,7 +942,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
   addEventListener('keydown', e => {
     if (apartment || !walk.on || typing(e) || document.querySelector('dialog[open]:not(.viewer-shell)')) return;
     const k = e.key.toLowerCase();
-    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { walk.keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); kick(); }
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { cancelGuide();walk.keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); kick(); }
   });
   addEventListener('keyup', e => walk.keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => walk.keys.clear());
@@ -957,7 +996,7 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
     enterModel(factory, surface) {
       apartment?.dispose(); apartment=null;
       apartment = factory({
-        Mesh:THREE.Mesh, PlaneGeometry:THREE.PlaneGeometry, CircleGeometry:THREE.CircleGeometry, Reflector,
+        LatheGeometry:THREE.LatheGeometry, Mesh:THREE.Mesh, PlaneGeometry:THREE.PlaneGeometry, CircleGeometry:THREE.CircleGeometry, Reflector,
         OrbitControls, lounge, palmCrown, poolMaps, canvasTex, mergeGeometries, DoubleSide:THREE.DoubleSide,
         Fog:THREE.Fog, Float32BufferAttribute:THREE.Float32BufferAttribute, Scene: THREE.Scene, PerspectiveCamera: THREE.PerspectiveCamera, Color: THREE.Color,
         Object3D: THREE.Object3D, BoxGeometry: THREE.BoxGeometry, CylinderGeometry: THREE.CylinderGeometry,
@@ -977,7 +1016,8 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
       apartment.dispose(); apartment = null; controls.enabled = !walk.on; applySun();
       renderer.shadowMap.needsUpdate = true; kick();
     },
-    setView(v) {
+    setView(v, bayNumber=0) {
+      garageRoute=null;bayMarker.visible=false;walk.goal=null;walk.keys.clear();
       const wasWalking = walk.on;
       selected = 0;
       mode = v;
@@ -990,7 +1030,19 @@ export function startViewer(canvas, { onReady, onUnit, onSun, onHeading } = {}) 
         // começa no portão de pedestres, diante da portaria do Bloco A
         controls.enabled = false; walk.yaw = 0; walk.pitch = 0.04;
         const door = toScene(toLot(TOWER_A, -3, (DOOR[0] + DOOR[1]) / 2)), start = [door.x, EYE, -0.9], ahead = [start[0] + Math.sin(walk.yaw) * 10, EYE, start[2] - Math.cos(walk.yaw) * 10];
-        fly([start, ahead], () => { walk.on = true; camera.near = 0.15; resize(); applyLook(); invalidate(); });
+        fly([start, ahead], () => {
+          walk.on=true;camera.near=.15;resize();
+          if(bayNumber){
+            const bay=markDemoBay(bayNumber);
+            // Do acesso do bloco à faixa de circulação entre as duas primeiras coberturas.
+            garageRoute=[new THREE.Vector3(LOT_W-49.65,EYE,-1.35),new THREE.Vector3(LOT_W-49.65,EYE,bay.z),bay];
+            if(reduce){
+              camera.position.copy(bay);garageRoute.length=0;
+            }
+            nextGaragePoint();
+          }
+          applyLook();invalidate();
+        });
         return;
       }
       if (v === 'andar') { fly(floorView()); } else fly(VIEWS[v]);

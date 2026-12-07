@@ -45,7 +45,7 @@
 </div>
 <div id="light-panel" hidden><div class="v-sun" aria-label="Horário da luz">
 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-<select id="sun-date" aria-label="Dia do ano"><option value="1-21">21 jan</option><option value="2-21">21 fev</option><option value="3-20">20 mar, outono</option><option value="4-21">21 abr</option><option value="5-21">21 mai</option><option value="6-21">21 jun, inverno</option><option value="7-21">21 jul</option><option value="8-21">21 ago</option><option value="9-22">22 set, primavera</option><option value="10-21">21 out</option><option value="11-21">21 nov</option><option value="12-21" selected>21 dez, verão</option></select>
+<fieldset class="solar-months"><legend>Data da simulação</legend></fieldset>
 <input id="sun-hour" type="range" min="5" max="21" step="0.0833333" value="18.5" aria-label="Hora do dia">
 <output id="sun-time" for="sun-hour">18h30</output>
 <button type="button" id="sun-play" class="sun-play tip" aria-pressed="false" aria-label="Ver o dia passar" data-tip="Ver o dia passar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button>
@@ -118,8 +118,13 @@
 <div id="model-tour" hidden>
 <div id="tour-look" tabindex="0" aria-label="Arraste ou use as setas para olhar ao redor"></div>
 <div class="tour-bar"><strong>Apartamento modelo</strong><label>Ambiente <select id="tour-room"><option>Sala</option><option>Cozinha</option><option>Lavanderia</option><option>Suíte</option><option>Quarto infantil</option><option>Banheiro</option><option>Banho da suíte</option><option>Da cozinha para a sala</option></select></label><button type="button" id="tour-exit">Voltar ao condomínio</button></div>
-<details class="tour-sun"><summary>Luz solar</summary><label>Data <select id="tour-date"></select></label><label>Hora <input id="tour-hour" type="range" min="5" max="21" step="0.0833333"></label><output id="tour-time"></output><small id="tour-position"></small></details>
+<details class="tour-sun"><summary>Luz solar</summary><div class="solar-controls">
+<fieldset class="solar-months"><legend>Data da simulação</legend></fieldset>
+<div class="solar-hour"><label for="tour-hour">Horário</label><output id="tour-time" for="tour-hour"></output></div>
+<input id="tour-hour" aria-label="Horário da simulação" type="range" min="5" max="21" step="0.0833333">
+<small id="tour-position"></small></div></details>
 <p id="tour-status" role="status"></p></div>
+<aside id="garage-tour" hidden><strong id="garage-unit"></strong><span id="garage-status" role="status"></span><button type="button" id="garage-return">Voltar ao apartamento</button></aside>
 <p class="walk-help" hidden>Toque no chão para caminhar. Arraste para olhar. No teclado, use as setas ou WASD.</p>
 </div>
 <details class="fineprint"><summary>Sobre a maquete</summary><p>Torres baseadas na planta do Bloco A, com pé-direito de 2,80 m. Implantação, clube, horizonte e orientação do terreno são ilustrativos. Luz solar calculada para Vacaria.</p></details>

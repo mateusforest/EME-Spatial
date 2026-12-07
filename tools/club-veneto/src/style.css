@@ -473,11 +473,39 @@ body:has(dialog[open]:not(.viewer-shell)){overflow:hidden}
 #tour-status{bottom:12px;left:12px;font-size:13px;pointer-events:none}
 .viewer.tour-active>.top,.viewer.tour-active>.viewer-tools,.viewer.tour-active>.v-unit,.viewer.tour-active>#light-panel,.viewer.tour-active>.walk-help,.viewer.tour-active .v-compass{display:none}
 
-.tour-sun{position:absolute;z-index:5;right:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:#fbfcf8f5;color:#243830;font-size:14px}
-.tour-sun summary{cursor:pointer}.tour-sun label,.tour-sun small{display:block;margin-top:6px}.tour-sun input{vertical-align:middle}
 @media(max-width:560px){#tour-status{max-width:55%;font-size:11px}.tour-bar{gap:5px;font-size:13px}}
-
-.tour-sun[open]{box-sizing:border-box;width:min(17rem,calc(100% - 24px))}
-.tour-sun[open] label{display:grid;grid-template-columns:3em minmax(0,1fr);align-items:center}
-.tour-sun[open] input{width:100%;margin-inline:0}
+.tour-sun{position:absolute;z-index:5;right:12px;bottom:12px;color:#243830;font-size:14px;border:1px solid #d6dcd4;border-radius:16px;background:#fcfcf8fa;box-shadow:0 6px 28px #182a241a;max-height:calc(100% - 96px);overflow:auto}
+.tour-sun summary{cursor:pointer;display:flex;align-items:center;gap:9px;padding:11px 15px;line-height:1.2;font-weight:550;list-style:none}
 .tour-sun output,#sun-time{font-variant-numeric:tabular-nums}
+.solar-controls input[type=range]{width:100%;margin-inline:0}
+.tour-sun summary::-webkit-details-marker{display:none}
+.tour-sun summary:before{content:'☼';font-size:19px;color:#567262}
+.tour-sun summary:after{content:'';width:6px;height:6px;border:solid #536157;border-width:0 1px 1px 0;transform:rotate(45deg);margin:-3px 0 0 auto}
+.tour-sun[open] summary:after{transform:rotate(225deg);margin-top:3px}
+.tour-sun[open]{width:min(288px,calc(100% - 24px))}
+.solar-controls{padding:0 15px 14px}
+.solar-months{min-width:0;width:100%;box-sizing:border-box;padding:0;margin:0 0 10px;border:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.solar-months legend,.solar-hour{font-size:13px;color:#43574b}
+.solar-months legend{width:100%;padding:0 0 7px}
+.solar-months legend span,.solar-hour output{float:right;color:#264c39;font-variant-numeric:tabular-nums}
+.solar-months label,.tour-sun[open] .solar-months label{display:block;position:relative;margin:0;text-align:center}
+.solar-months label span{display:block;padding:6px 0;line-height:1.15;border-radius:6px;color:#405248;background:#f0f2ec;font-size:13px;cursor:pointer}
+.solar-months input[type=radio]{min-width:0;margin:0;position:absolute;width:1px;height:1px;opacity:0}
+.solar-months input:checked+span{background:#325542;color:#fff}
+.solar-months input:focus-visible+span{outline:2px solid #698772;outline-offset:1px}
+.tour-sun[open] .solar-hour label{display:inline;margin:0}
+.solar-controls input[type=range],#sun-hour{accent-color:#456d57;cursor:pointer}
+.solar-controls small{display:block;margin-top:6px;padding-top:6px;border-top:1px solid #dfe5dc;color:#526458;font-size:12px}
+#light-panel{max-width:360px;max-height:calc(100% - 96px);overflow:auto}
+#light-panel .v-sun{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px}
+#light-panel .v-sun>.ico{display:none}
+#light-panel .solar-months{flex:1 0 100%;margin:0}
+#light-panel .v-suninfo{padding:0 14px 12px}
+
+.unit-garage{display:flex;align-items:center;gap:12px;margin:14px 0;padding:8px 12px 8px 8px;width:100%;text-align:left;background:#f1f4ef;color:#223f32;border:1px solid #d7dfd7;border-radius:12px;font:inherit;cursor:pointer}
+.unit-garage img{width:66px;height:46px;object-fit:cover;border-radius:6px}
+.unit-garage b,.unit-garage small{display:block}.unit-garage small{color:#526158}
+.unit-garage span:last-child{margin-left:auto;font-size:14px}
+#garage-tour{position:absolute;z-index:3;top:70px;left:12px;max-width:calc(100% - 24px);display:grid;gap:4px;background:#fbfcf8f7;color:#243a2d;border:1px solid #d7ded6;padding:12px 15px;border-radius:12px;font-size:14px;box-shadow:0 4px 16px #12231b14}
+#garage-tour button{justify-self:start;background:transparent;color:#305c46;text-decoration:underline;text-underline-offset:3px;border:0;padding:5px 0;cursor:pointer;font:inherit}
+#garage-tour[hidden],.tour-active #garage-tour{display:none}

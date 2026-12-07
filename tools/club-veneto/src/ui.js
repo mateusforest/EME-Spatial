@@ -35,6 +35,9 @@ const LEADS = ['5554992298585', '5554997032062', '5554996106993'];
 })();
 
 const unitNum = (andar, final) => `${andar}${final}`;
+// Identificadores exclusivos para a demonstração dos três pavimentos tipo.
+const demoBay = (floor,final) => (floor-3)*7+Number(final);
+const bayLabel = (floor,final) => 'Vaga '+String(demoBay(floor,final)).padStart(2,'0')+' · demonstrativa';
 const unitOf = final => DATA.units.find(u => u.final === final);
 let andar = 3, viewer = null;
 
@@ -46,10 +49,11 @@ let andar = 3, viewer = null;
   canvas.addEventListener('pointerdown', done, { once: true });
   canvas.addEventListener('wheel', done, { once: true, passive: true });
 
+  let garageFinal=0;
   function showCard(final) {
     if (!final) { card.hidden = true; hint.hidden = false; return; }
     const u = unitOf(final), t = DATA.tipos[u.tipo];
-    card.innerHTML = `<strong>Apto. ${unitNum(andar, final)}</strong> · ${t.nome} · ${t.area} m² <button type="button" data-enter-model>Entrar no apartamento</button><button type="button" data-conditions="${final}">Parcelas</button><a href="#apartamentos" data-goto="${final}">Ficha</a><button type="button" data-overview>Ver andar inteiro</button>`;
+    card.innerHTML = `<strong>Apto. ${unitNum(andar, final)}</strong> · ${t.nome} · ${t.area} m² <button type="button" data-enter-model>Entrar no apartamento</button><button type="button" data-garage="${final}">Visitar ${bayLabel(andar,final).toLowerCase()}</button><button type="button" data-conditions="${final}">Parcelas</button><a href="#apartamentos" data-goto="${final}">Ficha</a><button type="button" data-overview>Ver andar inteiro</button>`;
     card.hidden = false; hint.hidden = true;
   }
   card.addEventListener('click', e => {
@@ -71,6 +75,9 @@ let andar = 3, viewer = null;
           const pos = elevation > 0 ? `Sol a ${Math.round(elevation)}° de altura, vindo do ${name}` : 'Sol abaixo do horizonte';
           $('tour-position').textContent = pos;
           $('v-suninfo').textContent = sunrise != null ? `${pos}. Nasce às ${h(sunrise)} e se põe às ${h(sunset)}.` : pos;
+        },
+        onGarage: state => {
+          $('garage-status').textContent=(state==='arrived'?'Na garagem coberta':'Caminhada livre')+' · '+bayLabel(andar,current);
         },
         onHeading: deg => { $('v-rose').style.transform = `rotate(${-deg}deg)`; },
       });
@@ -125,8 +132,29 @@ let andar = 3, viewer = null;
     panel.hidden = view !== 'andar';
     box.querySelector('.walk-help').hidden = view !== 'caminhar';
     showCard(0);
-    start(); viewer?.setView(view); done();
+    const guide=view==='caminhar' && garageFinal ? demoBay(andar,garageFinal) : 0;
+    $('garage-tour').hidden=!guide;
+    box.querySelector('.walk-help').hidden=view!=='caminhar' || guide;
+    start(); viewer?.setView(view,guide); done();
   });
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-garage]');
+    if(!button)return;
+    garageFinal=Number(button.dataset.garage);
+    const sheet=button.closest('dialog');if(sheet?.open)sheet.close();
+    selectUnit(garageFinal,'garage');
+    $('garage-unit').textContent='Apto. '+unitNum(andar,garageFinal);
+    $('garage-status').textContent='Do Bloco A à '+bayLabel(andar,garageFinal).toLowerCase();
+    options.querySelector('[data-view="caminhar"]').click();
+    garageFinal=0;
+    box.scrollIntoView({block:'center'});
+    $('garage-return').focus({preventScroll:true});
+  });
+  $('garage-return').onclick=()=>{
+    options.querySelector('[data-view="andar"]').click();
+    viewer?.selectUnit(current);showCard(current);
+    card.querySelector('[data-garage]').focus({preventScroll:true});
+  };
   light.addEventListener('click', () => {
     settings.hidden = !settings.hidden;
     light.setAttribute('aria-expanded', String(!settings.hidden));
@@ -141,24 +169,44 @@ let andar = 3, viewer = null;
   window.cvShowCard = showCard;
 
   // horário da luz
-  const hour = $('sun-hour'), date = $('sun-date'), out = $('sun-time'), play = $('sun-play');
+  const hour = $('sun-hour'), out = $('sun-time'), play = $('sun-play');
   const fmt = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
-  const tourDate=$('tour-date'), tourHour=$('tour-hour');
-  tourDate.replaceChildren(...Array.from(date.options,o=>o.cloneNode(true)));
-  tourDate.onchange=()=>{date.value=tourDate.value;push();};
+  const tourHour=$('tour-hour');
+  const days=[21,21,20,21,21,21,21,21,22,21,21,21];
+  const months='Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
+  const seasons={2:'outono',5:'inverno',8:'primavera',11:'verão'};
+  let monthIndex=new Date().getMonth();
+  const calendars=[...document.querySelectorAll('.solar-months')];
+  calendars.forEach((calendar,index)=>{
+    const caption=document.createElement('span');
+    calendar.querySelector('legend').append(caption);
+    months.forEach((month,i)=>{
+      const label=document.createElement('label'),radio=document.createElement('input'),text=document.createElement('span');
+      radio.type='radio';radio.name='solar-month-'+index;radio.value=i;
+      radio.setAttribute('aria-label',days[i]+' de '+month+(seasons[i]?', '+seasons[i]:''));
+      text.textContent=month.slice(0,3);label.append(radio,text);calendar.append(label);
+    });
+    calendar.onchange=e=>{monthIndex=Number(e.target.value);push();};
+  });
   tourHour.oninput=()=>{hour.value=tourHour.value;push();};
-  let sunFrame=0;
+  let sunFrame=0,shownMonth=-1;
   const push = () => {
-    tourDate.value=date.value;
+    if(shownMonth!==monthIndex){
+      for(const calendar of calendars){
+        calendar.querySelectorAll('input')[monthIndex].checked=true;
+        calendar.querySelector('legend span').textContent=days[monthIndex]+' '+months[monthIndex].slice(0,3).toLowerCase()+(seasons[monthIndex]?' · '+seasons[monthIndex]:'');
+      }
+      shownMonth=monthIndex;
+    }
     if(tourHour.value!==hour.value)tourHour.value=hour.value;
     out.textContent=$('tour-time').textContent=fmt(+hour.value);
     if(!sunFrame)sunFrame=requestAnimationFrame(()=>{
       sunFrame=0;
-      const [mo,d]=date.value.split('-').map(Number);
+      const mo=monthIndex+1,d=days[monthIndex];
       viewer?.setTime(mo,d,+hour.value);
     });
   };
-  hour.addEventListener('input', () => {if(play.getAttribute('aria-pressed')==='true')play.click();push();}); date.addEventListener('change', push);
+  hour.addEventListener('input', () => {if(play.getAttribute('aria-pressed')==='true')play.click();push();});
   let raf = 0;
   play.addEventListener('click', () => {
     const on = play.getAttribute('aria-pressed') !== 'true';
@@ -175,8 +223,7 @@ let andar = 3, viewer = null;
     };
     raf = requestAnimationFrame(step);
   });
-  // começa no mês de hoje (dia 21, ou o equinócio de março e setembro)
-  { const m = new Date().getMonth() + 1, o = [...date.options].find(x => +x.value.split('-')[0] === m); if (o) date.value = o.value; }
+  push();
   window.cvPushSun = push;
   const path = $('sun-path');
   path.addEventListener('click', () => { const on = path.getAttribute('aria-pressed') !== 'true'; path.setAttribute('aria-pressed', String(on)); start(); viewer?.setSunPath(on); done(); });
@@ -250,6 +297,7 @@ function renderUnit(final) {
 <div class="u-num"><b>${unitNum(andar, final)}</b><small>Apartamento final ${final}<br>${andar}º andar, planta ${t.nome.replace('Planta ', '')}</small></div>
 <h3>${t.titulo}, ${t.area} m²</h3>
 <details class="room-list"><summary>Ambientes e áreas</summary><ul>${u.rooms.map(r => `<li><span>${r.nome}</span><span>${r.area} m²</span></li>`).join('')}</ul></details>
+<button class="unit-garage" type="button" data-garage="${final}"><img src="${A}externas-4k/14-mini.webp" alt="" loading="lazy"><span><b>Garagem coberta</b><small>${bayLabel(andar,final)}</small></span><span>Visitar →</span></button>
 <div class="u-actions"><button type="button" data-enter-model>Visitar apartamento modelo</button><button type="button" data-conditions="${final}">Simular parcelas</button><a class="btn btn-lit" data-lead href="https://wa.me/5554992298585?text=${msg}">Consultar valor</a><button type="button" data-tipo="${u.tipo}">Ver a planta</button><button type="button" data-ver3d="${final}">Ver no 3D</button></div>`;
 }
 function selectUnit(final, from) {
@@ -267,7 +315,7 @@ document.querySelectorAll('.pu').forEach(g => {
 $('unit').addEventListener('click', e => {
   const t = e.target.closest('[data-tipo]'), v = e.target.closest('[data-ver3d]');
   const fb = e.target.closest('[data-uf]');
-  if (fb) { andar = +fb.dataset.uf; document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.floor === andar))); viewer?.setFloor(andar); renderUnit(current); return; }
+  if (fb) { andar = +fb.dataset.uf; document.querySelectorAll('[data-floor]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.floor === andar))); viewer?.setFloor(andar); renderUnit(current); if(!$('v-unit-card').hidden)window.cvShowCard?.(current); return; }
   if (t) openTipo(t.dataset.tipo);
   if (v) {
     document.querySelector('[data-view="andar"]').click();

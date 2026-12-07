@@ -109,9 +109,9 @@ export function createModel(T, surface, invalidate, plan) {
   }
   const tiles=surfaceMap((ctx,n)=>{
     ctx.fillStyle='#d8d3cc';ctx.fillRect(0,0,n,n);
-    for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+    for(let y=0;y<7;y++)for(let x=0;x<4;x++){
       const shade=229+Math.round(4*Math.sin(x*21+y*9));
-      ctx.fillStyle='rgb('+[shade,shade-2,shade-5]+')';ctx.fillRect(x*64+1,y*64+1,63,63);
+      ctx.fillStyle='rgb('+[shade,shade-2,shade-5]+')';ctx.fillRect(x*64+.55,y*n/7+.65,63.45,n/7-.65);
     }
   });
   const wallpaper=surfaceMap((ctx,n)=>{
@@ -481,6 +481,22 @@ export function createModel(T, surface, invalidate, plan) {
   for(const z of [5.84,7.89])box(6.75,1.16,z,.50,2.32,.44,'#555358',0,0,'satin');
   box(6.75,.45,6.86,.50,.90,1.62,'#59565a',0,0,'satin');
   // Os lavatórios ficam perto das portas; os boxes ocupam o extremo oposto.
+  // O perfil retorna pelo interior até o ralo. A cuba da suíte tem cantos suaves.
+  const bowlProfile=[[.01,-.49],[.30,-.49],[.43,-.30],[.49,.24],[.50,.44],
+    [.494,.49],[.462,.50],[.447,.41],[.406,-.03],[.27,-.26],[.064,-.32],[.012,-.32]];
+  for(const [name,power] of [['basin',1],['squareBasin',.26]]){
+    const g=new T.LatheGeometry(bowlProfile.map(([r,y])=>new T.Vector2(r,y)),64);
+    if(power<1){
+      const p=g.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z);
+        const side=v=>r*Math.sign(v)*Math.abs(v/r)**power;
+        p.setXYZ(i,side(x),p.getY(i),side(z));
+      }
+      g.computeVertexNormals();
+    }
+    geometries.set(name,g);
+  }
   const mirrors=[];
   for(const z of [3.28,4.77]){
     const wallZ=z===3.28?2.55:4.14;
@@ -489,24 +505,52 @@ export function createModel(T, surface, invalidate, plan) {
     round(4.76,1.53,wallZ+.034,.55,.026,.55,'#937562',Math.PI/2);
     const mirror=new T.Reflector(new T.CircleGeometry(.258,48),{textureWidth:384,textureHeight:384,color:0xe8e6e1,clipBias:.004});
     mirror.position.set(4.76,1.53,wallZ+.052);scene.add(mirror);mirrors.push(mirror);
-    round(4.79,1.066,z-.60,.021,.22,.021,steel,0,0,'brushed');
-    box(4.79,1.17,z-.54,.024,.022,.13,steel,0,0,'brushed');
-    for(const h of [1.31,1.60]) box(5.33,h,wallZ+.09,.47,.026,.15,'#c8c2b6');
-    for(let i=0;i<3;i++) round(5.17+i*.10,1.41,wallZ+.11,.056,.17,.056,i%2?'#b6aa8d':'#f1eae1');
-    round(6.71,2.12,z-.53,.026,.28,.026,steel,0,0,'brushed');
-    round(6.71,2.23,z-.40,.19,.026,.19,steel,0,0,'brushed');
-    box(4.76,.53,z-.46,.62,.74,.38,'#a89c8f');
-    box(4.76,.925,z-.46,.66,.05,.40,'#eeeae0');
-    oval(4.76,.98,z-.46,.34,.10,.28,'#faf8f0');
+    const suite=z>4;
+    const front=z-.22, back=wallZ+.13;
+    box(4.76,.50,z-.44,.68,.65,.45,suite?'#8d8175':'#aca39a',0,0,'satin');
+    for(const y of [.35,.66]){
+      piece('edge',4.76,y,front,.665,.295,.026,suite?'#a69887':'#c5bcb0',0,0,'satin');
+      box(4.76,y+.12,front+.018,.32,.014,.024,'#746d62',0,0,'brushed');
+    }
+    piece('edge',4.76,.853,z-.43,.72,.061,.50,'#f3eee5',0,0,'stone');
+    piece(suite?'squareBasin':'basin',4.76,.941,z-.415,.48,.125,.32,'#f9f6ef',0,0,'enamel');
+    round(4.76,.904,z-.415,.039,.005,.039,steel,0,0,'brushed');
+    round(4.77,1.033,back,.024,.29,.024,steel,0,0,'brushed');
+    box(4.77,1.174,(back+z-.43)/2,.026,.026,z-.43-back,steel,0,0,'brushed');
+    round(4.77,1.153,z-.43,.026,.055,.026,steel,0,0,'brushed');
+    for(const x of [4.68,4.86])round(x,.906,back,.033,.041,.033,steel,0,0,'brushed');
+    // Frascos de vidro e um pequeno vaso junto ao espelho, como no decorado.
+    round(5.49,1.385,wallZ+.10,.076,.11,.076,'#a8a094',0,0,'stone');
+    for(let j=0;j<9;j++){
+      const a=j*2.39996;
+      oval(5.49+.031*Math.cos(a),1.45+.018*(j%3),wallZ+.10+.032*Math.sin(a),
+        .026,.072,.026,j%2?'#778663':'#879775',.4*Math.sin(a),.45*Math.cos(a));
+    }
+    for(const h of [1.31,1.60])box(5.33,h,wallZ+.09,.47,.026,.15,'#d6cdc1');
+    for(let i=0;i<2;i++){
+      round(5.18+i*.10,1.397,wallZ+.11,.05,.14,.05,i?'#bca887':'#d6d8cc',0,0,'glass');
+      round(5.18+i*.10,1.475,wallZ+.11,.033,.025,.033,steel,0,0,'brushed');
+    }
+    for(let i=0;i<2;i++)piece('edge',5.37,1.626+i*.027,wallZ+.09,.20,.023,.117,
+      i?'#b4a08b':'#d8cfc3',0,0,'textile');
+    box(6.68,2.24,wallZ+.22,.028,.032,.41,steel,0,0,'brushed');
+    round(6.68,2.19,wallZ+.41,.023,.10,.023,steel,0,0,'brushed');
+    piece('edge',6.68,2.125,wallZ+.41,.24,.022,.17,steel,0,0,'brushed');
+    for(const x of [6.58,6.76])round(x,1.06,wallZ+.062,.062,.06,.062,'#a78c66',Math.PI/2,0,'brushed');
     box(5.65,.010,z,2.7,.019,1.36,'#e5dfd3',0,0,'tile');
     oval(5.77,.20,z-.31,.29,.38,.41,'#e4e0d9');
     oval(5.77,.35,z-.26,.44,.26,.60,'#eeeae4');
-    oval(5.77,.472,z-.25,.43,.05,.59,'#f6f1e9');
+    oval(5.77,.455,z-.25,.416,.035,.565,'#c7c1b8',0,0,'enamel');
+    oval(5.77,.475,z-.25,.43,.044,.58,'#f7f3ed',0,0,'enamel');
     box(5.77,.853,z-.54,.08,.012,.033,steel,0,0,'brushed');
     box(5.77,.64,z-.54,.47,.40,.15,'#eeebe3');
     box(6.64,.022,z,.76,.044,1.37,'#b5afa7');
-    box(6.25,1.02,z-.43,.026,2.04,.53,'#cbd6d5',0,0,'pane');
-    box(6.25,2.05,z-.43,.032,.027,.54,steel,0,0,'brushed');
+    box(6.80,.048,z+.39,.22,.009,.08,steel,0,0,'brushed');
+    for(let i=0;i<6;i++)box(6.72+.031*i,.054,z+.39,.009,.002,.06,'#595d5a');
+    box(6.25,1.02,z-.38,.018,2.04,.62,'#cbd6d5',0,0,'pane');
+    box(6.25,1.02,z-.07,.014,2.04,.011,'#85a4a1',0,0,'glass');
+    box(6.25,.047,z-.38,.035,.032,.63,steel,0,0,'brushed');
+    box(6.25,2.05,z-.38,.032,.027,.63,steel,0,0,'brushed');
   }
   // Lavadora de frente para o corredor social, sob a bancada integrada.
   box(.34,.47,5.82,.55,.88,.68,'#d7d8d1');
@@ -523,6 +567,10 @@ export function createModel(T, surface, invalidate, plan) {
     round(x,.22,7.89,.39,.42,.39,'#ac825b',0,0,'wicker');
     cushion(x,.44,7.89,.37,.045,.37,'#bd9670');
   }
+  // Porta da lavadora com aro, junta de borracha e comandos frontais.
+  round(.656,.44,5.82,.293,.019,.293,'#556265',0,Math.PI/2,'glass');
+  box(.626,.815,5.67,.014,.069,.19,'#5c6363',0,0,'glass');
+  round(.63,.815,5.96,.065,.018,.065,steel,0,Math.PI/2,'brushed');
   // Cortineiro e persiana recolhida. A luz atravessa o vão da janela social.
   box(1.46,2.15,8.06,1.62,.10,.09,'#dcd6c9');
   // Luz de tarefa embutida no nicho, com difusor abaixo da prateleira.
@@ -563,13 +611,14 @@ export function createModel(T, surface, invalidate, plan) {
   }
   const lamps=[];
   for(const [x,z] of [[1.7,1.55],[4.6,1.7],[4.9,6.35],[5.7,4.85],[5.7,3.28]]){
-    const lamp=new T.PointLight(0xffe3c5,5,5);lamp.position.set(x,2.46,z);scene.add(lamp);lamps.push(lamp);
+    const lamp=new T.PointLight(0xffe3c5,5,5);lamp.position.set(x,2.46,z);
+    lamp.userData.bath=x===5.7;scene.add(lamp);lamps.push(lamp);
   }
   const views=[
     [[.84,1.18,2.09],[2.02,1.11,.53],53],[[1.48,1.40,6.64],[2.97,1.18,5.64],66],
     [[1.59,1.35,6.51],[.35,.72,5.93]],[[4.69,1.50,7.92],[5.52,.87,6.18]],
-    [[3.90,1.47,2.24],[5.39,.95,.84],72],[[4.64,1.46,3.70],[5.65,1.35,2.97],78],
-    [[4.77,1.48,5.28],[5.93,1.32,4.46],78],[[1.84,1.44,6.34],[1.91,1.10,.54],61]
+    [[3.90,1.47,2.24],[5.39,.95,.84],72],[[4.64,1.46,3.70],[5.34,1.20,2.80],78],
+    [[4.77,1.48,5.28],[5.44,1.23,4.23],78],[[1.84,1.44,6.34],[1.91,1.10,.54],61]
   ];
   const probeTarget=new T.WebGLCubeRenderTarget(128);
   const probe=new T.CubeCamera(.045,18,probeTarget);
@@ -593,7 +642,10 @@ export function createModel(T, surface, invalidate, plan) {
     daylight.color.copy(dayFill).lerp(sunset,warm*.54);
     daylight.intensity=3.8*day;
     scene.environmentIntensity=.022+.19*day;
-    for(const lamp of lamps)lamp.intensity=.24+1.30*(1-day);
+    for(const lamp of lamps){
+      const bath=lamp.userData.bath;
+      lamp.intensity=(bath?1.9:.24)+(bath?.55:1.30)*(1-day);
+    }
     bakeShadows=true;clearTimeout(probeTimer);
     probeTimer=setTimeout(()=>{probeDirty=true;invalidate();},160);invalidate();
   }
