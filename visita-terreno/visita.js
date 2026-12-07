@@ -20,7 +20,16 @@ function init() {
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local');
   stage.append(renderer.domElement);
-  const scene = new T.Scene(), house = createHouse();
+  const loader = new T.TextureLoader();
+  const textures = {};
+  for (const name of ['freijo','cal','calcario','linho','tapete']) {
+    const texture = loader.load(new URL(`./materiais/${name}.jpg`,import.meta.url).href);
+    texture.colorSpace = T.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = T.RepeatWrapping;
+    texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    textures[name] = texture;
+  }
+  const scene = new T.Scene(), house = createHouse(textures);
   const sky = new T.Color(0xe5e9df);
   scene.background = sky;
   const ground = new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({color:0xb8bda8}));
