@@ -1,0 +1,117 @@
+import * as T from 'three';
+import {createHouse} from './casa.js';
+const $ = id => document.getElementById(id);
+const stage = $('stage'), status = $('status'), start = $('start');
+const steps = [...$('steps').children];
+function init() {
+  const renderer = new T.WebGLRenderer({alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.xr.enabled = true;
+  renderer.xr.setReferenceSpaceType('local');
+  stage.append(renderer.domElement);
+  const scene = new T.Scene(), house = createHouse();
+  const sky = new T.Color(0xe5e9df);
+  scene.background = sky;
+  const ground = new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({color:0xb8bda8}));
+  ground.rotation.x = -Math.PI/2;
+  ground.position.y = -.105;
+  const path = new T.Mesh(new T.BoxGeometry(1.35,.04,6),new T.MeshStandardMaterial({color:0xd3cbb9}));
+  path.position.set(2.3,-.06,2.95);
+  scene.add(house,ground,path,new T.HemisphereLight(0xfffae9,0xa8aaa3,2));
+  const sun = new T.DirectionalLight(0xffe1b8,2.2);
+  sun.position.set(-4,8,6);
+  scene.add(sun);
+  const camera = new T.PerspectiveCamera(58,1,.025,180);
+  const views = [
+    [[7.4,2.35,8.2],[3,1.25,-1]],
+    [[2.3,1.6,1.8],[2.3,1.45,-3]],
+    [[2.3,1.6,-1.25],[4.25,1,-3.85]]
+  ];
+  let view = 0, session = null, hitSource = null, left = null, placed = false;
+  function preview() {
+    camera.position.fromArray(views[view][0]);
+    camera.lookAt(...views[view][1]);
+    steps.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===view)));
+  }
+  steps.forEach((button,i)=>button.onclick=()=>{view=i;preview()});
+  function resize() {
+    if(session) return;
+    renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+    camera.aspect = stage.clientWidth/stage.clientHeight;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize(); preview();
+  const aim = new T.Mesh(new T.RingGeometry(.06,.085,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x55ffbf,side:T.DoubleSide}));
+  aim.visible = false; scene.add(aim);
+  function reset() {
+    left=null; placed=false; house.visible=false; aim.visible=false;
+    $('confirm').hidden=false; $('confirm').disabled=true;
+    $('guide').textContent='Mire no chão, no canto esquerdo da fachada visto da rua.';
+  }
+  $('reset').onclick=reset;
+  $('confirm').onclick=()=>{
+    if(!aim.visible || placed) return;
+    if(!left) {
+      left=aim.position.clone();
+      $('guide').textContent='Agora marque o canto direito, a 6 m do primeiro.';
+      return;
+    }
+    const dx=aim.position.x-left.x, dz=aim.position.z-left.z;
+    const distance=Math.hypot(dx,dz);
+    if(Math.abs(distance-6)>.3 || Math.abs(aim.position.y-left.y)>.2) {
+      $('guide').textContent='Distância medida: '+distance.toFixed(2)+' m. Confira o canto direito no mesmo nível, a 6 m.';
+      return;
+    }
+    house.position.copy(left); house.rotation.y=Math.atan2(-dz,dx);
+    house.visible=true; placed=true; aim.visible=false;
+    $('confirm').hidden=true; $('guide').textContent='Casa posicionada. Caminhe pela entrada até a sala.';
+  };
+  // Keep the hit-test source alive for recalibration throughout the visit.
+  $('exit').onclick=()=>session?.end();
+  $('overlay').addEventListener('beforexrselect',e=>e.preventDefault());
+  const ready='No terreno, autorize a câmera para iniciar.';
+  function finish() {
+    hitSource?.cancel(); hitSource=null; session=null; placed=false; left=null;
+    scene.background=sky; ground.visible=path.visible=house.visible=true; aim.visible=false;
+    house.position.set(0,0,0); house.rotation.y=0; $('panel').hidden=true;
+    start.disabled=false; status.textContent=ready; preview(); resize();
+  }
+  start.onclick=async()=>{
+    start.disabled=true;
+    try {
+      session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],domOverlay:{root:$('overlay')}});
+      session.addEventListener('end',finish,{once:true});
+      await renderer.xr.setSession(session);
+      hitSource=await session.requestHitTestSource({space:await session.requestReferenceSpace('viewer')});
+      scene.background=null; renderer.setClearColor(0x000000,0);
+      ground.visible=path.visible=false; camera.position.set(0,0,0); camera.quaternion.identity();
+      $('panel').hidden=false; reset();
+    } catch(error) {
+      if(session) await session.end().catch(()=>{});
+      start.disabled=false; status.textContent=error.name==='NotAllowedError'?'Acesso à câmera cancelado. Você pode tentar novamente.':'O aparelho não conseguiu iniciar a visita. A prévia continua disponível.';
+    }
+  };
+  renderer.setAnimationLoop((_time,frame)=>{
+    if(frame && hitSource && !placed) {
+      const ref=renderer.xr.getReferenceSpace();
+      const pose=ref && frame.getHitTestResults(hitSource)[0]?.getPose(ref);
+      aim.visible=Boolean(pose && pose.transform.matrix[5]>.92);
+      if(aim.visible) aim.position.copy(pose.transform.position);
+      $('confirm').disabled=!aim.visible;
+    }
+    renderer.render(scene,camera);
+  });
+  async function check() {
+    let supported=false;
+    try { supported=await navigator.xr?.isSessionSupported('immersive-ar'); } catch {}
+    start.disabled=!supported;
+    status.textContent=supported?ready:'Explore a prévia acima. Para usar a câmera, abra este site por HTTPS no Chrome de um Android compatível com ARCore.';
+  }
+  check();
+}
+try { init(); } catch {
+  steps.forEach(button=>button.disabled=true);
+  stage.textContent='Ative a aceleração gráfica ou abra a visita em um navegador com WebGL 2.';
+  status.textContent='O navegador não conseguiu iniciar a visualização 3D.';
+}

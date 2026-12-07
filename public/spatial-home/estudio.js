@@ -238,6 +238,11 @@ function detailPage(service) {
       <img src="${asset('modelo-' + t.slug)}" alt="Prévia do modelo ${t.name}">
       <small>${t.sector}</small><h2>${t.name}</h2><p>${t.feature}</p><span>Abrir modelo ↗</span></a>`).join('')}</div>`;
   } else if (service.type === 'live') {
+    const visit = document.createElement("a");
+    visit.className = "text-link";
+    visit.href = "/visita-terreno/";
+    visit.textContent = "Abrir a casa no terreno ↗";
+    visual.before(visit);
     showLiveConcept(visual);
   } else {
     const image = new Image();
