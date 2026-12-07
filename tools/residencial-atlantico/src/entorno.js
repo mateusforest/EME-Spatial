@@ -122,18 +122,22 @@ export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
   topo.castShadow = true; group.add(topo);
 
   // restinga: moitas baixas na duna entre a ciclovia e a areia
+  // em manchas, como cresce de verdade: um núcleo cheio e tufos soltos em volta, com claros de areia entre elas
   const moitas = [];
-  for (let i = 0; i < (leve ? 900 : 2200); i++) {
-    const x = (r() - 0.5) * X * 2, z = -20 - r() * 24;
-    if (Math.abs(x) < 4 && z > -30) continue;
-    moitas.push({ x, z, y: alturaDuna(x, z), s: 0.45 + r() * 0.9 });
+  for (let i = 0; i < (leve ? 160 : 380); i++) {
+    const cx = (r() - 0.5) * X * 2, cz = -21 - r() * 22, raio = 1.5 + r() * 3.5, n = 3 + Math.floor(r() * 7);
+    for (let k = 0; k < n; k++) {
+      const a = r() * Math.PI * 2, d = raio * Math.sqrt(r()), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d * 0.7;
+      if ((Math.abs(x) < 4 && z > -30) || z > -19.5) continue;
+      moitas.push({ x, z, y: alturaDuna(x, z), s: (0.5 + r() * 0.8) * (1 - 0.45 * d / raio), seca: r() < 0.25 });
+    }
   }
   // árvores de rua ao longo das paralelas
   for (let x = -X; x < X; x += 14 + r() * 10) if (r() < 0.5) arvores.push({ x, z: oz + 2 + r() * 2, s: 1.6 + r() * 1.4 });
 
   const folhaGeo = new THREE.IcosahedronGeometry(1, 1);
   const matFolha = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
-  const copas = new THREE.InstancedMesh(folhaGeo, matFolha, arvores.length + moitas.length);
+  const copas = new THREE.InstancedMesh(folhaGeo, matFolha, arvores.length);
   const troncoGeo = new THREE.CylinderGeometry(0.16, 0.24, 1, 5).translate(0, 0.5, 0);
   const tronco = new THREE.InstancedMesh(troncoGeo, new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 }), arvores.length);
   arvores.forEach((a, i) => {
@@ -143,13 +147,30 @@ export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
     m4.compose(new THREE.Vector3(a.x, ht + a.s * 0.7, a.z), q, new THREE.Vector3(a.s, a.s * 0.85, a.s)); copas.setMatrixAt(i, m4);
     copas.setColorAt(i, c.set(cor(FOLHAS)).multiplyScalar(0.85 + r() * 0.3));
   });
-  moitas.forEach((m, j) => {
-    const i = arvores.length + j;
-    q.setFromEuler(e.set(0, r() * 6, 0));
-    m4.compose(new THREE.Vector3(m.x, m.y + m.s * 0.1, m.z), q, new THREE.Vector3(m.s * 1.4, m.s * 0.5, m.s * (0.8 + r() * 0.5))); copas.setMatrixAt(i, m4);
-    copas.setColorAt(i, c.setRGB(0.42 + r() * 0.16, 0.44 + r() * 0.1, 0.27 + r() * 0.08));
-  });
   copas.castShadow = true; copas.receiveShadow = true; tronco.castShadow = true; group.add(copas, tronco);
+
+  // tufo de restinga: vários montinhos facetados e irregulares (uma bola lisa parecia pedra na areia)
+  const partes = [];
+  for (let k = 0; k < 7; k++) {
+    const g = new THREE.IcosahedronGeometry(0.32 + r() * 0.28, 0), a = r() * Math.PI * 2, d = k ? 0.35 + r() * 0.45 : 0;
+    const pg = g.attributes.position;
+    for (let i = 0; i < pg.count; i++) { // o mesmo vértice recebe o mesmo empurrão: sem rachar as faces
+      const h = Math.abs(Math.sin(pg.getX(i) * 91.7 + pg.getY(i) * 47.3 + pg.getZ(i) * 13.1 + k * 7.0) * 43758.5) % 1;
+      pg.setXYZ(i, pg.getX(i) * (0.75 + h * 0.5), pg.getY(i) * (0.55 + h * 0.5), pg.getZ(i) * (0.75 + h * 0.5));
+    }
+    g.translate(Math.cos(a) * d, 0.12 + (k ? r() * 0.12 : 0.18), Math.sin(a) * d);
+    partes.push(g);
+  }
+  const tufoGeo = mergeGeometries(partes); tufoGeo.computeVertexNormals();
+  const tufo = new THREE.InstancedMesh(tufoGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true }), moitas.length);
+  moitas.forEach((m, i) => {
+    q.setFromEuler(e.set(0, r() * 6.3, 0));
+    m4.compose(new THREE.Vector3(m.x, m.y - 0.05, m.z), q, new THREE.Vector3(m.s * (1 + r() * 0.6), m.s * (0.7 + r() * 0.5), m.s * (1 + r() * 0.6))); tufo.setMatrixAt(i, m4);
+    // verde-oliva da restinga; um quarto mais seco, palha
+    if (m.seca) tufo.setColorAt(i, c.setRGB(0.52 + r() * 0.1, 0.47 + r() * 0.08, 0.28 + r() * 0.06));
+    else tufo.setColorAt(i, c.setRGB(0.22 + r() * 0.12, 0.33 + r() * 0.1, 0.13 + r() * 0.06));
+  });
+  tufo.castShadow = true; tufo.receiveShadow = true; group.add(tufo);
 
   // coqueiros no calçadão da praia, entre os postes
   const nCoq = Math.floor((leve ? 1400 : 2100) / 30);

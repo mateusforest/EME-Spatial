@@ -195,12 +195,12 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     // de noite a luz direcional passa a vir da lua: a areia e a espuma aparecem prateadas em vez de sumir no preto
     sun.position.copy(cur.sun).lerp(LUA, cur.night).normalize().multiplyScalar(400).add(sun.target.position);
     // abaixo do horizonte, a "luz do sol" vira a luz difusa do céu que sobra (ou a lua)
-    sun.color.copy(cur.color); sun.intensity = cur.power;
+    sun.color.copy(cur.color).lerp(LUAR, cur.night * 0.6); sun.intensity = cur.power + cur.night * 0.55; // luar: a areia clara aparece de noite
     // sol baixo: a sombra da torre se estende por centenas de metros praia e mar adentro. O fundo da câmera de sombra
     // acompanha (senão a sombra termina numa linha reta no mar) e, rente ao horizonte, ela some aos poucos
     const se = Math.max(0.02, cur.sun.y), far = Math.min(8000, 420 + 110 / se);
     if (Math.abs(sun.shadow.camera.far - far) > 1) { sun.shadow.camera.far = far; sun.shadow.camera.updateProjectionMatrix(); }
-    sun.shadow.intensity = THREE.MathUtils.smoothstep(cur.sun.y, 0.0, 0.08);
+    sun.shadow.intensity = Math.max(THREE.MathUtils.smoothstep(cur.sun.y, 0.0, 0.08), cur.night * 0.55);
     hemi.intensity = cur.hemi; hemi.color.setRGB(0.75, 0.85, 1).lerp(new THREE.Color(0x6f86b8), cur.night);
     renderer.toneMappingExposure = cur.exposure; scene.environmentIntensity = cur.env;
     scene.fog.color.copy(cur.fog);
@@ -553,7 +553,7 @@ function gradientTex(stops) {
   const g = x.createLinearGradient(0, 0, 0, 256); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; return t;
 }
-const LUA = new THREE.Vector3(0.32, 0.26, -1).normalize();
+const LUA = new THREE.Vector3(0.32, 0.26, -1).normalize(), LUAR = new THREE.Color(0.74, 0.82, 1.0);
 
 function makeStars() {
   const r = mulberry(3), n = 1400, p = new Float32Array(n * 3);

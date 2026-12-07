@@ -7,10 +7,10 @@ import * as THREE from 'three';
 import { startViewer } from '../../src/viewer.js';
 import { floorY, plateHalf } from '../../src/tower.js';
 import { AMBIENTES, PX, RECORTE } from '../../planta3d/interior.js';
-import { carregarApartamento } from '../apartamento/modelo.js';
+import { carregarApartamento, luzInterior } from '../apartamento/modelo.js';
 import { EIXO_X, FRENTE_Z } from '../apartamento/pontos.js';
 import { descartar } from '../descartar.js';
-import { solAtual } from '../sol.js';
+import { barraSol, solAtual } from '../sol.js';
 import { estadoLajes, NUCLEO } from '../lajes.js';
 import { moldura } from '../moldura.js';
 import { ANDARES } from '../rota.js';
@@ -94,7 +94,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   // espera o modelo assado: até lá, o palco mostra o carregamento e o cenário não mexe na moldura
   const corte = new THREE.Plane(new THREE.Vector3(0, -1, 0), Y + CORTE);
   let modelo = null;
-  try { modelo = await carregarApartamento((q) => aoProgresso && aoProgresso(Math.min(0.95, q * 0.95)), { clip: [corte] }); }
+  try { modelo = await carregarApartamento((q) => aoProgresso && aoProgresso(Math.min(0.95, q * 0.95)), { clip: [corte], noite: true }); }
   catch (e) { if (!cancelado()) { v.dispose(); canvas.remove(); throw e; } }
   // o visitante já foi para outro cenário: libera tudo agora, sem montar a interface
   if (cancelado()) { if (modelo) descartar(modelo.cena); v.dispose(); canvas.remove(); return { sair() {}, aplicar() {} }; }
@@ -103,7 +103,8 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   modelo.cena.traverse((o) => {
     if (!o.isMesh || o.name.startsWith('vidros') || o.name.startsWith('folhas') || feitos.has(o.material)) return;
     feitos.add(o.material);
-    o.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.16, 0.15, 0.14);'); };
+    const antes = o.material.onBeforeCompile; // a mistura dia/noite do atlas vem primeiro
+    o.material.onBeforeCompile = (sh, r) => { antes.call(o.material, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.16, 0.15, 0.14);'); };
     o.material.needsUpdate = true;
   });
   const casas = { '01': modelo.cena, '02': modelo.cena.clone() };
@@ -114,6 +115,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     }
   }
   for (const f of ['01', '02']) { v.scene.add(casas[f]); v.lados[f].interior = casas[f]; }
+  const luz = luzInterior(modelo.cena, modelo.noite);
   porNoAndar();
   v.renderer.shadowMap.needsUpdate = true;
   aoProgresso && aoProgresso(1);
@@ -123,6 +125,8 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   const cabeca = mol.pôr('cabeca', '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub"><span class="sub-andar"></span> · 156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>');
   const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>');
   const acoes = mol.pôr('acoes', `<button type="button" class="icone" data-geral>Ver tudo</button><label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.filter((n) => n <= 11).map((n) => `<option value="${n}">${n}º andar</option>`).join('')}</select></label><label class="campo"><span class="sr">Ambiente</span><select data-ambiente><option value="" disabled selected>Ambiente</option>${AMBIENTES.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('')}</select></label><button type="button" class="icone destaque" data-entrar>Entrar no apartamento</button>`);
+  // a mesma barra do sol dos outros cenários: luz, sombras e, de noite, as luminárias acesas no apartamento
+  const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s, true); luz.aplicar(s); v.renderer.shadowMap.needsUpdate = true; });
   mol.pôr('aviso', 'Maquete ilustrativa: paredes da planta divulgada pela Sonego; móveis, entorno e andar aproximados. Medidas e acabamentos conforme o memorial.');
   const camadaRotulos = mol.pôr('rotulos', '');
   const selAmb = acoes.querySelector('[data-ambiente]');
@@ -202,6 +206,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     },
     sair() {
       cancelAnimationFrame(raf);
+      sol.parar(); luz.descartar();
       v.dispose();
       canvas.remove();
       mol.limpar();

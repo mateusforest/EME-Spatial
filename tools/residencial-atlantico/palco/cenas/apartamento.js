@@ -7,7 +7,7 @@ import { moldura } from '../moldura.js';
 import { descartar } from '../descartar.js';
 import { EIXO_X, FRENTE_Z, OLHOS, PONTOS, pontoPor, daPraVoar } from '../apartamento/pontos.js';
 import { arrastar, interpolar } from '../apartamento/olhar.js';
-import { carregarApartamento } from '../apartamento/modelo.js';
+import { carregarApartamento, luzInterior } from '../apartamento/modelo.js';
 import { startViewer } from '../../src/viewer.js';
 import { floorY, floorH } from '../../src/tower.js';
 import { ANDARES } from '../rota.js';
@@ -52,21 +52,8 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   // clipIntersection: some só o que está ao mesmo tempo acima do piso e abaixo do teto, isto é, a faixa do andar
   const faixa = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
   for (const m of Object.values(v.materiais)) if (m && m.isMaterial) { m.clippingPlanes = faixa; m.clipIntersection = true; m.needsUpdate = true; }
-  // dia: o atlas assado com o céu claro, um pouco mais claro com o sol alto. Noite: o atlas assado com as
-  // luminárias acesas, misturado no crepúsculo (sol de 2° a -6°). Enquanto ele não chega, escurece o do dia.
-  const tintas = [];
-  casa.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.color && !m.transparent && !tintas.includes(m)) tintas.push(m); });
-  let solInterior = null;
-  function luzInterior(s) {
-    solInterior = s;
-    const { altura } = s;
-    const kNoite = Math.min(1, Math.max(0, (2 - altura) / 8));
-    if (noite) noite.definir(kNoite);
-    const dia = altura < 2 ? 0.95 : Math.min(1.1, 0.95 + (altura - 2) / 13 * 0.15);
-    const k = noite?.pronta ? dia + (1 - dia) * kNoite : dia + (0.42 - dia) * kNoite;
-    for (const m of tintas) m.color.setScalar(k);
-  }
-  if (noite) noite.aoFicarPronta = () => { if (solInterior) luzInterior(solInterior); };
+  // o interior assado acompanha a hora: atlas do dia ou da noite (luminárias acesas), misturados no crepúsculo
+  const luz = luzInterior(casa, noite);
   const camera = v.camera;
   camera.fov = coarse ? 74 : 68; camera.near = 0.08; camera.updateProjectionMatrix();
   camera.rotation.order = 'YXZ';
@@ -187,7 +174,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   const acoes = mol.pôr('acoes', `<label class="campo"${vista ? ' hidden' : ''}><span class="sr">Ambiente</span><select data-ambiente>${PONTOS.map((p) => `<option value="${p.id}">${p.nome}</option>`).join('')}</select></label>`
     + `<label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.map((n) => `<option value="${n}">${nomeAndar(n)}</option>`).join('')}</select></label>`);
   const selAmb = acoes.querySelector('[data-ambiente]'), selAndar = acoes.querySelector('[data-andar]');
-  const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s); luzInterior(s); });
+  const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s); luz.aplicar(s); });
   mol.pôr('aviso', vista ? 'Vista ilustrativa: altura pelo andar; a orla e o entorno são simplificados.' : 'Maquete ilustrativa: acabamentos e móveis aproximados dos renders da Sonego.');
   function marcarChips() {
     selAmb.value = atual; selAndar.value = String(andar);
@@ -234,7 +221,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
       canvas.removeEventListener('pointerdown', aoBaixar); canvas.removeEventListener('pointermove', aoMover);
       canvas.removeEventListener('pointerup', aoSoltar); canvas.removeEventListener('pointercancel', aoPerder);
       canvas.removeEventListener('lostpointercapture', aoPerder); canvas.removeEventListener('keydown', aoTecla);
-      if (noite) { noite.aoFicarPronta = null; noite.descartar(); }
+      luz.descartar();
       v.dispose(); canvas.remove(); mol.limpar(); // o visualizador libera a cena inteira, o modelo e os anéis junto
     },
   };

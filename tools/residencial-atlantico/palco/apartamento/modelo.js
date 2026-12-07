@@ -52,8 +52,28 @@ function misturaNoite(faixas) {
   });
 }
 
+// Luz do interior pela hora da barra do sol. Dia: o atlas assado com o céu claro, um pouco mais claro com o sol alto.
+// Noite: o atlas assado com as luminárias acesas, misturado no crepúsculo (sol de 2° a -6°). Enquanto ele não
+// chega, escurece o do dia. Devolve aplicar(sol) e descartar().
+export function luzInterior(cena, noite) {
+  const tintas = [];
+  cena.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.color && !m.transparent && !tintas.includes(m)) tintas.push(m); });
+  let ultimo = null;
+  function aplicar(s) {
+    ultimo = s;
+    const { altura } = s;
+    const kNoite = Math.min(1, Math.max(0, (2 - altura) / 8));
+    if (noite) noite.definir(kNoite);
+    const dia = altura < 2 ? 0.95 : Math.min(1.1, 0.95 + (altura - 2) / 13 * 0.15);
+    const k = noite?.pronta ? dia + (1 - dia) * kNoite : dia + (0.42 - dia) * kNoite;
+    for (const m of tintas) m.color.setScalar(k);
+  }
+  if (noite) noite.aoFicarPronta = () => { if (ultimo) aplicar(ultimo); };
+  return { aplicar, descartar() { if (noite) { noite.aoFicarPronta = null; noite.descartar(); } } };
+}
+
 // { cena, obstaculos, noite }: obstaculos = tudo menos vidro (o que barra o toque). clip: planos de corte opcionais.
-// noite: só com { noite: true } (o cenário Planta tem o próprio shader de corte e fica sempre de dia).
+// noite: só com { noite: true }. Quem acrescentar shader ao material deve encadear o onBeforeCompile daqui.
 export async function carregarApartamento(aoProgresso = () => {}, { clip = null, noite = false } = {}) {
   const gltf = await carregarGlb(BASE + 'apartamento/apartamento.glb', aoProgresso);
   const obstaculos = [], faixas = [];
