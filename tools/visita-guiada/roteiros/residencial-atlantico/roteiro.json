@@ -31,7 +31,7 @@
       "sol": null,
       "fala": {
         "texto": "Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, na Avenida Beira-Mar de Balneário Rincão. Entre o prédio e a areia, só a avenida. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Vem, vou te mostrar o hall.",
-        "video": null, "video_hevc": null, "video_alfa": "corretora/falas/recepcao-alfa.mp4", "audio": "corretora/falas/recepcao.m4a",
+        "video": null, "video_hevc": null, "video_alfa": null, "audio": "corretora/falas/recepcao.m4a",
         "ancora": { "x": 0.7786, "y": 1, "altura": 1 }
       },
       "duvidas": ["localizacao", "entrega"],
@@ -49,7 +49,7 @@
       "sol": null,
       "fala": {
         "texto": "Este é o hall de entrada, e ele já é mobiliado. É a primeira impressão de quem vem te visitar, e a sua, todo dia, quando volta da praia. Vem comigo até o lobby.",
-        "video": null, "video_hevc": null, "audio": null,
+        "video": null, "video_hevc": null, "audio": "corretora/falas/hall.m4a",
         "ancora": { "x": 0.68, "y": 0.97, "altura": 0.62 }
       },
       "duvidas": ["hall", "lazer"],
@@ -67,7 +67,7 @@
       "sol": null,
       "fala": {
         "texto": "Aqui é o lobby, aberto para a Avenida Beira-Mar. Agora eu te levo por fora, subindo pela fachada até a sacada e entrando na sala. Os finais 01 e 02 têm a mesma planta, espelhada. Escolhe o seu.",
-        "video": null, "video_hevc": null, "audio": null,
+        "video": null, "video_hevc": null, "audio": "corretora/falas/lobby.m4a",
         "ancora": { "x": 0.5, "y": 0.98, "altura": 0.62 }
       },
       "duvidas": ["coberturas", "localizacao"],
@@ -87,7 +87,7 @@
       "sol": null,
       "fala": {
         "texto": "Chegamos. Este é o living, integrado com a cozinha e o jantar. As janelas vão do piso ao teto, e o mar vira parte da sala. Imagina terminar o seu dia aqui. São 156,52 m² de área privativa, com 3 suítes, 2 delas com sacada. As suítes você vê na planta. Agora vem comigo até a sacada.",
-        "video": null, "video_hevc": null, "audio": null,
+        "video": null, "video_hevc": null, "audio": "corretora/falas/sala.m4a",
         "ancora": { "x": 0.66, "y": 0.95, "altura": 0.66 }
       },
       "duvidas": ["metragem", "acabamento", "vagas"],
@@ -105,7 +105,7 @@
       "sol": null,
       "fala": {
         "texto": "Aqui é a sacada. Churrasqueira a carvão e mesa de frente para o mar. É onde o domingo acontece: a brasa acesa, a família em volta e a praia logo ali. De manhã, o primeiro café é aqui, com o sol saindo do mar. Daqui, a gente segue para a cozinha ou dá uma volta no lazer.",
-        "video": null, "video_hevc": null, "audio": null,
+        "video": null, "video_hevc": null, "audio": "corretora/falas/sacada.m4a",
         "ancora": { "x": 0.58, "y": 0.95, "altura": 0.64 }
       },
       "duvidas": ["localizacao", "lazer"],
@@ -125,7 +125,7 @@
       "sol": null,
       "fala": {
         "texto": "Este é o lazer do prédio: piscina com vista mar e área gourmet ao lado, para o fim de tarde com os amigos. O condomínio também tem salão de festas mobiliado. Vem ver a academia.",
-        "video": null, "video_hevc": null, "audio": null,
+        "video": null, "video_hevc": null, "audio": "corretora/falas/piscina.m4a",
         "ancora": { "x": 0.22, "y": 0.97, "altura": 0.62 }
       },
       "duvidas": ["lazer", "condominio"],
@@ -143,7 +143,7 @@
       "sol": null,
       "fala": {
         "texto": "E esta é a academia, equipada, para treinar sem sair do prédio. Agora eu te levo para a cozinha do apartamento, e de lá a gente senta à mesa.",
-        "video": null, "video_hevc": null, "audio": null,
+        "video": null, "video_hevc": null, "audio": "corretora/falas/academia.m4a",
         "ancora": { "x": 0.55, "y": 0.97, "altura": 0.62 }
       },
       "duvidas": ["lazer", "condominio"],
@@ -161,7 +161,7 @@
       "sol": null,
       "fala": {
         "texto": "A cozinha é integrada ao living e ao jantar. Quem cozinha conversa com todo mundo, sem ficar de costas para ninguém, e a bancada e o cooktop ficam voltados para a vista. Agora vamos sentar à mesa. Quero ver com você como esse apartamento pode ser seu.",
-        "video": null, "video_hevc": null, "audio": null,
+        "video": null, "video_hevc": null, "audio": "corretora/falas/cozinha.m4a",
         "ancora": { "x": 0.56, "y": 0.92, "altura": 0.6 }
       },
       "duvidas": ["metragem", "acabamento"],
@@ -179,7 +179,7 @@
       "sol": null,
       "fala": {
         "texto": "Senta aqui comigo. Vamos fazer uma conta rápida juntos: uma simulação, sem compromisso, para você ver como o pagamento pode ficar. Depois eu te passo para um corretor, que confirma cada número com você.",
-        "video": null, "video_hevc": null, "audio": null,
+        "video": null, "video_hevc": null, "audio": "corretora/falas/mesa.m4a",
         "ancora": { "x": 0.46, "y": 0.97, "altura": 0.62 }
       },
       "duvidas": ["entrega", "financiamento", "vagas"],
