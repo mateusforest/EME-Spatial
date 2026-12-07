@@ -22,8 +22,8 @@ function beachHeight(x, z) {
   if (z >= sz) return -0.02 + (SEA_Y + 0.02) * Math.pow((-18 - z) / (-18 - sz), 1.15);
   return SEA_Y - 0.06 * (sz - z) - 0.002 * (sz - z) ** 2;
 }
-function beachGeometry() {
-  const g = new THREE.PlaneGeometry(7000, 200, 700, 90).rotateX(-Math.PI / 2);
+function beachGeometry([sx, sz] = [700, 90]) {
+  const g = new THREE.PlaneGeometry(7000, 200, sx, sz).rotateX(-Math.PI / 2);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 100 - 17; p.setZ(i, z); p.setY(i, beachHeight(x, z)); }
   g.computeVertexNormals(); return g;
@@ -45,7 +45,7 @@ export const VIEWS = {
   fachada: { label: 'Fachada', pos: [-30, 4, -34], target: [0, 26, 2] },
 };
 
-export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45, cidade = true, sombra = 4096, bloom: comBloom = true, mar = null, prMax = null } = {}) {
+export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45, cidade = true, sombra = 4096, bloom: comBloom = true, mar = null, praia = null, prMax = null } = {}) {
   const film = quality === 'film';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: film });
   const PR = film ? 1 : Math.min(devicePixelRatio || 1, prMax ?? (coarse ? 1.6 : 1.8));
@@ -96,7 +96,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   renderer.localClippingEnabled = true;
   const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 9999);
   for (const m of Object.values(M)) if (m && m.isMaterial) m.clippingPlanes = [cutPlane];
-  const planTex = new THREE.TextureLoader().load(planUrl); planTex.colorSpace = THREE.SRGBColorSpace; planTex.anisotropy = 8;
+  const planTex = planUrl ? new THREE.TextureLoader().load(planUrl) : new THREE.Texture(); planTex.colorSpace = THREE.SRGBColorSpace; planTex.anisotropy = 8;
   const planMat = new THREE.MeshBasicMaterial({ map: planTex, side: THREE.DoubleSide, toneMapped: false });
   const plan = new THREE.Group(); plan.visible = false; scene.add(plan);
   // lados[final]: o piso com a planta e o interior em volume de cada apartamento (01 em x < 0)
@@ -109,7 +109,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     const piso = new THREE.Mesh(g, planMat); lados[sgn < 0 ? '01' : '02'].piso = piso; plan.add(piso);
   }
   // paredes e móveis em volume sobre a planta, nos dois apartamentos do andar (o final 02 é o espelho)
-  const interiorPronto = film ? Promise.resolve(null) : fetch(interiorUrl).then(r => r.json()).then(dados => {
+  const interiorPronto = film || !interiorUrl ? Promise.resolve(null) : fetch(interiorUrl).then(r => r.json()).then(dados => {
     const x0 = (RECORTE[0] - 758) / PX, z0 = (RECORTE[1] - 300) / PX;
     for (const sgn of [1, -1]) {
       const g = construirInterior(dados, { altura: 2.75, clip: [cutPlane], sombras: !coarse });
@@ -133,7 +133,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   const gm = groundMaterial();
   const town = new THREE.Mesh(new THREE.PlaneGeometry(7000, 3600).rotateX(-Math.PI / 2), gm);
   town.position.set(0, -0.02, -17 + 1800); town.receiveShadow = true; scene.add(town);
-  const beach = new THREE.Mesh(beachGeometry(), gm); beach.receiveShadow = true; scene.add(beach);
+  const beach = new THREE.Mesh(beachGeometry(praia || undefined), gm); beach.receiveShadow = true; scene.add(beach);
   const ave = makeAvenue(); scene.add(ave.group);
   // sem cidade (perfil leve): um substituto vazio, para o resto do código não precisar perguntar
   const city = cidade ? makeCity() : { mesh: new THREE.Group(), setNight() {}, update() {} }; if (cidade) scene.add(city.mesh);

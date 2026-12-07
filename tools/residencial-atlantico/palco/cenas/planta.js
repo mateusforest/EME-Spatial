@@ -6,6 +6,7 @@ import { startViewer } from '../../src/viewer.js';
 import { floorY, plateHalf } from '../../src/tower.js';
 import { AMBIENTES, PX, RECORTE } from '../../planta3d/interior.js';
 import { estadoLajes, NUCLEO } from '../lajes.js';
+import { moldura } from '../moldura.js';
 
 const ANDAR = 10, CORTE = 1.3, Y = floorY(ANDAR);
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -35,7 +36,9 @@ export async function criar(alvo, params = {}, aoProgresso) {
   canvas.setAttribute('aria-label', 'A torre do Residencial Atlântico cortada no 10º andar, com o apartamento escolhido mobiliado e o outro fechado por uma laje. Arraste para girar, use dois dedos ou a roda do mouse para aproximar.');
   alvo.appendChild(canvas);
 
-  const v = startViewer(canvas, { cutAt: CORTE, cidade: false, bloom: false, sombra: 2048, mar: 220, prMax: coarse ? 1.5 : 2 });
+  const v = startViewer(canvas, { cutAt: CORTE, cidade: false, bloom: false, sombra: 2048, mar: 120, praia: [240, 40], prMax: coarse ? 1.5 : 2 });
+  // tudo parado menos o mar: a sombra só é refeita quando algo muda (interior carregado, laje fechada)
+  v.renderer.shadowMap.autoUpdate = false;
   v.setMoment('tarde', true);
   v.showCut(ANDAR);
   Object.assign(v.controls, { minDistance: 2.5, maxDistance: 140, enableZoom: true });
@@ -56,6 +59,7 @@ export async function criar(alvo, params = {}, aoProgresso) {
       m.material.opacity = kf;
       m.material.depthWrite = kf > 0.98;
       const lado = v.lados[f], aberto = kf < 0.98;
+      if (lado.interior && lado.interior.visible !== aberto) v.renderer.shadowMap.needsUpdate = true;
       if (lado.piso) lado.piso.visible = aberto;
       if (lado.interior) lado.interior.visible = aberto;
     }
@@ -75,28 +79,34 @@ export async function criar(alvo, params = {}, aoProgresso) {
     v.flyTo([p.x + 2.2 * s, Y + 5.2, p.z + 5.4], [p.x, Y + 0.4, p.z - 0.4], dur(1.6));
   }
 
+  // espera o interior em volume: até lá, o palco mostra o carregamento e o cenário não mexe na moldura
+  await v.interiorPronto;
+  aoProgresso && aoProgresso(1);
+
   // interface: título, finais, ambientes, aviso, rótulos
-  ui.cabeca.innerHTML = '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub">156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>';
-  ui.direita.innerHTML = '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>';
-  ui.acoes.innerHTML = '<button type="button" class="icone" data-geral>Ver tudo</button><ul class="chips"></ul>';
-  ui.aviso.textContent = 'Maquete ilustrativa: paredes da planta humanizada divulgada pela Sonego; móveis, entorno e andar aproximados. Medidas e acabamentos conforme o memorial.';
-  const lista = ui.acoes.querySelector('.chips');
+  const mol = moldura(ui);
+  const cabeca = mol.pôr('cabeca', '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub">156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>');
+  const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>');
+  const acoes = mol.pôr('acoes', '<button type="button" class="icone" data-geral>Ver tudo</button><ul class="chips"></ul>');
+  mol.pôr('aviso', 'Maquete ilustrativa: paredes da planta humanizada divulgada pela Sonego; móveis, entorno e andar aproximados. Medidas e acabamentos conforme o memorial.');
+  const camadaRotulos = mol.pôr('rotulos', '');
+  const lista = acoes.querySelector('.chips');
   const rotulos = AMBIENTES.map((a) => {
     const el = document.createElement('button');
     el.type = 'button'; el.className = 'rotulo'; el.textContent = a.nome;
     el.addEventListener('click', () => irPara(a));
-    ui.rotulos.appendChild(el);
+    camadaRotulos.appendChild(el);
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.textContent = a.nome;
     b.addEventListener('click', () => irPara(a));
     li.appendChild(b); lista.appendChild(li);
     return { a, el };
   });
-  ui.acoes.querySelector('[data-geral]').addEventListener('click', visaoGeral);
+  acoes.querySelector('[data-geral]').addEventListener('click', visaoGeral);
 
   function marcar() {
-    ui.direita.querySelectorAll('[data-final]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.final === final)));
-    ui.cabeca.querySelector('.titulo-final').textContent = `Final ${final}`;
+    direita.querySelectorAll('[data-final]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.final === final)));
+    cabeca.querySelector('.titulo-final').textContent = `Final ${final}`;
   }
   function escolher(f, { mover = true, instantaneo = false } = {}) {
     final = f; marcar();
@@ -104,7 +114,7 @@ export async function criar(alvo, params = {}, aoProgresso) {
     if (t >= 1) { k = estadoLajes(final, 1, de); pintarLajes(); }
     if (mover) visaoGeral();
   }
-  ui.direita.querySelectorAll('[data-final]').forEach((b) => b.addEventListener('click', () => {
+  direita.querySelectorAll('[data-final]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.final === final) return;
     escolher(b.dataset.final);
     alvo.dispatchEvent(new CustomEvent('palco:rota', { detail: { final } }));
@@ -127,9 +137,6 @@ export async function criar(alvo, params = {}, aoProgresso) {
     }
   }
 
-  // espera o interior em volume: até lá, o palco mostra o carregamento
-  await v.interiorPronto;
-  aoProgresso && aoProgresso(1);
   pronto = true;
   escolher(final, { mover: false, instantaneo: true });
   // começa alto, vendo a torre inteira do lado da cidade, e desce até o andar cortado
@@ -137,13 +144,13 @@ export async function criar(alvo, params = {}, aoProgresso) {
   raf = requestAnimationFrame(quadro);
 
   return {
+    info: () => ({ ...v.renderer.info.render, ...v.renderer.info.memory }),
     aplicar(novo = {}) { const f = novo.final === '02' ? '02' : '01'; if (f !== final) escolher(f); },
     sair() {
       cancelAnimationFrame(raf);
       v.dispose();
       canvas.remove();
-      for (const k of ['cabeca', 'direita', 'acoes', 'rotulos']) ui[k].replaceChildren();
-      ui.aviso.textContent = '';
+      mol.limpar();
     },
   };
 }

@@ -213,7 +213,7 @@
     const p = tab.dataset.plan, src = planImg.src.replace(/planta-0\d/, 'planta-' + p);
     planImg.src = src; planImg.alt = ALT[p]; planZoom.dataset.zoom = src; planZoom.setAttribute('aria-label', 'Ampliar a planta do final ' + p);
     planPanel.setAttribute('aria-labelledby', tab.id);
-    const p3d = $('#plan-3d'); if (p3d) p3d.href = 'planta-3d/' + (p === '02' ? '?final=02' : '');
+    const p3d = $('#plan-3d'); if (p3d) p3d.href = '3d/' + (p === '02' ? '?final=02' : '') + '#planta';
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => pickPlan(t));

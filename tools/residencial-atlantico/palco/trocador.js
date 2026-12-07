@@ -21,5 +21,5 @@ export function criarTrocador({ cenas, alvo, aoMudar = () => {} }) {
     }
   }
 
-  return { ir, atual: () => idAtivo };
+  return { ir, atual: () => idAtivo, cena: () => ativo };
 }

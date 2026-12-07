@@ -1,0 +1,1 @@
+function e(e){let t=[];return{pôr(n,r){let i=document.createElement(n===`aviso`?`span`:`div`);return i.style.display=`contents`,i.innerHTML=r,e[n].appendChild(i),t.push(i),i},limpar(){for(let e of t)e.remove();t.length=0}}}export{e as t};
