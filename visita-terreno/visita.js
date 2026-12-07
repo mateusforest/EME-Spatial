@@ -1,7 +1,26 @@
+import {supabase,openVisit} from './session.js';
 import * as T from 'three';
 import {createHouse} from './casa.js';
 const $ = id => document.getElementById(id);
 const stage = $('stage'), status = $('status'), start = $('start');
+const logout = $('logout');
+logout.onclick = async () => {
+  logout.disabled = true;
+  try {
+    const clear = await fetch('/sessao-visita',{method:'DELETE'});
+    if (!clear.ok) throw Error();
+    const result = await supabase.auth.signOut({scope:'local'});
+    if (result.error) throw result.error;
+    location.replace('/conta-visita/');
+  } catch { logout.disabled=false; status.textContent='Não foi possível sair. Tente novamente.'; }
+};
+supabase?.auth.onAuthStateChange((event, session)=>{
+  if (event==='SIGNED_OUT' || (event==='INITIAL_SESSION' && !session)) {
+    void fetch('/sessao-visita',{method:'DELETE'}).finally(()=>location.replace('/conta-visita/'));
+  } else if (event==='TOKEN_REFRESHED' && session) {
+    void openVisit(session).catch(()=>location.replace('/conta-visita/'));
+  }
+});
 const steps = [...$('steps').children];
 const appleLink = $('apple-ar');
 const quickLook = appleLink.relList.supports('ar') &&
@@ -19,7 +38,7 @@ let applyToHouse;
 function updateSelection() {
   const variant = wood.value === 'freijo' && fabric.value === 'linho' ? '' : '-' + wood.value + '-' + fabric.value;
   for (const [id, model] of [['apple-mini','casa-miniatura'], ['apple-ar','casa']]) {
-    $(id).href = '/visita-modelos/' + model + variant + '.usdz?v=3#allowsContentScaling=0';
+    $(id).href = '/visita-modelos/' + model + variant + '.usdz?v=4#allowsContentScaling=0';
   }
   applyToHouse?.(wood.value,fabric.value);
 }
@@ -53,6 +72,15 @@ function init() {
   path.position.set(2.3,-.06,2.95);
   scene.add(house,ground,path,new T.HemisphereLight(0xfffae9,0xa8aaa3,2));
   const sun = new T.DirectionalLight(0xffe1b8,2.2);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:.2,far:32});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias=.018;
+  house.traverse(object=>{if(object.isMesh && !object.material.transparent){object.castShadow=true;object.receiveShadow=true;}});
+  ground.receiveShadow=path.receiveShadow=true;
   sun.position.set(-4,8,6);
   scene.add(sun);
   const camera = new T.PerspectiveCamera(58,1,.025,180);

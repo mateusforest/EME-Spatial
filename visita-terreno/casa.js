@@ -75,6 +75,10 @@ export function createHouse(textures) {
   box(2.89,1.21,.08,.075,2.42,.29,'fachada');
   box(2.3,2.43,.08,1.26,.09,.29,'fachada');
   box(2.3,-.038,.24,1.42,.074,.52,stone);
+  // Reveal lines and a recessed plinth give the glazing and sofa a readable edge at both scales.
+  for (const z of [-.13,-.035]) box(4.44,.714,z,3.05,.035,.045,trim);
+  box(4.44,2.425,-.08,3.05,.045,.10,trim);
+  box(4.7,.075,-3.8,1.68,.15,.70,wood);
   const foliage = new T.IcosahedronGeometry(1,1);
   const leaves = [0x576b4c,0x73855c,0x4c674f].map(color => new T.MeshStandardMaterial({color,roughness:1}));
   box(.85,.16,.17,1.4,.32,.36,stone);
@@ -87,11 +91,13 @@ export function createHouse(textures) {
     house.add(plant);
   }
   // Living room furniture, with a clear path through the front opening.
-  box(4.7,.23,-3.8,1.85,.44,.83,'base');
+  box(4.7,.295,-3.8,1.85,.30,.83,'base');
   box(4.7,.60,-4.16,1.85,.5,.16,'base');
   for (const x of [4.25,5.15]) box(x,.465,-3.75,.86,.10,.65,'assento');
   for (const x of [3.8,5.6]) box(x,.45,-3.78,.13,.31,.82,'base');
   box(4.15,.70,-4,.37,.36,.12,'almofada').rotation.z=.12;
+  const backCushion = box(5.02,.70,-3.99,.47,.38,.14,'assento');
+  backCushion.rotation.x=-.11;
   box(4.1,.32,-2.55,1.12,.09,.64,wood);
   for(const x of [3.65,4.55]) box(x,.15,-2.55,.09,.3,.48,trim);
   box(4.1,.012,-2.9,2.8,.02,2.45,'tapete');

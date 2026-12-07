@@ -4,12 +4,14 @@
 // A lista abaixo deve ser a mesma de shared/portal-projects.ts (há um teste que confere).
 import {next} from '@vercel/functions';
 
-export const config = {matcher: '/visitar/:slug'};
+export const config = {matcher: ['/visitar/:slug','/visita-terreno/:path*','/visita-modelos/:path*','/sessao-visita']};
 const SLUGS = new Set(['casa-bernardi-feliciano', 'residencial-club-veneto']);
 // Robôs e prévias de link (WhatsApp, Facebook etc.) não são visitas de pessoas.
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|monitor|curl|wget|python|scrapy|vercel/i;
 
 export default function middleware(request: Request, context: {waitUntil: (promise: Promise<unknown>) => void}) {
+  const path = new URL(request.url).pathname;
+  if (path === '/sessao-visita' || !path.startsWith('/visitar/')) return visitAccess(request);
   try {
     const url = process.env.VITE_SPATIAL_SUPABASE_URL, key = process.env.VITE_SPATIAL_SUPABASE_PUBLISHABLE_KEY;
     const slug = new URL(request.url).pathname.split('/')[2] || '', h = request.headers;
@@ -23,4 +25,37 @@ export default function middleware(request: Request, context: {waitUntil: (promi
     }
   } catch { /* a contagem nunca pode derrubar a página */ }
   return next();
+}
+
+const cookieName = '__Host-spatial-visit';
+const privateHeaders = {'Cache-Control':'private, no-store', 'Vercel-CDN-Cache-Control':'no-store', Vary:'Cookie'};
+async function visitAccess(request: Request) {
+  const url = new URL(request.url);
+  const exchange = url.pathname === '/sessao-visita';
+  const reply = (status: number, extra = {}) => new Response(null, {status, headers:{...privateHeaders,...extra}});
+  const cookie = (token: string, age: number) => cookieName+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age;
+  if (exchange && request.headers.get('origin') !== url.origin) return reply(403);
+  if (exchange && request.method === 'DELETE') return reply(204, {'Set-Cookie':cookie('',0)});
+  if (exchange && request.method !== 'POST') return reply(405);
+  const token = exchange ? request.headers.get('authorization')?.match(/^Bearer ([\w.-]+)$/)?.[1]
+    : request.headers.get('cookie')?.split(';').map(v=>v.trim()).find(v=>v.startsWith(cookieName+'='))?.slice(cookieName.length+1);
+  let valid = false;
+  if (token) {
+    const endpoint = process.env.VITE_SPATIAL_SUPABASE_URL, key = process.env.VITE_SPATIAL_SUPABASE_PUBLISHABLE_KEY;
+    if (!endpoint || !key) return reply(503);
+    try {
+      const response = await fetch(endpoint+'/auth/v1/user', {headers:{apikey:key,Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(7000)});
+      if (response.status>=500 || response.status===429) return reply(503);
+      if (response.ok) {
+        const user = await response.json();
+        valid = Boolean(user.id && user.email && !user.is_anonymous);
+      }
+    } catch {return reply(503);}
+  }
+  if (!valid) {
+    const document = /^\/visita-terreno(?:\/(?:index\.html)?)?$/.test(url.pathname);
+    return document ? reply(303,{Location:'/conta-visita/'}) : reply(401);
+  }
+  if (exchange) return reply(204,{'Set-Cookie':cookie(token!,3600)});
+  return next({headers:privateHeaders});
 }

@@ -1,10 +1,8 @@
-import {createClient} from '@supabase/supabase-js';
+import {supabase} from '../spatial-auth';
+export {supabase};
 import {DocumentStore} from '../../shared/portal-documents';
 import type {CloudDocument} from '../../shared/portal-documents';
 
-const url = import.meta.env.VITE_SPATIAL_SUPABASE_URL;
-const key = import.meta.env.VITE_SPATIAL_SUPABASE_PUBLISHABLE_KEY;
-export const supabase = url && key ? createClient(url, key, {auth: {storageKey: 'eme-spatial:auth:v1', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce'}}) : null;
 export const workspace = new DocumentStore({async save(kind, id, payload, version, owner) {
   if (!supabase) throw Error('O acesso ao servidor ainda não está configurado.');
   const {data, error} = await supabase.rpc('spatial_portal_save', {p_kind: kind, p_id: id, p_payload: payload, p_version: version, p_owner: owner});
