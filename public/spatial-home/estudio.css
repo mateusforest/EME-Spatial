@@ -10,7 +10,7 @@ h2{font-size:clamp(37px,5vw,75px);letter-spacing:-.065em;line-height:1.03;font-w
 footer,.detail-head{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 4%;background:var(--forest);color:white;font-size:13px}footer img,.detail-head img{width:110px;height:auto}
 .detail-head{background:var(--paper);color:var(--ink)}.detail-head img{filter:brightness(.18)}.detail-hero{padding:4vw 4% 0}.detail-hero h1{font-size:clamp(43px,7vw,100px);font-weight:400;line-height:1;letter-spacing:-.065em;max-width:18ch}.detail-hero .eyebrow{margin-bottom:12px}.detail-picture{width:100%;max-height:550px;object-fit:cover;display:block;margin-top:26px}.detail-picture.guide{max-height:490px;object-position:50% 23%}.detail-body{display:grid;grid-template-columns:1fr 1fr;gap:5%}.detail-body ul{list-style:none;padding:0;margin:0 0 20px}.detail-body li{padding:14px 0;border-bottom:1px solid var(--line);font-size:18px}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-.commercial-sample{position:relative;isolation:isolate;container-type:inline-size;height:clamp(270px,43vw,470px);margin-top:24px;overflow:hidden}
+
 @font-face{font-family:Urbanist;src:url("assets/urbanist.woff2") format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:Aquatico;src:local("Aquatico Light"),local("Aquatico Regular"),local("Aquatico");font-display:swap}
 :root{--display:Aquatico,Urbanist,SpatialArchivo,sans-serif;--gutter:clamp(20px,4.6vw,88px);--forest:#07342b;--paper:#f6f7f1}
@@ -46,7 +46,7 @@ h2,.detail-hero h1{font-family:var(--display);font-weight:300;letter-spacing:-.0
 #spatial-compare .sc-stage{height:auto;aspect-ratio:1.94;min-height:0;width:100%;border-radius:8px;box-shadow:0 22px 50px #00110f36;background:#0b221c}
 #spatial-compare .sc-media img{object-fit:cover}
 #spatial-compare .sc-stage[data-mode="guide"] .sc-final{object-position:center 24%}
-#spatial-compare .sc-stage[data-mode="ai"] .sc-media img{object-fit:contain;background:#18231f}
+#spatial-compare .sc-stage[data-mode="ai"] .sc-media img{object-fit:cover}
 #spatial-compare .sc-guided{border-radius:4px;box-shadow:0 4px 18px #10201b44;left:auto;right:3%;bottom:4%;width:min(295px,77%)}
 #spatial-compare .sc-guided button{font-size:14px;gap:8px;text-align:left}
 #spatial-compare .sc-range:focus-visible{outline:0}
@@ -54,7 +54,7 @@ h2,.detail-hero h1{font-family:var(--display);font-weight:300;letter-spacing:-.0
 #spatial-compare .sc-legend{padding:26px 16px 12px}
 #spatial-compare .sc-legend span{font-size:12px}
 #spatial-compare .sc-index{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;
   padding:0 0 clamp(24px,2.8vw,44px);
 }
 #spatial-compare .sc-index button{
@@ -65,7 +65,7 @@ h2,.detail-hero h1{font-family:var(--display);font-weight:300;letter-spacing:-.0
 }
 #spatial-compare .sc-index img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
 #spatial-compare .sc-index button[data-type="guide"] img{object-position:24% center}
-#spatial-compare .sc-index button[data-type="sites"] img{object-position:89% center}
+#spatial-compare .sc-index button[data-type="sites"] img{object-position:66% center}
 #spatial-compare .sc-index button span:last-child{display:none}
 #spatial-compare .sc-index button:hover{background:#164c3d;border-color:#a9d5be}
 #spatial-compare .sc-index button[aria-pressed="true"]{border-color:#eaf3e4;color:#16392b;background:#edf4e9}
@@ -91,6 +91,28 @@ h2,.detail-hero h1{font-family:var(--display);font-weight:300;letter-spacing:-.0
 .briefing form button{border-radius:24px;padding:13px 19px;margin-top:6px}
 .briefing #feedback:empty{display:none}
 @media(min-width:1700px){.detail-hero{max-width:1720px;margin:auto}}
+.sc-mock{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#e5e9de;color:var(--ink)}
+.template-cover{min-height:0;display:block;overflow:hidden}
+.template-cover img{width:100%;height:100%;display:block;object-fit:cover;object-position:center top}
+.template-bar{display:flex;align-items:center;gap:12px;padding:2px 10px;background:#f4f6ef}
+.template-title{font-weight:500}
+.template-link{margin-left:auto;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#spatial-compare .template-bar button{font-size:24px;min-width:44px;min-height:44px;padding:0}
+.template-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+.template-gallery a{display:block;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.template-gallery img{display:block;width:100%;aspect-ratio:1.64;object-fit:cover;border-radius:4px}
+.template-gallery small{display:block;margin:14px 0 4px;color:#476952}
+.template-gallery h2,.live-story h2{font-size:clamp(27px,3vw,43px)}
+.template-gallery p{margin:8px 0 12px;line-height:1.4}
+.template-gallery span{font-size:14px;border-bottom:1px solid currentColor}
+#spatial-compare .sc-stage[data-mode="live"] .sc-media img{object-fit:contain;background:#192c23}
+.live-story{margin-top:28px}.live-steps{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.live-steps button{border-radius:24px;padding:10px 16px;color:var(--ink);border:1px solid #83a38b;background:var(--paper)}
+.live-steps button[aria-pressed=true]{background:var(--forest);color:#fff}
+.live-story figure{margin:0}.live-story img{width:100%;height:clamp(145px,27vw,400px);object-fit:contain;background:#192c23;display:block;border-radius:5px}
+.live-story figcaption{font-size:16px;max-width:72ch;margin:12px 0;color:#3d5343}
+@media(min-width:721px) and (max-width:1150px){#spatial-compare .sc-index{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.template-gallery{grid-template-columns:1fr;gap:24px}.template-bar{gap:3px;padding-inline:3px}.template-title,.template-link{font-size:12px}}
 @media(max-width:1000px){
   .sc-feature{grid-template-columns:.85fr 1.15fr;gap:22px}
   #spatial-compare .sc-index{gap:5px}

@@ -14,22 +14,29 @@ const services = [
     deliverables: ['Preparação do modelo 3D', 'Composição de materiais e iluminação', 'Experiência de navegação por link']
   },
   {
-    slug: 'visita-guiada', title: 'Visita guiada com avatar', heading: 'Spatial Guia', type: 'guide',
+    slug: '3d-ao-vivo', title: '3D ao vivo', type: 'live', developing: true,
+    description: 'Em desenvolvimento. Na visita com o corretor, o cliente escaneia o QR Code da placa SPATIAL e aponta a câmera do celular para o lote. A casa aparece no próprio terreno, em realidade aumentada.',
+    images: ['lote', 'lote-projeto'], labels: ['Terreno vazio', 'Prévia do projeto'], cover: 'lote-projeto',
+    context: 'O cliente e o corretor poderão caminhar pelo lote, entrar nos ambientes virtuais e conferir a posição da casa no terreno. A proposta inclui simular o percurso do sol e ajustar a implantação durante a visita.',
+    deliverables: ['Acesso pelo QR Code na placa do lote', 'Visualização do projeto em tempo real pela câmera', 'Percurso pelos ambientes e estudo de insolação', 'Ajustes de posição e orientação da casa']
+  },
+  {
+    slug: 'visita-guiada', title: 'Visita guiada com avatar', heading: 'Spatial Guia', type: 'guide', developing: true,
     description: 'Em desenvolvimento. Uma corretora virtual apresenta o empreendimento em primeira pessoa e responde às perguntas que o visitante seleciona.',
     cover: 'guia', context: 'A visita segue um roteiro pelo empreendimento. Em pontos específicos do vídeo, o visitante pode escolher uma pergunta para ouvir a explicação da corretora virtual.',
     deliverables: ['Roteiro guiado pelos ambientes', 'Avatar de apresentação', 'Perguntas clicáveis ao longo da visita']
   },
   {
     slug: 'imagens-e-videos-com-ia', title: 'Imagens e vídeos com IA', type: 'ai',
-    description: 'O mesmo carro ganha outro cenário. Acompanhe como a luz e os reflexos mudam na imagem de campanha.',
-    images: ['carro-estudio', 'carro-campanha'], labels: ['Cena de estúdio', 'Campanha com IA'], cover: 'carro-campanha',
-    context: 'Uma gravação ou foto de produto pode ganhar um cenário criado para a campanha. O trabalho de composição aproxima luz, perspectiva e reflexos do ambiente final.',
+    description: 'Uma pessoa gravada em estúdio pode apresentar uma campanha em um cenário criado com IA. Deslize para ver o apresentador sair do fundo neutro e entrar no apartamento.',
+    images: ['apresentador-estudio', 'apresentador-campanha'], labels: ['Fundo de estúdio', 'Cenário com IA'], cover: 'apresentador-campanha',
+    context: 'Partimos de uma foto ou gravação, recortamos a pessoa e compomos o novo ambiente. Enquadramento, luz e sombras dão continuidade à cena. O mesmo processo atende apresentações de imóveis, lançamentos de produtos e campanhas de marca.',
     deliverables: ['Direção visual da cena', 'Criação e composição de cenários', 'Imagens ou vídeos nos formatos da campanha']
   },
   {
-    slug: 'sites-e-materiais', title: 'Sites e materiais comerciais', type: 'sites', cover: 'fachada',
-    description: 'Uma identidade visual para apresentar o empreendimento no site de lançamento e nos materiais da equipe de vendas.',
-    context: 'A página de apresentação e as peças comerciais compartilham a mesma linguagem visual. As informações sobre o projeto ganham uma leitura adequada para cada formato.',
+    slug: 'sites-e-materiais', title: 'Sites e materiais comerciais', type: 'sites', cover: 'modelo-mesa-de-cobre',
+    description: 'Sites e peças de apresentação para diferentes negócios. Explore um cardápio de restaurante, um catálogo de cerâmica e uma página de lançamento imobiliário.',
+    context: 'Cada projeto parte do que o visitante precisa fazer: escolher um prato, consultar uma peça ou conhecer um imóvel. Levamos a mesma identidade visual para catálogos, apresentações e folders de venda.',
     deliverables: ['Sites e landing pages', 'Apresentações de vendas', 'Folders e materiais de divulgação']
   }
 ];
@@ -42,6 +49,12 @@ const legend = find('.sc-legend');
 const positions = services.map(() => 50);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const asset = name => '/spatial-home/assets/' + name + '.webp';
+const templates = [
+  {slug:'mesa-de-cobre', name:'Mesa de Cobre', sector:'Restaurante', feature:'Cardápio por etapa da refeição.'},
+  {slug:'forma-sul', name:'Forma Sul', sector:'Design e varejo', feature:'Catálogo com ficha de cada peça.'},
+  {slug:'casa-patio', name:'Casa Pátio', sector:'Imobiliário', feature:'Galeria navegável de ambientes.'}
+];
+const templateUrl = slug => '/spatial-home/modelos/' + slug + '.html';
 const serviceFromSlug = slug => services.findIndex(service => service.slug === slug);
 let current = 0;
 let briefChosen = false;
@@ -126,7 +139,7 @@ services.forEach((service, i) => {
   arrow.setAttribute('aria-hidden', 'true');
   const thumbnail = new Image();
   thumbnail.alt = '';
-  thumbnail.src = asset(service.images?.[1] || (service.type === 'sites' ? 'pavilhao' : service.cover));
+  thumbnail.src = asset(service.images?.[1] || service.cover);
   button.dataset.type = service.type;
   button.append(thumbnail, text, arrow);
   button.onclick = () => showService(i);
@@ -170,11 +183,50 @@ find('.sc-guided button').onclick = event => {
   find('.sc-guided button span').textContent = answer.hidden ? '＋' : '−';
 };
 
+function selectTemplate(position) {
+  const template = templates[position];
+  const preview = find('.template-cover');
+  preview.href = templateUrl(template.slug);
+  preview.querySelector('img').src = asset('modelo-' + template.slug);
+  preview.querySelector('img').alt = 'Abrir modelo ' + template.name + ' · ' + template.sector;
+  find('.template-title').textContent = template.name;
+  find('.template-link').href = preview.href;
+  find('.template-link').setAttribute('aria-label', 'Abrir modelo ' + template.name);
+  find('.template-back').onclick = () => selectTemplate((position + templates.length - 1) % templates.length);
+  find('.template-next').onclick = () => selectTemplate((position + 1) % templates.length);
+}
+selectTemplate(0);
+
+function showLiveConcept(visual) {
+  visual.innerHTML = `<section class="live-story"><h2>Como será a visita</h2><div class="live-steps" aria-label="Etapas da visita"></div>
+    <figure><img alt=""><figcaption aria-live="polite"></figcaption></figure></section>`;
+  const steps = [
+    ['Na placa','lote','Placa SPATIAL diante do terreno vazio','No lote, o cliente escaneia o QR Code da placa SPATIAL com o corretor.'],
+    ['Pela câmera','lote-projeto','Representação da casa posicionada no lote','Ao apontar o celular, verá o modelo sobreposto ao terreno em tempo real e poderá ajustar a posição da casa.'],
+    ['Nos ambientes','sala','Estudo de um ambiente interno da residência','Ao entrar no projeto virtual, poderá percorrer os ambientes e ver como o sol incide ao longo do dia.']
+  ];
+  const group = visual.querySelector('.live-steps');
+  function select(i) {
+    const [, image, alt, copy] = steps[i];
+    visual.querySelector('img').src = asset(image);
+    visual.querySelector('img').alt = alt;
+    visual.querySelector('figcaption').textContent = copy;
+    Array.from(group.children).forEach((button,j) => button.setAttribute('aria-pressed', String(j === i)));
+  }
+  steps.forEach(([title],i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = title;
+    button.onclick = () => select(i);
+    group.append(button);
+  });
+  select(0);
+}
 function detailPage(service) {
   const detail = find('#detail');
   detail.innerHTML = `
     <header class="detail-head"><a href="#inicio"><img src="/spatial-home/assets/spatial.png" alt="SPATIAL, início"></a><a href="#inicio">← Todas as soluções</a></header>
-    <section class="detail-hero"><div class="eyebrow">${service.type === 'guide' ? 'Em desenvolvimento' : 'Soluções do estúdio'}</div>
+    <section class="detail-hero"><div class="eyebrow">${service.developing ? 'Em desenvolvimento' : 'Soluções do estúdio'}</div>
       <h1 tabindex="-1">${service.heading || service.title}.</h1><p class="detail-copy">${service.description}</p>
       <div class="detail-visual"></div></section>
     <section class="detail-body section"><div><h2>O que envolve.</h2><p class="detail-copy">${service.context}</p></div>
@@ -182,15 +234,16 @@ function detailPage(service) {
       <a class="text-link detail-cta" href="#briefing">Preparar meu briefing ↗</a></div></section>`;
   const visual = detail.querySelector('.detail-visual');
   if (service.type === 'sites') {
-    const sample = find('.sc-mock').cloneNode(true);
-    sample.hidden = false;
-    visual.classList.add('commercial-sample');
-    visual.append(sample);
+    visual.innerHTML = `<div class="template-gallery">${templates.map(t => `<a href="${templateUrl(t.slug)}">
+      <img src="${asset('modelo-' + t.slug)}" alt="Prévia do modelo ${t.name}">
+      <small>${t.sector}</small><h2>${t.name}</h2><p>${t.feature}</p><span>Abrir modelo ↗</span></a>`).join('')}</div>`;
+  } else if (service.type === 'live') {
+    showLiveConcept(visual);
   } else {
     const image = new Image();
     image.src = asset(service.cover);
     image.className = 'detail-picture ' + service.type;
-    image.alt = {architecture:'Estudo conceitual de um pavilhão entre árvores', tour:'Interior da residência em 3D', guide:'Avatar da corretora virtual', ai:'Carro em cenário de campanha'}[service.type];
+    image.alt = {architecture:'Estudo conceitual de um pavilhão entre árvores', tour:'Interior da residência em 3D', guide:'Avatar da corretora virtual', ai:'Apresentador em um apartamento criado com IA'}[service.type];
     visual.append(image);
   }
   detail.querySelector('.detail-cta').onclick = () => { document.forms['brief-form'].elements.service.value = service.slug; briefChosen = true; };
