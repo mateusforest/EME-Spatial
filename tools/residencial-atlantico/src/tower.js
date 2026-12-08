@@ -135,6 +135,8 @@ export function makeMaterials() {
         }
         float borda = segunda-primeira;
         float junta = 1.0-smoothstep(0.0,0.035+fwidth(borda),borda);
+        float naParede = (1.0 - smoothstep(0.06,0.14,abs(vPedra.z+0.8))) * step(vPedra.x,-0.08);
+        diffuseColor.rgb *= mix(vec3(1.0),vec3(0.72,0.61,0.52),naParede);
         float veio = ruidoMineral(uv*vec2(6.1,9.7)+2.4*ruidoMineral(p*3.0));
         float granulo = (ruidoMineral(uv*58.0)-0.5)*(1.0-smoothstep(0.15,0.9,length(fwidth(uv))*58.0));
         diffuseColor.rgb *= vec3(1.04,0.98,0.9)*(0.69 + 0.26*tonalidade + 0.36*veio + 0.19*granulo - junta*0.12);
@@ -158,7 +160,7 @@ export function makeMaterials() {
           vec3 direcao = vec3(clamp(vFita.x,-10.42,-0.24)-vFita.x, dyz);
           float incidencia = max(0.0, dot(normal, normalize(mat3(viewMatrix) * direcao)));
           float recuo = smoothstep(0.0,0.18,dyz.x);
-          outgoingLight += diffuseColor.rgb * vec3(1.0,0.65,0.34) * intensidadeFita * linha * incidencia * recuo;
+          outgoingLight += diffuseColor.rgb * vec3(1.0,0.43,0.17) * intensidadeFita * linha * incidencia * recuo;
           #include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => 'fita-' + m.uuid;
@@ -296,13 +298,23 @@ function folhagemDoCanteiro() {
     for (let j=0; j<8; j++) touceira(centro + (random()-0.5)*1.44, -1.62-random()*0.26,
       0.52+random()*0.25, 0.47+random()*0.19, 0.085+random()*0.055, 9, j%4);
   }
-  for (let j=0;j<35;j++) {
-    const x = -10.1 + j*0.28 + random()*0.19;
-    touceira(x, -1.49-random()*0.3, 0.42+0.22*random(), 0.36+0.2*random(), 0.061+0.043*random(), 10, j%4);
-  }
-  for (let j=0;j<57;j++) {
-    const x = -10.05 + j*0.165 + random()*0.11;
-    touceira(x, -1.82-random()*0.14, 0.24+0.22*random(), 0.23+random()*0.2, 0.014+0.021*random(), 12, j%5);
+  // Ilhas de vegetação com eixos oblíquos: algumas avançam até a guia,
+  // outras recuam para o muro. Os limites entre as ilhas ficam irregulares.
+  const borda = [
+    [-9.62,-1.72,0.94,13], [-8.47,-1.42,0.53,6], [-7.02,-1.91,0.76,12],
+    [-5.88,-1.48,0.49,7], [-4.69,-1.78,0.58,9], [-3.20,-1.41,0.91,14],
+    [-2.31,-1.91,0.49,8], [-1.29,-1.61,0.66,9]
+  ];
+  for (const [cx, cz, raio, quantidade] of borda) {
+    const rumo = random()*Math.PI, vigor = 0.33+0.31*random();
+    for (let j=0; j<quantidade; j++) {
+      const a = random()*Math.PI*2, r = Math.sqrt(random());
+      const x = cx + Math.cos(a)*r*raio;
+      const z = cz + Math.sin(a+rumo)*r*0.23;
+      const estreita = random()<0.38;
+      touceira(x,z,vigor*(0.64+0.55*random()),0.29+0.29*random(),
+        estreita ? 0.026 : 0.067+0.04*random(), 9+Math.floor(5*random()), Math.floor(5*random()));
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
