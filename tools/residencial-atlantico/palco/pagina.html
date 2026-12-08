@@ -119,6 +119,16 @@ h1 em { font-style: italic; color: var(--sand); }
   .aviso { background: rgba(11,22,29,.9); border-radius: 8px; padding: 4px 8px; }
 
 }
+@media (min-width: 641px) {
+  body:has([data-contexto]) .base { flex-direction: column-reverse; right: auto; max-width: 100%; align-items: flex-start; gap: 6px; padding: 12px 18px; }
+  body:has([data-contexto]) .ajustes { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line2); border-radius: 24px; background: var(--bg); color: var(--sand); padding: 0 16px; min-height: 44px; cursor: pointer; }
+  body:has([data-contexto]) .ajustes[aria-expanded="false"] ~ * { display: none; }
+  body:has([data-contexto]) .aviso { flex: none; text-align: left; }
+  body:has([data-contexto]) .acoes { max-height: 40vh; overflow-y: auto; }
+  body:has([data-contexto]) .titulo { padding: 8px 14px; }
+  body:has([data-contexto]) .titulo .eyebrow { display: none; }
+  body:has([data-contexto]) h1 { font-size: 30px; }
+}
 @media (prefers-reduced-motion: reduce) { .rotulo, .veu { transition: none; } }
 </style>
 </head>

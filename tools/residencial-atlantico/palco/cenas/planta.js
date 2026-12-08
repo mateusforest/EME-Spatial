@@ -1,17 +1,13 @@
-// Cenário Planta: a torre cortada no andar escolhido (1º ao 11º; padrão 10º), com os dois apartamentos mobiliados.
-// O apartamento é o mesmo modelo assado do cenário Apartamento, cortado a 1,3 m do piso; o miolo das paredes cortadas
-// aparece cheio, em cinza escuro, como numa planta. O Final 02 é o mesmo modelo espelhado.
-// Ao escolher um final, uma laje desce sobre o outro e o fecha; o núcleo de escadas e elevadores fica à vista.
-// Sem brilho, sombra de 2048 px e mar com malha menor; o entorno é o mesmo do prédio, com o sol da barra.
+// A planta abre isolada; a vista da torre reúne os dois finais no andar escolhido.
 import * as THREE from 'three';
 import { startViewer } from '../../src/viewer.js';
-import { floorY, plateHalf } from '../../src/tower.js';
+import { floorY } from '../../src/tower.js';
 import { AMBIENTES, PX, RECORTE } from '../../planta3d/interior.js';
 import { carregarApartamento, luzInterior } from '../apartamento/modelo.js';
 import { EIXO_X, FRENTE_Z } from '../apartamento/pontos.js';
 import { descartar } from '../descartar.js';
 import { barraSol, solAtual } from '../sol.js';
-import { estadoLajes, NUCLEO } from '../lajes.js';
+import { NUCLEO } from '../lajes.js';
 import { moldura } from '../moldura.js';
 import { ANDARES } from '../rota.js';
 
@@ -20,65 +16,23 @@ const andarValido = (n) => (n >= 1 && n <= 11 ? n : PADRAO); // coberturas: a pl
 const coarse = matchMedia('(pointer: coarse)').matches;
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dur = (s) => (reduz ? 0.001 : s);
-const DUR_LAJE = 0.5;
-
-// laje de um lado (s = -1 para o Final 01, +1 para o 02): a metade da laje do andar, com o núcleo vazado
-function laje(s, material) {
-  const forma = new THREE.Shape(plateHalf().map(([x, z]) => new THREE.Vector2(x * s, z)));
-  const x0 = 0.02 * s, x1 = NUCLEO.meiaLargura * s;
-  forma.holes.push(new THREE.Path([new THREE.Vector2(x0, NUCLEO.z0), new THREE.Vector2(x1, NUCLEO.z0), new THREE.Vector2(x1, NUCLEO.z1), new THREE.Vector2(x0, NUCLEO.z1)]));
-  const g = new THREE.ExtrudeGeometry(forma, { depth: 0.22, bevelEnabled: false }).rotateX(Math.PI / 2);
-  const m = new THREE.Mesh(g, material);
-  m.renderOrder = 2;
-  return m;
-}
-
-// a planta do apartamento fechado, apagada, no topo da laje: mostra o que fica embaixo sem parecer aberto.
-// Vem de planta-01.webp (46,2 px/m, eixo do prédio em x = 758 px, frente da sacada em y = 300 px); o Final 02 é o
-// espelho, então a mesma imagem serve aos dois lados com o u invertido. A UV do topo da ExtrudeGeometry é a própria
-// coordenada da forma (x da laje, z do mundo).
-function plantaFantasma() {
-  const PX = 46.2, EIXO = 758, FRENTE = 300, W = 951, H = 1653;
-  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-  const base = new THREE.CanvasTexture(canvas);
-  base.colorSpace = THREE.SRGBColorSpace; base.anisotropy = 8;
-  const img = new Image();
-  img.onload = () => {
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(img, 0, 0, W, H);
-    const d = ctx.getImageData(0, 0, W, H), p = d.data;
-    // cinza quente de pouco contraste: parede a 78% do tom da laje, piso e móveis claros quase somem
-    for (let i = 0; i < p.length; i += 4) {
-      const l = (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) / 255;
-      const g = 0.78 + 0.22 * Math.min(1, l * 1.15);
-      p[i] = 255 * g; p[i + 1] = 252 * g; p[i + 2] = 246 * g;
-    }
-    ctx.putImageData(d, 0, 0);
-    base.needsUpdate = true; for (const t of copias) t.needsUpdate = true;
-  };
-  img.src = '/assets/residencial-atlantico/planta-01.webp';
-  const copias = [];
-  return {
-    lado(s) {
-      const t = base.clone(); copias.push(t);
-      // u = (EIXO + x*PX)/W no Final 01 (x < 0); no 02 (x > 0) a imagem espelha: u = (EIXO - x*PX)/W
-      t.repeat.set(-s * PX / W, -PX / H); t.offset.set(EIXO / W, 1 - FRENTE / H);
-      return t;
-    },
-  };
-}
-
 // hall de escadas e elevadores no vão da laje: piso de pedra clara e as paredes do núcleo cortadas na altura do
 // corte, com o topo escuro como o resto da planta. Sem isto, pelo vão se via o andar de baixo (uma faixa azul)
-function nucleo(s) {
+function nucleo(s, mapa) {
   const g = new THREE.Group();
   const x0 = 0.02 * s, x1 = NUCLEO.meiaLargura * s, cx = (x0 + x1) / 2, w = Math.abs(x1 - x0), d = NUCLEO.z1 - NUCLEO.z0, cz = (NUCLEO.z0 + NUCLEO.z1) / 2;
   // tons fixos, como o apartamento assado ao lado: no poço entre as lajes, com a exposição do dia, o hall iluminado
   // pela cena ficava azulado e escuro
-  const piso = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.04, d).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#cfc9bf', toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  const superficie = new THREE.PlaneGeometry(w + 0.04, d).rotateX(-Math.PI / 2);
+  const pos = superficie.attributes.position, uv = superficie.attributes.uv;
+  // Um recorte contínuo da planta da Sonego atravessa o eixo dos dois finais.
+  for (let i = 0; i < pos.count; i++) {
+    uv.setXY(i, (758 + (cx + pos.getX(i)) * PX) / 951, 1 - (300 + (cz + pos.getZ(i)) * PX) / 1653);
+  }
+  const piso = new THREE.Mesh(superficie, new THREE.MeshBasicMaterial({ map: mapa, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
   // encosta no eixo (sem fresta escura entre as metades) e fica 6 cm acima da laje da torre, com prioridade de desenho
   piso.position.set(cx - 0.02 * s, 0.06, cz); g.add(piso);
-  const parede = new THREE.MeshBasicMaterial({ color: '#e4dfd6', toneMapped: false }), lateral = new THREE.MeshBasicMaterial({ color: '#d2ccc2', toneMapped: false }), topo = new THREE.MeshBasicMaterial({ color: '#2a2724' });
+  const parede = new THREE.MeshBasicMaterial({ color: '#b5a898', toneMapped: false }), lateral = new THREE.MeshBasicMaterial({ color: '#d2ccc2', toneMapped: false }), topo = new THREE.MeshBasicMaterial({ color: '#766b60' });
   const E = 0.16, H = CORTE - 0.02;
   for (const [px, pz, lx, lz] of [[cx, NUCLEO.z0, w, E], [cx, NUCLEO.z1, w, E], [x1, cz, E, d]]) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(lx, H, lz), [lateral, lateral, topo, parede, parede, parede]);
@@ -96,11 +50,11 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   const canvas = document.createElement('canvas');
   canvas.className = 'cena-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', `A torre do Residencial Atlântico cortada no ${andar}º andar, com o apartamento escolhido mobiliado e o outro fechado por uma laje. Arraste para girar, use dois dedos ou a roda do mouse para aproximar.`);
+
   alvo.appendChild(canvas);
 
   const v = startViewer(canvas, { planUrl: null, interiorUrl: null, cutAt: CORTE, bloom: false, sombra: 2048, mar: 120, praia: [240, 40], prMax: coarse ? 1.5 : 2 });
-  // tudo parado menos o mar: a sombra só é refeita quando algo muda (interior carregado, laje fechada)
+  // tudo parado menos o mar: a sombra só é refeita quando algo muda (interior carregado, troca de andar)
   v.renderer.shadowMap.autoUpdate = false;
   v.setSol(solAtual(), true);
   v.showCut(andar);
@@ -108,41 +62,35 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   for (const f of ['01', '02']) { const l = v.lados[f]; if (l.piso) { l.piso.removeFromParent(); l.piso.geometry.dispose(); l.piso = null; } }
   Object.assign(v.controls, { minDistance: 2.5, maxDistance: 140, enableZoom: true });
 
-  // lajes dos dois lados, fora do corte (sem clippingPlanes), começando abertas
-  const lajes = {};
-  const fantasma = plantaFantasma();
-  for (const [f, s] of [['01', -1], ['02', 1]]) {
-    const topo = new THREE.MeshStandardMaterial({ color: '#dcd7cf', roughness: 0.9, transparent: true, opacity: 0, depthWrite: false, map: fantasma.lado(s) });
-    const borda = new THREE.MeshStandardMaterial({ color: '#c9c3b9', roughness: 0.9, transparent: true, opacity: 0, depthWrite: false });
-    const m = laje(s, [topo, borda]); m.visible = false; v.scene.add(m);
-    lajes[f] = m;
-  }
-  const nucleos = [nucleo(-1), nucleo(1)];
+  const mapaHall = new THREE.TextureLoader().load('/assets/residencial-atlantico/planta-01.webp');
+  mapaHall.colorSpace = THREE.SRGBColorSpace; mapaHall.anisotropy = 4;
+  const nucleos = [nucleo(-1, mapaHall), nucleo(1, mapaHall)];
   for (const n of nucleos) { n.position.y = Y; v.scene.add(n); }
-  let k = { '01': 0, '02': 0 }, de = { ...k }, t = 1;
-  function pintarLajes() {
-    for (const f of ['01', '02']) {
-      const m = lajes[f], kf = k[f];
-      m.visible = kf > 0.001;
-      m.position.y = Y + CORTE + 3 * (1 - kf);
-      for (const mt of m.material) { mt.opacity = kf; mt.depthWrite = kf > 0.98; }
-      const lado = v.lados[f], aberto = kf < 0.98;
-      if (lado.interior && lado.interior.visible !== aberto) v.renderer.shadowMap.needsUpdate = true;
-      if (lado.interior) lado.interior.visible = aberto;
-    }
-  }
 
   // px da planta recortada -> mundo, no apartamento escolhido
   function mundo(a, y = Y) {
     const x = (a.x + RECORTE[0] - 758) / PX;
     return new THREE.Vector3(final === '02' ? -x : x, y, (a.y + RECORTE[1] - 300) / PX);
   }
-  function visaoGeral() {
-    const s = lado(), largo = canvas.clientWidth / canvas.clientHeight > 1;
-    // de cima e um pouco de lado: o apartamento inteiro no quadro, da sacada às suítes, lendo como planta
-    v.flyTo(largo ? [8 * s, Y + 36, 32] : [5 * s, Y + 46, 34], [4.3 * s, Y, largo ? 11.5 : 12.5], dur(2.4));
+  let naTorre = false, mostrarNomes = false, foco = null;
+  const fundo = new THREE.Color('#101d24');
+  function visaoGeral(segundos = 0.7) {
+    foco = null; selAmb.value = '';
+    const s = lado(), x = 4.3 * s;
+    if (naTorre) {
+      v.flyTo([8 * s, Y + 36, 32], [x, Y, 11.5], dur(segundos));
+      return;
+    }
+    const aspecto = canvas.clientWidth / canvas.clientHeight;
+    const largo = aspecto > 1.25;
+    const distancia = largo ? Math.max(22, 44 / aspecto) : Math.max(46, 17 / aspecto);
+    const alvoZ = 10.8;
+    // No monitor, distribui os cômodos ao longo da largura. No celular, a sacada fica no alto.
+    const rumo = largo ? [-0.36, 0.93, 0.07] : [0, 0.98, 0.18];
+    const centroX = x + (largo ? 1.25 : 0);
+    v.flyTo([centroX + rumo[0] * distancia, Y + rumo[1] * distancia, alvoZ + rumo[2] * distancia],
+      [centroX, Y + 0.45, alvoZ], dur(segundos));
   }
-  let foco = null; // último ambiente escolhido: é onde o visitante entra no apartamento
   function irPara(a) {
     foco = a.id; selAmb.value = a.id;
     const p = mundo(a), s = lado();
@@ -175,6 +123,26 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   }
   for (const f of ['01', '02']) { v.scene.add(casas[f]); v.lados[f].interior = casas[f]; }
   const luz = luzInterior(modelo.cena, modelo.noite);
+  // Cada final ocupa sua própria camada. A camada zero mantém a vista contextual da torre.
+  for (const f of ['01','02']) casas[f].traverse(o => o.layers.enable(Number(f)));
+  const praiaTex = new THREE.TextureLoader().load('/assets/residencial-atlantico/mare-sacada.webp');
+  praiaTex.colorSpace = THREE.SRGBColorSpace;
+  const areia = new THREE.MeshBasicMaterial({ map: praiaTex, transparent: true, depthWrite: false, toneMapped: false });
+  areia.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      vec2 uvPraia = vMapUv * 2.0 - 1.0;
+      diffuseColor.a *= 0.67 * (1.0 - smoothstep(0.48, 1.0, length(uvPraia)));`);
+  };
+  const praia = new THREE.Mesh(new THREE.PlaneGeometry(29, 6).rotateX(-Math.PI / 2), areia);
+  praia.layers.set(1); praia.layers.enable(2); v.scene.add(praia);
+  function apresentar() {
+    v.camera.layers.set(naTorre ? 0 : Number(final));
+    v.scene.background = naTorre ? null : fundo;
+    praia.position.set(lado() * 4.3, Y - 0.3, -3.3);
+    botaoTorre.textContent = naTorre ? 'Isolar planta' : 'Ver na torre';
+    botaoTorre.setAttribute('aria-pressed', String(naTorre));
+    canvas.setAttribute('aria-label', `Planta do Final ${final} no ${andar}º andar. Arraste para girar ou aproxime para ver os ambientes.`);
+  }
   porNoAndar();
   v.renderer.shadowMap.needsUpdate = true;
   aoProgresso && aoProgresso(1);
@@ -183,7 +151,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   const mol = moldura(ui);
   const cabeca = mol.pôr('cabeca', '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub"><span class="sub-andar"></span> · 156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>');
   const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>');
-  const acoes = mol.pôr('acoes', `<button type="button" class="icone" data-geral>Ver tudo</button><label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.filter((n) => n <= 11).map((n) => `<option value="${n}">${n}º andar</option>`).join('')}</select></label><label class="campo"><span class="sr">Ambiente</span><select data-ambiente><option value="" disabled selected>Ambiente</option>${AMBIENTES.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('')}</select></label><button type="button" class="icone destaque" data-entrar>Entrar no apartamento</button>`);
+  const acoes = mol.pôr('acoes', `<button type="button" class="icone" data-geral>Enquadrar</button><button type="button" class="icone" data-contexto>Ver na torre</button><button type="button" class="chip" data-nomes aria-pressed="false">Nomes</button><label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.filter((n) => n <= 11).map((n) => `<option value="${n}">${n}º andar</option>`).join('')}</select></label><label class="campo"><span class="sr">Ambiente</span><select data-ambiente><option value="" disabled selected>Ambiente</option>${AMBIENTES.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('')}</select></label><button type="button" class="icone destaque" data-entrar>Entrar no apartamento</button>`);
   // a mesma barra do sol dos outros cenários: luz, sombras e, de noite, as luminárias acesas no apartamento
   const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s, true); luz.aplicar(s); v.renderer.shadowMap.needsUpdate = true; });
   mol.pôr('aviso', 'Maquete ilustrativa: paredes da planta divulgada pela Sonego; móveis, entorno e andar aproximados. Medidas e acabamentos conforme o memorial.');
@@ -192,20 +160,28 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   selAmb.addEventListener('change', () => irPara(AMBIENTES.find((a) => a.id === selAmb.value)));
   const rotulos = AMBIENTES.map((a) => {
     const el = document.createElement('button');
-    el.type = 'button'; el.className = 'rotulo'; el.textContent = a.nome;
+    el.type = 'button'; el.hidden = true; el.className = 'rotulo'; el.textContent = a.nome;
     el.addEventListener('click', () => irPara(a));
     camadaRotulos.appendChild(el);
     return { a, el };
   });
-  acoes.querySelector('[data-geral]').addEventListener('click', visaoGeral);
+  const botaoTorre = acoes.querySelector('[data-contexto]');
+  botaoTorre.addEventListener('click', () => { naTorre = !naTorre; apresentar(); visaoGeral(); });
+  const nomes = acoes.querySelector('[data-nomes]');
+  nomes.addEventListener('click', () => {
+    mostrarNomes = !mostrarNomes;
+    nomes.setAttribute('aria-pressed', String(mostrarNomes));
+    for (const { el } of rotulos) el.hidden = !mostrarNomes;
+  });
+  acoes.querySelector('[data-geral]').addEventListener('click', () => visaoGeral());
   acoes.querySelector('[data-entrar]').addEventListener('click', () => alvo.dispatchEvent(new CustomEvent('palco:ir', { detail: { cena: 'apartamento', final, ambiente: foco || 'living' } })));
   const selAndar = acoes.querySelector('[data-andar]');
   function trocarAndar(n) {
     andar = andarValido(n); Y = floorY(andar);
     selAndar.value = String(andar);
     cabeca.querySelector('.sub-andar').textContent = `${andar}º andar`;
-    canvas.setAttribute('aria-label', canvas.getAttribute('aria-label').replace(/no \d+º andar/, `no ${andar}º andar`));
-    v.showCut(andar); porNoAndar(); pintarLajes(); v.renderer.shadowMap.needsUpdate = true;
+
+    v.showCut(andar); porNoAndar(); apresentar(); v.renderer.shadowMap.needsUpdate = true;
     visaoGeral();
   }
   selAndar.addEventListener('change', () => { trocarAndar(Number(selAndar.value)); alvo.dispatchEvent(new CustomEvent('palco:rota', { detail: { andar } })); });
@@ -216,10 +192,8 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     direita.querySelectorAll('[data-final]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.final === final)));
     cabeca.querySelector('.titulo-final').textContent = `Final ${final}`;
   }
-  function escolher(f, { mover = true, instantaneo = false } = {}) {
-    final = f; marcar();
-    de = { ...k }; t = instantaneo || reduz ? 1 : 0;
-    if (t >= 1) { k = estadoLajes(final, 1, de); pintarLajes(); }
+  function escolher(f, { mover = true } = {}) {
+    final = f; marcar(); apresentar();
     if (mover) visaoGeral();
   }
   direita.querySelectorAll('[data-final]').forEach((b) => b.addEventListener('click', () => {
@@ -228,13 +202,12 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     alvo.dispatchEvent(new CustomEvent('palco:rota', { detail: { final } }));
   }));
 
-  // laço próprio: animação das lajes e posição dos rótulos
-  let pronto = false, raf = 0, antes = performance.now();
+  // Reposiciona as etiquetas apenas quando estão visíveis.
+  let raf = 0;
   const p = new THREE.Vector3();
-  function quadro(agora) {
+  function quadro() {
     raf = requestAnimationFrame(quadro);
-    const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora;
-    if (t < 1) { t = Math.min(1, t + dt / DUR_LAJE); k = estadoLajes(final, t, de); pintarLajes(); }
+    if (!mostrarNomes) return;
     const r = canvas.getBoundingClientRect(), cam = v.camera, postos = [];
     // rótulo não passa por baixo do cabeçalho nem do painel de baixo (aviso, ações, cenários)
     const topo = ((ui.cabeca?.closest('header') ?? ui.cabeca)?.getBoundingClientRect().bottom ?? 0) - r.top + 8, base = (ui.acoes?.parentElement?.getBoundingClientRect().top ?? r.bottom) - r.top - 8;
@@ -242,18 +215,20 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
       p.copy(mundo(a, Y + 1.2)).project(cam);
       const cx = (p.x * 0.5 + 0.5) * r.width, cy = (-p.y * 0.5 + 0.5) * r.height, w = el.offsetWidth / 2 + 4, h = el.offsetHeight / 2 + 4;
       const livre = postos.every((q) => Math.abs(q.x - cx) > q.w + w || Math.abs(q.y - cy) > q.h + h);
-      const vis = livre && pronto && cy - h > topo && cy + h < base && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 && cam.position.distanceTo(mundo(a)) < 60;
+      const vis = mostrarNomes && livre && cy - h > topo && cy + h < base && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 && cam.position.distanceTo(mundo(a)) < 60;
       if (vis) postos.push({ x: cx, y: cy, w, h });
+      el.tabIndex = vis ? 0 : -1;
       el.style.opacity = vis ? '1' : '0';
       el.style.pointerEvents = vis ? 'auto' : 'none';
       el.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
     }
   }
 
-  pronto = true;
-  escolher(final, { mover: false, instantaneo: true });
-  // começa alto, vendo a torre inteira do lado da cidade, e desce até o andar cortado
-  v.flyTo([18 * lado(), Y + 60, 95], [0, Y - 6, 0], 0.001, () => setTimeout(visaoGeral, reduz ? 0 : 300));
+  escolher(final, { mover: false });
+  visaoGeral(0.001);
+  const orientar = matchMedia('(min-aspect-ratio: 5/4)');
+  const reenquadrar = () => { if (!foco) visaoGeral(0.001); };
+  orientar.addEventListener('change', reenquadrar);
   raf = requestAnimationFrame(quadro);
 
   return {
@@ -264,6 +239,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
       if (f !== final) escolher(f);
     },
     sair() {
+      orientar.removeEventListener('change', reenquadrar);
       cancelAnimationFrame(raf);
       sol.parar(); luz.descartar();
       v.dispose();
