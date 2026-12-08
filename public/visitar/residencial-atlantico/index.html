@@ -357,9 +357,13 @@ html.locked { overflow: hidden; }
 
 /* A face da sacada aponta para o mar nos dois finais. */
 #plan-panel { min-width: 0; --altura-planta: clamp(360px, 62vh, 620px); }
-.plan-mar { position: relative; height: 64px; max-width: 590px; margin: 0 auto 8px; text-align: center; }
-.plan-mar svg { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent, black 24% 76%, transparent); }
-.plan-mar span { position: relative; font-size: 12px; letter-spacing: .12em; color: #abc9c8; }
+.plan-mar { position: relative; isolation: isolate; overflow: hidden; height: clamp(86px, 9vw, 116px); max-width: 550px; margin: 0 auto 8px; text-align: center; }
+.plan-mar::before { content: ""; position: absolute; z-index: -1; inset: -3px 0; background: url("/assets/residencial-atlantico/mare-sacada.webp") center 54% / cover; opacity: .83; mask-image: radial-gradient(ellipse 54% 58% at center, black 28%, rgba(0,0,0,.88) 53%, transparent 100%); transform-origin: center 94%; }
+@media (prefers-reduced-motion: no-preference) {
+  .plan-mar::before { animation: mare-sacada 8s ease-in-out infinite alternate; }
+  @keyframes mare-sacada { to { transform: scaleY(1.06) translateY(1px); } }
+}
+.plan-mar span { font-size: 12px; letter-spacing: .1em; color: var(--ink); text-shadow: 0 1px 4px #09181e; }
 .plan-vista { height: var(--altura-planta); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 .plan .plan-vista img { display: block; width: auto; height: calc(var(--altura-planta) * var(--escala, 1)); max-width: none; background: transparent; border-radius: 0; margin: 0 auto; }
 .plan-vista[data-final="02"] img { transform: scaleX(-1); }
@@ -509,13 +513,9 @@ html.locked { overflow: hidden; }
       <a class="btn plan-3d" id="plan-3d" href="3d/#planta" data-palco><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Ver a planta em 3D</span></a>
     </div>
     <figure class="plan" id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
-      <div class="plan-mar"><svg aria-hidden="true" viewBox="0 0 600 64" preserveAspectRatio="none">
-        <defs><linearGradient id="agua-planta" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#286771" stop-opacity="0"/><stop offset="1" stop-color="#468c90" stop-opacity=".4"/></linearGradient></defs>
-        <path fill="url(#agua-planta)" d="M0 0h600v46q-73 7-139 0t-143 1-150 2T0 49Z"/>
-        <g fill="none" stroke="#91c9c6" stroke-width="1"><path opacity=".45" d="M0 49q86-7 168 0t150-2 143-1 139 0"/><path opacity=".23" d="M8 41q76-6 151 0t143-2m18-1q65-5 132 0t141 2"/><path opacity=".14" d="M40 32q65-4 123 0t118 0m62-3q56-4 127 1t88 0"/></g>
-      </svg><span>Oceano Atlântico</span></div>
+      <div class="plan-mar"><span>Oceano Atlântico</span></div>
       <div class="plan-vista" id="plan-vista" data-final="01" tabindex="0" aria-label="Planta do apartamento">
-        <img id="plan-img" src="/assets/residencial-atlantico/planta-frente-mar.webp" alt="Final 01 visto de cima, com a sacada e o living voltados para o mar no alto e as suítes na parte de trás" width="674" height="1784" loading="lazy">
+        <img id="plan-img" src="/assets/residencial-atlantico/planta-luz-natural.webp" alt="Final 01 visto de cima, com a sacada e o living voltados para o mar no alto e as suítes na parte de trás" width="691" height="1796" loading="lazy">
       </div>
       <div class="plan-escala" role="group" aria-label="Zoom da planta">
         <button type="button" id="afastar-planta" aria-label="Afastar planta" disabled>−</button>
