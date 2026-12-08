@@ -5,6 +5,11 @@
   "headers": [{"source": "/visita-modelos/:modelo.usdz", "headers": [{"key": "Content-Type", "value": "model/vnd.usdz+zip"}]}],
   "redirects": [
     {
+      "source": "/visitar/3d",
+      "destination": "/visitar/residencial-atlantico/3d/",
+      "permanent": false
+    },
+    {
       "source": "/mantiqueira",
       "destination": "/visitar/mantiqueira/",
       "permanent": false
