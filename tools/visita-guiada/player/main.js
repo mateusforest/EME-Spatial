@@ -1,7 +1,7 @@
 // Player da visita guiada: liga o roteiro embutido à cena, à fala, à interface e à mesa.
 import { paradaInicial, criarVisita, recursosSeguintes } from '../core/visita.mjs';
 import { duracaoCaminhoPrincipal } from '../core/roteiro.mjs';
-import { ancoraNaTela, limitesDaCena, usarMiolo, filmeEmPe } from '../core/giro.mjs';
+import { ancoraNaTela, limitesDaCena, usarMiolo, filmeEmPe, filmeDaFala } from '../core/giro.mjs';
 import { criarCena } from './cena.js';
 import { criarFala, precisaHevc } from './fala.js';
 import { criarInterface } from './interface.js';
@@ -89,9 +89,17 @@ function olharCorretora({ focar = true } = {}) {
 }
 
 // Ao chegar numa parada: imagens com <link rel="preload">, vídeos ocultos com preload="auto".
+// `adiar`: a parada tem filme, e ele não divide a rede nem o decodificador do celular com os vídeos seguintes;
+// eles ficam guardados até `soltarVideos()` (o filme baixou inteiro, saiu ou a fala acabou).
 const precarregadas = new Set();
 const audios = []; // guarda a referência para o navegador não descartar o áudio antes de baixar
-function precarregar(id) {
+let videosAdiados = null;
+function soltarVideos() {
+  if (!videosAdiados) return;
+  cena.precarregarVideos(videosAdiados);
+  videosAdiados = null;
+}
+function precarregar(id, adiar = false) {
   const passagens = new Set((r.paradas[id].saidas ?? []).flatMap((s) => [s.passagem, s.passagem_celular]).filter(Boolean).map(midia));
   const videos = [];
   for (const u of recursosSeguintes(r, id, miolo, { hevc, emPe: emPe() })) {
@@ -104,14 +112,15 @@ function precarregar(id) {
     if (AUDIO.test(u)) audios.push(Object.assign(new Audio(), { preload: 'auto', src: u }));
     else document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: u }));
   }
-  cena.precarregarVideos(videos);
+  if (adiar) videosAdiados = videos;
+  else { videosAdiados = null; cena.precarregarVideos(videos); }
 }
 
 function chegar(id, { falar = true } = {}) {
   const p = r.paradas[id];
   if (location.hash.slice(1) !== p.modulo) history.replaceState(null, '', `#${p.modulo}`);
   ui.parada(p);
-  precarregar(id);
+  precarregar(id, falar && !!p.fala?.audio && !!filmeDaFala(p.fala, emPe()));
   if (falar) falarParada();
   else depoisDaFala();
 }
@@ -121,12 +130,13 @@ function chegar(id, { falar = true } = {}) {
 function falarParada() {
   const p = paradaAtual();
   virarAteCorretora = true;
-  fala.tocar(p.fala, { ancora: p.fala.ancora, emPe: emPe() }, depoisDaFala);
+  fala.tocar(p.fala, { ancora: p.fala.ancora, emPe: emPe(), aoBaixar: soltarVideos }, depoisDaFala);
   ui.estado('falando', { focar: true });
   ui.apoio(null);
 }
 
 function depoisDaFala() {
+  soltarVideos();
   if (visita.atual === r.mesa?.parada) {
     if (!mesaAberta) {
       mesaAberta = true;
@@ -218,6 +228,11 @@ let minutos = null;
 try { minutos = Math.max(1, Math.ceil(duracaoCaminhoPrincipal(r) / 60)); } catch { /* sem caminho até a mesa: não diz a duração */ }
 ui.iniciar({ minutos, temSom });
 cena.mostrar(paradaAtual().cena, { esmaecer: false });
+// Na tela inicial, a primeira parada já vai baixando: a voz (para sair na hora) e o filme.
+if (paradaAtual().fala?.audio) {
+  audios.push(Object.assign(new Audio(), { preload: 'auto', src: midia(paradaAtual().fala.audio) }));
+  fala.aquecerFilme(paradaAtual().fala, emPe());
+}
 
 // Aberta por cima da página do empreendimento (?embed=1 num iframe): botão e Esc pedem à página que feche a visita.
 if (new URLSearchParams(location.search).has('embed') && window.parent !== window) {

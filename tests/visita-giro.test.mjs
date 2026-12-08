@@ -161,3 +161,43 @@ test('filmeDaFala: em pé usa o video_cena_celular cobrindo a tela; sem ele, ou 
   assert.equal(filmeDaFala({ texto: 'só texto' }, true), null);
   assert.equal(filmeDaFala(undefined, true), null);
 });
+
+import { passoDoFilme, trechoBaixado, ESPERAS_FILME, SALTO_FILME_S } from '../tools/visita-guiada/core/giro.mjs';
+
+test('passoDoFilme: perto da voz anda no passo normal', () => {
+  assert.equal(passoDoFilme(0), 1);
+  assert.equal(passoDoFilme(0.03), 1);
+  assert.equal(passoDoFilme(-0.1), 1); // dentro da folga, não mexe no passo
+});
+
+test('passoDoFilme: fora da folga, freia se está adiantado e acelera se está atrasado', () => {
+  assert.equal(passoDoFilme(0.2), 0.94);
+  assert.equal(passoDoFilme(-0.2), 1.06);
+});
+
+test('passoDoFilme: depois que começou a acertar, só volta ao normal bem perto (não fica trocando)', () => {
+  assert.equal(passoDoFilme(0.1, 0.94), 0.94);
+  assert.equal(passoDoFilme(-0.08, 1.06), 1.06);
+  assert.equal(passoDoFilme(0.03, 0.94), 1);
+  assert.equal(passoDoFilme(-0.03, 1.06), 1);
+});
+
+test('trechoBaixado: só quando uma faixa cobre o trecho inteiro', () => {
+  assert.equal(trechoBaixado([[0, 10]], 4, 5), true);
+  assert.equal(trechoBaixado([[0, 4.5]], 4, 5), false);
+  assert.equal(trechoBaixado([[0, 2], [6, 9]], 4, 5), false);
+  assert.equal(trechoBaixado([[0, 2], [3.98, 9]], 4, 5), true); // o navegador arredonda o começo da faixa
+  assert.equal(trechoBaixado([], 0, 1), false);
+});
+
+test('limites da espera pelo filme: poucas esperas por fala e salto só quando está longe', () => {
+  assert.ok(ESPERAS_FILME >= 2 && ESPERAS_FILME <= 4);
+  assert.ok(SALTO_FILME_S >= 0.5);
+});
+
+import { COLCHAO_S, COLCHAO_MS, ESPERA_MAX_MS as ESPERA_DA_VOZ_MS } from '../tools/visita-guiada/core/giro.mjs';
+
+test('folga depois do engasgo: cabe dentro da espera máxima da voz', () => {
+  assert.ok(COLCHAO_S >= 1);
+  assert.ok(COLCHAO_MS < ESPERA_DA_VOZ_MS); // senão a voz desistiria do filme antes de ele tentar voltar
+});

@@ -58,6 +58,29 @@ export function filmeDaFala(fala, emPe) {
   return { src: cobrir ? fala.video_cena_celular : fala.video_cena, cobrir };
 }
 
+// Filme e voz andam juntos, e quem espera é a voz: enquanto o filme carrega (no começo e a cada engasgo da rede),
+// ela fica segurada, até ESPERA_MAX_MS por vez e ESPERAS_FILME vezes por fala. Passou disso, a parada segue sem o
+// filme (imagem, voz e retrato). O filme nunca pula para um trecho que ainda não baixou: isso trava de novo.
+export const ESPERAS_FILME = 3;
+export const SALTO_FILME_S = 0.6; // mais longe que isso da voz, o filme pula (se o trecho já baixou)
+// Depois de um engasgo, o filme só volta com COLCHAO_S de vídeo baixado à frente (ou passados COLCHAO_MS):
+// voltar com meio segundo de folga é engasgar de novo logo em seguida.
+export const COLCHAO_S = 2;
+export const COLCHAO_MS = 2000;
+
+// Passo do filme para acompanhar a voz; `d` = segundos que ele está adiantado (negativo: atrasado).
+// Só muda de passo com folga: no celular, trocar de velocidade a cada medida aparece como engasgo.
+export function passoDoFilme(d, passo = 1) {
+  const a = Math.abs(d);
+  if (a < 0.04 || (passo === 1 && a < 0.12)) return 1;
+  return d > 0 ? 0.94 : 1.06;
+}
+
+// O trecho [de, ate] já baixou? `faixas` = [[início, fim], ...], como em video.buffered.
+export function trechoBaixado(faixas, de, ate) {
+  return faixas.some(([a, b]) => a <= de + 0.05 && b >= ate);
+}
+
 export function posInicial(foco, lim, dims) {
   const x = (0.5 - foco) * dims.imgW * lim.escala;
   return { x: limitar(x, lim.maxX), y: 0 };
