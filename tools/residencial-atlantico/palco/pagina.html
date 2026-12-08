@@ -77,7 +77,8 @@ h1 em { font-style: italic; color: var(--sand); }
 :focus-visible { outline: 3px solid var(--sand); outline-offset: 2px; }
 .cena-canvas:focus-visible { outline-offset: -3px; } /* o canvas ocupa a tela: o contorno vai para dentro */
 
-@media (max-width: 640px) {
+.ajustes { display: none; }
+@media (max-width: 640px), (max-height: 480px) and (pointer: coarse) {
   .topo { padding: 12px; flex-direction: column; align-items: stretch; gap: 8px; }
   .lado { align-items: flex-start; }
   /* no celular os cenários descem para o rodapé, numa barra só deles, abaixo das ações */
@@ -101,6 +102,22 @@ h1 em { font-style: italic; color: var(--sand); }
   .acoes .icone { padding: 0 14px; }
   .embed .topo { padding-right: 72px; }
   .rotulo { font-size: 12px; }
+  .topo { padding: max(8px, env(safe-area-inset-top)) 10px 0; align-items: flex-start; gap: 4px; }
+  .titulo { display: flex; align-items: center; padding: 0 12px 0 2px; border-radius: 24px; min-height: 40px; }
+  .embed .titulo { padding-left: 12px; }
+  .voltar { width: 42px; min-height: 42px; margin: 0; justify-content: center; }
+  .voltar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  h1 { font-size: 22px; }
+  .finais { padding: 1px; gap: 1px; }
+  .finais button { min-height: 42px; padding: 0 12px; font-size: 13px; }
+  .cenas { left: 10px; right: 10px; bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .cenas a { min-height: 42px; padding: 0 9px; font-size: 13px; }
+  .base { left: 10px; right: 10px; bottom: calc(60px + env(safe-area-inset-bottom)); padding: 0; gap: 4px; }
+  .ajustes { display: inline-flex; align-self: flex-end; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px; border: 1px solid var(--line2); border-radius: 24px; background: rgba(11,22,29,.94); color: var(--sand); font: 500 13px var(--sans); }
+  .ajustes[aria-expanded="false"] ~ * { display: none; }
+  .acoes { max-height: 42dvh; overflow-y: auto; border-radius: 16px; }
+  .aviso { background: rgba(11,22,29,.9); border-radius: 8px; padding: 4px 8px; }
+
 }
 @media (prefers-reduced-motion: reduce) { .rotulo, .veu { transition: none; } }
 </style>
@@ -121,6 +138,7 @@ h1 em { font-style: italic; color: var(--sand); }
     </div>
   </header>
   <div class="base">
+    <button class="ajustes" type="button" aria-controls="acoes aviso" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Ajustes</button>
     <div class="acoes" id="acoes"></div>
     <p class="aviso" id="aviso"></p>
   </div>

@@ -51,7 +51,12 @@ let rota = lerRota(location.hash, location.search, ids);
 document.documentElement.classList.toggle('embed', rota.embed);
 // por cima da página: Esc dentro do 3D também fecha (o foco está no iframe, e a página não recebe a tecla)
 if (rota.embed && parent !== window) addEventListener('keydown', (e) => { if (e.key === 'Escape') parent.postMessage({ tipo: 'palco:fechar' }, location.origin); });
+const ajustes = $('.ajustes');
+ajustes.addEventListener('click', () => {
+  ajustes.setAttribute('aria-expanded', String(ajustes.getAttribute('aria-expanded') !== 'true'));
+});
 function abrir() {
+  ajustes.setAttribute('aria-expanded', 'false');
   marcarBarra(rota.cena);
   return trocador.ir(rota.cena, { final: rota.final, andar: rota.andar, ambiente: rota.ambiente, ui });
 }
