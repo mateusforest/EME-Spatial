@@ -89,7 +89,6 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   // tudo parado menos o mar: a sombra só é refeita quando algo muda (interior carregado, troca de andar)
   v.renderer.shadowMap.autoUpdate = false;
   v.setSol(solAtual(), true);
-  v.showCut(andar);
   // sem a planta desenhada no piso: quem mostra os ambientes é o modelo
   for (const f of ['01', '02']) { const l = v.lados[f]; if (l.piso) { l.piso.removeFromParent(); l.piso.geometry.dispose(); l.piso = null; } }
   Object.assign(v.controls, { minDistance: 2.5, maxDistance: 140, enableZoom: true });
@@ -104,11 +103,16 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     const x = (a.x + RECORTE[0] - 758) / PX;
     return new THREE.Vector3(final === '02' ? -x : x, y, (a.y + RECORTE[1] - 300) / PX);
   }
-  let naTorre = false, mostrarNomes = false, foco = null;
+  let naTorre = true, fechada = true, mostrarNomes = false, foco = null;
   const fundo = new THREE.Color('#101d24');
   function visaoGeral(segundos = 0.7) {
     foco = null; selAmb.value = '';
     const s = lado(), x = 4.3 * s;
+    if (fechada) {
+      const distancia = Math.max(108, 55 * canvas.clientHeight / canvas.clientWidth);
+      v.flyTo([distancia * 0.50, 18, 8 - distancia * 0.86], [0, 29, 8], dur(segundos));
+      return;
+    }
     if (naTorre) {
       v.flyTo([8 * s, Y + 36, 32], [x, Y, 11.5], dur(segundos));
       return;
@@ -124,6 +128,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
       [centroX, Y + 0.45, alvoZ], dur(segundos));
   }
   function irPara(a) {
+    if (fechada) { fechada = false; apresentar(); }
     foco = a.id; selAmb.value = a.id;
     const p = mundo(a), s = lado();
     v.flyTo([p.x + 2.2 * s, Y + 5.2, p.z + 5.4], [p.x, Y + 0.4, p.z - 0.4], dur(1.6));
@@ -131,7 +136,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
 
   let modelo;
   try {
-    modelo = (await carregarGlb(BASE + 'apartamento/planta-mobiliada.glb', aoProgresso || (() => {}))).scene;
+    modelo = (await carregarGlb(BASE + 'apartamento/planta-mobiliada.glb?v=2', aoProgresso || (() => {}))).scene;
   } catch (erro) {
     if (!cancelado()) { v.dispose(); canvas.remove(); throw erro; }
   }
@@ -198,13 +203,19 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   const praia = new THREE.Mesh(new THREE.PlaneGeometry(29, 6).rotateX(-Math.PI / 2), areia);
   praia.layers.set(1); praia.layers.enable(2); v.scene.add(praia);
   function apresentar() {
+    if (fechada) v.clearCut();
+    else if (v.cut !== andar) v.showCut(andar);
+    for (const casa of Object.values(casas)) casa.visible = !fechada;
+    for (const n of nucleos) n.visible = !fechada;
+    abrirAndar.textContent = fechada ? 'Abrir andar' : 'Fechar prédio';
+    abrirAndar.setAttribute('aria-expanded', String(!fechada));
     iluminar(solAtual());
     v.camera.layers.set(naTorre ? 0 : Number(final));
     v.scene.background = naTorre ? null : fundo;
     praia.position.set(lado() * 4.3, Y - 0.3, -3.3);
     botaoTorre.textContent = naTorre ? 'Isolar planta' : 'Ver na torre';
     botaoTorre.setAttribute('aria-pressed', String(naTorre));
-    canvas.setAttribute('aria-label', `Planta do Final ${final} no ${andar}º andar. Arraste para girar ou aproxime para ver os ambientes.`);
+    canvas.setAttribute('aria-label', fechada ? 'Torre completa do Residencial Atlântico. Use Abrir andar para ver o apartamento mobiliado.' : `Planta do Final ${final} no ${andar}º andar. Arraste para girar ou aproxime para ver os ambientes.`);
   }
   porNoAndar();
   v.renderer.shadowMap.needsUpdate = true;
@@ -213,7 +224,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   // interface: título, finais, ambientes, aviso, rótulos
   const mol = moldura(ui);
   const cabeca = mol.pôr('cabeca', '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub"><span class="sub-andar"></span> · 156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>');
-  const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>');
+  const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div><button class="icone destaque abrir-andar" type="button" data-abrir-andar>Abrir andar</button>');
   const acoes = mol.pôr('acoes', `<button type="button" class="icone" data-geral>Enquadrar</button><button type="button" class="icone" data-contexto>Ver na torre</button><button type="button" class="chip" data-nomes aria-pressed="false">Nomes</button><label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.filter((n) => n <= 11).map((n) => `<option value="${n}">${n}º andar</option>`).join('')}</select></label><label class="campo"><span class="sr">Ambiente</span><select data-ambiente><option value="" disabled selected>Ambiente</option>${AMBIENTES.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('')}</select></label><button type="button" class="icone destaque" data-entrar>Entrar no apartamento</button>`);
   // a mesma barra do sol dos outros cenários: luz, sombras e, de noite, as luminárias acesas no apartamento
   const sol = barraSol(mol, 'acoes', iluminar);
@@ -229,7 +240,11 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     return { a, el };
   });
   const botaoTorre = acoes.querySelector('[data-contexto]');
-  botaoTorre.addEventListener('click', () => { naTorre = !naTorre; apresentar(); visaoGeral(); });
+  const abrirAndar = direita.querySelector('[data-abrir-andar]');
+  abrirAndar.addEventListener('click', () => {
+    fechada = !fechada; naTorre = true; apresentar(); visaoGeral();
+  });
+  botaoTorre.addEventListener('click', () => { fechada = false; naTorre = !naTorre; apresentar(); visaoGeral(); });
   const nomes = acoes.querySelector('[data-nomes]');
   nomes.addEventListener('click', () => {
     mostrarNomes = !mostrarNomes;
@@ -244,7 +259,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     selAndar.value = String(andar);
     cabeca.querySelector('.sub-andar').textContent = `${andar}º andar`;
 
-    v.showCut(andar); porNoAndar(); apresentar(); v.renderer.shadowMap.needsUpdate = true;
+    fechada = false; porNoAndar(); apresentar(); v.renderer.shadowMap.needsUpdate = true;
     visaoGeral();
   }
   selAndar.addEventListener('change', () => { trocarAndar(Number(selAndar.value)); alvo.dispatchEvent(new CustomEvent('palco:rota', { detail: { andar } })); });
@@ -260,7 +275,8 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     if (mover) visaoGeral();
   }
   direita.querySelectorAll('[data-final]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.final === final) return;
+    if (b.dataset.final === final && !fechada) return;
+    fechada = false;
     escolher(b.dataset.final);
     alvo.dispatchEvent(new CustomEvent('palco:rota', { detail: { final } }));
   }));
@@ -278,7 +294,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
       p.copy(mundo(a, Y + 1.2)).project(cam);
       const cx = (p.x * 0.5 + 0.5) * r.width, cy = (-p.y * 0.5 + 0.5) * r.height, w = el.offsetWidth / 2 + 4, h = el.offsetHeight / 2 + 4;
       const livre = postos.every((q) => Math.abs(q.x - cx) > q.w + w || Math.abs(q.y - cy) > q.h + h);
-      const vis = mostrarNomes && livre && cy - h > topo && cy + h < base && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 && cam.position.distanceTo(mundo(a)) < 60;
+      const vis = !fechada && mostrarNomes && livre && cy - h > topo && cy + h < base && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05 && cam.position.distanceTo(mundo(a)) < 60;
       if (vis) postos.push({ x: cx, y: cy, w, h });
       el.tabIndex = vis ? 0 : -1;
       el.style.opacity = vis ? '1' : '0';
