@@ -124,12 +124,29 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   // ---------- céu ----------
   const sky = new Sky(); sky.scale.setScalar(5000); scene.add(sky);
   const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudScale.value = 0.00085; U.cloudCoverage.value = 0.53; U.cloudDensity.value = 0.67; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.045; // disco do sol visível, sem estourar o brilho
-  // ombro no brilho do céu: com o sol baixo a exposição sobe para o chão não escurecer e o clarão em volta do sol
-  // virava uma mancha branca de um terço da tela. Acima de um limiar (já contada a exposição) o céu comprime e o
-  // degradê em volta do sol continua visível; o azul comum fica como estava. Só no céu que se vê, não no refletido
+  // O mesmo céu linear alimenta a câmera e o mapa de reflexão dos vidros.
+  // Na luz rasante, a névoa espalha o dourado em torno do azimute solar.
+  const radianciaDoCeu = sky.material.fragmentShader.replace(
+    'gl_FragColor = vec4( texColor, 1.0 );',
+    `float entardecer = (1.0 - smoothstep(0.08, 0.28, vSunDirection.y))
+        * smoothstep(0.05, 0.6, vSunDirection.z);
+      float horizontal = dot(normalize(direction.xz + 0.00001), normalize(vSunDirection.xz + 0.00001));
+      float ladoDoSol = smoothstep(-0.20, 0.75, horizontal);
+      float altura = max(direction.y, 0.0);
+      float nevoa = exp(-altura * 6.4);
+      float luminancia = dot(texColor, vec3(0.2126,0.7152,0.0722));
+      vec3 zenite = mix(vec3(luminancia) * vec3(1.02,0.97,0.95),texColor,0.34 + 0.26*smoothstep(0.08,0.55,altura));
+      vec3 poente = zenite * (0.92 + ladoDoSol * 0.16);
+      poente += vec3(2.20,1.14,0.36) * nevoa * (0.12 + 1.3 * ladoDoSol);
+      // O halo se estreita perto da linha do horizonte, do lado do poente.
+      poente += vec3(7.2,3.7,0.85) * pow(ladoDoSol,3.5) * exp(-altura*15.0);
+      poente += vec3(1.0,0.57,0.24) * ladoDoSol * exp(-altura*2.8) * 0.25;
+      texColor = mix(texColor, poente, entardecer);
+      gl_FragColor = vec4(texColor, 1.0);`
+  );
   U.uExpo = { value: 0.3 };
-  sky.material.fragmentShader = sky.material.fragmentShader.replace('uniform float showSunDisc;', 'uniform float showSunDisc; uniform float uExpo;')
-    .replace('gl_FragColor = vec4( texColor, 1.0 );', 'texColor /= 1.0 + max( 0.0, dot( texColor, vec3( 0.2126, 0.7152, 0.0722 ) ) * uExpo - 0.3 ) * 0.6; gl_FragColor = vec4( texColor, 1.0 );');
+  sky.material.fragmentShader = radianciaDoCeu.replace('uniform float showSunDisc;', 'uniform float showSunDisc; uniform float uExpo;')
+    .replace('gl_FragColor = vec4(texColor, 1.0);', 'texColor /= 1.0 + max(0.0, dot(texColor, vec3(0.2126,0.7152,0.0722)) * uExpo - 0.3) * 0.6; gl_FragColor = vec4(texColor, 1.0);');
   // crepúsculo e noite: o shader do Sky apaga com o sol 2° abaixo do horizonte. Esta cúpula, calculada pela altura do
   // sol, cobre o Sky aos poucos (de +4,5° a 0°) e escurece sem degraus até a noite fechada (−14°)
   const ceu = makeCeuCrepusculo(); scene.add(ceu);
@@ -252,6 +269,10 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     // a sombra vale até o sol encostar no horizonte (some entre 3° e 0,5°, quando a luz direta já é quase nenhuma)
     sun.shadow.intensity = Math.max(THREE.MathUtils.smoothstep(cur.sun.y, 0.01, 0.055), cur.night * 0.55);
     hemi.intensity = cur.hemi; hemi.color.setRGB(0.75, 0.85, 1).lerp(new THREE.Color(0x6f86b8), cur.night);
+    const rasante = (1 - THREE.MathUtils.smoothstep(cur.sun.y, 0.08, 0.28)) *
+      THREE.MathUtils.smoothstep(cur.sun.z, 0.05, 0.6) * (1 - cur.night);
+    hemi.color.lerp(new THREE.Color(0xffdeb9), rasante * 0.64);
+    for (const vidro of [M.glass, M.glassLit, M.glassWarm]) vidro.envMapIntensity = 2.3 + 1.7 * rasante;
     renderer.toneMappingExposure = cur.exposure; U.uExpo.value = cur.exposure; scene.environmentIntensity = cur.env;
     scene.fog.color.copy(cur.fog);
     ceu.material.uniforms.uSol.value.copy(cur.sun);
@@ -269,11 +290,12 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   // o reflexo vê o mesmo céu da tela: o Sky enquanto o sol está acima do horizonte e a cúpula do crepúsculo por cima.
   // A cena do reflexo é montada uma vez; a cada chamada só mudam os uniformes
   const envCena = new THREE.Scene(), envCeu = new Sky(); envCeu.scale.setScalar(100); envCeu.material.uniforms.showSunDisc.value = 0;
+  envCeu.material.fragmentShader = radianciaDoCeu;
   envCena.add(envCeu, new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), ceu.material));
   let reflexo = null;
   function rebuildEnv(tamanho = 256) {
     envCeu.visible = sky.visible; envCeu.material.uniforms.sunPosition.value.copy(cur.sun);
-    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudScale', 'cloudCoverage', 'cloudDensity']) envCeu.material.uniforms[k].value = U[k].value;
+    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudScale', 'cloudCoverage', 'cloudDensity', 'cloudElevation', 'time']) envCeu.material.uniforms[k].value = U[k].value;
     const rt = pmrem.fromScene(envCena, 0, 0.1, 1000, { size: tamanho });
     reflexo?.dispose();
     reflexo = rt; scene.environment = rt.texture; scene.environmentIntensity = cur.env;

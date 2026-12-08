@@ -189,7 +189,7 @@ varying float vGy; varying float vGx;`)
       float ceu = smoothstep(-0.22, 0.44, reflexo.y);
       float painel = fract(sin(dot(floor(vec2(vGx/1.2, vGy/1.55)), vec2(17.13,5.71)))*417.2);
       outgoingLight *= 0.86 + 0.18*painel;
-      outgoingLight += hemisphereLights[0].skyColor * mix(vec3(0.045, 0.059, 0.071), vec3(0.20, 0.25, 0.32), ceu);
+      outgoingLight += hemisphereLights[0].skyColor * mix(vec3(0.040, 0.043, 0.046), vec3(0.095, 0.108, 0.12), ceu);
       #endif
       #include <opaque_fragment>`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
