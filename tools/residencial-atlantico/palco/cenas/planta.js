@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { startViewer } from '../../src/viewer.js';
 import { floorY } from '../../src/tower.js';
 import { AMBIENTES, PX, RECORTE } from '../../planta3d/interior.js';
-import { carregarApartamento, luzInterior } from '../apartamento/modelo.js';
+import { carregarGlb, BASE } from '../apartamento/modelo.js';
 import { EIXO_X, FRENTE_Z } from '../apartamento/pontos.js';
 import { descartar } from '../descartar.js';
 import { barraSol, solAtual } from '../sol.js';
@@ -11,7 +11,7 @@ import { NUCLEO } from '../lajes.js';
 import { moldura } from '../moldura.js';
 import { ANDARES } from '../rota.js';
 
-const CORTE = 1.3, PADRAO = 10;
+const CORTE = 1.62, PADRAO = 10;
 const andarValido = (n) => (n >= 1 && n <= 11 ? n : PADRAO); // coberturas: a planta não foi divulgada
 const coarse = matchMedia('(pointer: coarse)').matches;
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,6 +41,38 @@ function nucleo(s, mapa) {
   return g;
 }
 
+// Coordenadas do modelo em metros: o veio acompanha as réguas e espelha junto com o final.
+function aplicarTextura(material, acabamento) {
+  material.customProgramCacheKey = () => acabamento;
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec3 pontoMaterial;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n pontoMaterial = position;');
+    const madeira = `
+      vec2 p = pontoMaterial.xz + pontoMaterial.y * vec2(0.17, 0.43);
+      float fila = floor(p.y / 0.19);
+      vec2 grade = vec2(p.x / 1.45 + fract(fila * 0.618), p.y / 0.19);
+      float tom = fract(sin(dot(floor(grade), vec2(11.73, 62.19))) * 4375.12);
+      float nervura = sin(p.y * 210.0 + 3.0 * sin(p.x * 4.0) + sin(p.x * 11.0));
+      float visivel = 1.0 - smoothstep(0.15, 1.8, fwidth(p.y) * 210.0);
+      diffuseColor.rgb *= 0.99 + 0.06 * nervura * visivel;
+    `;
+    const reguas = `
+      vec2 borda = min(fract(grade), 1.0-fract(grade)) * vec2(1.45, 0.19);
+      float junta = smoothstep(0.0, 0.003 + fwidth(p.y), min(borda.x,borda.y));
+      diffuseColor.rgb *= mix(0.82, 1.14, tom) * mix(0.79, 1.0, junta);
+    `;
+    const trama = `
+      vec2 p = pontoMaterial.xz + pontoMaterial.y * vec2(0.4, 0.83);
+      vec2 fase = p * 480.0;
+      vec2 detalhe = 1.0 - smoothstep(vec2(0.2), vec2(2.0), fwidth(fase));
+      diffuseColor.rgb *= 1.0 + dot(sin(fase) * detalhe, vec2(0.035));
+    `;
+    shader.fragmentShader = 'varying vec3 pontoMaterial;\n' + shader.fragmentShader.replace(
+      '#include <color_fragment>', '#include <color_fragment>\n' +
+      (acabamento === 'trama' ? trama : madeira + (acabamento === 'assoalho' ? reguas : '')));
+  };
+}
+
 export async function criar(alvo, params = {}, aoProgresso, cancelado = () => false) {
   const ui = params.ui;
   let final = params.final === '02' ? '02' : '01';
@@ -53,7 +85,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
 
   alvo.appendChild(canvas);
 
-  const v = startViewer(canvas, { planUrl: null, interiorUrl: null, cutAt: CORTE, bloom: false, sombra: 2048, mar: 120, praia: [240, 40], prMax: coarse ? 1.5 : 2 });
+  const v = startViewer(canvas, { planUrl: null, interiorUrl: null, cutAt: CORTE, bloom: false, alcanceSombra: 26, sombra: 2048, mar: 120, praia: [240, 40], prMax: coarse ? 1.5 : 2 });
   // tudo parado menos o mar: a sombra só é refeita quando algo muda (interior carregado, troca de andar)
   v.renderer.shadowMap.autoUpdate = false;
   v.setSol(solAtual(), true);
@@ -97,32 +129,62 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     v.flyTo([p.x + 2.2 * s, Y + 5.2, p.z + 5.4], [p.x, Y + 0.4, p.z - 0.4], dur(1.6));
   }
 
-  // espera o modelo assado: até lá, o palco mostra o carregamento e o cenário não mexe na moldura
-  const corte = new THREE.Plane(new THREE.Vector3(0, -1, 0), Y + CORTE);
-  let modelo = null;
-  try { modelo = await carregarApartamento((q) => aoProgresso && aoProgresso(Math.min(0.95, q * 0.95)), { clip: [corte], noite: true }); }
-  catch (e) { if (!cancelado()) { v.dispose(); canvas.remove(); throw e; } }
-  // o visitante já foi para outro cenário: libera tudo agora, sem montar a interface
-  if (cancelado()) { if (modelo) descartar(modelo.cena); v.dispose(); canvas.remove(); return { sair() {}, aplicar() {} }; }
-  // parede cortada: a face de trás de quem está aberto pelo corte sai cheia, em cinza escuro (o "poché" da planta)
-  const feitos = new Set();
-  modelo.cena.traverse((o) => {
-    if (!o.isMesh || o.name.startsWith('vidros') || o.name.startsWith('folhas') || feitos.has(o.material)) return;
-    feitos.add(o.material);
-    const antes = o.material.onBeforeCompile; // a mistura dia/noite do atlas vem primeiro
-    o.material.onBeforeCompile = (sh, r) => { antes.call(o.material, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.16, 0.15, 0.14);'); };
-    o.material.needsUpdate = true;
+  let modelo;
+  try {
+    modelo = (await carregarGlb(BASE + 'apartamento/planta-mobiliada.glb', aoProgresso || (() => {}))).scene;
+  } catch (erro) {
+    if (!cancelado()) { v.dispose(); canvas.remove(); throw erro; }
+  }
+  if (cancelado()) {
+    if (modelo) descartar(modelo);
+    v.dispose(); canvas.remove(); return { sair() {}, aplicar() {} };
+  }
+  modelo.traverse(obj => {
+    if (!obj.isMesh) return;
+    const material = obj.material;
+    if (material.name === 'vidro') {
+      material.transmission = 0;
+      material.transparent = true; material.opacity = 0.12; material.depthWrite = false;
+    }
+    obj.castShadow = material.name !== 'vidro';
+    obj.receiveShadow = true;
+    material.envMapIntensity = 0.22;
+    const acabamento = material.name === 'piso' ? 'assoalho' :
+      ['madeira', 'madeira_clara', 'armario'].includes(material.name) ? 'veio' :
+      ['manta', 'manta_verde', 'tecido', 'almofada', 'tapete', 'lencol'].includes(material.name) ? 'trama' : null;
+    if (acabamento) aplicarTextura(material, acabamento);
   });
-  const casas = { '01': modelo.cena, '02': modelo.cena.clone() };
+  const casas = { '01': modelo, '02': modelo.clone() };
+  const ambiente = new THREE.HemisphereLight(0xfff3dc, 0xa39687, 0.8);
+  ambiente.layers.enable(1); ambiente.layers.enable(2); v.scene.add(ambiente);
+  v.sun.layers.enable(1); v.sun.layers.enable(2);
+  v.sun.shadow.camera.layers.enable(1); v.sun.shadow.camera.layers.enable(2);
+  const luminarias = [];
+  for (const casa of Object.values(casas)) {
+    for (const [x, z] of [[5.2, 3.8], [3.4, 10], [3.2, 17], [6.6, 21.2]]) {
+      const ponto = new THREE.PointLight(0xffce99, 0, 6.8, 2);
+      ponto.position.set(x, 2.4, z); casa.add(ponto); luminarias.push(ponto);
+    }
+  }
+  function iluminar(s) {
+    v.setSol(s, true);
+    const dia = THREE.MathUtils.smoothstep(s.altura, -4, 12);
+    if (!naTorre) v.renderer.toneMappingExposure *= 1 + 0.88 * dia;
+    ambiente.intensity = 0.35 + 0.9 * dia;
+    ambiente.color.setHex(0xffcf98).lerp(new THREE.Color(0xfff3df), dia);
+    for (const ponto of luminarias) ponto.intensity = 17 * (1 - dia);
+    v.renderer.shadowMap.needsUpdate = true;
+  }
   function porNoAndar() {
-    corte.constant = Y + CORTE;
+    v.sun.target.position.set(0, Y, 11);
+    iluminar(solAtual());
     for (const n of nucleos) n.position.y = Y;
     for (const [f, s] of [['01', 1], ['02', -1]]) {
       casas[f].scale.x = s; casas[f].position.set(-EIXO_X * s, Y + 0.01, -FRENTE_Z);
     }
   }
   for (const f of ['01', '02']) { v.scene.add(casas[f]); v.lados[f].interior = casas[f]; }
-  const luz = luzInterior(modelo.cena, modelo.noite);
+
   // Cada final ocupa sua própria camada. A camada zero mantém a vista contextual da torre.
   for (const f of ['01','02']) casas[f].traverse(o => o.layers.enable(Number(f)));
   const praiaTex = new THREE.TextureLoader().load('/assets/residencial-atlantico/mare-sacada.webp');
@@ -136,6 +198,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   const praia = new THREE.Mesh(new THREE.PlaneGeometry(29, 6).rotateX(-Math.PI / 2), areia);
   praia.layers.set(1); praia.layers.enable(2); v.scene.add(praia);
   function apresentar() {
+    iluminar(solAtual());
     v.camera.layers.set(naTorre ? 0 : Number(final));
     v.scene.background = naTorre ? null : fundo;
     praia.position.set(lado() * 4.3, Y - 0.3, -3.3);
@@ -153,7 +216,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>');
   const acoes = mol.pôr('acoes', `<button type="button" class="icone" data-geral>Enquadrar</button><button type="button" class="icone" data-contexto>Ver na torre</button><button type="button" class="chip" data-nomes aria-pressed="false">Nomes</button><label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.filter((n) => n <= 11).map((n) => `<option value="${n}">${n}º andar</option>`).join('')}</select></label><label class="campo"><span class="sr">Ambiente</span><select data-ambiente><option value="" disabled selected>Ambiente</option>${AMBIENTES.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('')}</select></label><button type="button" class="icone destaque" data-entrar>Entrar no apartamento</button>`);
   // a mesma barra do sol dos outros cenários: luz, sombras e, de noite, as luminárias acesas no apartamento
-  const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s, true); luz.aplicar(s); v.renderer.shadowMap.needsUpdate = true; });
+  const sol = barraSol(mol, 'acoes', iluminar);
   mol.pôr('aviso', 'Maquete ilustrativa: paredes da planta divulgada pela Sonego; móveis, entorno e andar aproximados. Medidas e acabamentos conforme o memorial.');
   const camadaRotulos = mol.pôr('rotulos', '');
   const selAmb = acoes.querySelector('[data-ambiente]');
@@ -241,7 +304,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     sair() {
       orientar.removeEventListener('change', reenquadrar);
       cancelAnimationFrame(raf);
-      sol.parar(); luz.descartar();
+      sol.parar();
       v.dispose();
       canvas.remove();
       mol.limpar();

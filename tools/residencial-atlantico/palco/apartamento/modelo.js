@@ -6,7 +6,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 export const BASE = '/assets/residencial-atlantico/3d/';
 
-function carregarGlb(url, aoProgresso) {
+export function carregarGlb(url, aoProgresso) {
   const draco = new DRACOLoader().setDecoderPath(BASE + 'draco/');
   const loader = new GLTFLoader().setDRACOLoader(draco);
   return new Promise((ok, falha) => loader.load(url, (g) => { draco.dispose(); ok(g); }, (e) => e.total && aoProgresso(e.loaded / e.total), (e) => { draco.dispose(); falha(e); }));
