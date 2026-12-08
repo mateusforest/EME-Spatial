@@ -355,32 +355,18 @@ html.locked { overflow: hidden; }
 .site-plan { margin-top: var(--s8); }
 .site-plan-t { margin: 0 0 var(--s4); font: 400 clamp(26px, 3vw, 34px)/1.15 var(--serif); color: var(--ink); }
 
-/* maquete 3D do apartamento: começa com a planta humanizada e, quando o modelo chega, a maquete sobe por cima */
-.maquete { position: relative; aspect-ratio: 4 / 5; max-height: 86vh; width: 100%; border-radius: var(--r-m); overflow: hidden; background: radial-gradient(120% 90% at 50% 35%, #15303b 0%, var(--bg) 75%); }
-.maquete-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #efe6d8; transition: opacity .6s var(--ease); }
-.maquete.pronta .maquete-poster, .maquete.pronta .maquete-load { opacity: 0; pointer-events: none; }
-.maquete-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
-.maquete-canvas:active { cursor: grabbing; }
-.maquete-load { position: absolute; left: 50%; bottom: var(--s4); transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--s2); margin: 0; padding: var(--s2) var(--s4); border-radius: 999px; background: rgba(11, 22, 29, .94); color: var(--ink); font-size: 14px; white-space: nowrap; transition: opacity .4s; }
-.maquete-load .spinner { width: 18px; height: 18px; }
-.maquete.falhou .maquete-load { display: none; }
-.maquete-rotulos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.maquete-rotulo { position: absolute; left: 0; top: 0; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line2); border-radius: 999px; background: rgba(11, 22, 29, .94); color: var(--ink); font: 500 13px/1.2 var(--sans); white-space: nowrap; cursor: pointer; opacity: 0; transition: opacity .3s var(--ease), background-color .2s, color .2s; }
-.maquete-rotulo::after { content: ""; position: absolute; inset: -6px -2px; }
-.maquete-rotulo:hover, .maquete-rotulo[aria-pressed="true"] { background: var(--sand); border-color: var(--sand); color: var(--sand-ink); }
-.maquete-2d { position: absolute; right: var(--s3); top: var(--s3); display: inline-flex; align-items: center; gap: var(--s2); width: auto; min-height: 48px; padding: 0 var(--s4); border-radius: 999px; background: rgba(11, 22, 29, .94); border: 1px solid var(--line2); color: var(--ink); font-size: 14px; z-index: 1; }
-.maquete-2d svg.i { width: 16px; height: 16px; }
-.maquete:not(.pronta) .maquete-2d { inset: 0; width: 100%; height: 100%; opacity: 0; border-radius: 0; }
-.maquete-foco { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); }
-.maquete-foco p { margin: 0 auto 0 0; font-size: 17px; }
-@media (max-width: 860px) { .maquete { aspect-ratio: 4 / 5; max-height: none; } .maquete { width: auto; margin-inline: calc(-1 * var(--s3)); } }
-@media (prefers-reduced-motion: reduce) { .maquete-poster, .maquete-rotulo { transition: none; } }
-
-.maquete.pronta { background: radial-gradient(ellipse at 42% 53%, #fbf7ed, #ded6c7); }
-.maquete.pronta::before { content: ""; position: absolute; inset: 0 0 auto; height: 17%; background: linear-gradient(0deg, rgba(27,35,37,.18), transparent), url("/assets/residencial-atlantico/aerea-mini.webp") center 35% / cover; }
-.maquete-palco { position: absolute; top: 17%; width: 100%; height: 74%; cursor: grab; filter: drop-shadow(3px 8px 6px rgba(50,42,28,.23)); }
-.maquete-palco:active { cursor: grabbing; }
-.maquete-ambiente { position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%); min-height: 44px; max-width: 90%; padding: 0 16px; color: #203039; background: #faf7ef; border: 1px solid #ada697; border-radius: 24px; font: inherit; color-scheme: light; }
+/* A face da sacada aponta para o mar nos dois finais. */
+#plan-panel { min-width: 0; --altura-planta: clamp(360px, 62vh, 620px); }
+.plan-mar { position: relative; height: 64px; max-width: 590px; margin: 0 auto 8px; text-align: center; }
+.plan-mar svg { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent, black 24% 76%, transparent); }
+.plan-mar span { position: relative; font-size: 12px; letter-spacing: .12em; color: #abc9c8; }
+.plan-vista { height: var(--altura-planta); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.plan .plan-vista img { display: block; width: auto; height: calc(var(--altura-planta) * var(--escala, 1)); max-width: none; background: transparent; border-radius: 0; margin: 0 auto; }
+.plan-vista[data-final="02"] img { transform: scaleX(-1); }
+.plan-escala { width: fit-content; margin: 16px auto 0; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 30px; }
+.plan-escala button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--sand); font: 400 22px var(--sans); cursor: pointer; }
+.plan-escala button:disabled { opacity: .32; cursor: default; }
+.plan-escala output { min-width: 45px; text-align: center; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
 </style></head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -523,17 +509,19 @@ html.locked { overflow: hidden; }
       <a class="btn plan-3d" id="plan-3d" href="3d/#planta" data-palco><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Ver a planta em 3D</span></a>
     </div>
     <figure class="plan" id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
-      <div class="maquete" id="maquete">
-        <img class="maquete-poster" id="plan-img" src="/assets/residencial-atlantico/planta-01.webp" alt="Planta humanizada do apartamento final 01: sacada com churrasqueira e living de frente para o mar, cozinha, área de serviço, lavabo e três suítes" loading="lazy" width="951" height="1653">
-        <p class="maquete-load" id="maquete-load" role="status"><span class="spinner" aria-hidden="true"></span><span>Montando a maquete</span></p>
-        <button class="maquete-2d plan-zoom" type="button" data-zoom="/assets/residencial-atlantico/planta-01.webp" id="plan-zoom" aria-label="Ampliar a planta do final 01"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Planta 2D</span></button>
+      <div class="plan-mar"><svg aria-hidden="true" viewBox="0 0 600 64" preserveAspectRatio="none">
+        <defs><linearGradient id="agua-planta" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#286771" stop-opacity="0"/><stop offset="1" stop-color="#468c90" stop-opacity=".4"/></linearGradient></defs>
+        <path fill="url(#agua-planta)" d="M0 0h600v46q-73 7-139 0t-143 1-150 2T0 49Z"/>
+        <g fill="none" stroke="#91c9c6" stroke-width="1"><path opacity=".45" d="M0 49q86-7 168 0t150-2 143-1 139 0"/><path opacity=".23" d="M8 41q76-6 151 0t143-2m18-1q65-5 132 0t141 2"/><path opacity=".14" d="M40 32q65-4 123 0t118 0m62-3q56-4 127 1t88 0"/></g>
+      </svg><span>Oceano Atlântico</span></div>
+      <div class="plan-vista" id="plan-vista" data-final="01" tabindex="0" aria-label="Planta do apartamento">
+        <img id="plan-img" src="/assets/residencial-atlantico/planta-frente-mar.webp" alt="Final 01 visto de cima, com a sacada e o living voltados para o mar no alto e as suítes na parte de trás" width="674" height="1784" loading="lazy">
       </div>
-      <div class="maquete-foco" id="maquete-foco" aria-live="polite" hidden>
-        <p><b id="maquete-nome"></b></p>
-        <a class="btn btn-sm" id="maquete-entrar" href="3d/#apartamento"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><span>Entrar no 3D</span></a>
-        <button class="btn btn-sm btn-ghost" type="button" id="maquete-tudo">Ver tudo</button>
+      <div class="plan-escala" role="group" aria-label="Zoom da planta">
+        <button type="button" id="afastar-planta" aria-label="Afastar planta" disabled>−</button>
+        <output id="escala-planta" aria-live="polite">100%</output>
+        <button type="button" id="aproximar-planta" aria-label="Aproximar planta">+</button>
       </div>
-      <figcaption id="maquete-cap">Planta humanizada divulgada pela Sonego. Toque para ampliar.</figcaption>
     </figure>
   </div>
 </section>
@@ -913,42 +901,29 @@ html.locked { overflow: hidden; }
   }));
 
   // plantas: final 01 e 02 (abas com setas do teclado)
-  // maquete 3D do apartamento (tools/residencial-atlantico/maquete): o módulo só baixa quando a seção chega perto
-  const maqHost = $('#maquete'), maqFoco = $('#maquete-foco'), maqNome = $('#maquete-nome'), maqEntrar = $('#maquete-entrar');
-  let maq = null, finalMaq = '01', ambMaq = null;
-  function linkEntrar() {
-    const q = new URLSearchParams(); if (finalMaq === '02') q.set('final', '02'); if (ambMaq) q.set('ambiente', ambMaq);
-    maqEntrar.href = '3d/' + (q.toString() ? '?' + q : '') + '#apartamento';
+  const tabs = $$('[role="tab"]'), planPanel = $('#plan-panel'), viewportPlanta = $('#plan-vista');
+  const menos = $('#afastar-planta'), mais = $('#aproximar-planta');
+  let escala = 100;
+  function mudarEscala(valor) {
+    const centroX = (viewportPlanta.scrollLeft + viewportPlanta.clientWidth / 2) / viewportPlanta.scrollWidth;
+    const centroY = (viewportPlanta.scrollTop + viewportPlanta.clientHeight / 2) / viewportPlanta.scrollHeight;
+    escala = valor;
+    viewportPlanta.style.setProperty('--escala', escala / 100);
+    viewportPlanta.scrollLeft = centroX * viewportPlanta.scrollWidth - viewportPlanta.clientWidth / 2;
+    viewportPlanta.scrollTop = centroY * viewportPlanta.scrollHeight - viewportPlanta.clientHeight / 2;
+    $('#escala-planta').value = escala + '%';
+    menos.disabled = escala <= 100;
+    mais.disabled = escala >= 200;
   }
-  if (maqHost && window.WebGLRenderingContext) {
-    new IntersectionObserver((es, o) => {
-      if (!es[0].isIntersecting) return; o.disconnect();
-      import("/visitar/residencial-atlantico/js/maquete-CwvJrLT8.js").then(({ montarMaquete }) => montarMaquete(maqHost, {
-        final: finalMaq,
-        aoEscolher(a) {
-          ambMaq = a ? a.id : null; linkEntrar();
-          maqFoco.hidden = !a; if (a) maqNome.textContent = a.nome;
-        },
-      })).then((m) => {
-        maq = m; maq.definirFinal(finalMaq); maqHost.classList.add('pronta');
-        $('#maquete-cap').textContent = 'Maquete ilustrativa a partir da planta humanizada da Sonego. Arraste para girar; toque num ambiente para aproximar.';
-      }).catch((err) => { console.error(err); maqHost.classList.add('falhou'); });
-    }, { rootMargin: '600px 0px' }).observe(maqHost);
-    $('#maquete-tudo').addEventListener('click', () => maq && maq.escolher(null));
-  }
-
-  const tabs = $$('[role="tab"]'), planImg = $('#plan-img'), planZoom = $('#plan-zoom'), planPanel = $('#plan-panel');
-  const ALT = {
-    '01': 'Planta humanizada do apartamento final 01: sacada com churrasqueira e living de frente para o mar, cozinha, área de serviço, lavabo e três suítes',
-    '02': 'Planta humanizada do apartamento final 02, espelhada em relação ao final 01: sacada com churrasqueira e living de frente para o mar, cozinha, área de serviço, lavabo e três suítes',
-  };
+  menos.addEventListener('click', () => mudarEscala(escala - 25));
+  mais.addEventListener('click', () => mudarEscala(escala + 25));
   function pickPlan(tab) {
     tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
-    const p = tab.dataset.plan, src = planImg.src.replace(/planta-0\d/, 'planta-' + p);
-    planImg.src = src; planImg.alt = ALT[p]; planZoom.dataset.zoom = src; planZoom.setAttribute('aria-label', 'Ampliar a planta do final ' + p);
+    const p = tab.dataset.plan;
+    viewportPlanta.dataset.final = p;
+    $('#plan-img').alt = 'Final ' + p + ' visto de cima, com a sacada e o living voltados para o mar no alto e as suítes na parte de trás';
     planPanel.setAttribute('aria-labelledby', tab.id);
     const p3d = $('#plan-3d'); if (p3d) p3d.href = '3d/' + (p === '02' ? '?final=02' : '') + '#planta';
-    finalMaq = p; if (maq) maq.definirFinal(p); linkEntrar();
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => pickPlan(t));
