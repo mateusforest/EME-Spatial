@@ -146,3 +146,5 @@ h2,.detail-hero h1{font-family:var(--display);font-weight:300;letter-spacing:-.0
   .briefing form{padding:18px}.brief-intro p{font-size:15px}.brief-intro h2{max-width:12ch}
   footer{flex-wrap:wrap}footer>span{display:none}
 }
+
+.client-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 3.5%}.client .study-media img{aspect-ratio:1200/630;width:100%;height:auto;object-fit:cover}@media(max-width:1050px){.client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.client-grid{grid-template-columns:1fr;gap:28px}}
