@@ -54,6 +54,7 @@ const fala = criarFala({
   midia: r.midia,
   corretora: r.corretora,
   aoMudar: () => posicionarCorretora(),
+  filmeMudo: new URLSearchParams(location.search).get('filme') === 'mudo', // para testar o filme mudo com a voz à parte
 });
 
 const cena = criarCena({
@@ -93,6 +94,9 @@ function olharCorretora({ focar = true } = {}) {
 // eles ficam guardados até `soltarVideos()` (o filme baixou inteiro, saiu ou a fala acabou).
 const precarregadas = new Set();
 const audios = []; // guarda a referência para o navegador não descartar o áudio antes de baixar
+// Áudios de reserva: a voz dessas falas já vai dentro do filme, então o áudio à parte só baixa se for preciso.
+const reservas = new Set(Object.values(r.paradas).filter((p) => p.fala?.voz_no_filme && p.fala.audio).map((p) => midia(p.fala.audio)));
+const reserva = (u) => reservas.has(u) && fala.vozNoFilme();
 let videosAdiados = null;
 function soltarVideos() {
   if (!videosAdiados) return;
@@ -107,7 +111,7 @@ function precarregar(id, adiar = false) {
       if (!(reduzir() && passagens.has(u))) videos.push(u);
       continue;
     }
-    if (precarregadas.has(u)) continue;
+    if (precarregadas.has(u) || reserva(u)) continue;
     precarregadas.add(u);
     if (AUDIO.test(u)) audios.push(Object.assign(new Audio(), { preload: 'auto', src: u }));
     else document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: u }));
@@ -228,10 +232,36 @@ let minutos = null;
 try { minutos = Math.max(1, Math.ceil(duracaoCaminhoPrincipal(r) / 60)); } catch { /* sem caminho até a mesa: não diz a duração */ }
 ui.iniciar({ minutos, temSom });
 cena.mostrar(paradaAtual().cena, { esmaecer: false });
-// Na tela inicial, a primeira parada já vai baixando: a voz (para sair na hora) e o filme.
+// Na tela inicial, a primeira parada já vai baixando: o filme e, se a voz não vai dentro dele, a voz (para sair na hora).
 if (paradaAtual().fala?.audio) {
-  audios.push(Object.assign(new Audio(), { preload: 'auto', src: midia(paradaAtual().fala.audio) }));
+  if (!reserva(midia(paradaAtual().fala.audio))) audios.push(Object.assign(new Audio(), { preload: 'auto', src: midia(paradaAtual().fala.audio) }));
   fala.aquecerFilme(paradaAtual().fala, emPe());
+}
+
+// Modo de diagnóstico (?diag=1 no endereço): um quadro no alto da tela com o que o filme e a voz estão fazendo,
+// para quem está com o celular na mão mandar um print quando algo trava. Não aparece na visita normal.
+if (new URLSearchParams(location.search).has('diag')) {
+  const quadro = Object.assign(document.createElement('div'), { id: 'diag' });
+  quadro.setAttribute('aria-hidden', 'true');
+  quadro.style.cssText = 'position:fixed;z-index:99;left:8px;right:8px;top:156px;margin:0;padding:8px 10px;border-radius:10px;'
+    + 'background:rgba(0,0,0,.78);color:#fff;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;pointer-events:none';
+  document.body.append(quadro);
+  const rede = navigator.connection ? `${navigator.connection.effectiveType ?? '?'} ${navigator.connection.downlink ?? '?'} Mbps` : 'não informada';
+  const aparelho = /iPhone|iPad/.test(navigator.userAgent) ? `iPhone/iPad ${(/OS (\d+_\d+)/.exec(navigator.userAgent)?.[1] ?? '').replace('_', '.')}`
+    : /Android/.test(navigator.userAgent) ? `Android ${/Android ([\d.]+)/.exec(navigator.userAgent)?.[1] ?? ''}` : 'computador';
+  setInterval(() => {
+    const d = fala.diagnostico();
+    const linhas = [
+      `${aparelho} · tela ${innerWidth}×${innerHeight} · rede ${rede}`,
+      `${paradaAtual().titulo ?? visita.atual} · ${d.arquivo} · ${d.estado}`,
+      `modo: ${d.modo}`,
+      `filme ${d.filme}s · voz ${d.voz}s · distância ${d.distancia ?? '-'}s · passo ${d.passo}`,
+      `baixado à frente ${d.baixadoAFrente}s · pronto ${d.pronto} · esperas nesta fala ${d.esperas}`,
+      `engasgos ${d.engasgos} · avisos ${d.avisos} · saltos ${d.saltos} · passos ${d.passos} · alinhou ${d.alinhou} · filme saiu ${d.largou}${d.motivo ? ` (${d.motivo})` : ''}`,
+      ...d.notas,
+    ];
+    quadro.replaceChildren(...linhas.map((l) => Object.assign(document.createElement('div'), { textContent: l })));
+  }, 500);
 }
 
 // Aberta por cima da página do empreendimento (?embed=1 num iframe): botão e Esc pedem à página que feche a visita.

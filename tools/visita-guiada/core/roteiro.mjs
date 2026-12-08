@@ -100,7 +100,11 @@ export function validarRoteiro(r) {
     }
     if (f.video_cena || f.video_cena_celular) {
       if (!f.video_cena) erros.push(`${onde}: a fala tem "video_cena_celular" e falta o "video_cena", o filme deitado que toca nas telas largas.`);
-      if (!f.audio) erros.push(`${onde}: a fala tem "video_cena" e falta o "audio". A voz vai num arquivo de áudio à parte, porque o iPhone não liga o som de um vídeo fora de um toque.`);
+      if (!f.audio) erros.push(`${onde}: a fala tem "video_cena" e falta o "audio". A voz também vai num arquivo de áudio à parte: é o que toca quando a rede não dá conta do filme, ou o navegador não liga o som dele.`);
+    }
+    if (f.voz_no_filme != null) {
+      if (!f.video_cena) erros.push(`${onde}: a fala tem "voz_no_filme" e falta o "video_cena", o filme que leva a voz.`);
+      if (!(numero(f.voz_no_filme) && f.voz_no_filme > 0)) erros.push(`${onde}: "voz_no_filme" é quantos segundos dura a voz que vai dentro do filme (um número maior que zero).`);
     }
     if (f.marcas != null && typeof f.texto === 'string') {
       const trechos = dividirLegenda(f.texto);

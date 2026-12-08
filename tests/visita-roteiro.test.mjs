@@ -138,6 +138,14 @@ test('filme da parada (video_cena): exige o áudio da voz, e o filme em pé não
   assert.equal(erros((r) => { Object.assign(r.paradas.a.fala, { video_cena: 'filme/a.mp4', video_cena_celular: 'filme/a-m.mp4', audio: 'filme/a.m4a' }); }), '');
 });
 
+test('voz_no_filme: a duração da voz que vai dentro do filme; exige o filme e um número maior que zero', () => {
+  const comFilme = { video_cena: 'filme/a.mp4', audio: 'filme/a.m4a' };
+  assert.equal(erros((r) => { Object.assign(r.paradas.a.fala, comFilme, { voz_no_filme: 15.04 }); }), '');
+  assert.match(erros((r) => { r.paradas.a.fala.voz_no_filme = 15.04; }), /parada "a".*"voz_no_filme".*falta o "video_cena"/);
+  assert.match(erros((r) => { Object.assign(r.paradas.a.fala, comFilme, { voz_no_filme: 0 }); }), /parada "a".*"voz_no_filme".*maior que zero/);
+  assert.match(erros((r) => { Object.assign(r.paradas.a.fala, comFilme, { voz_no_filme: '15' }); }), /parada "a".*"voz_no_filme".*maior que zero/);
+});
+
 test('marcas da legenda: uma por trecho, em ordem', () => {
   const com = (marcas) => erros((r) => { Object.assign(r.paradas.a.fala, { texto: 'Uma frase. Outra frase. E a última.', marcas }); });
   assert.equal(com([0.5, 2, 3.5]), '');

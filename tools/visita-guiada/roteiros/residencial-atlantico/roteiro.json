@@ -3,7 +3,7 @@
   "_notas": [
     "Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece em: paradas.recepcao.fala (\"A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada.\") e paradas.sacada.fala (\"De manhã, o primeiro café é aqui, com o sol saindo do mar.\"). As duas frases estão gravadas no filme: se a Sonego não confirmar a orientação, o trecho precisa ser regravado.",
     "Preços, condições, data de entrega e corretores são de exemplo (exemplo: true). Quando a Sonego entrar, troca-se só este roteiro.",
-    "Cada parada toca o seu trecho do filme da Sofia (fala.video_cena, e video_cena_celular na tela em pé). O texto de cada fala é o que ela diz no filme, e as marcas são o tempo de cada trecho da legenda. montar-filme.py corta o filme (cortes e enquadre em pé em filme.json) e marcas-filme.mjs calcula as marcas a partir de filme-palavras.json. A imagem de cada cena é o primeiro quadro do trecho.",
+    "Cada parada toca o seu trecho do filme da Sofia (fala.video_cena, e video_cena_celular na tela em pé). Os dois arquivos do filme levam a voz dentro (voz_no_filme: quantos segundos ela dura), e o audio é a reserva de quando a rede não dá conta do filme. O texto de cada fala é o que ela diz no filme, e as marcas são o tempo de cada trecho da legenda. montar-filme.py corta o filme (cortes e enquadre em pé em filme.json) e marcas-filme.mjs calcula as marcas a partir de filme-palavras.json. A imagem de cada cena é o primeiro quadro do trecho.",
     "As passagens (fachada-sala, sala-sacada, sacada-piscina) são as do primeiro corte (montar-midia.sh) e continuam entre as paradas. As cenas antigas (cenas/*.webp) e a Sofia recortada (corretora/falas/*) ficaram no repositório, sem uso.",
     "Fatos das dúvidas (coberturas, lazer, hall, condomínio, acabamento) vêm da lista publicada no site da Sonego, reproduzida em tools/residencial-atlantico/src/body.html. O que não está publicado (valor do condomínio, portaria, memorial completo) fica com o corretor."
   ],
@@ -31,7 +31,7 @@
       "sol": null,
       "fala": {
         "texto": "Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, de frente para o mar, em Balneário Rincão. Olha só: basta atravessar a rua e já dá para pisar na areia. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Vem, vou te mostrar o hall.",
-        "video_cena": "filme/recepcao.mp4", "video_cena_celular": "filme/recepcao-m.mp4", "audio": "filme/recepcao.m4a",
+        "video_cena": "filme/recepcao.mp4", "video_cena_celular": "filme/recepcao-m.mp4", "audio": "filme/recepcao.m4a", "voz_no_filme": 25.08,
         "marcas": [2.38, 4.12, 5.34, 10.28, 15.6, 18.8, 23.94]
       },
       "duvidas": ["localizacao", "entrega"],
@@ -49,7 +49,7 @@
       "sol": null,
       "fala": {
         "texto": "Este é o hall de entrada, e ele já é mobiliado. É a primeira impressão de quem vem te visitar. E a sua, todo dia, quando volta da praia. Vem comigo até o lobby.",
-        "video_cena": "filme/hall.mp4", "video_cena_celular": "filme/hall-m.mp4", "audio": "filme/hall.m4a",
+        "video_cena": "filme/hall.mp4", "video_cena_celular": "filme/hall-m.mp4", "audio": "filme/hall.m4a", "voz_no_filme": 15.04,
         "marcas": [2.52, 6.28, 9, 13.4]
       },
       "duvidas": ["hall", "lazer"],
@@ -67,7 +67,7 @@
       "sol": null,
       "fala": {
         "texto": "Aqui é o lobby, de frente para o mar. Vem comigo: vamos subir pela fachada e conhecer o apartamento. Os finais 01 e 02 têm a mesma planta, espelhada. Escolhe o seu.",
-        "video_cena": "filme/lobby.mp4", "video_cena_celular": "filme/lobby-m.mp4", "audio": "filme/lobby.m4a",
+        "video_cena": "filme/lobby.mp4", "video_cena_celular": "filme/lobby-m.mp4", "audio": "filme/lobby.m4a", "voz_no_filme": 16.74,
         "marcas": [0.34, 2.88, 10.19, 15.42]
       },
       "duvidas": ["coberturas", "localizacao"],
@@ -87,7 +87,7 @@
       "sol": null,
       "fala": {
         "texto": "Olha a vista. O apartamento tem 156,52 metros quadrados de uso exclusivo. São três dormitórios, cada um com seu banheiro. Dois deles têm sacada. E essa vista já diz tudo.",
-        "video_cena": "filme/sala.mp4", "video_cena_celular": "filme/sala-m.mp4", "audio": "filme/sala.m4a",
+        "video_cena": "filme/sala.mp4", "video_cena_celular": "filme/sala-m.mp4", "audio": "filme/sala.m4a", "voz_no_filme": 15.46,
         "marcas": [0.77, 2.25, 8.33, 11.87, 13.67]
       },
       "duvidas": ["metragem", "acabamento", "vagas"],
@@ -105,7 +105,7 @@
       "sol": null,
       "fala": {
         "texto": "Aqui é a sacada. Churrasqueira a carvão e mesa de frente para o mar. É onde o domingo acontece: a brasa acesa, a família em volta e a praia logo ali. De manhã, o primeiro café é aqui, com o sol saindo do mar. Daqui, a gente segue para a cozinha ou dá uma volta no lazer.",
-        "video_cena": "filme/sacada.mp4", "video_cena_celular": "filme/sacada-m.mp4", "audio": "filme/sacada.m4a",
+        "video_cena": "filme/sacada.mp4", "video_cena_celular": "filme/sacada-m.mp4", "audio": "filme/sacada.m4a", "voz_no_filme": 20.04,
         "marcas": [1.05, 2.83, 5.39, 11.77, 16.41]
       },
       "duvidas": ["localizacao", "lazer"],
@@ -125,7 +125,7 @@
       "sol": null,
       "fala": {
         "texto": "Aqui é a área de lazer. A piscina tem vista para o mar. Ao lado, tem um espaço para receber os amigos. Também tem salão de festas mobiliado. Vem conhecer a academia.",
-        "video_cena": "filme/piscina.mp4", "video_cena_celular": "filme/piscina-m.mp4", "audio": "filme/piscina.m4a",
+        "video_cena": "filme/piscina.mp4", "video_cena_celular": "filme/piscina-m.mp4", "audio": "filme/piscina.m4a", "voz_no_filme": 15.04,
         "marcas": [1.25, 3.29, 6.15, 10.49, 13.49]
       },
       "duvidas": ["lazer", "condominio"],
@@ -143,7 +143,7 @@
       "sol": null,
       "fala": {
         "texto": "E esta é a academia, equipada para treinar sem sair do prédio. Agora eu te levo para a cozinha do apartamento. E de lá, a gente senta à mesa.",
-        "video_cena": "filme/academia.mp4", "video_cena_celular": "filme/academia-m.mp4", "audio": "filme/academia.m4a",
+        "video_cena": "filme/academia.mp4", "video_cena_celular": "filme/academia-m.mp4", "audio": "filme/academia.m4a", "voz_no_filme": 13.01,
         "marcas": [0.07, 7.09, 10.15]
       },
       "duvidas": ["lazer", "condominio"],
@@ -161,7 +161,7 @@
       "sol": null,
       "fala": {
         "texto": "A cozinha é integrada ao living e ao jantar. Quem cozinha conversa com todo mundo, sem ficar de costas para ninguém. E a bancada e o cooktop ficam voltados para a vista. Agora vamos sentar à mesa. Quero ver com você como esse apartamento pode ser seu.",
-        "video_cena": "filme/cozinha.mp4", "video_cena_celular": "filme/cozinha-m.mp4", "audio": "filme/cozinha.m4a",
+        "video_cena": "filme/cozinha.mp4", "video_cena_celular": "filme/cozinha-m.mp4", "audio": "filme/cozinha.m4a", "voz_no_filme": 20.04,
         "marcas": [0.31, 4.76, 9.62, 14.38, 16.58]
       },
       "duvidas": ["metragem", "acabamento"],
@@ -179,7 +179,7 @@
       "sol": null,
       "fala": {
         "texto": "Senta aqui comigo. Vamos fazer uma conta rápida juntos: uma simulação, sem compromisso, para você ver como o pagamento pode ficar. Depois eu te passo para um corretor, que confirma cada número com você.",
-        "video_cena": "filme/mesa.mp4", "video_cena_celular": "filme/mesa-m.mp4", "audio": "filme/mesa.m4a",
+        "video_cena": "filme/mesa.mp4", "video_cena_celular": "filme/mesa-m.mp4", "audio": "filme/mesa.m4a", "voz_no_filme": 15.04,
         "marcas": [0.52, 2.58, 8.16, 10.94]
       },
       "duvidas": ["entrega", "financiamento", "vagas"],

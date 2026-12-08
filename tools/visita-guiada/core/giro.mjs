@@ -67,6 +67,8 @@ export const SALTO_FILME_S = 0.6; // mais longe que isso da voz, o filme pula (s
 // voltar com meio segundo de folga é engasgar de novo logo em seguida.
 export const COLCHAO_S = 2;
 export const COLCHAO_MS = 2000;
+// Com este tanto de filme baixado à frente, os vídeos da parada seguinte já podem começar a baixar.
+export const FOLGA_PRE_S = 6;
 
 // Passo do filme para acompanhar a voz; `d` = segundos que ele está adiantado (negativo: atrasado).
 // Só muda de passo com folga: no celular, trocar de velocidade a cada medida aparece como engasgo.
