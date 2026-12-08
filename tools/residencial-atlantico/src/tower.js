@@ -105,7 +105,7 @@ export function makeMaterials() {
     pool: new THREE.MeshPhysicalMaterial({ color: 0x2bb3c9, roughness: 0.05, metalness: 0, envMapIntensity: 1.0, emissive: 0x2fd0e6, emissiveIntensity: 0 }),
     deck: new THREE.MeshStandardMaterial({ color: 0x9a7556, roughness: 0.8 }),
     stone: new THREE.MeshStandardMaterial({ color: 0x8d877f, roughness: 0.9 }),
-    foliage: new THREE.MeshStandardMaterial({ color: 0x576934, roughness: 0.85, side: THREE.DoubleSide }),
+    foliage: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, side: THREE.DoubleSide }),
     garden: new THREE.MeshStandardMaterial({ color: 0x47573a, roughness: 0.95 }),
     highlight: new THREE.MeshBasicMaterial({ color: 0xd9b27c, transparent: true, opacity: 0.9, depthWrite: false }),
   };
@@ -127,6 +127,29 @@ export function makeMaterials() {
         diffuseColor.rgb *= mix(0.91, pedra, detalhe);
       `);
   };
+  // Irradiância de uma linha finita sob a testeira. A integral cobre o comprimento
+  // inteiro e cai suavemente nas extremidades, inclusive nas folhas à frente do muro.
+  const intensidadeFita = { value: 0 };
+  for (const m of [M.stone, M.foliage]) {
+    m.userData.intensidadeFita = intensidadeFita;
+    const anterior = m.onBeforeCompile;
+    m.onBeforeCompile = function(sh, renderer) {
+      anterior.call(this, sh, renderer);
+      sh.uniforms.intensidadeFita = intensidadeFita;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFita;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFita = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float intensidadeFita; varying vec3 vFita;')
+        .replace('#include <opaque_fragment>', `vec2 dyz = vec2(2.52,-1.35) - vFita.yz;
+          float d = max(0.18, length(dyz));
+          float linha = (atan((-0.24-vFita.x)/d) - atan((-10.42-vFita.x)/d)) / d;
+          vec3 direcao = vec3(clamp(vFita.x,-10.42,-0.24)-vFita.x, dyz);
+          float incidencia = max(0.0, dot(normal, normalize(mat3(viewMatrix) * direcao)));
+          float recuo = smoothstep(0.0,0.18,dyz.x);
+          outgoingLight += diffuseColor.rgb * vec3(1.0,0.65,0.34) * intensidadeFita * linha * incidencia * recuo;
+          #include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => 'fita-' + m.uuid;
+  }
   // vidro aceso: a luz de dentro é mais forte perto do teto e cai em direção ao piso
   for (const m of [M.glass, M.glassLit, M.glassWarm]) m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
@@ -223,11 +246,57 @@ function typicalFloor(y, h, { glassAll = false, litA = true, litB = true } = {})
   return G;
 }
 
+// Touceiras desenhadas no espaço disponível entre o passeio e o muro.
+function folhagemDoCanteiro() {
+  const random = mulberry(41), pos = [], cores = [], indices = [];
+  const tons = [0x718340, 0x405c33, 0x83924f, 0x566e35, 0x97a063];
+  function touceira(x, z, altura, abertura, largura, folhas, tom) {
+    const giro = random() * Math.PI * 2;
+    for (let j = 0; j < folhas; j++) {
+      const a = giro + j * 2.4 + random() * 0.35;
+      const dx = Math.cos(a), dz = Math.sin(a);
+      const h = altura * (0.55 + random() * 0.65);
+      const raio = abertura * (0.45 + random() * 0.7);
+      const ponta = 0.08 + random() * 0.33;
+      const cor = new THREE.Color(tons[tom]).multiplyScalar(0.72 + 0.48 * random());
+      let i = pos.length / 3;
+      for (let k = 0; k <= 6; k++) {
+        const t = k / 6, d = raio * t ** 1.45;
+        const y = 0.18 + h * (Math.sin(t * Math.PI * 0.83) + ponta * t);
+        const w = largura * (0.02 + Math.sin(Math.PI * t) ** 0.72);
+        for (const lado of [-1, 0, 1]) {
+          pos.push(x + dx*d - dz*w*lado, y - Math.abs(lado)*w*0.45, z + dz*d + dx*w*lado);
+          const luz = (0.52 + 0.48*t) * (lado === 0 ? 1.14 : 0.88);
+          cores.push(cor.r*luz, cor.g*luz, cor.b*luz);
+        }
+        if (k < 6) { indices.push(i,i+3,i+1,i+1,i+3,i+4, i+1,i+4,i+2,i+2,i+4,i+5); i += 3; }
+      }
+    }
+  }
+  // Maciços de folhas largas e intervalos baixos; a borda tem lâminas finas arqueadas.
+  for (const [cx, h, n] of [[-9.7,0.83,6],[-8.0,0.49,4],[-6.65,0.72,5],[-4.8,0.38,3],[-3.4,0.89,6],[-1.45,0.58,5]]) {
+    for (let j=0; j<n; j++) touceira(cx+(random()-0.5)*0.94, -1.24-random()*0.39,
+      h*(0.73+0.35*random()), 0.48+random()*0.29, 0.072+random()*0.062, 11, j%4);
+  }
+  for (let j=0;j<35;j++) {
+    const x = -10.1 + j*0.28 + random()*0.19;
+    touceira(x, -1.49-random()*0.3, 0.42+0.22*random(), 0.36+0.2*random(), 0.061+0.043*random(), 10, j%4);
+  }
+  for (let j=0;j<57;j++) {
+    const x = -10.05 + j*0.165 + random()*0.11;
+    touceira(x, -1.82-random()*0.14, 0.24+0.22*random(), 0.23+random()*0.2, 0.014+0.021*random(), 12, j%5);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cores,3));
+  g.setIndex(indices); g.computeVertexNormals(); return g;
+}
+
 // ---------- prédio completo ----------
 export function buildTower(M, { rand = mulberry(7) } = {}) {
   const root = new THREE.Group(); root.name = 'torre';
   const floors = []; // por andar: { n, y, h, group }
-  const norm = g => { const n = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(a)) n.deleteAttribute(a); n.clearGroups(); return n; };
+  const norm = g => { const n = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(n.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) n.deleteAttribute(a); n.clearGroups(); return n; };
   const add = (group, G) => { for (const k in G) if (G[k].length) { const m = new THREE.Mesh(mergeGeometries(G[k].map(norm), false), M[k]); m.castShadow = k !== 'rail' && k !== 'downlight' && k !== 'soffit'; m.receiveShadow = k !== 'downlight'; group.add(m); } };
 
   // embasamento (garagem e acesso), ocupando o lote
@@ -248,28 +317,10 @@ export function buildTower(M, { rand = mulberry(7) } = {}) {
   GB.glassWarm.push(vquad(0.12, 2.27, 2.65, 2.27, 0.09, 2.7, 0, -1));
   for (const x of [0.15, 1.4, 2.65]) GB.frame.push(box(0.05, 2.61, 0.08, x, 1.4, 2.2));
   GB.led.push(box(8.14, 0.026, 0.045, 4.12, 2.72, -1.81));
-  GB.led.push(box(10.25, 0.028, 0.055, -5.32, 2.55, -0.82));
-
-  // Canteiro contínuo abaixo do letreiro, com folhagem em camadas.
-  const plantar = mulberry(41);
-  GB.stone.push(box(10.1, 0.22, 1.36, -5.33, 0.11, -1.48));
-  for (let i = 0; i < 66; i++) {
-    const x = -10.15 + plantar() * 9.68, z = -1.88 + plantar() * 0.9;
-    const h = 0.28 + plantar() * 0.47;
-    const copa = new THREE.IcosahedronGeometry(1, 1);
-    copa.scale(0.3 + plantar() * 0.26, h, 0.35).rotateY(plantar() * 6).translate(x, 0.24 + h * 0.45, z);
-    GB.garden.push(copa);
-    for (let j = 0; j < 9; j++) {
-      const a = plantar() * Math.PI * 2, l = 0.21 + plantar() * 0.32;
-      const folha = new THREE.BufferGeometry();
-      folha.setAttribute('position', new THREE.Float32BufferAttribute([
-        0, 0, 0, l * 0.48, 0.15, -0.07, l, 0.19, 0,
-        0, 0, 0, l, 0.19, 0, l * 0.48, 0.12, 0.07
-      ], 3));
-      folha.computeVertexNormals(); folha.rotateY(a).translate(x, 0.22 + h, z);
-      GB.foliage.push(folha);
-    }
-  }
+  // Perfil recolhido sob a testeira. A luz raspa a pedra sem expor a fita à rua.
+  GB.dark.push(box(10.34, 0.10, 0.60, -5.32, 2.58, -1.04));
+  GB.stone.push(box(10.1, 0.16, 1.36, -5.33, 0.09, -1.48));
+  GB.foliage.push(folhagemDoCanteiro());
   // laje do lazer: o pavimento de lazer ocupa a projeção da torre; o resto do lote é terraço
   GB.dark.push(slab(LOT.map(([x, z]) => [x * 1.003, z]), H_TERREO - 0.02, 0.22));
   // deck e piscina na frente do lazer (pavimento lazer, voltado para o mar)

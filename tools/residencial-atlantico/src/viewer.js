@@ -257,6 +257,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
     ceu.material.uniforms.uSol.value.copy(cur.sun);
     sky.visible = cur.sun.y > -0.01; stars.material.opacity = Math.max(0, cur.night * 1.2 - 0.2); for (const m of lua.children) m.material.opacity = m.material.userData.o * Math.max(0, cur.night * 1.3 - 0.3); lua.visible = cur.night > 0.25;
     const L = cur.lights;
+    M.stone.userData.intensidadeFita.value = 0.13 + 0.97 * THREE.MathUtils.smoothstep(12 - THREE.MathUtils.radToDeg(Math.asin(cur.sun.y)), 0, 12);
     M.glassLit.emissiveIntensity = 0.14 * L; M.glassWarm.emissiveIntensity = 0.19 * L; M.glass.emissiveIntensity = 0.0;
     M.soffit.emissiveIntensity = 0.55 * L; M.pool.emissiveIntensity = 0.9 * L;
     M.led.color.setRGB(1, 0.86, 0.66).multiplyScalar(0.7 + 4.5 * L);

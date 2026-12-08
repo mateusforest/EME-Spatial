@@ -44,7 +44,7 @@ export async function criar(alvo, params = {}, aoProgresso) {
   }
   // Luz rasante no revestimento e luz sob a marquise, com alcance restrito ao térreo.
   const luminarias = [[1.1, 2.48, -0.65, 28], [6.8, 2.48, -0.65, 32],
-    [-3.4, 0.66, -2.15, 8], [-8.6, 0.66, -2.15, 8], [-11.9, 0.45, -1.6, 26]]
+    [-11.9, 0.45, -1.6, 26]]
     .map(([x,y,z,potencia]) => {
       const luz = new PointLight(0xffc084, 0, 8); luz.position.set(x,y,z); v.scene.add(luz);
       return { luz, potencia };
