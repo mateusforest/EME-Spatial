@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {ArrowRight, ArrowUpRight, Footprints, Menu, SlidersHorizontal, X} from 'lucide-react';
-import {offerings as experiences} from './data';
+import {offerings as experiences, portfolio} from './data';
 import LandingVideo from './LandingVideo';
 import './home-landing.css';
 import './landing-content.css';
@@ -33,7 +33,7 @@ export default function HomeLanding() {
   useEffect(() => {
     // The browser may resolve the incoming anchor before React has created its target.
     const frame=requestAnimationFrame(()=>{
-      try { const requested=decodeURIComponent(location.hash.slice(1));const aliases: Record<string,string>={projetos:'experimentar',autorais:'experimentar',solucoes:'possibilidades',ferramentas:'possibilidades'};const id=aliases[requested]||requested;if(id)document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'}); } catch { /* Ignore a malformed external fragment. */ }
+      try { const requested=decodeURIComponent(location.hash.slice(1));const aliases: Record<string,string>={autorais:'experimentar',solucoes:'possibilidades',ferramentas:'possibilidades'};const id=aliases[requested]||requested;if(id)document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'}); } catch { /* Ignore a malformed external fragment. */ }
     });
     return()=>cancelAnimationFrame(frame);
   }, []);
@@ -48,6 +48,7 @@ export default function HomeLanding() {
         </button>
         <nav className={`ms-navigation${menuOpen ? ' is-open' : ''}`} id="ms-navigation" aria-label="Principal">
           <a href="#experimentar" onClick={() => setMenuOpen(false)}>Experiência</a>
+          <a href="#projetos" onClick={() => setMenuOpen(false)}>Projetos</a>
           <a href="#possibilidades" onClick={() => setMenuOpen(false)}>Possibilidades</a>
           <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
           <a href="#planos" onClick={() => setMenuOpen(false)}>Planos</a>
@@ -81,6 +82,26 @@ export default function HomeLanding() {
         </div>
         <ProductVideo/>
         <div className="ms-product-note"><span>Exterior. Interior. Novas perspectivas.</span><span>Uma nova forma de apresentar.</span></div>
+      </section>
+
+      <section className="ms-projects ms-container" id="projetos" aria-labelledby="ms-projects-title">
+        <div className="ms-projects-heading">
+          <div><p className="ms-eyebrow">PROJETOS</p><h2 id="ms-projects-title">Experiências já no ar.</h2></div>
+          <p>Abra cada projeto e explore como o cliente vê.</p>
+        </div>
+        <ul className="ms-project-grid ms-portfolio-grid">
+          {portfolio.map(project => <li key={project.href}>
+            <a className="ms-project" href={project.href} aria-label={`Abrir ${project.name}`}>
+              <div className="ms-project-image"><img src={project.image} alt="" loading="lazy" width={1200} height={630}/></div>
+              <div className="ms-project-copy">
+                <div className="ms-project-meta"><span>{project.type}</span><span>{project.place}</span></div>
+                <h3>{project.name}</h3>
+                <p>{project.description}</p>
+                <span className="ms-project-open">Abrir projeto <ArrowUpRight size={16} aria-hidden="true"/></span>
+              </div>
+            </a>
+          </li>)}
+        </ul>
       </section>
 
       <section className="ms-benefits ms-container" id="possibilidades" aria-labelledby="ms-benefits-title">
@@ -129,7 +150,7 @@ export default function HomeLanding() {
       <div className="ms-container">
         <div className="ms-footer-invitation"><h2>Dê vida ao seu projeto.</h2><a className="ms-button" href="/criar-projeto">Começar meu projeto <ArrowRight size={19}/></a></div>
         <div className="ms-footer-brand"><Brand/><span aria-hidden="true"/></div>
-        <div className="ms-footer-bottom"><p>3D imersivo. Novas perspectivas.</p><nav aria-label="Links complementares"><a href="#experimentar">Experiência 3D</a><a href="#planos">Planos</a><a href="#possibilidades">Possibilidades</a><a href="/portal">Workspace <ArrowUpRight size={12}/></a></nav></div>
+        <div className="ms-footer-bottom"><p>3D imersivo. Novas perspectivas.</p><nav aria-label="Links complementares"><a href="#experimentar">Experiência 3D</a><a href="#projetos">Projetos</a><a href="#planos">Planos</a><a href="#possibilidades">Possibilidades</a><a href="/portal">Workspace <ArrowUpRight size={12}/></a></nav></div>
       </div>
     </footer>
 

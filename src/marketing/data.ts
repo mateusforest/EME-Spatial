@@ -31,3 +31,11 @@ export const offerings = [
 export const deliveries=['Planta de apresentação','Imagens externas','Imagens internas','Modelo 3D','Experiência imersiva','Configuração de interiores','Vídeo drone virtual','Vídeo de ambientes'];
 export const starts=[{name:'Tenho uma ideia',desc:'Quero desenvolver um conceito do zero.',icon:'idea'},{name:'Tenho uma planta',desc:'Quero visualizar e explorar meu projeto.',icon:'plan'},{name:'Tenho fotos e medidas',desc:'Quero transformar um espaço existente.',icon:'photo'},{name:'Tenho um modelo 3D',desc:'Quero refinar e apresentar meu projeto.',icon:'box'}];
 export const audiences=['Pessoas físicas','Arquitetos e designers','Construtoras e incorporadoras','Urbanizadoras','Condomínios','Empresas, lojas e marcas'];
+
+export const portfolio=[
+  {name:'Residencial Atlântico',type:'Edifício',place:'Balneário Rincão (SC)',description:'Beira-mar com visita guiada, maquete 3D e apartamentos.',href:'/visitar/residencial-atlantico',image:'/assets/residencial-atlantico/compartilhar.jpg'},
+  {name:'Residencial Club Vêneto',type:'Edifício',place:'2 torres',description:'Duas torres com clube de lazer e tipologias para explorar.',href:'/visitar/residencial-club-veneto',image:'/assets/club-veneto/compartilhar.jpg'},
+  {name:'Casas Bernardi e Feliciano',type:'Casas',place:'Vacaria (RS)',description:'Duas casas de 35 m² em lote de esquina no Bairro Municipal.',href:'/visitar/casa-bernardi-feliciano',image:'/assets/bernardi-feliciano/oficial/compartilhar.jpg'},
+  {name:'De Container',type:'Arquitetura em container',place:'Tijucas (SC)',description:'Casas, escritórios e lojas de container em maquete 3D.',href:'/visitar/de-container',image:'/assets/de-container/compartilhar.jpg'},
+  {name:'Food park de Vacaria',type:'Comercial',place:'Vacaria (RS)',description:'Proposta de food park com cinco containers.',href:'/visitar/food-park-vacaria',image:'/assets/food-park/compartilhar.jpg'},
+];
