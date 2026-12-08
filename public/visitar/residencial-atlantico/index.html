@@ -477,19 +477,19 @@ html.locked { overflow: hidden; }
   <p class="wrap fine">Modelo 3D ilustrativo, feito pela EME Spatial a partir das plantas e perspectivas divulgadas. Medidas, vizinhança e numeração dos andares são aproximadas.</p>
 </section>
 
-<!-- visita guiada com a Sofia (player em /visitar/visita-residencial-atlantico, aberto por cima da página) -->
+<!-- visita guiada com a Sofia: o vídeo da visita toca na janela de vídeo, por cima da página -->
 <section class="broker" id="apresentacao" aria-labelledby="broker-t">
   <div class="wrap broker-in">
-    <img class="broker-face" src="/assets/visita-residencial-atlantico/corretora/sofia.webp" alt="Retrato da Sofia, a corretora virtual" width="256" height="256" loading="lazy">
+    <img class="broker-face" src="/assets/residencial-atlantico/sofia-visita.webp" alt="Retrato da Sofia, a corretora virtual" width="512" height="512" loading="lazy">
     <div class="broker-text reveal">
       <p class="eyebrow">Corretora virtual</p>
       <h2 id="broker-t" class="display">Visita guiada <em>com a Sofia.</em></h2>
-      <p class="lead">Uma corretora virtual te leva da recepção à sacada, parada por parada, e conta o que há em cada ambiente.</p>
+      <p class="lead">Uma corretora virtual te recebe na frente do prédio e mostra o hall, o apartamento, a sacada e o lazer, ambiente por ambiente.</p>
       <div class="actions">
         <a class="btn" href="/visitar/visita-residencial-atlantico/" data-visita><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Começar a visita</span></a>
         <a class="btn btn-ghost" href="https://wa.me/554891590915?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Atl%C3%A2ntico%20e%20gostaria%20de%20agendar%20uma%20apresenta%C3%A7%C3%A3o." target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Falar com um corretor</span></a>
       </div>
-      <p class="hint">A Sofia é virtual, criada com inteligência artificial. Os dados vêm do material da Sonego.</p>
+      <p class="hint">Vídeo de 2 min 41 s, com legenda. A Sofia é virtual, criada com inteligência artificial. Os dados vêm do material da Sonego.</p>
     </div>
   </div>
 </section>
@@ -654,6 +654,7 @@ html.locked { overflow: hidden; }
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FILM = {"full":"/assets/residencial-atlantico/filme.mp4?v=14lp0w","loop":"/assets/residencial-atlantico/abertura.mp4","uhd":"/assets/residencial-atlantico/filme-4k.mp4?v=1dwd6s","vertical":null,"loopVertical":null};
+  const VISITA = {"full":"/assets/residencial-atlantico/visita-sofia.mp4?v=1ewmyn","leve":"/assets/residencial-atlantico/visita-sofia-720.mp4?v=kztgp","poster":"/assets/residencial-atlantico/visita-sofia-poster.webp","legenda":"/assets/residencial-atlantico/visita-sofia.vtt?v=2jo"};
 
   // topo opaco depois da abertura; menu no celular
   const top = $('#top'), nav = $('#nav'), menuBtn = $('#menu-btn');
@@ -785,8 +786,49 @@ html.locked { overflow: hidden; }
     ent.play().then(() => setSound(true)).catch(() => { ent.muted = true; ent.play().catch(endIntro); });
   } else { ent.hidden = true; prep(cur); }
 
+  // janela de vídeo: o filme da abertura e a visita com a Sofia tocam na mesma janela
+  const film = $('#film'), filmVideo = $('#film-video'), filmX = $('#film-close');
+  let filmReserva = null, filmVolta = null, filmAoFim = null;
+  function abrirVideo(src, { nome, fechar, poster = '', legenda = null, reserva = null, volta = null, aoFim = null, cheia = false }) {
+    filmReserva = reserva; filmVolta = volta; filmAoFim = aoFim;
+    film.setAttribute('aria-label', nome); filmX.setAttribute('aria-label', fechar);
+    filmVideo.querySelectorAll('track').forEach(t => t.remove());
+    if (poster) filmVideo.poster = poster; else filmVideo.removeAttribute('poster');
+    if (filmVideo.getAttribute('src') !== src) filmVideo.src = src;   // reabrir o mesmo vídeo continua de onde parou
+    if (legenda) {
+      const t = document.createElement('track');
+      t.kind = 'captions'; t.srclang = 'pt-BR'; t.label = 'Português'; t.src = legenda; filmVideo.append(t);
+      t.track.mode = 'showing';   // legenda ligada de saída: muita gente abre no celular sem som
+    }
+    // celular em pé: o vídeo deitado fica pequeno na janela, então toca em tela cheia. No iPhone basta tirar o
+    // playsinline (o próprio aparelho abre o tocador); nos outros, pede tela cheia e tenta deitar a tela. Se o
+    // navegador negar, o vídeo toca na janela como antes
+    filmVideo.toggleAttribute('playsinline', !cheia);
+    film.showModal(); filmVideo.play().catch(() => {});
+    if (cheia && filmVideo.requestFullscreen) {
+      filmVideo.requestFullscreen().then(() => { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => {}); }).catch(() => {});
+    }
+  }
+  function sairDaTelaCheia() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (filmVideo.webkitDisplayingFullscreen) filmVideo.webkitExitFullscreen();
+    } catch { /* sem tela cheia para sair */ }
+  }
+  const closeFilm = () => { sairDaTelaCheia(); if (film.open) film.close(); };
+  // se a versão melhor falhar no meio do caminho, cai para a de reserva sem o visitante precisar fazer nada
+  filmVideo.addEventListener('error', () => { if (filmReserva) { const r = filmReserva; filmReserva = null; filmVideo.src = r; filmVideo.play().catch(() => {}); } });
+  filmVideo.addEventListener('ended', () => { if (filmAoFim) { const f = filmAoFim; filmAoFim = null; f(); } });
+  filmX.addEventListener('click', closeFilm);
+  film.addEventListener('close', () => {
+    filmVideo.pause();
+    if (filmVolta && filmVolta.isConnected) filmVolta.focus();
+    filmVolta = null;
+  });
+  film.addEventListener('click', e => { if (e.target === film) closeFilm(); });
+
   // filme completo, no botão da abertura
-  const filmBtn = $('#film-open'), film = $('#film'), filmVideo = $('#film-video');
+  const filmBtn = $('#film-open');
   if (FILM) {
     const vertical = matchMedia('(max-aspect-ratio: 4/5)').matches;
     filmBtn.hidden = false;
@@ -798,18 +840,27 @@ html.locked { overflow: hidden; }
         .then(r => { uhd = r.supported && r.smooth; }).catch(() => {});
     }
     filmBtn.addEventListener('click', () => {
-      filmVideo.src = vertical && FILM.vertical ? FILM.vertical : uhd ? FILM.uhd : FILM.full;
-      film.showModal(); filmVideo.play().catch(() => {});
+      const alta = uhd && !(vertical && FILM.vertical);
+      abrirVideo(vertical && FILM.vertical ? FILM.vertical : uhd ? FILM.uhd : FILM.full,
+        { nome: 'Filme do Residencial Atlântico', fechar: 'Fechar o filme', reserva: alta ? FILM.full : null });
     });
-    // se o 4K falhar no meio do caminho, cai para o 1080p sem o visitante precisar fazer nada
-    filmVideo.addEventListener('error', () => { if (uhd) { uhd = false; filmVideo.src = FILM.full; filmVideo.play().catch(() => {}); } });
-    const closeFilm = () => { filmVideo.pause(); film.close(); };
-    $('#film-close').addEventListener('click', closeFilm);
-    film.addEventListener('close', () => filmVideo.pause());
-    film.addEventListener('click', e => { if (e.target === film) closeFilm(); });
   }
 
-  // visita guiada com a Sofia: abre por cima da página e, ao fechar, volta ao mesmo ponto.
+  // visita com a Sofia em vídeo: a versão leve vai para tela pequena e para quem economiza dados
+  function abrirVisita(volta) {
+    if (nav.classList.contains('open')) closeMenu();
+    const celular = Math.min(screen.width, screen.height) < 600;
+    const leve = VISITA.leve && (celular || (navigator.connection && navigator.connection.saveData));
+    abrirVideo(leve ? VISITA.leve : VISITA.full, {
+      nome: 'Visita guiada com a Sofia', fechar: 'Fechar a visita', poster: VISITA.poster, legenda: VISITA.legenda, volta,
+      reserva: leve ? null : VISITA.leve,
+      // a Sofia termina passando para um corretor: a janela fecha e o foco vai para esse botão
+      aoFim: () => { filmVolta = $('#apresentacao .btn-ghost') || volta; closeFilm(); },
+      cheia: celular && matchMedia('(orientation: portrait)').matches,
+    });
+  }
+
+  // visita guiada interativa (só quando não há o vídeo da visita): abre por cima da página e, ao fechar, volta ao mesmo ponto.
   // O 3D não: os links [data-palco] levam à rota /3d/ (o mesmo 3D do link que o corretor manda).
   const tour = $('#tour'), tourFrame = $('#tour-frame'), tourX = $('#tour-close');
   const MODOS = {
@@ -839,7 +890,7 @@ html.locked { overflow: hidden; }
   tourX.addEventListener('click', closeTour);
   document.addEventListener('click', e => {
     const v = e.target.closest('[data-visita]');
-    if (v) { e.preventDefault(); return openTour(v.closest('#nav') ? MODOS.visita.volta() : v); }
+    if (v) { e.preventDefault(); const de = v.closest('#nav') ? MODOS.visita.volta() : v; return VISITA ? abrirVisita(de) : openTour(de); }
   });
   addEventListener('message', e => {
     if (e.origin === location.origin && e.data && e.data.tipo === 'visita:fechar') closeTour();
