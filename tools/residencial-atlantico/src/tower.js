@@ -98,7 +98,7 @@ export function makeMaterials() {
     glassLit: new THREE.MeshPhysicalMaterial({ color: 0x566675, roughness: 0.075, metalness: 0.42, envMapIntensity: 2.3, emissive: 0xffc98a, emissiveIntensity: 0, specularIntensity: 1 }),
     glassWarm: new THREE.MeshPhysicalMaterial({ color: 0x566675, roughness: 0.075, metalness: 0.42, envMapIntensity: 2.3, emissive: 0xffb877, emissiveIntensity: 0, specularIntensity: 1 }),
     railTop: new THREE.MeshStandardMaterial({ color: 0xc9c6c0, roughness: 0.35, metalness: 0.7 }),
-    rail: new THREE.MeshPhysicalMaterial({ color: 0x9fb7bf, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.32, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide }),
+    rail: new THREE.MeshPhysicalMaterial({ color: 0x9aaab0, roughness: 0.095, metalness: 0, transparent: true, opacity: 0.45, envMapIntensity: 1.45, depthWrite: false, side: THREE.DoubleSide }),
     soffit: new THREE.MeshStandardMaterial({ color: 0xd8c6ab, roughness: 0.7, emissive: 0xffc38a, emissiveIntensity: 0 }),
     led: new THREE.MeshBasicMaterial({ color: 0xffe2b8 }),
     downlight: new THREE.MeshBasicMaterial({ color: 0xfff1d6 }),
@@ -165,6 +165,18 @@ export function makeMaterials() {
     };
     m.customProgramCacheKey = () => 'fita-' + m.uuid;
   }
+  // Distribuição dos embutidos nos forros frontais, no mesmo referencial das sacadas.
+  M.soffit.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vForro;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvForro = position;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vForro;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        vec2 local = vec2(abs(vForro.x), vForro.z);
+        float alcance = distance(local, vec2(5.8,1.5));
+        float aceso = smoothstep(0.2,0.8,fract(sin(floor(vForro.y/3.06)*17.7+sign(vForro.x)*3.2)*437.51));
+        totalEmissiveRadiance *= 0.13 + (0.35 + 1.8*aceso)*exp(-0.64*alcance*alcance);
+      `);
+  };
   // vidro aceso: a luz de dentro é mais forte perto do teto e cai em direção ao piso
   for (const m of [M.glass, M.glassLit, M.glassWarm]) m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
@@ -175,6 +187,8 @@ varying float vGy; varying float vGx;`)
       .replace('#include <opaque_fragment>', `#if NUM_HEMI_LIGHTS > 0
       vec3 reflexo = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
       float ceu = smoothstep(-0.22, 0.44, reflexo.y);
+      float painel = fract(sin(dot(floor(vec2(vGx/1.2, vGy/1.55)), vec2(17.13,5.71)))*417.2);
+      outgoingLight *= 0.86 + 0.18*painel;
       outgoingLight += hemisphereLights[0].skyColor * mix(vec3(0.045, 0.059, 0.071), vec3(0.20, 0.25, 0.32), ceu);
       #endif
       #include <opaque_fragment>`)
@@ -188,8 +202,8 @@ varying float vGy; varying float vGx;`)
 // ---------- um pavimento tipo ----------
 // devolve geometrias por material; lit = quais janelas ficam acesas à noite (por final)
 function typicalFloor(y, h, { glassAll = false, litA = true, litB = true } = {}) {
-  const G = { white: [], wall: [], glass: [], glassLit: [], glassWarm: [], frame: [], railTop: [], rail: [], soffit: [], downlight: [] };
-  const slabT = 0.32;
+  const G = { white: [], wall: [], glass: [], glassLit: [], glassWarm: [], frame: [], railTop: [], rail: [], soffit: [], downlight: [], garden: [], stone: [] };
+  const slabT = 0.37;
   // laje (a borda branca aparece na fachada)
   G.white.push(slab(PLATE, y + h - slabT, slabT));
   // forro das sacadas iluminado à noite (face inferior da laje): placa fina sob a laje
@@ -232,6 +246,19 @@ function typicalFloor(y, h, { glassAll = false, litA = true, litB = true } = {})
       const angulo = -Math.atan2(zb - za, xb - xa);
       G.frame.push(box(w * L + 0.1, 1.49, 0.075, (xa + xb) / 2 + nx * 0.045, y + 1.65, (za + zb) / 2 + nz * 0.045, angulo));
       G[gl].push(vquad(xa, za, xb, zb, y + 0.95, y + 2.35, nx, nz, 0.092));
+    }
+  }
+  // Vasos e divisões no fundo das sacadas dão profundidade à fachada vista da rua.
+  for (const lado of [-1, 1]) {
+    G.wall.push(box(0.22,h-slabT,1.85,lado*3.72,y+(h-slabT)/2,2.06));
+    if ((Math.round(y/H_TIPO) + lado + 1) % 4 === 0) {
+      const x = lado * 6.84;
+      G.stone.push(box(1.12,0.38,0.46,x,y+0.19,1.86));
+      for (let j=0;j<4;j++) {
+        const copa = new THREE.IcosahedronGeometry(1,1);
+        copa.scale(0.27,0.3+0.09*(j%2),0.23).translate(x-0.38+0.25*j,y+0.52,1.83);
+        G.garden.push(copa);
+      }
     }
   }
   // guarda-corpos de vidro nas bordas das sacadas
@@ -429,8 +456,8 @@ export function buildTower(M, { rand = mulberry(7) } = {}) {
 
   // friso vertical de luz no eixo da fachada do mar e montantes brancos dos requadros
   const GF = { white: [], led: [] };
-  GF.white.push(box(0.5, Y_TOPO - Y_TIPO0 + 0.4, 0.45, 0, (Y_TOPO + Y_TIPO0) / 2, 0.25));
-  GF.led.push(box(0.07, Y_TOPO - Y_TIPO0 + 0.3, 0.05, 0, (Y_TOPO + Y_TIPO0) / 2, 0.0));
+  GF.white.push(box(0.66, Y_TOPO - Y_TIPO0 + 0.4, 0.72, 0, (Y_TOPO + Y_TIPO0) / 2, 0.13));
+  GF.led.push(box(0.095, Y_TOPO - Y_TIPO0 + 0.3, 0.05, 0, (Y_TOPO + Y_TIPO0) / 2, -0.245));
   for (const s of [1, -1]) GF.white.push(box(0.36, Y_DUPLEX - Y_TIPO0, 0.6, 3.6 * s, (Y_DUPLEX + Y_TIPO0) / 2, 0.3));
   add(root, GF);
 

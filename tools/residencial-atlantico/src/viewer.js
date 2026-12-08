@@ -123,7 +123,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
 
   // ---------- céu ----------
   const sky = new Sky(); sky.scale.setScalar(5000); scene.add(sky);
-  const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudCoverage.value = 0.32; U.cloudDensity.value = 0.45; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.045; // disco do sol visível, sem estourar o brilho
+  const U = sky.material.uniforms; U.mieCoefficient.value = 0.0016; U.mieDirectionalG.value = 0.78; U.cloudScale.value = 0.00085; U.cloudCoverage.value = 0.53; U.cloudDensity.value = 0.67; U.cloudElevation.value = 0.55; U.showSunDisc.value = 0.045; // disco do sol visível, sem estourar o brilho
   // ombro no brilho do céu: com o sol baixo a exposição sobe para o chão não escurecer e o clarão em volta do sol
   // virava uma mancha branca de um terço da tela. Acima de um limiar (já contada a exposição) o céu comprime e o
   // degradê em volta do sol continua visível; o azul comum fica como estava. Só no céu que se vê, não no refletido
@@ -273,7 +273,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   let reflexo = null;
   function rebuildEnv(tamanho = 256) {
     envCeu.visible = sky.visible; envCeu.material.uniforms.sunPosition.value.copy(cur.sun);
-    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudCoverage', 'cloudDensity']) envCeu.material.uniforms[k].value = U[k].value;
+    for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'cloudScale', 'cloudCoverage', 'cloudDensity']) envCeu.material.uniforms[k].value = U[k].value;
     const rt = pmrem.fromScene(envCena, 0, 0.1, 1000, { size: tamanho });
     reflexo?.dispose();
     reflexo = rt; scene.environment = rt.texture; scene.environmentIntensity = cur.env;

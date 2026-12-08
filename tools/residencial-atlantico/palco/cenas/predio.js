@@ -37,11 +37,15 @@ export async function criar(alvo, params = {}, aoProgresso) {
   passeio = acoes.querySelector('[data-passeio]');
   passeio.addEventListener('click', () => (v.mode === 'tour' ? v.stopTour() : v.startTour()));
   acoes.querySelector('[data-vista]').addEventListener('change', (e) => v.setView(e.target.value));
-  const acesso = new URLSearchParams(location.search).get('vista') === 'acesso';
-  if (acesso) {
-    acoes.querySelector('[data-vista]').value = 'acesso';
-    v.camera.position.set(...VIEWS.acesso.pos); v.controls.target.set(...VIEWS.acesso.target); v.controls.update();
+  const vistaInicial = new URLSearchParams(location.search).get('vista');
+  if (Object.hasOwn(VIEWS, vistaInicial)) {
+    const vista = VIEWS[vistaInicial];
+    acoes.querySelector('[data-vista]').value = vistaInicial;
+    v.camera.position.set(...vista.pos);
+    v.controls.target.set(...vista.target);
+    v.controls.update();
   }
+  const horariosDasVistas = { acesso: 19, praia: 18.75 };
   // Luz rasante no revestimento e luz sob a marquise, com alcance restrito ao térreo.
   const luminarias = [[1.1, 2.48, -0.65, 28], [6.8, 2.48, -0.65, 32],
     [-11.9, 0.45, -1.6, 26]]
@@ -53,7 +57,7 @@ export async function criar(alvo, params = {}, aoProgresso) {
     v.setSol(s);
     const k = Math.min(1, Math.max(0, (12 - s.altura) / 12));
     for (const { luz, potencia } of luminarias) luz.intensity = potencia * (0.12 + 0.88 * k);
-  }, { hora: acesso ? 19 : null });
+  }, { hora: Object.hasOwn(horariosDasVistas, vistaInicial) ? horariosDasVistas[vistaInicial] : null });
 
   mol.pôr('aviso', 'Maquete ilustrativa: torre a partir das plantas e perspectivas da Sonego; vizinhança e medidas aproximadas.');
   aoProgresso && aoProgresso(1);

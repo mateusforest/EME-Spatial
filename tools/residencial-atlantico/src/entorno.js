@@ -103,6 +103,58 @@ function coqueirosDoAcesso(group) {
   for (const mesh of [copas,troncos]) {mesh.castShadow=true; mesh.receiveShadow=true; group.add(mesh);}
 }
 
+// Silhuetas de veículos estacionados, dimensionadas em metros. Todas as peças de
+// cada acabamento são reunidas antes de instanciar os carros ao longo do meio-fio.
+function carrosNaAvenida(group) {
+  const vagas = [[-31,0x576069],[-15,0xc1b9ad],[17,0x53636b],[35,0xafa99b]];
+  const pecas = { pintura:[], vidro:[], pneu:[], roda:[], farol:[], lanterna:[] };
+  function bloco(tipo,x,y,z,l,h,d) {
+    pecas[tipo].push(new THREE.BoxGeometry(l,h,d).translate(x,y,z).toNonIndexed());
+  }
+  function perfil(tipo, secoes) {
+    const pontos = [], indices = [];
+    for (const [x,base,topo,largura,ombro] of secoes) {
+      pontos.push(x,base,-largura, x,topo,-ombro, x,topo,ombro, x,base,largura);
+    }
+    for (let k=0;k<secoes.length-1;k++) for (let j=0;j<4;j++) {
+      const a=4*k+j,b=4*k+(j+1)%4;
+      indices.push(a,b,a+4,b,b+4,a+4);
+    }
+    const fim=4*(secoes.length-1);
+    indices.push(0,2,1,0,3,2,fim,fim+1,fim+2,fim,fim+2,fim+3);
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pontos,3));
+    g.setIndex(indices);
+    const faces=g.toNonIndexed(); faces.computeVertexNormals(); pecas[tipo].push(faces);
+  }
+  perfil('pintura',[[-2.22,.36,.78,.80,.77],[-1.75,.29,.98,.92,.88],[-.98,.29,1.02,.94,.88],[1.12,.29,1.01,.94,.86],[1.85,.34,.93,.89,.81],[2.19,.39,.80,.81,.78]]);
+  perfil('vidro',[[-1.25,.96,1.01,.85,.81],[-.72,1,1.53,.86,.68],[.42,1,1.54,.85,.69],[1.22,.98,1.02,.82,.77]]);
+  bloco('pintura',-.14,1.54,0,1.18,.055,1.39);
+  for (const lado of [-1,1]) {
+    bloco('pneu',-.1,1.25,lado*.77,.072,.47,.06);
+    bloco('pintura',.7,1.12,lado*.95,.23,.11,.20);
+    bloco('farol',2.16,.72,lado*.6,.06,.12,.31);
+    bloco('lanterna',-2.21,.7,lado*.61,.06,.115,.28);
+    for (const x of [-1.4,1.37]) {
+      pecas.pneu.push(new THREE.CylinderGeometry(.34,.34,.20,16).rotateX(Math.PI/2).translate(x,.38,lado*.87).toNonIndexed());
+      pecas.roda.push(new THREE.CylinderGeometry(.21,.21,.025,12).rotateX(Math.PI/2).translate(x,.38,lado*.977).toNonIndexed());
+    }
+  }
+  const tons={pintura:0xffffff,vidro:0x273744,pneu:0x232426,roda:0xa3a3a0,farol:0xd2d7ce,lanterna:0x933c35};
+  for (const [tipo,geos] of Object.entries(pecas)) {
+    for (const g of geos) g.deleteAttribute('uv');
+    const metal = ['pintura','roda','vidro'].includes(tipo);
+    const m = new THREE.MeshStandardMaterial({color:tons[tipo],roughness:metal?0.26:0.78,metalness:metal?0.54:0,side:THREE.DoubleSide});
+    const mesh = new THREE.InstancedMesh(mergeGeometries(geos),m,vagas.length);
+    vagas.forEach(([x,cor],i)=>{
+      mesh.setMatrixAt(i,new THREE.Matrix4().makeScale(1+(i%2)*.06,1+(i%2)*.08,1).setPosition(x,.02,-6.74));
+      if(tipo==='pintura') mesh.setColorAt(i,new THREE.Color(cor));
+    });
+    mesh.castShadow=true; mesh.receiveShadow=true; group.add(mesh);
+    for (const g of geos) g.dispose();
+  }
+}
+
 export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
   const r = mulberry(11);
   const X = leve ? 760 : 1150, Z = leve ? 560 : 900;
@@ -150,6 +202,19 @@ export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
     });
   }
 
+  // Vizinhos baixos e jardins nos lotes laterais da quadra, livres do acesso à torre.
+  // Volumes ilustrativos; aproveitam as mesmas instâncias do restante do bairro.
+  const jardim = mulberry(132);
+  for (const lado of [-1,1]) {
+    for (const [afastamento, recuo, largura] of [[22,10,10],[39,13,12],[26,35,11]]) {
+      const cx = lado*afastamento;
+      casas.push({x:cx,z:recuo,w:largura,d:8.6,h:3.2,c:0xc6bcb0});
+      telhados.push({x:cx,z:recuo,y:3.19,w:largura+0.85,d:9.35,h:1.5,rot:0,c:0x70665c});
+      arvores.push({x:cx+lado*(largura/2+1.3),z:recuo-3,s:2.9+jardim()});
+    }
+    for (let j=0;j<8;j++) arvores.push({x:lado*(13+jardim()*5),z:9+j*3.1,s:2.5+jardim()*2.1});
+  }
+
   const group = new THREE.Group();
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
   const uni = { uLights: { value: 0 } };
@@ -189,7 +254,10 @@ export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
 
   const folhaGeo = new THREE.IcosahedronGeometry(1, 1);
   const matFolha = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
-  const copas = new THREE.InstancedMesh(folhaGeo, matFolha, arvores.length);
+  const pertoDaTorre = a => Math.abs(a.x)<55 && a.z<65;
+  const quantidadeCopas = arvores.length + 6 * arvores.filter(pertoDaTorre).length;
+  const copas = new THREE.InstancedMesh(folhaGeo, matFolha, quantidadeCopas);
+  let indiceCopa = arvores.length;
   const troncoGeo = new THREE.CylinderGeometry(0.16, 0.24, 1, 5).translate(0, 0.5, 0);
   const tronco = new THREE.InstancedMesh(troncoGeo, new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 }), arvores.length);
   arvores.forEach((a, i) => {
@@ -198,23 +266,34 @@ export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
     q.setFromEuler(e.set(0, r() * 6, 0));
     m4.compose(new THREE.Vector3(a.x, ht + a.s * 0.7, a.z), q, new THREE.Vector3(a.s, a.s * 0.85, a.s)); copas.setMatrixAt(i, m4);
     copas.setColorAt(i, c.set(cor(FOLHAS)).multiplyScalar(0.85 + r() * 0.3));
+    if (pertoDaTorre(a)) {
+      for (let ramo=0; ramo<6; ramo++) {
+        const angulo = ramo*2.4 + jardim()*0.45, raio=a.s*(0.56+jardim()*0.2);
+        const escala=a.s*(0.47+jardim()*0.22);
+        m4.compose(new THREE.Vector3(a.x+Math.cos(angulo)*raio,ht+a.s*(0.61+jardim()*0.61),a.z+Math.sin(angulo)*raio),
+          q,new THREE.Vector3(escala,escala*0.94,escala));
+        copas.setMatrixAt(indiceCopa,m4);
+        copas.setColorAt(indiceCopa++,c.set(FOLHAS[ramo%FOLHAS.length]).multiplyScalar(0.89+jardim()*0.26));
+      }
+    }
   });
   copas.castShadow = true; copas.receiveShadow = true; tronco.castShadow = true; group.add(copas, tronco);
 
-  // tufo de restinga: vários montinhos facetados e irregulares (uma bola lisa parecia pedra na areia)
-  const partes = [];
-  for (let k = 0; k < 7; k++) {
-    const g = new THREE.IcosahedronGeometry(0.32 + r() * 0.28, 0), a = r() * Math.PI * 2, d = k ? 0.35 + r() * 0.45 : 0;
-    const pg = g.attributes.position;
-    for (let i = 0; i < pg.count; i++) { // o mesmo vértice recebe o mesmo empurrão: sem rachar as faces
-      const h = Math.abs(Math.sin(pg.getX(i) * 91.7 + pg.getY(i) * 47.3 + pg.getZ(i) * 13.1 + k * 7.0) * 43758.5) % 1;
-      pg.setXYZ(i, pg.getX(i) * (0.75 + h * 0.5), pg.getY(i) * (0.55 + h * 0.5), pg.getZ(i) * (0.75 + h * 0.5));
-    }
-    g.translate(Math.cos(a) * d, 0.12 + (k ? r() * 0.12 : 0.18), Math.sin(a) * d);
-    partes.push(g);
+  // Lâminas arqueadas: a areia continua visível nos intervalos do tufo.
+  const laminas = [];
+  for (let j=0; j<42; j++) {
+    const angulo = j*2.4, dx=Math.cos(angulo), dz=Math.sin(angulo);
+    const altura=0.26+jardim()*0.44, alcance=0.27+jardim()*0.52;
+    const x=(jardim()-0.5)*0.5, z=(jardim()-0.5)*0.5, largura=0.025+jardim()*0.03;
+    const base=[x,0,z], ladoA=[x+dx*alcance*.43-dz*largura,altura,z+dz*alcance*.43+dx*largura];
+    const ladoB=[x+dx*alcance*.43+dz*largura,altura*.94,z+dz*alcance*.43-dx*largura];
+    const ponta=[x+dx*alcance,altura*.66,z+dz*alcance];
+    laminas.push(...base,...ladoA,...ladoB,...ladoB,...ladoA,...ponta);
   }
-  const tufoGeo = mergeGeometries(partes); tufoGeo.computeVertexNormals();
-  const tufo = new THREE.InstancedMesh(tufoGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true }), moitas.length);
+  const tufoGeo = new THREE.BufferGeometry();
+  tufoGeo.setAttribute('position',new THREE.Float32BufferAttribute(laminas,3));
+  tufoGeo.computeVertexNormals();
+  const tufo = new THREE.InstancedMesh(tufoGeo, new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.92,side:THREE.DoubleSide}),moitas.length);
   moitas.forEach((m, i) => {
     q.setFromEuler(e.set(0, r() * 6.3, 0));
     m4.compose(new THREE.Vector3(m.x, m.y - 0.05, m.z), q, new THREE.Vector3(m.s * (1 + r() * 0.6), m.s * (0.7 + r() * 0.5), m.s * (1 + r() * 0.6))); tufo.setMatrixAt(i, m4);
@@ -248,6 +327,7 @@ export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
   }
   caule.count = coroa.count = usados;
   coqueirosDoAcesso(group);
+  carrosNaAvenida(group);
   caule.castShadow = true; coroa.castShadow = true; group.add(caule, coroa);
 
   return {
