@@ -21,8 +21,8 @@ const RAIO_ALVO = 0.55; // m: área de toque de cada ponto no chão, folgada par
 // aba Vista: recuado dentro da sacada, para o teto, o guarda-corpo e as paredes laterais emoldurarem o mar
 // (colado no vidro, só se via água e a pessoa parecia flutuar). Com ?depurar&vz=&vp= dá para testar outros valores
 const _q = new URLSearchParams(location.search);
-const VISTA_Z = _q.has('depurar') && _q.get('vz') ? Number(_q.get('vz')) : 3.0;
-const VISTA_PITCH = _q.has('depurar') && _q.get('vp') ? Number(_q.get('vp')) : -0.08;
+const VISTA_Z = _q.has('depurar') && _q.get('vz') ? Number(_q.get('vz')) : 2.40;
+const VISTA_PITCH = _q.has('depurar') && _q.get('vp') ? Number(_q.get('vp')) : -0.17;
 const nomeAndar = (n) => (n >= 13 ? 'Cobertura duplex' : n + 'º andar');
 
 
@@ -61,7 +61,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   // o interior assado acompanha a hora: atlas do dia ou da noite (luminárias acesas), misturados no crepúsculo
   const luz = luzInterior(casa, noite);
   const camera = v.camera;
-  camera.fov = coarse ? 74 : 68; camera.near = 0.08; camera.updateProjectionMatrix();
+  camera.fov = vista ? (coarse ? 67 : 59) : (coarse ? 74 : 68); camera.near = 0.08; camera.updateProjectionMatrix();
   camera.rotation.order = 'YXZ';
   const raiz = new THREE.Group();
   v.scene.add(raiz);
@@ -121,8 +121,8 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
     const p = pontoPor(cobertura() ? 'sacada' : id);
     // na cobertura, do fundo do terraço olhando o mar (a planta do duplex não está modelada)
     // na aba Vista, encostado no guarda-corpo e olhando um pouco para baixo: mar, praia e orla no quadro
-    const para = cobertura() ? { x: (final === '02' ? 1 : -1) * 4, z: 5.5, yaw: 0, pitch: -0.12 }
-      : vista && p.id === 'sacada' ? { ...mundo({ ...p, z: VISTA_Z }), pitch: VISTA_PITCH } : mundo(p);
+    const para = cobertura() ? { x: (final === '02' ? 1 : -1) * 4, z: vista ? 3.8 : 5.5, yaw: vista ? (final === '02' ? -0.46 : 0.46) : 0, pitch: vista ? VISTA_PITCH : -0.12 }
+      : vista && p.id === 'sacada' ? { ...mundo({ ...p, z: VISTA_Z, yaw: 0.46 }), pitch: VISTA_PITCH } : mundo(p);
     // saindo do meio de um voo ou de um corte, a câmera não está em ponto nenhum: o caminho seguro é o corte
     const de = voo || troca ? null : onde;
     atual = p.id;
@@ -184,7 +184,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   const acoes = mol.pôr('acoes', `<label class="campo"${vista ? ' hidden' : ''}><span class="sr">Ambiente</span><select data-ambiente>${PONTOS.map((p) => `<option value="${p.id}">${p.nome}</option>`).join('')}</select></label>`
     + `<label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.map((n) => `<option value="${n}">${nomeAndar(n)}</option>`).join('')}</select></label>`);
   const selAmb = acoes.querySelector('[data-ambiente]'), selAndar = acoes.querySelector('[data-andar]');
-  const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s); luz.aplicar(s); });
+  const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s); luz.aplicar(s); }, { amanhecer: vista });
   mol.pôr('aviso', vista ? 'Vista ilustrativa: altura pelo andar; a orla e o entorno são simplificados.' : 'Maquete ilustrativa: acabamentos e móveis aproximados dos renders da Sonego.');
   function marcarChips() {
     selAmb.value = atual; selAndar.value = String(andar);

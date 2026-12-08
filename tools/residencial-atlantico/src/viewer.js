@@ -473,7 +473,7 @@ function makeSea(seg) {
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const t = (3000 - p.getZ(i)) / 6000; p.setZ(i, SHORE + 8 - Math.pow(t, 2.2) * 6008); }
   g.computeBoundingSphere();
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0x0d3b48, roughness: 0.06, metalness: 0, envMapIntensity: 1.0, specularIntensity: 1, clearcoat: 0 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0x0d3b48, roughness: 0.165, metalness: 0, envMapIntensity: 0.90, specularIntensity: 0.9, clearcoat: 0 });
   const uni = { uTime: { value: 0 }, uNight: { value: 0 } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uni);
@@ -499,10 +499,12 @@ function makeSea(seg) {
       vec3 wc = mix(shallow, deep, smoothstep(2.0, 70.0, dShore));
       // arrebentação: frentes de onda andando para a praia, quebradas por ruído
       float n = vn(vWPos.xz*vec2(0.09, 0.35) + vec2(uTime*0.05, 0.0)) * 0.6 + vn(vWPos.xz*0.6) * 0.4;
-      float ph = dShore*0.16 + uTime*0.75 + n*1.6;
-      float band = smoothstep(0.80, 0.97, sin(ph)*0.5+0.5) * smoothstep(55.0, 12.0, dShore);
-      float wash = smoothstep(3.5, 0.0, dShore + 1.2*sin(uTime*0.6 + vWPos.x*0.05)) ;
-      float foam = clamp(band * (0.45 + n*0.9) + wash * (0.6 + 0.4*n), 0.0, 1.0);
+      float trecho = vn(vec2(vWPos.x*0.046, dShore*0.08-uTime*0.048));
+      float crista = dShore*0.32 + uTime*0.87 + 2.7*trecho + 1.15*n;
+      float band = smoothstep(0.46,0.93,sin(crista)) * (1.0-smoothstep(9.0,52.0,dShore));
+      float wash = 1.0-smoothstep(0.3,3.6,dShore + 1.3*sin(uTime*0.64 + vWPos.x*0.08));
+      float filamentos = smoothstep(0.28,0.70,n*0.72+0.28*vn(vWPos.xz*1.7));
+      float foam = clamp(band*(0.18+0.82*filamentos)*smoothstep(0.16,0.65,trecho)+wash*(0.40+0.52*n),0.0,1.0);
       foam *= 1.0 - smoothstep(250.0, 900.0, camD);
       wc = mix(wc, vec3(0.86, 0.9, 0.9) * mix(1.0, 0.25, uNight), foam);
       diffuseColor.rgb = wc;
@@ -511,7 +513,9 @@ function makeSea(seg) {
       roughnessFactor = mix(roughnessFactor, 0.85, foam);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
-        vec2 q = vWPos.xz; float t = uTime; vec2 s = vec2(0.0);
+        vec2 posOnda = vWPos.xz;
+        vec2 q = posOnda + 7.0 * vec2(vn(posOnda*0.036), vn(posOnda*0.054 + vec2(17.0,3.0)));
+        float t = uTime; vec2 s = vec2(0.0);
         // cada onda some quando o comprimento dela cabe em ~1 pixel da água (fp = metros por pixel aqui):
         // ondas menores que o pixel viravam listras de moiré ao longe, sobretudo na vista alta da sacada
         float fp = max(length(dFdx(q)), length(dFdy(q)));
@@ -525,7 +529,7 @@ function makeSea(seg) {
         s += AA(3.7) * dwave(q, normalize(vec2(0.2,-0.98)), 3.7, 0.012, 5.3, t);
         s += AA(6.1) * dwave(q, normalize(vec2(-0.93,-0.35)), 6.1, 0.007, 6.9, t);
         #undef AA
-        s *= mix(1.0, 0.35, smoothstep(150.0, 1500.0, camD2));
+        s *= mix(0.72, 0.18, smoothstep(100.0, 1050.0, camD2));
         vec3 nW = normalize(vec3(-s.x, 1.0, -s.y));
         gNW = nW;
         normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz);
@@ -533,7 +537,8 @@ function makeSea(seg) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       // de noite o reflexo da lua é a trilha desenhada abaixo; o especular da luz direcional virava um clarão.
       // De dia, o brilho do sol na água fica limitado para não estourar
-      reflectedLight.directSpecular = min(reflectedLight.directSpecular * (1.0 - 0.97 * uNight), vec3(4.0));`)
+      float pico = max(max(reflectedLight.directSpecular.r, reflectedLight.directSpecular.g), reflectedLight.directSpecular.b);
+      reflectedLight.directSpecular *= (1.0 - 0.97 * uNight) / (1.0 + pico * (1.0 - uNight));`)
       .replace('#include <opaque_fragment>', `
       if (uNight > 0.0) {
         // noite: o brilho do céu rente ao horizonte e a trilha da lua, quebrada pelas ondas em pontos de luz
@@ -588,8 +593,9 @@ function groundMaterial() {
       float perto = 1.0 - smoothstep(25.0, 140.0, camD);
       vec2 dirM = normalize(vec2(0.25, 1.0));
       float fase = dot(vGW.xz, dirM) * 9.0 + vn(vGW.xz*0.4)*6.0;
-      gMarola = dirM * cos(fase) * 0.22 * perto * smoothstep(3.0, 12.0, dAgua);
-      sand *= 1.0 + sin(fase) * 0.035 * perto;
+      float detalhe = perto * (1.0 - smoothstep(0.4, 1.5, fwidth(fase)));
+      gMarola = dirM * cos(fase) * 0.05 * detalhe * smoothstep(3.0, 12.0, dAgua);
+      sand *= 1.0 + sin(fase) * 0.015 * detalhe;
       // pegadas e conchinhas na areia fofa de cima
       float pis = step(0.9, vn(vGW.xz*2.2 + 3.0)) * smoothstep(14.0, 30.0, dAgua) * (1.0 - smoothstep(60.0, 180.0, camD)); // some ao longe: manchas menores que um pixel cintilam
       sand = mix(sand, sand * 0.84, pis * 0.7);

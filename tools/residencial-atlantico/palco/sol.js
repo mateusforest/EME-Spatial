@@ -40,7 +40,7 @@ export function solAtual() {
   return solEm(m, d, lembrado ? lembrado.hora : 7.5);
 }
 
-export function barraSol(mol, espaco, aoMudar, { hora = null } = {}) {
+export function barraSol(mol, espaco, aoMudar, { hora = null, amanhecer = false } = {}) {
   const hoje = lembrado ? Number(lembrado.dia.split('-')[0]) : new Date().getMonth() + 1;
   const el = mol.pôr(espaco, `<div class="sol" role="group" aria-label="Luz do sol">
     <label class="campo"><span class="sr">Dia do ano</span><select data-dia>${DIAS.map(([m, d, n]) => `<option value="${m}-${d}"${m === hoje ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -52,7 +52,9 @@ export function barraSol(mol, espaco, aoMudar, { hora = null } = {}) {
   const dia = el.querySelector('[data-dia]'), faixa = el.querySelector('[data-hora]'), texto = el.querySelector('[data-texto]');
   const play = el.querySelector('[data-play]'), info = el.querySelector('[data-info]');
   const data = () => dia.value.split('-').map(Number);
-  { const [m, d] = data(); faixa.value = String(hora ?? lembrado?.hora ?? 7.5); } // 10h: sol vindo do mar, fachada iluminada
+  const [mesInicial, diaInicial] = data();
+  const horaPadrao = amanhecer ? horarios(mesInicial, diaInicial).nasce + 0.65 : 7.5;
+  faixa.value = String(hora ?? lembrado?.hora ?? horaPadrao);
 
   let ultimo = null, leitura = null;
   // hContinua: a hora exata enquanto o dia passa sozinho. A barra anda em passos de 5 min e arredonda o valor;
