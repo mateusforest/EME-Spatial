@@ -10,6 +10,11 @@
       "permanent": false
     },
     {
+      "source": "/visitar/3d/",
+      "destination": "/visitar/residencial-atlantico/3d/",
+      "permanent": false
+    },
+    {
       "source": "/mantiqueira",
       "destination": "/visitar/mantiqueira/",
       "permanent": false
