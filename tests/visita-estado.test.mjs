@@ -175,3 +175,15 @@ test('paradaQueEscolheTipo: a pergunta de caminho que define o tipo; sem ela, o 
   r2.paradas.a.pergunta = undefined;
   assert.equal(paradaQueEscolheTipo(r2), 'b');
 });
+
+test('recursosSeguintes: pré-carrega o filme da parada de destino, em pé ou deitado conforme a tela', () => {
+  const r = novo();
+  Object.assign(r.paradas.b.fala, { video_cena: 'filme/b.mp4', video_cena_celular: 'filme/b-m.mp4', audio: 'filme/b.m4a' });
+  const deitado = recursosSeguintes(r, 'a', false);
+  assert.ok(deitado.includes('/assets/visita-minima/filme/b.mp4'));
+  assert.ok(!deitado.includes('/assets/visita-minima/filme/b-m.mp4'));
+  const emPe = recursosSeguintes(r, 'a', true, { emPe: true });
+  assert.ok(emPe.includes('/assets/visita-minima/filme/b-m.mp4'));
+  assert.ok(!emPe.includes('/assets/visita-minima/filme/b.mp4'));
+  assert.ok(emPe.includes('/assets/visita-minima/filme/b.m4a'));
+});

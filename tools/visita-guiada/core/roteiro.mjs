@@ -1,6 +1,7 @@
 // Validação do roteiro da visita guiada e estimativa de ritmo. Módulo puro (sem DOM, sem Node),
 // usado pelo build e pelo player.
 import { MES_VALIDO } from './simulacao.mjs';
+import { dividirLegenda, marcasValidas } from './legenda.mjs';
 
 export const MAX_PALAVRAS_FALA = 75;
 export const MAX_SEGUNDOS_CAMINHO = 240;
@@ -96,6 +97,14 @@ export function validarRoteiro(r) {
       if (!f.audio) erros.push(`${onde}: a fala tem vídeo e falta o "audio". A voz vai num arquivo de áudio à parte, porque o iPhone não liga o som de um vídeo fora de um toque.`);
       const a = f.ancora;
       if (!objeto(a) || ![a.x, a.y, a.altura].every(numero)) erros.push(`${onde}: a fala tem vídeo e falta a "ancora" ({ x, y, altura }), o lugar da corretora na cena.`);
+    }
+    if (f.video_cena || f.video_cena_celular) {
+      if (!f.video_cena) erros.push(`${onde}: a fala tem "video_cena_celular" e falta o "video_cena", o filme deitado que toca nas telas largas.`);
+      if (!f.audio) erros.push(`${onde}: a fala tem "video_cena" e falta o "audio". A voz vai num arquivo de áudio à parte, porque o iPhone não liga o som de um vídeo fora de um toque.`);
+    }
+    if (f.marcas != null && typeof f.texto === 'string') {
+      const trechos = dividirLegenda(f.texto);
+      if (!marcasValidas(f.marcas, trechos)) erros.push(`${onde}: "marcas" precisa ter um número por trecho da legenda (${trechos.length} nesta fala), em segundos e em ordem crescente.`);
     }
     for (const d of p.duvidas ?? []) {
       if (!duvidas[d]) erros.push(`${onde}: a dúvida "${d}" é citada e não está definida em "duvidas".`);

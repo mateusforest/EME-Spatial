@@ -1,4 +1,5 @@
 // Estado da visita guiada: puro, sem DOM e sem Node.
+import { filmeDaFala } from './giro.mjs';
 
 const tem = (obj, id) => obj != null && Object.hasOwn(obj, id);
 
@@ -62,7 +63,8 @@ export function criarVisita(r, inicio) {
 // `celular`: booleano, ou função da cena de destino que diz se a passagem usa o "-m".
 // `hevc`: no Safari a fala toca o video_hevc, então é ele que se pré-carrega (e não o WebM).
 // O video_alfa (MP4 com a máscara ao lado) toca em todo navegador e vem antes dos dois.
-export function recursosSeguintes(r, paradaId, celular, { hevc = false } = {}) {
+// `emPe`: a tela está em pé, então o filme da parada (`video_cena`) a pré-carregar é o `video_cena_celular`.
+export function recursosSeguintes(r, paradaId, celular, { hevc = false, emPe = false } = {}) {
   const usaCelular = typeof celular === 'function' ? celular : () => !!celular;
   const saidas = parada(r, paradaId).saidas ?? [];
   const passagens = [];
@@ -75,6 +77,8 @@ export function recursosSeguintes(r, paradaId, celular, { hevc = false } = {}) {
     if (destino.cena?.img) imagens.push(destino.cena.img);
     const video = destino.fala?.video_alfa ?? (hevc ? destino.fala?.video_hevc : destino.fala?.video);
     if (video) falas.push(video);
+    const filme = filmeDaFala(destino.fala, emPe);
+    if (filme) falas.push(filme.src);
     if (destino.fala?.audio) falas.push(destino.fala.audio);
   }
   return [...new Set([...passagens, ...imagens, ...falas])].map((u) => `${r.midia}/${u}`);

@@ -477,19 +477,19 @@ html.locked { overflow: hidden; }
   <p class="wrap fine">Modelo 3D ilustrativo, feito pela EME Spatial a partir das plantas e perspectivas divulgadas. Medidas, vizinhança e numeração dos andares são aproximadas.</p>
 </section>
 
-<!-- visita guiada com a Sofia: o vídeo da visita toca na janela de vídeo, por cima da página -->
+<!-- visita guiada com a Sofia (player em /visitar/visita-residencial-atlantico, aberto por cima da página) -->
 <section class="broker" id="apresentacao" aria-labelledby="broker-t">
   <div class="wrap broker-in">
     <img class="broker-face" src="/assets/residencial-atlantico/sofia-visita.webp" alt="Retrato da Sofia, a corretora virtual" width="512" height="512" loading="lazy">
     <div class="broker-text reveal">
       <p class="eyebrow">Corretora virtual</p>
       <h2 id="broker-t" class="display">Visita guiada <em>com a Sofia.</em></h2>
-      <p class="lead">Uma corretora virtual te recebe na frente do prédio e mostra o hall, o apartamento, a sacada e o lazer, ambiente por ambiente.</p>
+      <p class="lead">Uma corretora virtual te recebe na frente do prédio e te leva pelo hall, pelo apartamento e pelo lazer. Você escolhe o caminho, tira dúvidas e termina com uma simulação.</p>
       <div class="actions">
         <a class="btn" href="/visitar/visita-residencial-atlantico/" data-visita><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Começar a visita</span></a>
         <a class="btn btn-ghost" href="https://wa.me/554891590915?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Atl%C3%A2ntico%20e%20gostaria%20de%20agendar%20uma%20apresenta%C3%A7%C3%A3o." target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Falar com um corretor</span></a>
       </div>
-      <p class="hint">Vídeo de 2 min 41 s, com legenda. A Sofia é virtual, criada com inteligência artificial. Os dados vêm do material da Sonego.</p>
+      <p class="hint">Cerca de 3 minutos, com som e legenda. A Sofia é virtual, criada com inteligência artificial. Os dados vêm do material da Sonego.</p>
     </div>
   </div>
 </section>
@@ -654,7 +654,6 @@ html.locked { overflow: hidden; }
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FILM = {"full":"/assets/residencial-atlantico/filme.mp4?v=14lp0w","loop":"/assets/residencial-atlantico/abertura.mp4","uhd":"/assets/residencial-atlantico/filme-4k.mp4?v=1dwd6s","vertical":null,"loopVertical":null};
-  const VISITA = {"full":"/assets/residencial-atlantico/visita-sofia.mp4?v=1ewmyn","leve":"/assets/residencial-atlantico/visita-sofia-720.mp4?v=kztgp","poster":"/assets/residencial-atlantico/visita-sofia-poster.webp","legenda":"/assets/residencial-atlantico/visita-sofia.vtt?v=2jo"};
 
   // topo opaco depois da abertura; menu no celular
   const top = $('#top'), nav = $('#nav'), menuBtn = $('#menu-btn');
@@ -846,21 +845,7 @@ html.locked { overflow: hidden; }
     });
   }
 
-  // visita com a Sofia em vídeo: a versão leve vai para tela pequena e para quem economiza dados
-  function abrirVisita(volta) {
-    if (nav.classList.contains('open')) closeMenu();
-    const celular = Math.min(screen.width, screen.height) < 600;
-    const leve = VISITA.leve && (celular || (navigator.connection && navigator.connection.saveData));
-    abrirVideo(leve ? VISITA.leve : VISITA.full, {
-      nome: 'Visita guiada com a Sofia', fechar: 'Fechar a visita', poster: VISITA.poster, legenda: VISITA.legenda, volta,
-      reserva: leve ? null : VISITA.leve,
-      // a Sofia termina passando para um corretor: a janela fecha e o foco vai para esse botão
-      aoFim: () => { filmVolta = $('#apresentacao .btn-ghost') || volta; closeFilm(); },
-      cheia: celular && matchMedia('(orientation: portrait)').matches,
-    });
-  }
-
-  // visita guiada interativa (só quando não há o vídeo da visita): abre por cima da página e, ao fechar, volta ao mesmo ponto.
+  // visita guiada interativa: abre por cima da página e, ao fechar, volta ao mesmo ponto.
   // O 3D não: os links [data-palco] levam à rota /3d/ (o mesmo 3D do link que o corretor manda).
   const tour = $('#tour'), tourFrame = $('#tour-frame'), tourX = $('#tour-close');
   const MODOS = {
@@ -890,7 +875,7 @@ html.locked { overflow: hidden; }
   tourX.addEventListener('click', closeTour);
   document.addEventListener('click', e => {
     const v = e.target.closest('[data-visita]');
-    if (v) { e.preventDefault(); const de = v.closest('#nav') ? MODOS.visita.volta() : v; return VISITA ? abrirVisita(de) : openTour(de); }
+    if (v) { e.preventDefault(); const de = v.closest('#nav') ? MODOS.visita.volta() : v; return openTour(de); }
   });
   addEventListener('message', e => {
     if (e.origin === location.origin && e.data && e.data.tipo === 'visita:fechar') closeTour();

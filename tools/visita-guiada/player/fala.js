@@ -2,9 +2,11 @@
 // ou, sem ele, o WebM VP9 com transparência (no Safari, só HEVC).
 // Sem vídeo, ou se ele der erro ou não começar em 4 s: retrato circular junto da legenda.
 // A legenda sempre aparece; sem áudio nem vídeo, fica na tela até o cliente tocar em "Continuar".
-import { ancoraNaTela, ESPERA_MAX_MS } from '../core/giro.mjs';
+// Filme da parada (`fala.video_cena`): a corretora filmada no ambiente. Toca mudo na camada da cena, acertado
+// pela voz (o áudio à parte, que é o relógio), e fica parado no último quadro até a parada mudar.
+import { ancoraNaTela, filmeDaFala, ESPERA_MAX_MS } from '../core/giro.mjs';
 import { criarAlfa } from './alfa.js';
-import { dividirLegenda, trechoNoTempo } from '../core/legenda.mjs';
+import { dividirLegenda, trechoNoTempo, trechoNasMarcas, marcasValidas } from '../core/legenda.mjs';
 
 const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 
@@ -17,7 +19,8 @@ export function precisaHevc(ua = navigator.userAgent, toques = navigator.maxTouc
 
 export function criarFala({ els, midia, corretora, aoMudar }) {
   const url = (p) => `${midia}/${p}`;
-  const { video } = els;
+  const { video, filme = null } = els;
+  let noFilme = null; // a fala cujo filme está na cena (para trocar de arquivo se a tela virar)
   let alfa; // renderizador do video_alfa, criado no primeiro uso (null: navegador sem WebGL)
   const voz = new Audio();
   voz.preload = 'auto';
@@ -32,8 +35,76 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     const ligada = !!s && s.relogio === voz && s.trechos.length > 0;
     els.painel?.classList.toggle('sincronizada', ligada);
     if (!ligada) return;
-    const i = Math.max(0, trechoNoTempo(s.trechos, voz.currentTime, voz.duration));
-    if (els.frase.textContent !== s.trechos[i]) els.frase.textContent = s.trechos[i];
+    const i = s.marcas ? trechoNasMarcas(s.marcas, voz.currentTime) : Math.max(0, trechoNoTempo(s.trechos, voz.currentTime, voz.duration));
+    const texto = s.trechos[i] ?? ''; // com marcas, vazio enquanto ela ainda não começou a falar
+    if (els.frase.textContent !== texto) els.frase.textContent = texto;
+  }
+
+  // O filme segue a voz: perto, acerta o passo aos poucos (ninguém vê); longe (travou para carregar), pula.
+  function acertarFilme() {
+    if (!filme) return;
+    if (!s || s.acabou || s.relogio !== voz || voz.paused || filme.paused || filme.seeking) {
+      if (filme.playbackRate !== 1) filme.playbackRate = 1;
+      return;
+    }
+    const d = filme.currentTime - voz.currentTime;
+    if (Math.abs(d) > 0.3) { filme.playbackRate = 1; filme.currentTime = voz.currentTime + 0.05; }
+    else filme.playbackRate = Math.abs(d) < 0.04 ? 1 : d > 0 ? 0.94 : 1.06;
+  }
+
+  // Deixa o filme parado no último quadro (a corretora na pose final, não com a boca aberta).
+  function estacionarFilme() {
+    if (!filme?.dataset.src) return;
+    filme.pause();
+    filme.playbackRate = 1;
+    if (Number.isFinite(filme.duration) && filme.currentTime < filme.duration - 0.1) filme.currentTime = Math.max(0, filme.duration - 0.05);
+  }
+
+  function iniciarFilme(fala, emPe, sessao) {
+    const f = filmeDaFala(fala, emPe);
+    const o = { signal: sessao.ctl.signal };
+    const src = url(f.src);
+    noFilme = fala;
+    sessao.filme = true;
+    filme.classList.toggle('cobrir', f.cobrir);
+    filme.muted = true;
+    filme.playbackRate = 1;
+    if (filme.dataset.src !== src) {
+      filme.classList.remove('ativa');
+      filme.dataset.src = src;
+      filme.src = src;
+    } else if (filme.readyState > 0) filme.currentTime = 0;
+    filme.addEventListener('playing', () => {
+      if (s !== sessao) return;
+      acertarFilme();
+      filme.classList.add('ativa');
+      if (!sessao.ancorada) els.retrato.hidden = true; // ela está na cena: o retrato sai da conversa
+      aoMudar?.();
+    }, o);
+    filme.addEventListener('timeupdate', acertarFilme, o);
+    filme.addEventListener('error', () => {
+      // sem o filme, fica a imagem da parada, com o retrato na conversa
+      filme.classList.remove('ativa');
+      delete filme.dataset.src;
+      sessao.filme = false;
+      if (s === sessao && !sessao.ancorada) els.retrato.hidden = false;
+    }, o);
+    filme.play().catch(() => {});
+  }
+
+  // A tela virou (celular deitado ou em pé): troca o arquivo do filme, no mesmo instante.
+  function ajustarFilme(emPe) {
+    const f = filme?.dataset.src ? filmeDaFala(noFilme, emPe) : null;
+    if (!f || filme.dataset.src === url(f.src)) return;
+    const t = filme.currentTime;
+    const tocando = !filme.paused && !filme.ended;
+    filme.classList.toggle('cobrir', f.cobrir);
+    filme.dataset.src = url(f.src);
+    filme.src = filme.dataset.src;
+    filme.addEventListener('loadedmetadata', () => {
+      filme.currentTime = Math.min(t, Math.max(0, filme.duration - 0.05));
+      if (tocando) filme.play().catch(() => {});
+    }, { once: true });
   }
 
   function controles() {
@@ -70,11 +141,14 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     });
   }
 
-  function terminar(sessao = s) {
+  // `natural`: a voz chegou ao fim sozinha; o filme segue até o último quadro (ela ainda se despede, ou a câmera
+  // termina o movimento). Pulou, ou seguiu sem voz: o filme vai direto para o último quadro.
+  function terminar(sessao = s, natural = false) {
     if (!sessao || sessao !== s || sessao.acabou) return;
     sessao.acabou = true;
     voz.pause();
     video.pause();
+    if (sessao.filme) { if (natural) filme.playbackRate = 1; else estacionarFilme(); }
     // pulou no meio: a corretora fica parada na pose final, não com a boca aberta
     if (sessao.ancorada && !video.loop && Number.isFinite(video.duration)) video.currentTime = video.duration;
     sessao.terminar?.();
@@ -141,6 +215,7 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     alfa?.parar();
     voz.pause();
     video.pause();
+    filme?.pause(); // fica na cena, parado, até a parada mudar ou a fala recomeçar
     if (video.getAttribute('src')) { video.removeAttribute('src'); video.load(); }
     els.corretora.hidden = true;
     s = null;
@@ -148,12 +223,14 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     aoMudar?.();
   }
 
-  // fala: { texto, audio?, video?, video_hevc?, video_alfa? }. Nas dúvidas, o vídeo é o trecho "ouvindo" em loop.
-  function tocar(fala, { ancora = null, duvida = false, titulo = null } = {}, aoTerminar) {
+  // fala: { texto, audio?, marcas?, video_cena?, video_cena_celular?, video?, video_hevc?, video_alfa? }.
+  // Nas dúvidas, o vídeo é o trecho "ouvindo" em loop. `emPe`: a tela está em pé (o filme da parada tem versão própria).
+  function tocar(fala, { ancora = null, duvida = false, titulo = null, emPe = false } = {}, aoTerminar) {
     parar();
+    const trechos = fala.audio ? dividirLegenda(fala.texto) : [];
     const sessao = {
       ctl: new AbortController(), relogio: null, ancora, ancorada: false, terminar: aoTerminar, acabou: false, limite: 0,
-      trechos: fala.audio ? dividirLegenda(fala.texto) : [],
+      trechos, marcas: marcasValidas(fala.marcas, trechos) ? fala.marcas : null, filme: false,
     };
     s = sessao;
     const o = { signal: sessao.ctl.signal };
@@ -165,7 +242,7 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
       sessao.relogio = voz;
       voz.src = url(fala.audio);
       voz.muted = !som;
-      voz.addEventListener('ended', () => terminar(sessao), o);
+      voz.addEventListener('ended', () => terminar(sessao, true), o);
       voz.addEventListener('error', () => { if (s === sessao && s.relogio === voz) { s.relogio = null; controles(); } }, o);
       voz.addEventListener('play', controles, o);
       voz.addEventListener('pause', controles, o);
@@ -174,6 +251,8 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     }
     const lista = duvida ? candidatos({ video: corretora.ouvindo, video_hevc: corretora.ouvindo_hevc }) : candidatos(fala);
     if (lista.length) iniciarVideo(lista, { loop: duvida, ehRelogio: !duvida && !fala.audio }, sessao);
+    if (filme && !duvida && filmeDaFala(fala, emPe)) iniciarFilme(fala, emPe, sessao);
+    else estacionarFilme(); // dúvida ou conversa da mesa: ela espera na pose final
     controles();
   }
 
@@ -184,9 +263,11 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     if (r.paused) {
       tocarMidia(r, s);
       if (r !== video && s.ancorada) video.play().catch(() => {});
+      if (s.filme && !filme.ended) filme.play().catch(() => {});
     } else {
       r.pause();
       video.pause();
+      if (s.filme) filme.pause();
     }
     controles();
   }
@@ -195,6 +276,10 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
     if (!s || s.acabou || !s.relogio) return;
     s.relogio.currentTime = 0;
     if (s.relogio !== video && s.ancorada && !video.loop) video.currentTime = 0;
+    if (s.filme) {
+      filme.currentTime = 0;
+      if (!s.relogio.paused) filme.play().catch(() => {});
+    }
     if (s.relogio.paused) alternar();
   }
 
@@ -221,7 +306,7 @@ export function criarFala({ els, midia, corretora, aoMudar }) {
   }
 
   return {
-    tocar, parar, alternar, voltar, posicionar, destravar, definirSom,
+    tocar, parar, alternar, voltar, posicionar, destravar, definirSom, ajustarFilme,
     pular: () => terminar(),
     ativa: () => !!s && !s.acabou,
     ancora: () => (s?.ancorada ? s.ancora : null),

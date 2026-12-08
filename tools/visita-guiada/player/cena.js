@@ -32,7 +32,7 @@ function pronto(video) {
   return video.readyState >= 3 && b.length > 0 && b.end(b.length - 1) >= video.duration - 0.1;
 }
 
-export function criarCena({ palco, camadas, midia, aoMover }) {
+export function criarCena({ palco, camadas, midia, filme = null, aoMover }) {
   let ativa = 0;
   let atual = null;
   let dims = null;
@@ -68,6 +68,7 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
     const img = camadas[ativa];
     img.classList.toggle('suave', suave);
     colocar(img, retanguloCena(dims, lim, pos));
+    if (filme) { filme.classList.toggle('suave', suave); colocar(filme, retanguloCena(dims, lim, pos)); }
     aoMover?.({ ...estado(), suave });
   }
 
@@ -146,8 +147,10 @@ export function criarCena({ palco, camadas, midia, aoMover }) {
         void img.offsetWidth;
         img.classList.add('ativa');
         await esperar(ms);
-        img.classList.remove('entrando');
       }
+      // o filme da parada que ficou para trás sai antes de a imagem nova descer para a camada de baixo
+      if (filme) { filme.classList.remove('ativa', 'suave'); colocar(filme, retanguloCena(dims, lim, pos)); }
+      img.classList.remove('entrando');
       velha.classList.remove('ativa', 'suave');
     }
     img.classList.add('ativa');

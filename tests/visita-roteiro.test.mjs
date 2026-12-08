@@ -131,3 +131,16 @@ test('fala com vídeo exige a âncora da corretora', () => {
 test('sol precisa ser null: a luz por horário ainda não existe no player', () => {
   assert.match(erros((r) => { r.paradas.a.sol = { horarios: [{ hora: 8, img: 'sol/a-08.webp' }] }; }), /parada "a".*Luz por horário ainda não existe no player/);
 });
+
+test('filme da parada (video_cena): exige o áudio da voz, e o filme em pé não vale sozinho', () => {
+  assert.match(erros((r) => { r.paradas.a.fala.video_cena = 'filme/a.mp4'; }), /parada "a".*"video_cena".*"audio"/);
+  assert.match(erros((r) => { Object.assign(r.paradas.a.fala, { video_cena_celular: 'filme/a-m.mp4', audio: 'filme/a.m4a' }); }), /parada "a".*"video_cena_celular".*falta o "video_cena"/);
+  assert.equal(erros((r) => { Object.assign(r.paradas.a.fala, { video_cena: 'filme/a.mp4', video_cena_celular: 'filme/a-m.mp4', audio: 'filme/a.m4a' }); }), '');
+});
+
+test('marcas da legenda: uma por trecho, em ordem', () => {
+  const com = (marcas) => erros((r) => { Object.assign(r.paradas.a.fala, { texto: 'Uma frase. Outra frase. E a última.', marcas }); });
+  assert.equal(com([0.5, 2, 3.5]), '');
+  assert.match(com([0.5, 2]), /parada "a".*"marcas".*3 nesta fala/);
+  assert.match(com([2, 0.5, 3.5]), /"marcas"/);
+});

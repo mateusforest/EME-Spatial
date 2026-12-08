@@ -1,7 +1,7 @@
 // Player da visita guiada: liga o roteiro embutido à cena, à fala, à interface e à mesa.
 import { paradaInicial, criarVisita, recursosSeguintes } from '../core/visita.mjs';
 import { duracaoCaminhoPrincipal } from '../core/roteiro.mjs';
-import { ancoraNaTela, limitesDaCena, usarMiolo } from '../core/giro.mjs';
+import { ancoraNaTela, limitesDaCena, usarMiolo, filmeEmPe } from '../core/giro.mjs';
 import { criarCena } from './cena.js';
 import { criarFala, precisaHevc } from './fala.js';
 import { criarInterface } from './interface.js';
@@ -16,6 +16,8 @@ const miolo = (c) => {
   const w = $('palco').clientWidth;
   return usarMiolo(c, limitesDaCena(c, w, $('palco').clientHeight), w);
 };
+// Tela em pé: o filme da parada toca na versão em pé, reenquadrada na corretora.
+const emPe = () => filmeEmPe($('palco').clientWidth, $('palco').clientHeight);
 const hevc = precisaHevc(); // no Safari a fala toca (e pré-carrega) o video_hevc
 const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
 const AUDIO = /\.(mp3|m4a|aac|ogg|oga|opus|wav)$/i;
@@ -45,7 +47,7 @@ const ui = criarInterface(r, visita, {
 
 const fala = criarFala({
   els: {
-    video: $('corretora-video'), tela: $('corretora-tela'), corretora: $('corretora'), retrato: $('retrato'), nome: $('nome-corretora'),
+    video: $('corretora-video'), filme: $('cena-filme'), tela: $('corretora-tela'), corretora: $('corretora'), retrato: $('retrato'), nome: $('nome-corretora'),
     legenda: $('legenda'), frase: $('frase'), painel: $('painel'), titulo: $('fala-titulo'),
     btnPausa: $('btn-pausa'), btnPausaTexto: $('btn-pausa-texto'), btnVoltar: $('btn-voltar'), btnPular: $('btn-pular'),
   },
@@ -57,6 +59,7 @@ const fala = criarFala({
 const cena = criarCena({
   palco: $('palco'),
   camadas: [$('cena-a'), $('cena-b')],
+  filme: $('cena-filme'),
   midia: r.midia,
   aoMover: (e) => posicionarCorretora(e),
 });
@@ -91,7 +94,7 @@ const audios = []; // guarda a referência para o navegador não descartar o áu
 function precarregar(id) {
   const passagens = new Set((r.paradas[id].saidas ?? []).flatMap((s) => [s.passagem, s.passagem_celular]).filter(Boolean).map(midia));
   const videos = [];
-  for (const u of recursosSeguintes(r, id, miolo, { hevc })) {
+  for (const u of recursosSeguintes(r, id, miolo, { hevc, emPe: emPe() })) {
     if (VIDEO.test(u)) {
       if (!(reduzir() && passagens.has(u))) videos.push(u);
       continue;
@@ -118,7 +121,7 @@ function chegar(id, { falar = true } = {}) {
 function falarParada() {
   const p = paradaAtual();
   virarAteCorretora = true;
-  fala.tocar(p.fala, { ancora: p.fala.ancora }, depoisDaFala);
+  fala.tocar(p.fala, { ancora: p.fala.ancora, emPe: emPe() }, depoisDaFala);
   ui.estado('falando', { focar: true });
   ui.apoio(null);
 }
@@ -200,6 +203,9 @@ document.addEventListener('keydown', (e) => {
   if (alvo !== $('palco') && alvo !== document.body && (!(alvo instanceof Element) || alvo.closest('#painel, input, textarea, select, [contenteditable="true"]') || rola(alvo))) return;
   if (cena.tecla(e.key)) e.preventDefault();
 });
+
+// A tela virou no meio da parada: o filme troca para a versão que cabe (em pé ou deitada).
+window.addEventListener('resize', () => fala.ajustarFilme(emPe()));
 
 // Um quadro (iframe) que troca só o "#" do endereço para outro módulo: a visita recomeça nesse módulo.
 // (chegar() usa replaceState, que não dispara hashchange.)

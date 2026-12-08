@@ -93,3 +93,12 @@ test('verificarMidia: confere também o ouvindo_hevc da corretora', () => {
   assert.ok(faltam.includes('corretora/ouvindo.mov'));
   fs.rmSync(dir, { recursive: true });
 });
+
+test('verificarMidia: confere o filme da parada, deitado e em pé', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'visita-'));
+  const r = fixture();
+  Object.assign(r.paradas.a.fala, { video_cena: 'filme/a.mp4', video_cena_celular: 'filme/a-m.mp4', audio: 'filme/a.m4a' });
+  const faltam = verificarMidia(r, dir);
+  for (const p of ['filme/a.mp4', 'filme/a-m.mp4', 'filme/a.m4a']) assert.ok(faltam.includes(p), p);
+  fs.rmSync(dir, { recursive: true });
+});

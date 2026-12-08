@@ -42,3 +42,29 @@ test('trechoNoTempo: sem duração conhecida fica no primeiro; sem trechos, -1',
   assert.equal(trechoNoTempo(['a', 'b'], 3, NaN), 0);
   assert.equal(trechoNoTempo([], 3, 10), -1);
 });
+
+// Filme da parada: a legenda segue as marcas medidas na gravação.
+import { trechoNasMarcas, marcasValidas } from '../tools/visita-guiada/core/legenda.mjs';
+
+test('trechoNasMarcas: vazia antes da primeira fala, depois o último trecho que já começou', () => {
+  const m = [2.4, 4.1, 5.3, 20];
+  assert.equal(trechoNasMarcas(m, 0), -1);
+  assert.equal(trechoNasMarcas(m, 2.1), -1);
+  assert.equal(trechoNasMarcas(m, 2.25), 0); // entra 0,2 s antes da palavra
+  assert.equal(trechoNasMarcas(m, 4.0), 1);
+  assert.equal(trechoNasMarcas(m, 12), 2); // pausa longa: o trecho fica
+  assert.equal(trechoNasMarcas(m, 99), 3);
+  assert.equal(trechoNasMarcas([], 3), -1);
+});
+
+test('marcasValidas: uma por trecho, em ordem, sem negativo', () => {
+  const t = ['a', 'b', 'c'];
+  assert.equal(marcasValidas([0, 1, 2], t), true);
+  assert.equal(marcasValidas([0, 1, 1], t), true);
+  assert.equal(marcasValidas([0, 1], t), false);
+  assert.equal(marcasValidas([0, 2, 1], t), false);
+  assert.equal(marcasValidas([-1, 0, 1], t), false);
+  assert.equal(marcasValidas([0, '1', 2], t), false);
+  assert.equal(marcasValidas(null, t), false);
+  assert.equal(marcasValidas([], []), false);
+});

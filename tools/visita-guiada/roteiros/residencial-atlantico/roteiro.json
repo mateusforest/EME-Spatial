@@ -1,18 +1,18 @@
 {
   "versao": 1,
   "_notas": [
-    "Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece em: paradas.recepcao.fala (\"A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada.\") e paradas.sacada.fala (\"De manhã, o primeiro café é aqui, com o sol saindo do mar.\"). Remover ou ajustar se a Sonego não confirmar a orientação.",
+    "Orientação leste = hipótese a confirmar com a Sonego. Vem da geografia do litoral de Balneário Rincão, não de dado publicado. Aparece em: paradas.recepcao.fala (\"A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada.\") e paradas.sacada.fala (\"De manhã, o primeiro café é aqui, com o sol saindo do mar.\"). As duas frases estão gravadas no filme: se a Sonego não confirmar a orientação, o trecho precisa ser regravado.",
     "Preços, condições, data de entrega e corretores são de exemplo (exemplo: true). Quando a Sonego entrar, troca-se só este roteiro.",
-    "Fonte de cada cena (montar-midia.sh, a partir de public/assets/residencial-atlantico): recepcao = 1º quadro de passagens/fachada-sala.mp4 com a Sofia de pé no calçadão (gerada à parte, ver fala-na-cena.sh); sala = último quadro de passagens/fachada-sala.mp4; sacada ← vistas/sacada.webp; cozinha ← jantar.webp; mesa ← cozinha.webp; hall ← hall.webp e lobby ← lobby.webp (recorte baixo); piscina = último quadro de passagens/sacada-piscina.mp4; academia ← academia.webp. Cozinha e mesa são trocadas de propósito: o fechamento acontece na mesa de jantar de frente para o mar.",
-    "Fatos das dúvidas novas (coberturas, lazer, hall, condomínio, acabamento) vêm da lista publicada no site da Sonego, reproduzida em tools/residencial-atlantico/src/body.html. O que não está publicado (valor do condomínio, portaria, memorial completo) fica com o corretor.",
-    "As âncoras da corretora são um primeiro palpite; a Tarefa 12 ajusta vendo no navegador."
+    "Cada parada toca o seu trecho do filme da Sofia (fala.video_cena, e video_cena_celular na tela em pé). O texto de cada fala é o que ela diz no filme, e as marcas são o tempo de cada trecho da legenda. montar-filme.py corta o filme (cortes e enquadre em pé em filme.json) e marcas-filme.mjs calcula as marcas a partir de filme-palavras.json. A imagem de cada cena é o primeiro quadro do trecho.",
+    "As passagens (fachada-sala, sala-sacada, sacada-piscina) são as do primeiro corte (montar-midia.sh) e continuam entre as paradas. As cenas antigas (cenas/*.webp) e a Sofia recortada (corretora/falas/*) ficaram no repositório, sem uso.",
+    "Fatos das dúvidas (coberturas, lazer, hall, condomínio, acabamento) vêm da lista publicada no site da Sonego, reproduzida em tools/residencial-atlantico/src/body.html. O que não está publicado (valor do condomínio, portaria, memorial completo) fica com o corretor."
   ],
   "slug": "visita-residencial-atlantico",
   "exemplo": true,
   "midia": "/assets/visita-residencial-atlantico",
   "publicacao": { "indexar": false, "url": "https://www.emespatial.com/visitar/visita-residencial-atlantico/" },
   "empreendimento": { "nome": "Residencial Atlântico", "construtora": "Sonego Empreendimentos", "entrega": "2028-12" },
-  "corretora": { "nome": "Sofia", "aviso": "Sofia é uma apresentadora virtual, criada com IA.", "retrato": "corretora/sofia.webp", "ouvindo": null },
+  "corretora": { "nome": "Sofia", "aviso": "Sofia é uma apresentadora virtual, criada com IA.", "retrato": "corretora/sofia-filme.webp", "ouvindo": null },
   "modulos": [
     { "id": "recepcao", "titulo": "Recepção", "inicio": "recepcao" },
     { "id": "hall", "titulo": "O hall", "inicio": "hall" },
@@ -25,14 +25,14 @@
       "titulo": "Recepção",
       "modulo": "recepcao",
       "cena": {
-        "img": "cenas/recepcao.webp", "w": 1920, "h": 1080, "foco": 0.75, "giro": "zoom",
-        "alt": "Fachada do Residencial Atlântico ao entardecer, vista do calçadão da orla: torre de sacadas curvas com guarda-corpo de vidro, letreiro com o nome na base e a avenida em frente. Sofia, de blazer de linho, está de pé no calçadão, à direita"
+        "img": "filme/recepcao.webp", "w": 1920, "h": 1080, "foco": 0.48, "giro": "largo",
+        "alt": "Fachada do Residencial Atlântico ao entardecer, vista do calçadão da orla: torre de sacadas com guarda-corpo de vidro entre palmeiras, com a avenida em frente. No filme, Sofia chega andando pelo calçadão, de cardigã verde, e fala olhando para a câmera"
       },
       "sol": null,
       "fala": {
-        "texto": "Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, na Avenida Beira-Mar de Balneário Rincão. Entre o prédio e a areia, só a avenida. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Vem, vou te mostrar o hall.",
-        "video": null, "video_hevc": null, "video_alfa": null, "audio": "corretora/falas/recepcao.m4a",
-        "ancora": { "x": 0.7786, "y": 1, "altura": 1 }
+        "texto": "Que bom ter você aqui! Eu sou a Sofia. Este é o Residencial Atlântico, de frente para o mar, em Balneário Rincão. Olha só: basta atravessar a rua e já dá para pisar na areia. São 24 apartamentos, dois por andar. A frente dá para o mar, a leste: o sol nasce na água, bem na frente da sua sacada. Vem, vou te mostrar o hall.",
+        "video_cena": "filme/recepcao.mp4", "video_cena_celular": "filme/recepcao-m.mp4", "audio": "filme/recepcao.m4a",
+        "marcas": [2.38, 4.12, 5.34, 10.28, 15.6, 18.8, 23.94]
       },
       "duvidas": ["localizacao", "entrega"],
       "saidas": [
@@ -43,14 +43,14 @@
       "titulo": "Hall",
       "modulo": "hall",
       "cena": {
-        "img": "cenas/hall.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Hall de entrada com parede de pedra, quadro grande e painel de madeira com duas luminárias redondas; sofá claro com pufe e mesa de centro, e ao fundo uma mulher sentada junto a um vaso com oliveira"
+        "img": "filme/hall.webp", "w": 1920, "h": 1080, "foco": 0.575, "giro": "largo",
+        "alt": "Hall de entrada com painel de madeira e duas luminárias redondas, parede de pedra e sofá claro. No filme, Sofia mostra o ambiente e fala olhando para a câmera"
       },
       "sol": null,
       "fala": {
-        "texto": "Este é o hall de entrada, e ele já é mobiliado. É a primeira impressão de quem vem te visitar, e a sua, todo dia, quando volta da praia. Vem comigo até o lobby.",
-        "video": null, "video_hevc": null, "audio": "corretora/falas/hall.m4a",
-        "ancora": { "x": 0.68, "y": 0.97, "altura": 0.62 }
+        "texto": "Este é o hall de entrada, e ele já é mobiliado. É a primeira impressão de quem vem te visitar. E a sua, todo dia, quando volta da praia. Vem comigo até o lobby.",
+        "video_cena": "filme/hall.mp4", "video_cena_celular": "filme/hall-m.mp4", "audio": "filme/hall.m4a",
+        "marcas": [2.52, 6.28, 9, 13.4]
       },
       "duvidas": ["hall", "lazer"],
       "saidas": [
@@ -61,14 +61,14 @@
       "titulo": "Lobby",
       "modulo": "hall",
       "cena": {
-        "img": "cenas/lobby.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Lobby com paredes de vidro do piso ao teto voltadas para a avenida, com palmeiras e carros lá fora sob o sol baixo; uma mulher num sofá claro olha para fora, e um grande vaso com oliveira fica à esquerda"
+        "img": "filme/lobby.webp", "w": 1920, "h": 1080, "foco": 0.518, "giro": "largo",
+        "alt": "Lobby com paredes de vidro do piso ao teto, palmeiras e o sol baixo lá fora, sofás claros e um lustre de anéis. No filme, Sofia aponta a vista e depois olha para cima, para a fachada"
       },
       "sol": null,
       "fala": {
-        "texto": "Aqui é o lobby, aberto para a Avenida Beira-Mar. Agora eu te levo por fora, subindo pela fachada até a sacada e entrando na sala. Os finais 01 e 02 têm a mesma planta, espelhada. Escolhe o seu.",
-        "video": null, "video_hevc": null, "audio": "corretora/falas/lobby.m4a",
-        "ancora": { "x": 0.5, "y": 0.98, "altura": 0.62 }
+        "texto": "Aqui é o lobby, de frente para o mar. Vem comigo: vamos subir pela fachada e conhecer o apartamento. Os finais 01 e 02 têm a mesma planta, espelhada. Escolhe o seu.",
+        "video_cena": "filme/lobby.mp4", "video_cena_celular": "filme/lobby-m.mp4", "audio": "filme/lobby.m4a",
+        "marcas": [0.34, 2.88, 10.19, 15.42]
       },
       "duvidas": ["coberturas", "localizacao"],
       "pergunta": "Qual apartamento você quer ver?",
@@ -81,14 +81,14 @@
       "titulo": "Sala",
       "modulo": "apartamento",
       "cena": {
-        "img": "cenas/sala.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Living à noite, com janelas de piso a teto e o mar no horizonte; um homem numa poltrona olha a vista, com mesa de centro e sofá em primeiro plano"
+        "img": "filme/sala.webp", "w": 1920, "h": 1080, "foco": 0.503, "giro": "largo",
+        "alt": "Sofia no living, diante das janelas de piso a teto com o mar ao fundo. O filme mostra também a cozinha com a bancada voltada para a vista e o sol baixo sobre o mar, visto da sacada"
       },
       "sol": null,
       "fala": {
-        "texto": "Chegamos. Este é o living, integrado com a cozinha e o jantar. As janelas vão do piso ao teto, e o mar vira parte da sala. Imagina terminar o seu dia aqui. São 156,52 m² de área privativa, com 3 suítes, 2 delas com sacada. As suítes você vê na planta. Agora vem comigo até a sacada.",
-        "video": null, "video_hevc": null, "audio": "corretora/falas/sala.m4a",
-        "ancora": { "x": 0.66, "y": 0.95, "altura": 0.66 }
+        "texto": "Olha a vista. O apartamento tem 156,52 metros quadrados de uso exclusivo. São três dormitórios, cada um com seu banheiro. Dois deles têm sacada. E essa vista já diz tudo.",
+        "video_cena": "filme/sala.mp4", "video_cena_celular": "filme/sala-m.mp4", "audio": "filme/sala.m4a",
+        "marcas": [0.77, 2.25, 8.33, 11.87, 13.67]
       },
       "duvidas": ["metragem", "acabamento", "vagas"],
       "saidas": [
@@ -99,14 +99,14 @@
       "titulo": "Sacada",
       "modulo": "apartamento",
       "cena": {
-        "img": "cenas/sacada.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Sacada com churrasqueira e bancada com pia; um homem assa carne, uma mulher olha o mar com o sol baixo no horizonte, e uma mesa redonda com cadeiras fica em primeiro plano"
+        "img": "filme/sacada.webp", "w": 1920, "h": 1080, "foco": 0.411, "giro": "largo",
+        "alt": "Sofia na sacada ao anoitecer, junto ao painel de madeira com luminárias redondas. O filme mostra a mesa com cadeiras, o guarda-corpo de vidro e o mar no horizonte"
       },
       "sol": null,
       "fala": {
         "texto": "Aqui é a sacada. Churrasqueira a carvão e mesa de frente para o mar. É onde o domingo acontece: a brasa acesa, a família em volta e a praia logo ali. De manhã, o primeiro café é aqui, com o sol saindo do mar. Daqui, a gente segue para a cozinha ou dá uma volta no lazer.",
-        "video": null, "video_hevc": null, "audio": "corretora/falas/sacada.m4a",
-        "ancora": { "x": 0.58, "y": 0.95, "altura": 0.64 }
+        "video_cena": "filme/sacada.mp4", "video_cena_celular": "filme/sacada-m.mp4", "audio": "filme/sacada.m4a",
+        "marcas": [1.05, 2.83, 5.39, 11.77, 16.41]
       },
       "duvidas": ["localizacao", "lazer"],
       "pergunta": "Seguimos para a cozinha ou quer ver o lazer?",
@@ -119,14 +119,14 @@
       "titulo": "Piscina",
       "modulo": "lazer",
       "cena": {
-        "img": "cenas/piscina.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Deck da piscina com o sol baixo sobre o mar, sob um guarda-sol: um casal sentado na borda da piscina olha o mar, e em primeiro plano uma mesa de madeira com um drinque"
+        "img": "filme/piscina.webp", "w": 1920, "h": 1080, "foco": 0.604, "giro": "largo",
+        "alt": "Sofia no deck da piscina ao pôr do sol, sob um guarda-sol. O filme mostra a piscina com vista para o mar, pessoas na borda e uma mesa de madeira ao lado"
       },
       "sol": null,
       "fala": {
-        "texto": "Este é o lazer do prédio: piscina com vista mar e área gourmet ao lado, para o fim de tarde com os amigos. O condomínio também tem salão de festas mobiliado. Vem ver a academia.",
-        "video": null, "video_hevc": null, "audio": "corretora/falas/piscina.m4a",
-        "ancora": { "x": 0.22, "y": 0.97, "altura": 0.62 }
+        "texto": "Aqui é a área de lazer. A piscina tem vista para o mar. Ao lado, tem um espaço para receber os amigos. Também tem salão de festas mobiliado. Vem conhecer a academia.",
+        "video_cena": "filme/piscina.mp4", "video_cena_celular": "filme/piscina-m.mp4", "audio": "filme/piscina.m4a",
+        "marcas": [1.25, 3.29, 6.15, 10.49, 13.49]
       },
       "duvidas": ["lazer", "condominio"],
       "saidas": [
@@ -137,14 +137,14 @@
       "titulo": "Academia",
       "modulo": "lazer",
       "cena": {
-        "img": "cenas/academia.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Academia com aparelhos de musculação, bancos e bicicleta ergométrica, paredes de vidro com palmeiras lá fora e pessoas treinando ao fundo"
+        "img": "filme/academia.webp", "w": 1920, "h": 1080, "foco": 0.495, "giro": "largo",
+        "alt": "Sofia na entrada da academia. O filme entra com ela na sala de aparelhos de musculação, com paredes de vidro, palmeiras lá fora e pessoas treinando ao fundo"
       },
       "sol": null,
       "fala": {
-        "texto": "E esta é a academia, equipada, para treinar sem sair do prédio. Agora eu te levo para a cozinha do apartamento, e de lá a gente senta à mesa.",
-        "video": null, "video_hevc": null, "audio": "corretora/falas/academia.m4a",
-        "ancora": { "x": 0.55, "y": 0.97, "altura": 0.62 }
+        "texto": "E esta é a academia, equipada para treinar sem sair do prédio. Agora eu te levo para a cozinha do apartamento. E de lá, a gente senta à mesa.",
+        "video_cena": "filme/academia.mp4", "video_cena_celular": "filme/academia-m.mp4", "audio": "filme/academia.m4a",
+        "marcas": [0.07, 7.09, 10.15]
       },
       "duvidas": ["lazer", "condominio"],
       "saidas": [
@@ -155,14 +155,14 @@
       "titulo": "Cozinha",
       "modulo": "apartamento",
       "cena": {
-        "img": "cenas/cozinha.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Cozinha integrada ao jantar e ao living: ilha com banquetas e um homem servindo vinho na bancada, mesa de jantar à esquerda com uma mulher sentada e, à direita, outra mulher numa poltrona junto à lareira"
+        "img": "filme/cozinha.webp", "w": 1920, "h": 1080, "foco": 0.459, "giro": "largo",
+        "alt": "Sofia atrás da bancada da cozinha, com o cooktop e uma panela à frente, a mesa de jantar e as janelas para o mar ao fundo. O filme mostra o living integrado, com pessoas conversando, e termina junto à mesa de jantar"
       },
       "sol": null,
       "fala": {
-        "texto": "A cozinha é integrada ao living e ao jantar. Quem cozinha conversa com todo mundo, sem ficar de costas para ninguém, e a bancada e o cooktop ficam voltados para a vista. Agora vamos sentar à mesa. Quero ver com você como esse apartamento pode ser seu.",
-        "video": null, "video_hevc": null, "audio": "corretora/falas/cozinha.m4a",
-        "ancora": { "x": 0.56, "y": 0.92, "altura": 0.6 }
+        "texto": "A cozinha é integrada ao living e ao jantar. Quem cozinha conversa com todo mundo, sem ficar de costas para ninguém. E a bancada e o cooktop ficam voltados para a vista. Agora vamos sentar à mesa. Quero ver com você como esse apartamento pode ser seu.",
+        "video_cena": "filme/cozinha.mp4", "video_cena_celular": "filme/cozinha-m.mp4", "audio": "filme/cozinha.m4a",
+        "marcas": [0.31, 4.76, 9.62, 14.38, 16.58]
       },
       "duvidas": ["metragem", "acabamento"],
       "saidas": [
@@ -173,14 +173,14 @@
       "titulo": "Mesa",
       "modulo": "mesa",
       "cena": {
-        "img": "cenas/mesa.webp", "w": 1920, "h": 1080, "foco": 0.5, "giro": "zoom",
-        "alt": "Mesa de jantar junto às janelas, com um casal sentado e o mar ao fim da tarde pelo vidro; à esquerda, o living, e em primeiro plano a bancada com cooktop"
+        "img": "filme/mesa.webp", "w": 1920, "h": 1080, "foco": 0.487, "giro": "largo",
+        "alt": "Sofia sentada à mesa, de frente para a câmera, com um sofá claro e uma estante com plantas ao fundo"
       },
       "sol": null,
       "fala": {
         "texto": "Senta aqui comigo. Vamos fazer uma conta rápida juntos: uma simulação, sem compromisso, para você ver como o pagamento pode ficar. Depois eu te passo para um corretor, que confirma cada número com você.",
-        "video": null, "video_hevc": null, "audio": "corretora/falas/mesa.m4a",
-        "ancora": { "x": 0.46, "y": 0.97, "altura": 0.62 }
+        "video_cena": "filme/mesa.mp4", "video_cena_celular": "filme/mesa-m.mp4", "audio": "filme/mesa.m4a",
+        "marcas": [0.52, 2.58, 8.16, 10.94]
       },
       "duvidas": ["entrega", "financiamento", "vagas"],
       "saidas": []

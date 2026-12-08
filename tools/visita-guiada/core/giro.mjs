@@ -47,6 +47,17 @@ export function usarMiolo(cena, lim, telaW) {
   return telaW / lim.escala <= (cena.h * MIOLO.w) / MIOLO.h;
 }
 
+// O filme da parada (`fala.video_cena`) tem uma versão em pé (`video_cena_celular`, 720×1080, reenquadrada na
+// corretora) para a tela em pé: até 4:5. Mais larga que isso, o filme deitado.
+export const filmeEmPe = (telaW, telaH) => telaW > 0 && telaH > 0 && telaW / telaH <= 0.8;
+
+// Qual arquivo do filme toca: o em pé quando a tela pede e ele existe; `cobrir` diz que ele ocupa a tela inteira.
+export function filmeDaFala(fala, emPe) {
+  if (!fala?.video_cena) return null;
+  const cobrir = !!emPe && !!fala.video_cena_celular;
+  return { src: cobrir ? fala.video_cena_celular : fala.video_cena, cobrir };
+}
+
 export function posInicial(foco, lim, dims) {
   const x = (0.5 - foco) * dims.imgW * lim.escala;
   return { x: limitar(x, lim.maxX), y: 0 };

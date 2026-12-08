@@ -47,6 +47,10 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .cena.ativa { opacity: 1; }
 .cena.entrando { z-index: 2; transition: opacity var(--esmaecer, var(--m300)) var(--entra); } /* --esmaecer vem do JS: 300 ms, ou 150 ms com reduzir movimento */
 .suave { transition: transform var(--m200) var(--entra); }
+/* filme da parada (fala.video_cena): por cima da imagem, no mesmo retângulo; a imagem que entra (z 2) passa por cima dele */
+.filme { position: absolute; left: 0; top: 0; max-width: none; object-fit: fill; opacity: 0; z-index: 1; pointer-events: none; }
+.filme.ativa { opacity: 1; }
+.filme.cobrir { width: 100% !important; height: 100% !important; transform: none !important; object-fit: cover; } /* o filme em pé ocupa a tela */
 .passagem { position: absolute; left: 0; top: 0; max-width: none; object-fit: fill; opacity: 0; z-index: 3; pointer-events: none; }
 .passagem.cobrir { width: 100% !important; height: 100% !important; transform: none !important; object-fit: cover; }
 .passagem.ativa { opacity: 1; transition: opacity var(--m200) var(--entra); }

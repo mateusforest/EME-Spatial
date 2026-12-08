@@ -139,3 +139,25 @@ test('usarMiolo: o -m só quando a tela mostra no máximo o miolo da cena; sem p
   assert.ok(perto(antigo(768, 1024), 0.125));
   assert.ok(antigo(800, 820) > 0.46);
 });
+
+// Filme da parada (video_cena).
+import { filmeEmPe, filmeDaFala } from '../tools/visita-guiada/core/giro.mjs';
+
+test('filmeEmPe: celular e tablet em pé sim; quadrado, deitado e medida zero não', () => {
+  assert.equal(filmeEmPe(375, 812), true);
+  assert.equal(filmeEmPe(768, 1024), true);
+  assert.equal(filmeEmPe(800, 1000), true);
+  assert.equal(filmeEmPe(900, 1000), false);
+  assert.equal(filmeEmPe(1280, 720), false);
+  assert.equal(filmeEmPe(812, 375), false);
+  assert.equal(filmeEmPe(0, 0), false);
+});
+
+test('filmeDaFala: em pé usa o video_cena_celular cobrindo a tela; sem ele, ou deitado, o video_cena', () => {
+  const f = { video_cena: 'filme/a.mp4', video_cena_celular: 'filme/a-m.mp4' };
+  assert.deepEqual(filmeDaFala(f, true), { src: 'filme/a-m.mp4', cobrir: true });
+  assert.deepEqual(filmeDaFala(f, false), { src: 'filme/a.mp4', cobrir: false });
+  assert.deepEqual(filmeDaFala({ video_cena: 'filme/a.mp4' }, true), { src: 'filme/a.mp4', cobrir: false });
+  assert.equal(filmeDaFala({ texto: 'só texto' }, true), null);
+  assert.equal(filmeDaFala(undefined, true), null);
+});
