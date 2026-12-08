@@ -114,17 +114,30 @@ export function makeMaterials() {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPedra = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vPedra;
-      float grao(vec2 p) { return fract(sin(mod(dot(p, vec2(37.17, 91.93)), 6.2831)) * 4375.5453); }`)
+      float grao(vec2 p) { return fract(sin(mod(dot(p, vec2(37.17, 91.93)), 6.2831)) * 4375.5453); }
+      float ruidoMineral(vec2 p) {
+        vec2 i = floor(p), t = fract(p);
+        t = t*t*(3.0-2.0*t);
+        return mix(mix(grao(i), grao(i+vec2(1,0)), t.x),
+                   mix(grao(i+vec2(0,1)), grao(i+1.0), t.x), t.y);
+      }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec2 p = vec2(vPedra.x + 0.48 * vPedra.z, vPedra.y) * vec2(2.8, 7.5);
-        float fiada = floor(p.y);
-        p.x += grao(vec2(fiada, 4.0));
-        vec2 bloco = floor(p);
-        vec2 junta = min(fract(p), 1.0 - fract(p));
-        float relevo = smoothstep(0.01, 0.065, min(junta.x, junta.y));
-        float detalhe = 1.0 - smoothstep(0.15, 0.55, max(fwidth(p.x), fwidth(p.y)));
-        float pedra = mix(0.54, 0.79 + 0.28 * grao(bloco), relevo);
-        diffuseColor.rgb *= mix(0.91, pedra, detalhe);
+        vec2 uv = vec2(vPedra.x + 0.48*vPedra.z, vPedra.y);
+        vec2 p = uv * vec2(2.2, 2.8);
+        p += 0.37 * vec2(ruidoMineral(3.1*p), ruidoMineral(2.7*p+13.1));
+        float primeira = 9.0, segunda = 9.0, tonalidade = 0.0;
+        for (int j=-1; j<=1; j++) for (int i=-1; i<=1; i++) {
+          vec2 celula = floor(p) + vec2(float(i),float(j));
+          vec2 amostra = celula + 0.09 + 0.82 * vec2(grao(celula),grao(celula+47.3));
+          float d = length(amostra-p);
+          if (d < primeira) { segunda=primeira; primeira=d; tonalidade=grao(celula+23.8); }
+          else { segunda=min(segunda,d); }
+        }
+        float borda = segunda-primeira;
+        float junta = 1.0-smoothstep(0.0,0.035+fwidth(borda),borda);
+        float veio = ruidoMineral(uv*vec2(6.1,9.7)+2.4*ruidoMineral(p*3.0));
+        float granulo = (ruidoMineral(uv*58.0)-0.5)*(1.0-smoothstep(0.15,0.9,length(fwidth(uv))*58.0));
+        diffuseColor.rgb *= vec3(1.04,0.98,0.9)*(0.69 + 0.26*tonalidade + 0.36*veio + 0.19*granulo - junta*0.12);
       `);
   };
   // Irradiância de uma linha finita sob a testeira. A integral cobre o comprimento
@@ -274,9 +287,14 @@ function folhagemDoCanteiro() {
     }
   }
   // Maciços de folhas largas e intervalos baixos; a borda tem lâminas finas arqueadas.
-  for (const [cx, h, n] of [[-9.7,0.83,6],[-8.0,0.49,4],[-6.65,0.72,5],[-4.8,0.38,3],[-3.4,0.89,6],[-1.45,0.58,5]]) {
-    for (let j=0; j<n; j++) touceira(cx+(random()-0.5)*0.94, -1.24-random()*0.39,
-      h*(0.73+0.35*random()), 0.48+random()*0.29, 0.072+random()*0.062, 11, j%4);
+  for (const [cx, h, n] of [[-9.65,0.98,12],[-8.0,0.59,6],[-6.65,0.92,10],[-4.8,0.45,4],[-3.4,1.02,13],[-1.45,0.79,9]]) {
+    for (let j=0; j<n; j++) touceira(cx+(random()-0.5)*1.23, -1.22-random()*0.60,
+      h*(0.73+0.35*random()), 0.52+random()*0.33, 0.092+random()*0.079, 11, j%4);
+  }
+  // Folhas intermediárias cruzam as rosetas altas, cobrindo o fundo onde o maciço é mais cheio.
+  for (const centro of [-9.1,-6.38,-3.05]) {
+    for (let j=0; j<8; j++) touceira(centro + (random()-0.5)*1.44, -1.62-random()*0.26,
+      0.52+random()*0.25, 0.47+random()*0.19, 0.085+random()*0.055, 9, j%4);
   }
   for (let j=0;j<35;j++) {
     const x = -10.1 + j*0.28 + random()*0.19;
