@@ -82,6 +82,7 @@ function navigate() {
       document.querySelector('#photo-title').textContent=title;
       document.querySelector('#caption').textContent=description;
       document.querySelector('#room-nav').hidden=n===12;
+      document.querySelector('#entorno').href='./entorno/?andar='+n;
       document.querySelector('#study').hidden=n!==10;
       document.querySelector('#study').href=page==='sacada'?'#sol-sacada':'#sol-living';
       document.querySelectorAll('#room-nav a').forEach(link=>{

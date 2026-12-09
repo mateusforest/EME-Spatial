@@ -86,6 +86,7 @@
     }
   ],
   "rewrites": [
+    {"source": "/atlantico-ion/v1/assets/:asset/endpoint", "destination": "/api/atlantico-entorno?asset=:asset"},
     {
       "source": "/pomar/",
       "destination": "https://eme-spatial-pomar.vercel.app/"
