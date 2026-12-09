@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b161d">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Visita 3D · Residencial Atlântico</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0b161d; color: #f3eee6; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+      padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at 72% 20%, #173039 0, transparent 55%);
+    }
+    main { width: min(100%, 34rem); }
+    .kicker { margin: 0 0 1.75rem; color: #d6b98f; font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font: 400 clamp(2.8rem, 9vw, 4.9rem)/1.04 Georgia, serif; letter-spacing: -.055em; }
+    h1 em { display: block; color: #d6b98f; font-weight: inherit; }
+    .status { border-top: 1px solid #435455; margin: 2rem 0 0; padding-top: 1.15rem; color: #c6d0d0; line-height: 1.55; }
+    button { padding: .8rem 1.35rem; min-height: 46px; margin-top: 1.15rem; font: inherit; font-weight: 600; border: 0; border-radius: 3rem; color: #17120d; background: #d6b98f; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="kicker">Visita interativa em 3D</p>
+    <h1>Residencial <em>Atlântico</em></h1>
+    <p class="status" role="status" id="status">A visita abre aqui no seu navegador.</p>
+    <button id="retry" type="button" hidden>Tentar novamente</button>
+    <noscript><p>Ative o JavaScript no navegador para iniciar a visita.</p></noscript>
+  </main>
+  <script>
+    const statusLine = document.getElementById('status');
+    const retry = document.getElementById('retry');
+    const maxWaitMs = 10 * 60 * 1000;
+    let attempted = false;
+    let checking = false;
+    let deadline = 0;
+    let pollTimer;
+    let failures = 0;
+    let lastState;
+
+    function visible() {
+      return document.visibilityState === 'visible' && !document.prerendering;
+    }
+
+    function status(message) {
+      if (statusLine.textContent !== message) statusLine.textContent = message;
+    }
+
+    function offerRetry(message) {
+      clearTimeout(pollTimer);
+      deadline = 0;
+      status(message);
+      retry.hidden = false;
+    }
+
+    async function check(method) {
+      if (!visible() || checking || !deadline) return;
+      clearTimeout(pollTimer);
+      if (Date.now() >= deadline) {
+        offerRetry(lastState === 'busy'
+          ? 'A visita continua em uso. Tente novamente em alguns minutos.'
+          : 'A preparação demorou mais que o previsto. Você pode tentar novamente.');
+        return;
+      }
+
+      checking = true;
+      const controller = new AbortController();
+      const requestTimer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch('/api/visita', {
+          method, cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok && response.status !== 503) throw new Error();
+        const result = await response.json();
+        failures = 0;
+        lastState = result.state;
+        switch (result.state) {
+          case 'ready': {
+            const stream = new URL(result.url);
+            if (stream.protocol !== 'https:' || stream.username || stream.password) throw new Error();
+            if (visible()) {
+              status('Abrindo a visita…');
+              window.location.replace(stream.href);
+              deadline = 0;
+            }
+            break;
+          }
+          case 'starting':
+            status('Preparando o apartamento em 3D. Na primeira entrada, isso pode levar alguns minutos.');
+            break;
+          case 'busy':
+            status('Visita em uso. Deixe esta página aberta para entrar quando a sessão estiver livre.');
+            break;
+          case 'stopping':
+            status('A sessão anterior está terminando. Aguarde um instante.');
+            break;
+          case 'stopped':
+            offerRetry('O servidor da visita está parado. Toque para iniciar uma nova tentativa.');
+            break;
+          case 'unavailable':
+            offerRetry('A visita está temporariamente indisponível. Tente novamente em alguns minutos.');
+            break;
+          default:
+            offerRetry('O servidor enviou uma resposta inesperada. Tente novamente.');
+        }
+      } catch {
+        // A conexão móvel pode cair depois que o servidor já recebeu o pedido de início.
+        // As próximas consultas são apenas de leitura até uma nova tentativa explícita.
+        failures += 1;
+        if (failures >= 4) offerRetry('Não foi possível conectar à visita. Confira sua conexão e tente novamente.');
+        else status('Conectando ao servidor da visita…');
+      } finally {
+        clearTimeout(requestTimer);
+        checking = false;
+        if (deadline && visible()) pollTimer = setTimeout(() => check('GET'), 4000);
+      }
+    }
+
+    function start() {
+      if (!visible() || checking) return;
+      attempted = true;
+      retry.hidden = true;
+      failures = 0;
+      lastState = undefined;
+      deadline = Date.now() + maxWaitMs;
+      status('Preparando sua visita…');
+      check('POST');
+    }
+
+    function resume() {
+      if (!visible()) {
+        clearTimeout(pollTimer);
+      } else if (!attempted) {
+        start();
+      } else if (deadline) {
+        check('GET');
+      }
+    }
+
+    retry.addEventListener('click', start);
+    document.addEventListener('prerenderingchange', resume);
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
+    window.addEventListener('pagehide', () => clearTimeout(pollTimer));
+    resume();
+  </script>
+</body>
+</html>

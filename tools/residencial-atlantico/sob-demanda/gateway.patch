@@ -1,0 +1,89 @@
+--- a/Streaming/midia.mjs
++++ b/Streaming/midia.mjs
+@@ -43,6 +43,7 @@
+   const saida = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
+   const local = createServer((req, res) => { res.writeHead(404).end(); });
+   let produtor = null;
++  let ultimoQuadro = -Infinity;
+   let publico = null;
+   let epoca = null;
+   let formato = '';
+@@ -69,6 +70,7 @@
+   entrada.on('connection', w => {
+     const anterior = produtor;
+     produtor = w;
++    ultimoQuadro = -Infinity;
+     anterior?.terminate();
+     if (aberto(publico)) preparar();
+     w.on('error', () => w.terminate());
+@@ -78,7 +80,12 @@
+       if (aberto(publico)) preparar();
+     });
+     w.on('message', (conteudo, binario) => {
+-      if (produtor !== w || !aberto(publico) || !epoca) return;
++      if (produtor !== w) return;
++      if (!binario && conteudo.length === 6 && conteudo.toString() === 'quadro') {
++        ultimoQuadro = performance.now();
++        return;
++      }
++      if (!aberto(publico) || !epoca) return;
+       if (!binario) {
+         if (conteudo.length > 512) return w.close(1008);
+         let aviso;
+@@ -133,5 +140,9 @@
+   return {
+     pronta,
++    ocupacao() {
++      return { ready: aberto(produtor) && performance.now() - ultimoQuadro < 10000,
++        viewers: aberto(publico) ? 1 : 0 };
++    },
+     // O gateway verifica sessão e Origin antes de entregar o socket aqui.
+     aceitar(req, socket, head) {
+       if (encerrado || aberto(publico)) return rejeitar(socket, '409 Conflict');
+--- a/Streaming/produtor.py
++++ b/Streaming/produtor.py
+@@ -27,6 +27,17 @@
+    m.onerror=()=>{if(ws.readyState===1)ws.close();};
+    m.start(120);
+  };
++ let frameAnterior = 0;
++ setInterval(()=>{
++   const video=document.querySelector('video');
++   const frame=video?.getVideoPlaybackQuality().totalVideoFrames ?? 0;
++   const track=video?.srcObject?.getVideoTracks()?.[0];
++   if(ws?.readyState===1 && video?.videoWidth && track?.readyState==='live'
++      && frame>frameAnterior && ['avc1.42E01E','avc1.4D401F','avc1'].some(codec=>MediaRecorder.isTypeSupported('video/mp4;codecs='+codec))) {
++     ws.send('quadro');
++   }
++   frameAnterior=frame;
++ },2000);
+  const connect=()=>{
+    ws=new WebSocket(url);
+    ws.onmessage=e=>{const x=JSON.parse(e.data); if(x.tipo==='iniciar')start(x.epoca);else if(x.tipo==='parar')stop();};
+--- a/Streaming/servidor.mjs
++++ b/Streaming/servidor.mjs
+@@ -19,6 +19,11 @@
+ let queued = 0;
+ const signed = crypto.randomBytes(32);
+ const cookieName = 'atl_visita';
++const healthToken = process.env.ATLANTICO_HEALTH_TOKEN;
++if (healthToken && !/^[A-Za-z0-9_-]{32,256}$/.test(healthToken)) {
++    throw new Error('Chave de monitoramento inválida.');
++}
++const healthAuth = healthToken ? Buffer.from('Bearer ' + healthToken) : null;
+ function readTicket(req) {
+     const candidate = (req.headers.cookie || '').match(/(?:^|;\s*)atl_visita=([\da-f]{32})\.([\da-f]{64})(?:;|$)/);
+     if (!candidate) return null;
+@@ -47,6 +52,12 @@
+     try {
+         const url = new URL(req.url,origin);
+         const route = url.pathname;
++        if (route === '/_atlantico/ocupacao') {
++            const auth = Buffer.from(req.headers.authorization || '');
++            if (!healthAuth || req.method !== 'GET' || auth.length !== healthAuth.length
++                || !crypto.timingSafeEqual(auth, healthAuth)) return plain(res,404,'Página não encontrada.');
++            return json(res,200,media.ocupacao());
++        }
+         const ticket = readTicket(req);
+         if (route === '/controle' || route === '/estado') {
+             if (!owner || !ticket || owner.ticket !== ticket) return json(res,409,{erro:'Aguarde a conexão da visita.'});
