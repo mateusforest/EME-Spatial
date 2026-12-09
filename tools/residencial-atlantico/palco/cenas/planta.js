@@ -103,7 +103,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     const x = (a.x + RECORTE[0] - 758) / PX;
     return new THREE.Vector3(final === '02' ? -x : x, y, (a.y + RECORTE[1] - 300) / PX);
   }
-  let naTorre = true, fechada = true, mostrarNomes = false, foco = null;
+  let naTorre = true, fechada = !ANDARES.includes(params.andar), mostrarNomes = false, foco = null;
   const fundo = new THREE.Color('#101d24');
   function visaoGeral(segundos = 0.7) {
     foco = null; selAmb.value = '';

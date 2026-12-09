@@ -1,6 +1,7 @@
 // Cenário Prédio: a torre inteira por fora, com a praia, o mar, a cidade e o céu.
 // Sol pela data e hora (barra do sol), pontos de vista e o passeio de câmera.
 // Perfil leve: sem a planta e o interior (são da Planta), sombra de 2048 px e brilho só no desktop.
+import { andaresDaTorre } from './andares.js';
 import { PointLight } from 'three';
 import { startViewer, VIEWS } from '../../src/viewer.js';
 import { moldura } from '../moldura.js';
@@ -31,9 +32,10 @@ export async function criar(alvo, params = {}, aoProgresso) {
   let sol = null;
   Object.assign(v.controls, { enableZoom: true });
 
-  mol.pôr('cabeca', '<h1>A torre <em>na beira-mar</em></h1><p class="sub">Balneário Rincão · fachada voltada para o mar</p>');
+  mol.pôr('cabeca', '<h1>A torre <em>na beira-mar</em></h1><p class="sub">Passe sobre um andar ou toque para abrir a planta.</p>');
   const acoes = mol.pôr('acoes', `<button type="button" class="icone destaque" data-planta>Ver a planta</button><label class="campo"><span class="sr">Ponto de vista</span><select data-vista><option value="" disabled selected>Ângulo</option>${Object.entries(VIEWS).map(([id, w]) => `<option value="${id}">${w.label}</option>`).join('')}</select></label><button type="button" class="icone" data-passeio aria-pressed="false">Passeio</button>`);
-  acoes.querySelector('[data-planta]').addEventListener('click', () => ir(alvo, 'planta'));
+  const andares = andaresDaTorre(v,canvas,alvo,n => ir(alvo, n === 13 ? 'vista' : 'planta', { andar:n }),params.andar);
+  acoes.querySelector('[data-planta]').addEventListener('click', andares.abrirAtual);
   passeio = acoes.querySelector('[data-passeio]');
   passeio.addEventListener('click', () => (v.mode === 'tour' ? v.stopTour() : v.startTour()));
   acoes.querySelector('[data-vista]').addEventListener('change', (e) => v.setView(e.target.value));
@@ -63,7 +65,7 @@ export async function criar(alvo, params = {}, aoProgresso) {
   aoProgresso && aoProgresso(1);
 
   return {
-    sair() { sol.parar(); v.dispose(); canvas.remove(); mol.limpar(); },
+    sair() { andares.sair(); sol.parar(); v.dispose(); canvas.remove(); mol.limpar(); },
     info: () => ({ ...v.renderer.info.render, ...v.renderer.info.memory }),
     aplicar() {},
   };
