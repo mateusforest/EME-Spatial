@@ -1,5 +1,6 @@
 import {supabase,openVisit} from './session.js';
 import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createHouse} from './casa.js';
 const $ = id => document.getElementById(id);
 const stage = $('stage'), status = $('status'), start = $('start');
@@ -38,7 +39,7 @@ let applyToHouse;
 function updateSelection() {
   const variant = wood.value === 'freijo' && fabric.value === 'linho' ? '' : '-' + wood.value + '-' + fabric.value;
   for (const [id, model] of [['apple-mini','casa-miniatura'], ['apple-ar','casa']]) {
-    $(id).href = '/visita-modelos/' + model + variant + '.usdz?v=4#allowsContentScaling=0';
+    $(id).href = '/visita-modelos/' + model + variant + '.usdz?v=5#allowsContentScaling=0';
   }
   applyToHouse?.(wood.value,fabric.value);
 }
@@ -48,6 +49,8 @@ window.addEventListener('pageshow',updateSelection);
 function init() {
   const renderer = new T.WebGLRenderer({alpha:true,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local');
   stage.append(renderer.domElement);
@@ -61,17 +64,22 @@ function init() {
     textures[name] = texture;
   }
   const scene = new T.Scene(), house = createHouse(textures);
+  const room = new RoomEnvironment();
+  const pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(room,.04).texture;
+  scene.environmentIntensity = .55;
+  room.dispose(); pmrem.dispose();
   applyToHouse = house.userData.applyFinishes;
   updateSelection();
-  const sky = new T.Color(0xe5e9df);
+  const sky = new T.Color(0xe7e8df);
   scene.background = sky;
-  const ground = new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({color:0xb8bda8}));
+  const ground = new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({color:0x9da68f}));
   ground.rotation.x = -Math.PI/2;
   ground.position.y = -.105;
   const path = new T.Mesh(new T.BoxGeometry(1.35,.04,6),new T.MeshStandardMaterial({color:0xd3cbb9}));
   path.position.set(2.3,-.06,2.95);
-  scene.add(house,ground,path,new T.HemisphereLight(0xfffae9,0xa8aaa3,2));
-  const sun = new T.DirectionalLight(0xffe1b8,2.2);
+  scene.add(house,ground,path,new T.HemisphereLight(0xfffae9,0xc3b7a1,1.35));
+  const sun = new T.DirectionalLight(0xffe5c4,2.65);
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   sun.castShadow=true;
@@ -85,13 +93,17 @@ function init() {
   scene.add(sun);
   const camera = new T.PerspectiveCamera(58,1,.025,180);
   const views = [
-    [[7.4,2.35,8.2],[3,1.25,-1]],
+    [[8.3,2.55,7.8],[3,1.32,-1.1]],
     [[2.3,1.6,1.8],[2.3,1.45,-3]],
     [[2.3,1.6,-1.25],[4.25,1,-3.85]]
   ];
   let view = 0, session = null, hitSource = null, left = null, placed = false;
   function preview() {
     camera.position.fromArray(views[view][0]);
+    if(view===0 && camera.aspect<1.25) {
+      const target = new T.Vector3(...views[0][1]);
+      camera.position.sub(target).multiplyScalar(1.25/Math.max(.55,camera.aspect)).add(target);
+    }
     camera.lookAt(...views[view][1]);
     steps.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===view)));
   }
@@ -101,6 +113,7 @@ function init() {
     renderer.setSize(stage.clientWidth,stage.clientHeight,false);
     camera.aspect = stage.clientWidth/stage.clientHeight;
     camera.updateProjectionMatrix();
+    preview();
   }
   new ResizeObserver(resize).observe(stage);
   resize(); preview();
@@ -168,7 +181,11 @@ function init() {
     let supported=false;
     try { supported=await navigator.xr?.isSessionSupported('immersive-ar'); } catch {}
     start.disabled=!supported;
-    document.querySelector('.actions').hidden = !supported;
+    if (!supported) {
+      start.hidden=true;
+      $('placement').textContent='Abra este link no celular compatível com realidade aumentada para posicionar a casa no terreno.';
+      status.textContent='';
+    }
   }
   if (!quickLook) check();
 }

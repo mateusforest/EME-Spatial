@@ -10,3 +10,17 @@
 .finishes{display:flex;flex-wrap:wrap;gap:14px 24px;padding:20px 0;border-bottom:1px solid #cacbc0}
 .finishes label{display:grid;gap:5px;font-size:14px;color:#54594f}
 .finishes select{font:inherit;font-size:16px;color:#262921;background:#fffdf6;border:1px solid #adb2a2;border-radius:6px;padding:9px 14px}
+
+:root{--ink:#172b22;--paper:#f8f8f3;--line:#ced5c9;--green:#1e4535}
+body{background:var(--paper);color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+header{height:68px;gap:20px}header>a:first-child{margin-right:auto}header button,header>a:last-child{font-size:14px}
+main{padding-bottom:40px}.intro{padding:clamp(24px,4vw,54px) 0 24px;align-items:center}.intro p{max-width:52ch}
+h1,h2{font-family:inherit;font-weight:500;letter-spacing:-.055em}h1{font-size:clamp(42px,5vw,72px)}h2{font-size:clamp(23px,3vw,32px)}
+p.eyebrow{color:#466657;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 9px}
+.actions{background:#e6ede4;border:1px solid #c8d4c6;border-radius:16px;padding:18px 24px;margin-bottom:14px;align-items:center}.actions h2{font-size:23px}.actions p{margin-top:4px}.actions>div{max-width:60ch}.actions>div+div{flex-shrink:0}
+#start,#apple-ar:not([hidden]),.primary{background:var(--green);color:white;font-weight:600}#start{min-height:46px;padding-inline:24px}#apple-mini:not([hidden]){background:transparent;color:var(--ink)}
+.viewer{border-radius:16px;border:1px solid var(--line)}#stage{height:clamp(340px,52vh,600px)}#steps{box-shadow:0 3px 18px #21352525;background:#fbfcf8}#steps button{font-size:14px;min-height:40px}
+.finishes{align-items:center;border-bottom:0}.finishes h2{margin-right:auto;font-size:23px}.finishes select{background:white;border-color:var(--line);border-radius:9px}
+main.account{max-width:450px;margin:clamp(26px,8vh,90px) auto;padding:clamp(22px,4vw,36px);border:1px solid var(--line);background:white;border-radius:18px}
+.account h1{font-size:clamp(38px,5vw,48px)}.account #intro{margin:12px 0 24px}.account label{display:grid;gap:6px;margin:14px 0;font-size:14px;font-weight:600}.account input{border:1px solid #acb8ae;border-radius:8px;padding:12px;font:inherit;font-size:16px}.account .primary{display:block;width:100%;margin:20px 0 8px}.account button{min-height:44px}.account #status{margin-top:12px}
+@media(max-width:650px){header{height:60px;gap:8px}header button{padding-inline:6px}.intro{display:block}.actions{padding:16px}.actions>div+div:empty{display:none}.actions>div+div{margin-top:8px}.finishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.finishes h2{grid-column:1/-1}.finishes select{width:100%}main.account{margin:28px 16px;max-width:none}#stage{height:42vh;min-height:300px}}

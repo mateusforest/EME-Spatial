@@ -17,12 +17,18 @@ export function createHouse(textures) {
     almofada: {map:textures.linho,color:0xb66443,roughness:.96},
     tapete: {map:textures.tapete,roughness:1}
   };
+  const upholsteredFinish = finish => ['base','assento','almofada'].includes(finish);
   function box(x,y,z,w,h,d,finish) {
     if (!materials.has(finish)) {
-      const material = new T.MeshStandardMaterial(finishes[finish] || {color:finish,roughness:.87});
+      const surface = finishes[finish] || {color:finish,roughness:.87};
+      const material = new T.MeshStandardMaterial(surface);
+      if (surface.map) {
+        material.bumpMap = surface.map;
+        material.bumpScale = upholsteredFinish(finish) ? .0018 : finish === stone ? .003 : .002;
+      }
       materials.set(finish,material);
     }
-    const upholstered = ['base','assento','almofada'].includes(finish);
+    const upholstered = upholsteredFinish(finish);
     const geometry = upholstered
       ? new RoundedBoxGeometry(w,h,d,2,Math.min(.045,h/3))
       : new T.BoxGeometry(w,h,d);
@@ -54,7 +60,7 @@ export function createHouse(textures) {
   box(5.92,2.65,-2.5,.16,.5,2.8,plaster);
   for (const z of [-1.14,-2.5,-3.86]) box(5.92,1.66,z,.12,1.48,.06,trim);
   box(5.92,.94,-2.5,.23,.05,2.84,wood);
-  const glazing = new T.MeshStandardMaterial({color:0xc1dcd9,transparent:true,opacity:.16,roughness:.16,depthWrite:false});
+  const glazing = new T.MeshStandardMaterial({color:0xc1dcd9,transparent:true,opacity:.19,roughness:.08,metalness:.12,depthWrite:false});
   function pane(x,y,z,w,h,d) {
     const mesh = new T.Mesh(new T.BoxGeometry(w,h,d),glazing);
     mesh.position.set(x,y,z);
@@ -79,16 +85,35 @@ export function createHouse(textures) {
   for (const z of [-.13,-.035]) box(4.44,.714,z,3.05,.035,.045,trim);
   box(4.44,2.425,-.08,3.05,.045,.10,trim);
   box(4.7,.075,-3.8,1.68,.15,.70,wood);
-  const foliage = new T.IcosahedronGeometry(1,1);
-  const leaves = [0x576b4c,0x73855c,0x4c674f].map(color => new T.MeshStandardMaterial({color,roughness:1}));
+  // Folded leaves share one mesh, including in the native AR exports.
   box(.85,.16,.17,1.4,.32,.36,stone);
   box(.85,.323,.17,1.29,.008,.27,0x524637);
-  for (let i=0;i<7;i++) {
-    const plant = new T.Mesh(foliage,leaves[i%leaves.length]);
-    plant.position.set(.31+i*.18,.42,.18);
-    plant.scale.set(.13,.17+.045*(i%3),.12);
-    plant.rotation.y=i;
-    house.add(plant);
+  const vertices = [];
+  for (let plant=0;plant<5;plant++) {
+    for (let leaf=0;leaf<10;leaf++) {
+      const angle = leaf*2.39996 + plant*.83;
+      const x=.32+plant*.26, z=.17, length=.19+.10*Math.sin(leaf*7+plant);
+      const dx=Math.cos(angle), dz=Math.sin(angle);
+      const root=[x,.326,z], tip=[x+dx*length,.49+.15*Math.abs(Math.sin(angle)),z+dz*length];
+      const mid=[x+dx*length*.45,.53,z+dz*length*.45];
+      const l=[mid[0]+dz*.035,.48,mid[2]-dx*.035], r=[mid[0]-dz*.035,.48,mid[2]+dx*.035];
+      for (const [a,b,c] of [[root,l,mid],[l,tip,mid],[root,mid,r],[mid,tip,r]]) {
+        vertices.push(...a,...b,...c,...c,...b,...a);
+      }
+    }
+  }
+  const leaves=new T.BufferGeometry();
+  leaves.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  leaves.computeVertexNormals();
+  house.add(new T.Mesh(leaves,new T.MeshStandardMaterial({color:0x657754,roughness:.7})));
+  // Open pivot door and handle leave the approach unobstructed.
+  box(1.8,1.15,-.59,.065,2.30,1.05,'fachada');
+  box(1.87,1.15,-.96,.034,.56,.034,trim);
+  box(3,2.86,-2.5,5.7,.025,4.7,plaster);
+  box(3,2.99,.32,6.3,.045,.06,trim);
+  for (const x of [1.4,4.6]) {
+    box(x,2.832,-2.7,.44,.025,.055,trim);
+    box(x,2.816,-2.7,.39,.008,.028,0xffe6ae);
   }
   // Living room furniture, with a clear path through the front opening.
   box(4.7,.295,-3.8,1.85,.30,.83,'base');
@@ -103,12 +128,25 @@ export function createHouse(textures) {
   box(4.1,.012,-2.9,2.8,.02,2.45,'tapete');
   box(2.2,1.62,-4.81,1.26,.92,.05,wood);
   box(2.2,1.62,-4.77,1.1,.76,.03,0x8d9d83);
+  // Travertine side table and a turned ceramic vase, in metres.
+  function round(geometry,material,x,y,z) {
+    const mesh=new T.Mesh(geometry,material);
+    mesh.position.set(x,y,z);
+    house.add(mesh);
+  }
+  round(new T.CylinderGeometry(.26,.26,.055,40),materials.get(stone),3.25,.49,-3.95);
+  round(new T.CylinderGeometry(.095,.14,.46,32),materials.get(trim),3.25,.23,-3.95);
+  const vaseProfile=[[.07,0],[.12,.05],[.14,.16],[.115,.24],[.06,.29],[.058,.34],[.047,.34],[.047,.29]];
+  round(new T.LatheGeometry(vaseProfile.map(([r,y])=>new T.Vector2(r,y)),36),
+    new T.MeshStandardMaterial({color:0xb87755,roughness:.72}),3.25,.52,-3.95);
+  box(4.32,.382,-2.52,.29,.027,.21,0xd8d0ba).rotation.y=.18;
+  box(4.31,.405,-2.50,.24,.021,.18,0x5a685a).rotation.y=.12;
   house.userData.applyFinishes = (woodType, fabric) => {
     const timber = materials.get('fachada');
-    timber.map = textures[woodType];
+    timber.map = timber.bumpMap = textures[woodType];
     for (const [part, sand] of [['base',0xc3a989], ['assento',0xdac8af]]) {
       const material = materials.get(part);
-      material.map = textures[fabric];
+      material.map = material.bumpMap = textures[fabric];
       material.color.set(fabric === 'bucle' ? sand : finishes[part].color);
     }
   };
