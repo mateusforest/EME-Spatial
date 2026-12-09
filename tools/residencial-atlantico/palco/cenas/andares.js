@@ -1,4 +1,4 @@
-import { Shape, ExtrudeGeometry, MeshBasicMaterial, Mesh, Raycaster, Vector2, DoubleSide } from 'three';
+import { Shape, ExtrudeGeometry, MeshBasicMaterial, Mesh, Raycaster, Vector2, DoubleSide, ShaderMaterial, Color } from 'three';
 import { PLATE, floorY, floorH } from '../../src/tower.js';
 
 // O volume de cada andar acompanha a curva das sacadas mesmo depois de girar a câmera.
@@ -7,7 +7,7 @@ export function andaresDaTorre(v, canvas, alvo, abrir, inicial) {
   PLATE.forEach(([x,z], i) => i ? forma.lineTo(x,-z) : forma.moveTo(x,-z));
   forma.closePath();
   const geo = new ExtrudeGeometry(forma, { depth:1, bevelEnabled:false }).rotateX(-Math.PI/2);
-  const mat = new MeshBasicMaterial({color:0xf6cf87, transparent:true, opacity:0.42, depthWrite:false, side:DoubleSide, toneMapped:false});
+  const mat = new MeshBasicMaterial({ side: DoubleSide, visible: false });
   const pisos = Array.from({length:12}, (_,i) => {
     const n=i+1, piso = new Mesh(geo, mat);
     piso.position.set(0, floorY(n), -0.08);
@@ -16,6 +16,71 @@ export function andaresDaTorre(v, canvas, alvo, abrir, inicial) {
     piso.renderOrder=3; v.scene.add(piso); piso.updateMatrixWorld(true);
     return piso;
   });
+  // Um único envoltório acompanha as curvas laterais e os fundos da laje.
+  // Na frente, o vidro e o friso central avançam além da borda de concreto.
+  const contorno = new Shape();
+  PLATE.forEach(([x, z], i) => {
+    const frente = z <= 0.62 ? -0.06 - 0.26 * Math.max(0, 1 - Math.abs(x) / 3.6) : z;
+    const px = x * 1.005, pz = -(frente + (frente - 12) * 0.004);
+    if (i === 0) contorno.moveTo(px, pz); else contorno.lineTo(px, pz);
+  });
+  contorno.closePath();
+  const casca = new ExtrudeGeometry(contorno, { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2);
+  const dourado = new ShaderMaterial({
+    transparent: true, depthWrite: false, toneMapped: false,
+    uniforms: {
+      ouro: { value: new Color(0xe8b667) },
+      borda: { value: new Color(0xffdfa1) },
+      intensidade: { value: 0 },
+    },
+    vertexShader: `
+      varying float altura;
+      varying float lateral;
+      void main() {
+        altura = position.y;
+        lateral = 1.0 - abs(normal.y);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 ouro, borda;
+      uniform float intensidade;
+      varying float altura, lateral;
+      void main() {
+        float distancia = min(altura, 1.0 - altura);
+        float pixel = clamp(fwidth(altura), 0.003, 0.12);
+        float friso = lateral * (1.0 - smoothstep(0.008, 0.008 + 1.25 * pixel, distancia));
+        gl_FragColor = vec4(mix(ouro, borda, friso), intensidade * mix(0.46, 0.90, friso));
+        #include <colorspace_fragment>
+      }`,
+  });
+  const faixa = new Mesh(casca, dourado);
+  faixa.name = 'destaque-da-laje';
+  faixa.visible = false; faixa.renderOrder = 4; v.scene.add(faixa);
+
+  const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
+  let quadro = 0;
+  function deslocar(piso) {
+    cancelAnimationFrame(quadro);
+    const destino = piso ? piso.position.y : faixa.position.y;
+    const espessura = piso ? piso.scale.y : faixa.scale.y;
+    const opacidade = piso ? 1 : 0;
+    if (!faixa.visible) {
+      if (!piso) return;
+      faixa.position.y = destino; faixa.scale.y = espessura; faixa.visible = true;
+    }
+    const inicio = performance.now(), y = faixa.position.y, h = faixa.scale.y;
+    const alpha = dourado.uniforms.intensidade.value;
+    function animar(agora) {
+      const t = reduzir.matches ? 1 : Math.min(1, Math.max(0, agora - inicio) / (piso ? 235 : 115));
+      const k = 1 - (1 - t) ** 3;
+      faixa.position.y = y + (destino - y) * k;
+      faixa.scale.y = h + (espessura - h) * k;
+      dourado.uniforms.intensidade.value = alpha + (opacidade - alpha) * k;
+      if (t < 1) quadro = requestAnimationFrame(animar);
+      else faixa.visible = Boolean(piso);
+    }
+    animar(inicio);
+  }
   const ficha=document.createElement('button');
   ficha.className='andar-ficha'; ficha.type='button'; ficha.hidden=true;
   const nome=document.createElement('strong'), detalhe=document.createElement('span');
@@ -30,10 +95,9 @@ export function andaresDaTorre(v, canvas, alvo, abrir, inicial) {
   }
   function mostrar(piso) {
     if(ativo===piso) return;
-    if(ativo) ativo.visible=false;
+    deslocar(piso);
     ativo=piso; ficha.hidden=!piso; canvas.style.cursor=piso?'pointer':'grab';
     if(!piso) return;
-    piso.visible=true;
     const n=piso.userData.andar;
     nome.textContent=n===13?'Cobertura duplex':n+'º andar';
     detalhe.textContent=n===13?'269,11 m² · Ver terraço →':'A partir de 156,52 m² · Abrir planta →';
@@ -67,6 +131,6 @@ export function andaresDaTorre(v, canvas, alvo, abrir, inicial) {
   v.controls.addEventListener('change',limpar);
   return {
     abrirAtual:()=>abrir(ativo?.userData.andar ?? inicial ?? 10),
-    sair(){abortar.abort();v.controls.removeEventListener('change',limpar);ficha.remove();}
+    sair(){cancelAnimationFrame(quadro);abortar.abort();v.controls.removeEventListener('change',limpar);ficha.remove();}
   };
 }

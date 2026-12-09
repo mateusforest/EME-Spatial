@@ -1,1 +1,0 @@
-import{criar as e}from"./apartamento-eZE4qL4j.js";function t(t,n={},r,i){return e(t,{...n,modo:`vista`,ambiente:`sacada`},r,i)}export{t as criar};
