@@ -14,6 +14,9 @@ A="$AQUI/../../../public/assets/residencial-atlantico"
 mkdir -p "$OUT"
 N="scale=1920:1080:flags=lanczos,setsar=1"
 M="crop=720:1080:600:0"                     # celular: o miolo do quadro, sem reduzir
+# quadro parado para tela em pé: 720 px em volta do assunto de cada vista (x do canto esquerdo do recorte no quadro
+# de 1920; 600 = miolo). Os mesmos números estão em build.mjs (VIEWS, campo x), que deles tira o enquadre no tablet
+foco() { case "$1" in sacada) echo 1080;; estar) echo 260;; living) echo 150;; cozinha) echo 1040;; lobby) echo 700;; *) echo 600;; esac; }
 X="-c:v libx264 -preset slow -pix_fmt yuv420p -profile:v high -g 48 -movflags +faststart"
 
 # passagem $1 (tomada) liga a vista $2 à vista $3; a volta é a mesma tomada invertida
@@ -53,11 +56,11 @@ quadro 5-living-cozinha.mp4 cozinha last living-cozinha
 quadro 6-cozinha-lobby.mp4 lobby last cozinha-lobby
 quadro 7-lobby-academia.mp4 academia last lobby-academia
 
-# miniaturas do painel e a vista para tela em pé (o miolo do quadro, sem reduzir: mais leve no celular)
+# miniaturas da coluna e a vista para tela em pé (recorte em volta do assunto, sem reduzir: mais leve no celular)
 for v in nuvens fachada piscina sacada estar living cozinha lobby academia; do
   [ -z "$SO" ] || [[ " $SO " == *"-$v "* ]] || continue
   $FF -v error -y -i "$OUT/$v.webp" -vf "scale=208:117:force_original_aspect_ratio=increase,crop=208:117" -c:v libwebp -quality 82 "$OUT/$v-p.webp"
-  $FF -v error -y -i "$OUT/$v.webp" -vf "$M" -c:v libwebp -quality 88 "$OUT/$v-m.webp"
+  $FF -v error -y -i "$OUT/$v.webp" -vf "crop=720:1080:$(foco $v):0" -c:v libwebp -quality 88 "$OUT/$v-m.webp"
 done
 }
 

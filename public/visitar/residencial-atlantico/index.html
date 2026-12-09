@@ -658,7 +658,7 @@ html.locked { overflow: hidden; }
   $$('.reveal').forEach(el => io.observe(el));
 
   // abertura: a vista é uma imagem parada; trocar de vista é uma fusão curta entre duas imagens (300 ms)
-  const HERO = {"VA":"/assets/residencial-atlantico/vistas","start":"fachada","views":[{"id":"nuvens","nome":"Acima das nuvens","texto":"No alto, as duas coberturas duplex com piscina privativa.","alt":"Ilustração: o alto da torre acima das nuvens, com o sol no horizonte","img":"/assets/residencial-atlantico/vistas/nuvens.webp","imgM":"/assets/residencial-atlantico/vistas/nuvens-m.webp"},{"id":"fachada","nome":"Fachada","texto":"De frente para o mar, na Avenida Beira-Mar de Balneário Rincão.","alt":"A torre ao pôr do sol vista da avenida, entre coqueiros","img":"/assets/residencial-atlantico/vistas/fachada.webp","imgM":"/assets/residencial-atlantico/vistas/fachada-m.webp"},{"id":"piscina","nome":"Piscina","texto":"Piscina com vista para o mar e área gourmet.","alt":"Deck da piscina com o mar ao fundo no fim da tarde","img":"/assets/residencial-atlantico/vistas/piscina.webp","imgM":"/assets/residencial-atlantico/vistas/piscina-m.webp"},{"id":"sacada","nome":"Sacada","texto":"Churrasqueira a carvão e mesa de frente para o mar.","alt":"Sacada com churrasqueira, mesa redonda e o mar ao pôr do sol","img":"/assets/residencial-atlantico/vistas/sacada.webp","imgM":"/assets/residencial-atlantico/vistas/sacada-m.webp"},{"id":"estar","nome":"Living à noite","texto":"Janelas de piso a teto e o mar no horizonte.","alt":"Living à noite, com poltrona diante das janelas e o mar ao fundo","img":"/assets/residencial-atlantico/vistas/estar.webp","imgM":"/assets/residencial-atlantico/vistas/estar-m.webp"},{"id":"living","nome":"Living","texto":"Estar e jantar integrados, abertos para o mar.","alt":"Living integrado ao entardecer, com casal olhando o mar pela janela","img":"/assets/residencial-atlantico/vistas/living.webp","imgM":"/assets/residencial-atlantico/vistas/living-m.webp"},{"id":"cozinha","nome":"Cozinha","texto":"Bancada e cooktop integrados ao living.","alt":"Cozinha integrada com bancada, cooktop e o living ao fundo","img":"/assets/residencial-atlantico/vistas/cozinha.webp","imgM":"/assets/residencial-atlantico/vistas/cozinha-m.webp"},{"id":"lobby","nome":"Lobby","texto":"Espera mobiliada, com vista para a praia.","alt":"Lobby com luminária em anéis, plantas e vista para o mar","img":"/assets/residencial-atlantico/vistas/lobby.webp","imgM":"/assets/residencial-atlantico/vistas/lobby-m.webp"},{"id":"academia","nome":"Academia","texto":"Academia equipada, com janelas para o mar.","alt":"Academia equipada com esteiras, bicicletas e janelas para o mar","img":"/assets/residencial-atlantico/vistas/academia.webp","imgM":"/assets/residencial-atlantico/vistas/academia-m.webp"}]};
+  const HERO = {"VA":"/assets/residencial-atlantico/vistas","start":"fachada","views":[{"id":"nuvens","nome":"Acima das nuvens","texto":"No alto, as duas coberturas duplex com piscina privativa.","alt":"Ilustração: o alto da torre acima das nuvens, com o sol no horizonte","img":"/assets/residencial-atlantico/vistas/nuvens.webp","imgM":"/assets/residencial-atlantico/vistas/nuvens-m.webp","pos":50},{"id":"fachada","nome":"Fachada","texto":"De frente para o mar, na Avenida Beira-Mar de Balneário Rincão.","alt":"A torre ao pôr do sol vista da avenida, entre coqueiros","img":"/assets/residencial-atlantico/vistas/fachada.webp","imgM":"/assets/residencial-atlantico/vistas/fachada-m.webp","pos":50},{"id":"piscina","nome":"Piscina","texto":"Piscina com vista para o mar e área gourmet.","alt":"Deck da piscina com o mar ao fundo no fim da tarde","img":"/assets/residencial-atlantico/vistas/piscina.webp","imgM":"/assets/residencial-atlantico/vistas/piscina-m.webp","pos":50},{"id":"sacada","nome":"Sacada","texto":"Churrasqueira a carvão e mesa de frente para o mar.","alt":"Sacada com churrasqueira, mesa redonda e o mar ao pôr do sol","img":"/assets/residencial-atlantico/vistas/sacada.webp","imgM":"/assets/residencial-atlantico/vistas/sacada-m.webp","pos":90},{"id":"estar","nome":"Living à noite","texto":"Janelas de piso a teto e o mar no horizonte.","alt":"Living à noite, com poltrona diante das janelas e o mar ao fundo","img":"/assets/residencial-atlantico/vistas/estar.webp","imgM":"/assets/residencial-atlantico/vistas/estar-m.webp","pos":22},{"id":"living","nome":"Living","texto":"Estar e jantar integrados, abertos para o mar.","alt":"Living integrado ao entardecer, com casal olhando o mar pela janela","img":"/assets/residencial-atlantico/vistas/living.webp","imgM":"/assets/residencial-atlantico/vistas/living-m.webp","pos":13},{"id":"cozinha","nome":"Cozinha","texto":"Bancada e cooktop integrados ao living.","alt":"Cozinha integrada com bancada, cooktop e o living ao fundo","img":"/assets/residencial-atlantico/vistas/cozinha.webp","imgM":"/assets/residencial-atlantico/vistas/cozinha-m.webp","pos":87},{"id":"lobby","nome":"Lobby","texto":"Espera mobiliada, com vista para a praia.","alt":"Lobby com luminária em anéis, plantas e vista para o mar","img":"/assets/residencial-atlantico/vistas/lobby.webp","imgM":"/assets/residencial-atlantico/vistas/lobby-m.webp","pos":58},{"id":"academia","nome":"Academia","texto":"Academia equipada, com janelas para o mar.","alt":"Academia equipada com esteiras, bicicletas e janelas para o mar","img":"/assets/residencial-atlantico/vistas/academia.webp","imgM":"/assets/residencial-atlantico/vistas/academia-m.webp","pos":50}]};
   const copy = $('#hero-copy'), vista = $('#vista'), fusao = $('#fusao');
   const live = $('#v-live'), viewBtns = $$('#views button');
   const byId = Object.fromEntries(HERO.views.map((v, i) => [v.id, { ...v, i }]));
@@ -666,6 +666,10 @@ html.locked { overflow: hidden; }
   // tela em pé: a imagem recortada no miolo do quadro (o enquadre é o mesmo, o arquivo é bem mais leve)
   const narrow = matchMedia('(max-aspect-ratio: 2/3)');
   const imgOf = id => narrow.matches ? byId[id].imgM : byId[id].img;
+  // tablet em pé (entre 2:3 e 1:1): a imagem deitada, deslocada para o assunto da vista. No celular o recorte
+  // -m.webp já vem em volta dele, e na tela deitada o quadro fica no centro
+  const emPe = matchMedia('(max-aspect-ratio: 1/1)');
+  const posOf = id => !narrow.matches && emPe.matches ? byId[id].pos + '% 50%' : '';
   let cur = HERO.start, busy = false, queued = null;
 
   function showCopy(id) {
@@ -681,7 +685,7 @@ html.locked { overflow: hidden; }
   function setVista(id) {
     const fonte = vista.parentNode.querySelector('source');
     if (fonte) vista.parentNode.removeChild(fonte);
-    vista.src = imgOf(id); vista.alt = byId[id].alt;
+    vista.src = imgOf(id); vista.style.objectPosition = posOf(id); vista.alt = byId[id].alt;
   }
   async function go(id) {
     if (busy) { queued = id; return; }
@@ -692,7 +696,7 @@ html.locked { overflow: hidden; }
     // rede lenta: se a imagem ainda não chegou em 300 ms, a miniatura mostra que está carregando
     const slow = setTimeout(() => btn && btn.setAttribute('aria-busy', 'true'), 300);
     copy.classList.add('out');                              // a legenda da vista sai (150 ms)
-    fusao.src = imgOf(id);
+    fusao.src = imgOf(id); fusao.style.objectPosition = posOf(id);
     await Promise.all([fusao.decode().catch(() => {}), wait(reduce ? 0 : 150)]);
     clearTimeout(slow); if (btn) btn.removeAttribute('aria-busy');
     if (!(fusao.complete && fusao.naturalWidth)) {
@@ -722,7 +726,13 @@ html.locked { overflow: hidden; }
     });
   });
   // a tela virou: troca para a imagem que cabe (antes da primeira troca o próprio <picture> cuida disso)
-  if (narrow.addEventListener) narrow.addEventListener('change', () => { if (!vista.parentNode.querySelector('source')) vista.src = imgOf(cur); });
+  const virou = () => {
+    vista.style.objectPosition = posOf(cur);
+    const s = imgOf(cur);
+    if (!vista.parentNode.querySelector('source') && vista.getAttribute('src') !== s) vista.src = s;
+  };
+  [narrow, emPe].forEach(m => { if (m.addEventListener) m.addEventListener('change', virou); });
+  vista.style.objectPosition = posOf(cur);
   // com a página pronta, as outras vistas já vão baixando (as vizinhas primeiro): a troca sai na hora
   const guardadas = [];
   addEventListener('load', () => {
