@@ -1,7 +1,7 @@
 // Conta os acessos das entregas reais (/visitar/<slug>) sem mexer nas páginas.
 // Roda na Vercel antes de a página ser servida, soma 1 no banco do Spatial em segundo plano
 // e sempre deixa a página seguir, mesmo se a contagem falhar. Só conta em produção.
-import {featuredProjects} from './shared/showcase';
+import {featuredProjects} from './shared/showcase.js';
 import {next} from '@vercel/functions';
 
 export const config = {matcher: ['/visitar/:slug','/visita-terreno/:path*','/visita-modelos/:path*','/sessao-visita','/acesso-por-email']};
