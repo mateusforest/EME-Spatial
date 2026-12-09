@@ -40,19 +40,23 @@ async function loadCoast() {
     viewer.camera.lookAt(target,new C.HeadingPitchRange(C.Math.toRadians(195),C.Math.toRadians(-31),175));
     viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
   }
+  const neighborhood = await C.Model.fromGltfAsync({
+    url:'./vizinhos.glb', modelMatrix:C.Transforms.eastNorthUpToFixedFrame(anchor), forwardAxis:C.Axis.X
+  });
+  viewer.scene.primitives.add(neighborhood);
+  viewer.creditDisplay.addStaticCredit(new C.Credit('<a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> · <a href="./contornos.geojson">Contornos e fontes (ODbL)</a>',false));
   overview();
   document.querySelector('#overview').onclick=overview;
-  document.querySelector('#balcony').onclick=()=>{
+  function fromBalcony(bearing,pitch){
     const level=floor>=1 && floor<=12 ? floor : 10;
-    const position=C.Matrix4.multiplyByPoint(matrix,new C.Cartesian3(-4,1.6,8.4+(level-1)*3.06+1.55),new C.Cartesian3());
-    viewer.camera.setView({destination:position,orientation:{heading,pitch:C.Math.toRadians(-18),roll:0}});
+    const position=C.Matrix4.multiplyByPoint(matrix,new C.Cartesian3(-7.5,2.0,8.4+(level-1)*3.06+1.55),new C.Cartesian3());
+    viewer.camera.setView({destination:position,orientation:{heading:C.Math.toRadians(bearing),pitch:C.Math.toRadians(pitch),roll:0}});
   };
+  document.querySelector('#balcony').onclick=()=>fromBalcony(137,-18);
+  document.querySelector('#neighbors').onclick=()=>fromBalcony(33,-30);
+  if(new URLSearchParams(location.search).get('vista')==='casas') fromBalcony(33,-30);
   document.querySelector('#cameras').hidden=false;
   message.textContent='';
-  if (!ionAvailable) return;
-  try {
-    viewer.scene.primitives.add(await C.Cesium3DTileset.fromIonAssetId(96188));
-    viewer.scene.requestRender();
-  } catch { message.textContent='Edificações indisponíveis. Exibindo terreno e imagem aérea.'; }
+
 }
 loadCoast().catch(()=>{message.textContent='Não foi possível carregar o entorno. Tente atualizar a página.'});
