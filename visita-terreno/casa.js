@@ -59,15 +59,27 @@ export function createHouse(textures) {
   box(5.92,1.45,-4.45,.16,2.9,1.1,plaster);
   box(5.92,.46,-2.5,.16,.92,2.8,plaster);
   box(5.92,2.65,-2.5,.16,.5,2.8,plaster);
-  for (const z of [-1.14,-2.5,-3.86]) box(5.92,1.66,z,.12,1.48,.06,trim);
+  for (const z of [-1.14,-3.86]) box(5.92,1.66,z,.12,1.48,.06,trim);
   box(5.92,.94,-2.5,.23,.05,2.84,wood);
   const glazing = new T.MeshStandardMaterial({color:0xc1dcd9,transparent:true,opacity:.19,roughness:.08,metalness:.12,depthWrite:false});
   function pane(x,y,z,w,h,d) {
     const mesh = new T.Mesh(new T.BoxGeometry(w,h,d),glazing);
     mesh.position.set(x,y,z);
     house.add(mesh);
+    return mesh;
   }
-  pane(5.92,1.66,-2.5,.014,1.48,2.78);
+  function group(parts) {
+    const assembly = new T.Group();
+    house.add(assembly);
+    assembly.add(...parts);
+    return assembly;
+  }
+  pane(5.94,1.66,-3.19,.014,1.48,1.38);
+  const sideSash = group([
+    pane(5.88,1.66,-1.81,.014,1.48,1.38),
+    box(5.88,1.66,-2.49,.05,1.48,.04,trim),
+    box(5.84,1.56,-1.2,.045,.16,.03,trim)
+  ]);
   // The lounge opens beneath a taller stone frame. The entrance sits under its own lower canopy.
   const travertine = 'travertino';
   box(.85,1.45,-.19,1.7,2.9,.16,0x433c31);
@@ -83,8 +95,14 @@ export function createHouse(textures) {
   box(1.45,2.548,.75,2.74,.012,.018,0xffdeb1);
   // A low sill and full-height glazing keep the living room visible from the pavement.
   box(4.45,.11,-.19,3.1,.22,.24,travertine);
-  pane(4.45,1.62,-.19,3.0,2.78,.014);
-  for (const x of [2.96,4.43,5.92]) box(x,1.62,-.19,.048,2.82,.085,trim);
+  pane(5.19,1.62,-.22,1.5,2.78,.014);
+  const frontSash = group([
+    pane(3.69,1.62,-.15,1.50,2.78,.014),
+    box(4.42,1.62,-.15,.048,2.78,.06,trim),
+    box(3.0,1.62,-.15,.045,2.78,.06,trim),
+    box(3.07,1.17,-.10,.028,.22,.04,trim)
+  ]);
+  for (const x of [2.96,5.92]) box(x,1.62,-.19,.048,2.82,.085,trim);
   for (const height of [.23,2.54,3.02]) box(4.44,height,-.19,3.05,.04,.085,trim);
   box(4.45,3.10,-2.5,3.1,.37,4.99,plaster);
   box(4.45,3.32,-2.35,3.52,.16,5.85,trim);
@@ -96,7 +114,7 @@ export function createHouse(textures) {
     const fin=box(6.05,1.67,-3.78+i*.20,.25,1.53,.042,'fachada');
     fin.rotation.y=-.32;
   }
-  box(4.7,.075,-3.8,1.68,.15,.70,wood);
+
   // Folded leaves share one mesh, including in the native AR exports.
   box(.85,.16,.17,1.4,.32,.36,stone);
   box(.85,.323,.17,1.29,.008,.27,0x524637);
@@ -119,8 +137,12 @@ export function createHouse(textures) {
   leaves.computeVertexNormals();
   house.add(new T.Mesh(leaves,new T.MeshStandardMaterial({color:0x657754,roughness:.7})));
   // Open pivot door and handle leave the approach unobstructed.
-  box(1.8,1.15,-.59,.065,2.30,1.05,'fachada');
-  box(1.87,1.15,-.96,.034,.56,.034,trim);
+  const door = group([
+    box(.54,1.15,0,1.08,2.30,.065,'fachada'),
+    box(.96,1.14,.066,.034,.56,.034,trim)
+  ]);
+  door.position.set(1.77,0,-.11);
+  door.rotation.y = Math.PI/2;
   box(1.45,2.82,-2.5,2.8,.025,4.7,plaster);
 
   for (const x of [1.4,4.6]) {
@@ -128,6 +150,8 @@ export function createHouse(textures) {
     box(x,x<3 ? 2.781 : 2.884,-2.7,.39,.008,.028,0xffe6ae);
   }
   // Living room furniture, with a clear path through the front opening.
+  const sofaStart = house.children.length;
+  box(4.7,.075,-3.8,1.68,.15,.70,wood);
   box(4.7,.295,-3.8,1.85,.30,.83,'base');
   box(4.7,.60,-4.16,1.85,.5,.16,'base');
   for (const x of [4.25,5.15]) box(x,.465,-3.75,.86,.10,.65,'assento');
@@ -135,8 +159,28 @@ export function createHouse(textures) {
   box(4.15,.70,-4,.37,.36,.12,'almofada').rotation.z=.12;
   const backCushion = box(5.02,.70,-3.99,.47,.38,.14,'assento');
   backCushion.rotation.x=-.11;
+  const sofa = group(house.children.slice(sofaStart));
+  const chairsStart = house.children.length;
+  for (const [x,angle] of [[3.95,.22],[5.18,-.22]]) {
+    const parts = [
+      box(0,.24,0,.78,.14,.72,wood),
+      box(0,.39,.03,.74,.18,.68,'assento'),
+      box(0,.66,-.31,.74,.47,.15,'base')
+    ];
+    for (const leg of [-.31,.31]) {
+      parts.push(box(leg,.15,0,.065,.30,.61,wood));
+      parts.push(box(leg,.55,0,.064,.075,.68,wood));
+    }
+    const chair = group(parts);
+    chair.position.set(x,0,-3.8);
+    chair.rotation.y = angle;
+  }
+  const chairs = group(house.children.slice(chairsStart));
+  chairs.visible = false;
+  const tableStart = house.children.length;
   box(4.1,.32,-2.55,1.12,.09,.64,wood);
   for(const x of [3.65,4.55]) box(x,.15,-2.55,.09,.3,.48,trim);
+  const oakTable = group(house.children.slice(tableStart));
   box(4.1,.012,-2.9,2.8,.02,2.45,'tapete');
   // A textured feature wall and oak picture ledge behind the seating.
   for (let i=0;i<3;i++) box(3.59+i*.89,1.46,-4.806,.883,2.88,.065,travertine);
@@ -160,6 +204,20 @@ export function createHouse(textures) {
     new T.MeshStandardMaterial({color:0xb87755,roughness:.72}),3.25,.52,-3.95);
   box(4.32,.382,-2.52,.29,.027,.21,0xd8d0ba).rotation.y=.18;
   box(4.31,.405,-2.50,.24,.021,.18,0x5a685a).rotation.y=.12;
+  const stoneStart = house.children.length;
+  round(new T.CylinderGeometry(.48,.48,.075,48),materials.get(travertine),4.1,.328,-2.55);
+  round(new T.CylinderGeometry(.19,.25,.29,40),materials.get(travertine),4.1,.145,-2.55);
+  const stoneTable = group(house.children.slice(stoneStart));
+  stoneTable.visible = false;
+  house.userData.configure = ({doorOpen,frontOpen,sideOpen,seating,table}) => {
+    door.rotation.y = doorOpen * Math.PI/2;
+    frontSash.position.x = frontOpen * 1.46;
+    sideSash.position.z = -sideOpen * 1.34;
+    sofa.visible = seating === 'sofa';
+    chairs.visible = !sofa.visible;
+    oakTable.visible = table === 'oak';
+    stoneTable.visible = !oakTable.visible;
+  };
   house.userData.applyFinishes = (woodType, fabric) => {
     const timber = materials.get('fachada');
     timber.map = timber.bumpMap = textures[woodType];

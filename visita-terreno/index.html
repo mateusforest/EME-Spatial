@@ -3,12 +3,24 @@
 <body><header><a href="/" aria-label="SPATIAL, início"><img src="/spatial-home/assets/spatial.png" alt="SPATIAL"></a><button type="button" id="logout">Sair da conta</button><a href="/#solucao/3d-ao-vivo">← 3D ao vivo</a></header>
 <main><section class="intro"><div><p class="eyebrow">3D ao vivo</p><h1>Casa no terreno<span>.</span></h1><p>Explore a casa da calçada à sala. Escolha os acabamentos e veja o projeto em escala real pelo celular.</p></div><div class="spec">Fachada <b>6,00 m</b><br>Profundidade <b>5,00 m</b></div></section>
 <section class="actions"><div><h2>Veja a casa no terreno</h2><p id="placement">Em um terreno livre e plano, marque os dois cantos da fachada a 6 m de distância.</p></div><div><button id="start" disabled>Abrir câmera</button>
-<a id="apple-ar" class="apple-ar" rel="ar" href="/visita-modelos/casa.usdz?v=6#allowsContentScaling=0" aria-label="Tamanho real no terreno" hidden><img src="/spatial-home/assets/lote-projeto.webp" alt=""></a><a id="apple-mini" class="apple-ar" rel="ar" href="/visita-modelos/casa-miniatura.usdz?v=6#allowsContentScaling=0" aria-label="Miniatura na sala" hidden><img src="/spatial-home/assets/lote-projeto.webp" alt=""></a><p id="status" role="status"></p></div></section>
+<a id="apple-ar" class="apple-ar" rel="ar" href="/visita-modelos/casa.usdz?v=7#allowsContentScaling=0" aria-label="Tamanho real no terreno" hidden><img src="/spatial-home/assets/lote-projeto.webp" alt=""></a><a id="apple-mini" class="apple-ar" rel="ar" href="/visita-modelos/casa-miniatura.usdz?v=7#allowsContentScaling=0" aria-label="Miniatura na sala" hidden><img src="/spatial-home/assets/lote-projeto.webp" alt=""></a><p id="status" role="status"></p></div></section>
 <section class="viewer" aria-label="Percurso em 3D"><div id="stage"></div><div id="steps" role="group" aria-label="Pontos de vista"><button aria-pressed="true">Calçada</button><button aria-pressed="false">Entrada</button><button aria-pressed="false">Sala</button></div></section>
-<section class="finishes" aria-label="Escolher acabamentos">
-<h2>Acabamentos</h2><label>Madeira da fachada<select id="wood"><option value="freijo">Freijó natural</option><option value="nogueira">Nogueira escura</option></select></label>
-<label>Tecido do sofá<select id="fabric"><option value="linho">Linho verde</option><option value="bucle">Buclê areia</option></select></label>
+<section class="studio" id="studio" aria-label="Personalizar a visita">
+<h2>Explore a casa</h2>
+<details open><summary>Posição solar</summary><div class="control-grid">
+<label>Direção do sol <output id="az-value" for="az">−35°</output><input type="range" id="az" min="-180" max="180" value="-35" step="5"></label>
+<label>Altura do sol <output id="alt-value" for="alt">45°</output><input type="range" id="alt" min="5" max="85" value="45" step="5"></label>
+<p>Simulação relativa à fachada. A 0°, o sol vem da frente da casa.</p></div></details>
+<details><summary>Porta e janelas</summary><div class="control-grid openings">
+<label><input type="checkbox" id="doorOpen" checked> Abrir porta de entrada</label>
+<label><input type="checkbox" id="frontOpen"> Abrir janela da fachada</label>
+<label><input type="checkbox" id="sideOpen"> Abrir janela lateral</label></div></details>
+<details><summary>Móveis e acabamentos</summary><div class="control-grid">
+<label>Assentos<select id="seating"><option value="sofa">Sofá</option><option value="chairs">Duas poltronas</option></select></label>
+<label>Mesa de centro<select id="table"><option value="oak">Retangular de madeira</option><option value="stone">Redonda de travertino</option></select></label>
+<label>Madeira da fachada<select id="wood"><option value="freijo">Freijó natural</option><option value="nogueira">Nogueira escura</option></select></label>
+<label>Estofado<select id="fabric"><option value="linho">Linho verde</option><option value="bucle">Buclê areia</option></select></label></div></details>
 </section>
 </main>
-<div id="overlay"><div id="panel" hidden><strong id="guide" role="status"></strong><button id="confirm" disabled>Marcar ponto</button><button id="reset">Realinhar</button><button id="exit">Sair da câmera</button></div></div>
+<div id="overlay"><div id="panel" hidden><strong id="guide" role="status"></strong><button id="confirm" disabled>Marcar ponto</button><button id="customize" hidden aria-expanded="false">Ajustar casa</button><button id="reset">Realinhar</button><button id="exit">Sair da câmera</button></div></div>
 <script type="module" src="./visita.js"></script></body></html>

@@ -31,20 +31,29 @@ if (quickLook) {
   appleLink.hidden = false;
   $('apple-mini').hidden = false;
   start.hidden = true;
-  $('placement').textContent = 'Na sala, posicione a miniatura de 30 × 25 cm no chão. No terreno, escolha a casa em tamanho real, de 6 × 5 m.';
+  $('placement').textContent = 'Na sala, posicione a miniatura de 30 × 25 cm no chão. No terreno, escolha a casa em tamanho real, de 6 × 5 m. Na câmera do iPhone ou iPad, a iluminação acompanha o ambiente.';
 
 }
 const wood = $('wood'), fabric = $('fabric');
-let applyToHouse;
+const studio = $('studio');
+const studioHome = studio.parentElement;
+const openingIds = ['doorOpen','frontOpen','sideOpen'];
+const appleLinks = [appleLink,$('apple-mini')];
+let applyToHouse, prepareApple;
+function choices() {
+  return Object.fromEntries([
+    ...openingIds.map(id=>[id,Number($(id).checked)]),
+    ['seating',$('seating').value], ['table',$('table').value]
+  ]);
+}
 function updateSelection() {
   const variant = wood.value === 'freijo' && fabric.value === 'linho' ? '' : '-' + wood.value + '-' + fabric.value;
-  for (const [id, model] of [['apple-mini','casa-miniatura'], ['apple-ar','casa']]) {
-    $(id).href = '/visita-modelos/' + model + variant + '.usdz?v=6#allowsContentScaling=0';
-  }
+  const urls = ['casa','casa-miniatura'].map(name=>'/visita-modelos/'+name+variant+'.usdz?v=7#allowsContentScaling=0');
   applyToHouse?.(wood.value,fabric.value);
+  if (quickLook && prepareApple) prepareApple(choices(),urls);
+  else appleLinks.forEach((link,i)=>link.href=urls[i]);
 }
-wood.addEventListener('change',updateSelection);
-fabric.addEventListener('change',updateSelection);
+for (const id of ['wood','fabric','table','seating',...openingIds]) $(id).addEventListener('change',updateSelection);
 window.addEventListener('pageshow',updateSelection);
 function init() {
   const renderer = new T.WebGLRenderer({alpha:true,antialias:true});
@@ -54,10 +63,15 @@ function init() {
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local');
   stage.append(renderer.domElement);
-  const loader = new T.TextureLoader();
+  const manager = new T.LoadingManager();
+  let textureError = false;
+  const loaded = new Promise(resolve=>{manager.onLoad=resolve;});
+  manager.onError = ()=>{textureError=true;};
+  const loader = new T.TextureLoader(manager);
   const textures = {};
   for (const name of ['freijo','cal','calcario','linho','tapete','nogueira','bucle','travertino','travertino-normal']) {
     const texture = loader.load(new URL(`./materiais/${name}.jpg`,import.meta.url).href);
+    texture.userData.mimeType = 'image/jpeg';
     texture.colorSpace = name.endsWith('-normal') ? T.NoColorSpace : T.SRGBColorSpace;
     texture.wrapS = texture.wrapT = T.RepeatWrapping;
     texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
@@ -70,6 +84,54 @@ function init() {
   scene.environmentIntensity = .55;
   room.dispose(); pmrem.dispose();
   applyToHouse = house.userData.applyFinishes;
+  if (quickLook) {
+    let revision=0, timer, activeUrls=[];
+    const release = urls=>urls.forEach(url=>URL.revokeObjectURL(url));
+    prepareApple = (config,defaults)=>{
+      const version=++revision;
+      clearTimeout(timer);
+      release(activeUrls);
+      activeUrls=[];
+      const custom = !config.doorOpen || config.frontOpen || config.sideOpen || config.seating!=='sofa' || config.table!=='oak';
+      appleLinks.forEach((link,i)=>{
+        if(custom) {link.removeAttribute('href');link.setAttribute('aria-disabled','true');}
+        else {link.href=defaults[i];link.removeAttribute('aria-disabled');}
+      });
+      status.textContent = custom ? 'Preparando a casa com suas escolhas…' : '';
+      if(!custom) return;
+      timer=setTimeout(async()=>{
+        const urls=[];
+        try {
+          await loaded;
+          if(version!==revision) return;
+          if(textureError) throw Error();
+          const {USDZExporter} = await import('three/addons/exporters/USDZExporter.js');
+          const model=createHouse(textures), exportScene=new T.Scene();
+          model.userData.applyFinishes(wood.value,fabric.value);
+          model.userData.configure(config);
+          exportScene.add(model);
+          try {
+            for(const scale of [1,.05]) {
+              if(version!==revision) return;
+              model.scale.setScalar(scale);
+              exportScene.updateMatrixWorld(true);
+              const bytes=await new USDZExporter().parseAsync(exportScene,{quickLookCompatible:true,maxTextureSize:1024});
+              urls.push(URL.createObjectURL(new Blob([bytes],{type:'model/vnd.usdz+zip'})));
+            }
+            if(version!==revision) return;
+            activeUrls=urls.splice(0);
+            appleLinks.forEach((link,i)=>{link.href=activeUrls[i]+'#allowsContentScaling=0';link.removeAttribute('aria-disabled');});
+            status.textContent='Modelo pronto para abrir na câmera.';
+          } finally {
+            release(urls);
+            model.traverse(obj=>{obj.geometry?.dispose();obj.material?.dispose();});
+          }
+        } catch {
+          if(version===revision) status.textContent='Falha ao preparar a casa. Altere uma opção para tentar novamente.';
+        }
+      },180);
+    };
+  }
   updateSelection();
   const sky = new T.Color(0xe7e8df);
   scene.background = sky;
@@ -90,7 +152,21 @@ function init() {
   house.traverse(object=>{if(object.isMesh && !object.material.transparent){object.castShadow=true;object.receiveShadow=true;}});
   ground.receiveShadow=path.receiveShadow=true;
   sun.position.set(-4,8,6);
-  scene.add(sun);
+  const lightRig = new T.Group();
+  scene.add(lightRig);
+  lightRig.add(sun,sun.target);
+  sun.target.position.set(3,0,-2.5);
+  function sunlight() {
+    const degrees=T.MathUtils.degToRad;
+    const az=Number($('az').value), alt=Number($('alt').value);
+    const radius=12*Math.cos(degrees(alt));
+    sun.position.set(3+radius*Math.sin(degrees(az)),12*Math.sin(degrees(alt)),-2.5+radius*Math.cos(degrees(az)));
+    sun.color.set(0xffc190).lerp(new T.Color(0xfff4e3),Math.min(1,alt/55));
+    $('az-value').value=az+'°';
+    $('alt-value').value=alt+'°';
+  }
+  $('az').oninput=$('alt').oninput=sunlight;
+  sunlight();
   const camera = new T.PerspectiveCamera(58,1,.025,180);
   const views = [
     [[7.2,1.98,5.9],[3.0,1.57,-.85]],
@@ -119,7 +195,20 @@ function init() {
   resize(); preview();
   const aim = new T.Mesh(new T.RingGeometry(.06,.085,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x55ffbf,side:T.DoubleSide}));
   aim.visible = false; scene.add(aim);
+  function closeStudio() {
+    studioHome.append(studio);
+    $('customize').setAttribute('aria-expanded','false');
+  }
+  $('customize').onclick=()=>{
+    if(studio.parentElement===$('panel')) closeStudio();
+    else {
+      $('panel').append(studio);
+      $('customize').setAttribute('aria-expanded','true');
+    }
+  };
   function reset() {
+    closeStudio();
+    $('customize').hidden=true;
     left=null; placed=false; house.visible=false; aim.visible=false;
     $('confirm').hidden=false; $('confirm').disabled=true;
     $('guide').textContent='Mire no chão, no canto esquerdo da fachada visto da rua.';
@@ -139,6 +228,8 @@ function init() {
       return;
     }
     house.position.copy(left); house.rotation.y=Math.atan2(-dz,dx);
+    lightRig.position.copy(house.position);lightRig.rotation.copy(house.rotation);
+    $('customize').hidden=false;
     house.visible=true; placed=true; aim.visible=false;
     $('confirm').hidden=true; $('guide').textContent='Casa posicionada. Caminhe pela entrada até a sala.';
   };
@@ -149,6 +240,7 @@ function init() {
   function finish() {
     hitSource?.cancel(); hitSource=null; session=null; placed=false; left=null;
     scene.background=sky; ground.visible=path.visible=house.visible=true; aim.visible=false;
+    closeStudio();lightRig.position.set(0,0,0);lightRig.rotation.set(0,0,0);
     house.position.set(0,0,0); house.rotation.y=0; $('panel').hidden=true;
     start.disabled=false; status.textContent=ready; preview(); resize();
   }
@@ -167,7 +259,16 @@ function init() {
       start.disabled=false; status.textContent=error.name==='NotAllowedError'?'Acesso à câmera cancelado. Você pode tentar novamente.':'O aparelho não conseguiu iniciar a visita. A prévia continua disponível.';
     }
   };
-  renderer.setAnimationLoop((_time,frame)=>{
+  const current=choices(), reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let target=choices(), previousTime=0;
+  studio.addEventListener('change',()=>{target=choices();});
+  window.addEventListener('pageshow',()=>{target=choices();sunlight();});
+  renderer.setAnimationLoop((time,frame)=>{
+    const blend=reducedMotion.matches ? 1 : 1-Math.exp(-12*Math.min(.1,(time-previousTime)/1000));
+    previousTime=time;
+    for(const id of openingIds) current[id]=T.MathUtils.lerp(current[id],target[id],blend);
+    current.seating=target.seating;current.table=target.table;
+    house.userData.configure(current);
     if(frame && hitSource && !placed) {
       const ref=renderer.xr.getReferenceSpace();
       const pose=ref && frame.getHitTestResults(hitSource)[0]?.getPose(ref);
@@ -190,6 +291,7 @@ function init() {
   if (!quickLook) check();
 }
 try { init(); } catch {
+  studio.hidden=true;
   steps.forEach(button=>button.disabled=true);
   stage.textContent='A prévia 3D está indisponível neste navegador.';
   if (!quickLook) status.textContent='O navegador não conseguiu iniciar a visualização 3D.';
