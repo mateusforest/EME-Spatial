@@ -4,7 +4,7 @@
 <meta property="og:image" content="https://www.emespatial.com/assets/residencial-atlantico/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A torre do Residencial Atlântico ao pôr do sol, entre coqueiros">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.emespatial.com/assets/residencial-atlantico/compartilhar.jpg"><link rel="canonical" href="https://www.emespatial.com/visitar/residencial-atlantico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="/assets/residencial-atlantico/vistas/fachada-m.webp" media="(max-aspect-ratio: 2/3)" fetchpriority="high"><link rel="preload" as="image" href="/assets/residencial-atlantico/vistas/fachada.webp" media="not all and (max-aspect-ratio: 2/3)" fetchpriority="high"><style>/* Residencial Atlântico · direção "oceano ao entardecer": azul-petróleo do mar à noite, marfim, areia */
+<style>/* Residencial Atlântico · direção "oceano ao entardecer": azul-petróleo do mar à noite, marfim, areia */
 :root {
   --bg: #0b161d; --bg2: #0f1f28; --panel: #13262f; --panel2: #18303a;
   --line: rgba(243, 238, 230, .16); --line2: rgba(243, 238, 230, .28);
@@ -150,17 +150,17 @@ h1.hero-name { font-size: clamp(34px, 3.3vw, 50px); line-height: 1.04; margin: 0
 }
 
 /* apartamento */
-.apt { padding-bottom: var(--s9); }
-.apt-hero { margin: 0; height: min(78vh, 760px); overflow: hidden; }
-.apt-hero img { width: 100%; height: 100%; object-fit: cover; }
-.apt-in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s8); margin-top: var(--s9); align-items: start; }
-.apt-text > p { color: var(--mute); max-width: 36em; }
-.spec { list-style: none; padding: 0; margin: var(--s5) 0; border-top: 1px solid var(--line); }
-.spec li { padding: var(--s3) 0; border-bottom: 1px solid var(--line); color: var(--mute); }
-.spec b { color: var(--ink); font-weight: 500; }
-.tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
-.tabs button { min-height: 44px; padding: 0 var(--s5); border: 0; border-radius: 11px; background: transparent; cursor: pointer; font-size: 15px; }
-.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.apt { padding: clamp(28px, 4vw, 60px) 0; border-block: 1px solid var(--line); }
+.apt-in { display: grid; grid-template-columns: minmax(225px, .68fr) minmax(0, 1.32fr); gap: clamp(24px, 6vw, 90px); align-items: center; }
+.apt-text .display { font-size: clamp(34px, 3.6vw, 54px); margin: 0 0 12px; }
+.apt-text .eyebrow { margin: 0 0 8px; }
+.apt-spec { color: var(--mute); margin: 0; font-size: 15px; }
+.apt-details { margin-top: 8px; font-size: 14px; color: var(--mute); }
+.apt-details summary { width: fit-content; cursor: pointer; color: var(--sand); padding-block: 10px; }
+.apt-details ul { padding-left: 18px; margin: 0; }
+.tabs { display: inline-flex; gap: 8px; }
+.tabs button { min-height: 44px; padding: 0 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--mute); cursor: pointer; font-size: 14px; }
+.tabs button[aria-selected="true"] { color: var(--sand); border-bottom-color: var(--sand); }
 .plan { margin: 0; }
 .plan-zoom, .zoomable { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--r-m); overflow: hidden; }
 .plan img { width: 100%; height: auto; border-radius: var(--r-m); background: #efe6d8; }
@@ -245,8 +245,7 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
   .extras-grid { grid-template-columns: 1fr; gap: var(--s6); }
   .place-media { min-height: 320px; }
   .place-text { padding: var(--s7) var(--s5) var(--s8); }
-  .apt-in { margin-top: var(--s7); }
-  .apt-hero { height: 56vh; }
+  .apt-in { gap: 14px; }
   .stage-poster { aspect-ratio: 1; border-radius: var(--r-m); }
 
 }
@@ -344,41 +343,46 @@ html.locked { overflow: hidden; }
 .tour-close { position: fixed; top: max(var(--s3), env(safe-area-inset-top)); right: max(var(--s3), env(safe-area-inset-right)); z-index: 2; background: rgba(9, 18, 24, .94); border-color: var(--ink); }
 @keyframes fade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tour[open] { animation: none; } .stage-poster img { transition: none; } .stage-poster:hover img { transform: none; } }
-.plan-3d { margin-top: var(--s4); }
 .site-plan { margin-top: var(--s8); }
 .site-plan-t { margin: 0 0 var(--s4); font: 400 clamp(26px, 3vw, 34px)/1.15 var(--serif); color: var(--ink); }
 
 /* A face da sacada aponta para o mar nos dois finais. */
-#plan-panel { min-width: 0; --altura-planta: clamp(360px, 62vh, 620px); }
-.plan-mar { position: relative; isolation: isolate; overflow: hidden; height: clamp(86px, 9vw, 116px); max-width: 550px; margin: 0 auto 8px; text-align: center; }
-.plan-mar::before { content: ""; position: absolute; z-index: -1; inset: -3px 0; background: url("/assets/residencial-atlantico/mare-sacada.webp") center 54% / cover; opacity: .83; mask-image: radial-gradient(ellipse 54% 58% at center, black 28%, rgba(0,0,0,.88) 53%, transparent 100%); transform-origin: center 94%; }
+#plan-panel { min-width: 0; }
+.plan-toolbar, .plan-links { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.plan-toolbar { justify-content: space-between; border-bottom: 1px solid var(--line); }
+.plan-vista { aspect-ratio: 2.42; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.plan-diagrama { width: calc(100% * var(--escala, 1)); aspect-ratio: 2.42; position: relative; overflow: hidden; isolation: isolate; }
+.plan-mar { position: absolute; display: grid; place-items: center; width: 41%; aspect-ratio: 3; left: 4%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
+.plan-mar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: url("/assets/residencial-atlantico/mare-sacada.webp") center / cover; opacity: .6; mask-image: radial-gradient(ellipse 56% 58%, black 34%, transparent 100%); }
 @media (prefers-reduced-motion: no-preference) {
   .plan-mar::before { animation: mare-sacada 8s ease-in-out infinite alternate; }
   @keyframes mare-sacada { to { transform: scaleY(1.06) translateY(1px); } }
 }
-.plan-mar span { font-size: 12px; letter-spacing: .1em; color: var(--ink); text-shadow: 0 1px 4px #09181e; }
-.plan-vista { height: var(--altura-planta); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
-.plan .plan-vista img { display: block; width: auto; height: calc(var(--altura-planta) * var(--escala, 1)); max-width: none; background: transparent; border-radius: 0; margin: 0 auto; }
-.plan-vista[data-final="02"] img { transform: scaleX(-1); }
-.plan-escala { width: fit-content; margin: 16px auto 0; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 30px; }
+.plan-mar span { font-size: 11px; letter-spacing: .05em; color: var(--ink); text-shadow: 0 1px 4px #09181e; }
+.plan .plan-vista img { position: absolute; left: 54%; top: 50%; width: 33%; height: auto; max-width: none; border-radius: 0; background: transparent; transform: translate(-50%, -50%) rotate(-90deg) scaleX(var(--espelho, 1)); }
+.plan-vista[data-final="02"] { --espelho: -1; }
+.plan-escala { display: flex; align-items: center; }
 .plan-escala button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--sand); font: 400 22px var(--sans); cursor: pointer; }
 .plan-escala button:disabled { opacity: .32; cursor: default; }
-.plan-escala output { min-width: 45px; text-align: center; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.plan-escala output { min-width: 32px; text-align: center; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+.plan-links { border-top: 1px solid var(--line); justify-content: space-between; }
+.plan-links a, .plan-links button { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; padding: 0 5px; border: 0; background: transparent; text-decoration: none; cursor: pointer; color: var(--sand); font: 500 14px var(--sans); }
+.plan-links .i { width: 16px; height: 16px; }
+.plan-links a:hover, .plan-links button:hover { text-decoration: underline; }
 
 /* Abertura em movimento e visita guiada */
-.hero { height: min(90svh, 900px); min-height: 560px; }
-.hero-scrim { background: linear-gradient(180deg, #07111978, transparent 24%), linear-gradient(0deg, #08151de6 0%, #09202c25 52%, transparent 68%), linear-gradient(90deg, #09182068, transparent 62%); }
-.hero-copy { width: min(690px, 86vw); bottom: clamp(50px, 8vh, 92px); }
+.hero { height: min(96svh, 1000px); min-height: 540px; }
+#hero-panorama { object-position: 62% 53%; transform-origin: 73% 62%; }
+.hero-scrim { background: linear-gradient(180deg, #07172270, transparent 20%), linear-gradient(90deg, #0c1e2f90, transparent 66%), linear-gradient(0deg, #071720d9, transparent 49%); }
+.hero-copy { width: min(700px, 80vw); bottom: clamp(48px, 10vh, 116px); }
 .hero-copy::before { display: none; }
-.hero-local { color: #f4eee5; font-size: 14px; letter-spacing: .06em; margin-bottom: 18px; }
-.hero-local span { padding: 0 .3em; color: var(--sand); }
-h1.hero-name { font-size: clamp(66px, 7.6vw, 116px); letter-spacing: -.035em; line-height: .9; }
-.hero-name em { display: block; color: #f0d9b5; }
-.hero .actions { gap: 10px; margin-top: 28px; }
+.hero-local { color: #faf3e8; font-size: clamp(15px, 1.4vw, 20px); margin: 15px 0 0; }
+h1.hero-name { font-size: clamp(85px, 11vw, 165px); letter-spacing: -.055em; line-height: .84; }
+.hero-name span { display: block; margin: 0 0 12px 4px; font: 500 clamp(12px, 1.1vw, 16px)/1.4 var(--sans); text-transform: uppercase; letter-spacing: .22em; }
+.hero-name em { color: #fff5e6; }
+.hero .actions { gap: 10px; margin-top: 24px; }
 .hero .btn { min-height: 48px; }
 .hero .btn-ghost { border-color: #e5dccf86; background: #07151d55; }
-#hero-motion { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
-#hero-motion.show { opacity: 1; }
 .hero-motion-toggle { position: absolute; right: max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)); bottom: 30px; width: 44px; height: 44px; }
 .hero-motion-toggle[hidden], .hero-motion-toggle.playing svg { display: none; }
 .hero-motion-toggle.playing::after { content: ""; width: 11px; height: 14px; border-inline: 3px solid currentColor; }
@@ -398,18 +402,24 @@ h1.hero-name { font-size: clamp(66px, 7.6vw, 116px); letter-spacing: -.035em; li
 .facts-grid > div + div { border-left: 1px solid var(--line); }
 .facts-grid b { font-size: clamp(28px, 3vw, 42px); }
 .facts-grid span { font-size: 13px; }
-.visit { padding: clamp(24px, 3vw, 40px) 0; }
-.explore { display: grid; grid-template-columns: clamp(130px, 14vw, 190px) minmax(0, 1fr) auto; gap: clamp(18px, 3.5vw, 52px); align-items: center; }
-.explore-preview { display: block; overflow: hidden; border-radius: var(--r-m); }
-.explore-preview img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
-.explore-title h2 { margin: 0; font: 400 clamp(30px, 3vw, 44px)/1.12 var(--serif); }
-.explore-title h2 em { color: var(--sand); }
-.explore-title p { color: var(--mute); font-size: 15px; line-height: 1.4; margin: 5px 0 0; }
-.explore-title .palco-entradas { margin: 11px 0 0; gap: 8px; justify-content: flex-start; }
-.explore-title .palco-entradas a { width: 44px; height: 44px; }
-.explore-ar { display: inline-flex; width: fit-content; align-items: center; gap: 9px; padding: 9px 0; min-height: 44px; border-bottom: 1px solid var(--line2); color: var(--sand); text-decoration: none; font-size: 15px; }
-.explore-ar:hover { border-color: var(--sand); }
-.visit > .fine { margin: 12px auto 0; font-size: 12px; }
+.visit { padding: clamp(32px, 5.5vw, 84px) 0; border: 0; color: #213237; background: #e9e3d7; }
+.explore { display: grid; grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr); grid-template-areas: "intro fachada"; align-items: center; gap: clamp(32px, 6vw, 90px); }
+.explore-preview { grid-area: fachada; position: relative; display: block; overflow: hidden; border-radius: 2px; color: var(--ink); }
+.explore-preview img { width: 100%; height: auto; }
+.explore-preview:focus-visible { outline-color: #725632; }
+.explore-enter { position: absolute; display: inline-flex; bottom: clamp(14px, 2.5vw, 32px); left: clamp(14px, 2.5vw, 32px); min-height: 49px; padding: 0 19px; align-items: center; gap: 10px; border-radius: 999px; background: #f4ead9; color: #182b32; font-weight: 600; }
+.explore-enter svg:last-child { width: 15px; height: 15px; margin-left: 7px; }
+.explore-preview:hover .explore-enter { background: #fff8ec; }
+.explore-title { grid-area: intro; }
+.explore-title h2 { margin: 0; font: 400 clamp(66px, 7.7vw, 116px)/.83 var(--serif); letter-spacing: -.055em; }
+.explore-title h2 em { display: block; color: #816743; }
+.explore-title p { max-width: 19em; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.45; margin: clamp(15px, 2.5vw, 31px) 0 0; color: #3d4c4e; }
+.explore-title .palco-entradas { margin: 19px 0 0; gap: 8px; justify-content: flex-start; }
+.explore-title .palco-entradas a { width: 46px; height: 46px; color: #775e3a; border-color: #9b896c; }
+.explore-title .palco-entradas a:hover, .explore-title .palco-entradas a:focus-visible { color: #fff4df; background: #705b3d; }
+.explore-ar { display: inline-flex; width: fit-content; align-items: center; gap: 9px; padding: 9px 0; margin-top: clamp(16px, 3.5vw, 40px); min-height: 44px; border-bottom: 1px solid #897454; color: #4c493d; text-decoration: none; font-size: 15px; }
+.explore-ar:hover { color: #181c19; border-color: currentColor; }
+.visit > .fine { margin: 14px auto 0; font-size: 12px; color: #555b55; }
 .levels { margin-top: clamp(52px, 7vw, 86px); }
 .levels .display { font-size: clamp(35px, 4.5vw, 58px); }
 .levels-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
@@ -427,14 +437,22 @@ button.level-cut { cursor: zoom-in; }
   .guide-still img { aspect-ratio: 16/9; }
   .levels-grid { grid-template-columns: 1fr; }
   .level { grid-template-columns: minmax(100px, .6fr) minmax(0, 1fr); }
-  .explore { grid-template-columns: clamp(88px, 23vw, 140px) 1fr; gap: 14px 20px; }
-  .explore-ar { grid-column: 1 / -1; }
+  .explore { grid-template-columns: 1fr; grid-template-areas: "titulo" "descricao" "fachada" "controles" "camera"; gap: 0; }
+  .explore-title { display: contents; }
+  .explore-title h2 { grid-area: titulo; font-size: clamp(48px, 10vw, 75px); line-height: 1; }
+  .explore-title h2 em { display: inline; }
+  .explore-title p { grid-area: descricao; max-width: 29em; margin: 8px 0 20px; }
+  .explore-preview { width: 100%; }
+  .explore-title .palco-entradas { grid-area: controles; margin: 16px 0 4px; }
+  .explore-ar { grid-area: camera; margin-top: 0; }
 }
 @media (max-width: 620px) {
-  .hero { min-height: 510px; height: 88svh; max-height: 820px; }
-  .hero-copy { left: var(--s4); right: var(--s4); width: auto; bottom: 66px; }
-  h1.hero-name { font-size: clamp(62px, 16vw, 88px); }
-  .hero-local { font-size: 13px; margin-bottom: 13px; }
+  .hero { min-height: 510px; height: 94svh; max-height: 920px; }
+  #hero-panorama { object-position: 74% 50%; }
+  .hero-scrim { background: linear-gradient(180deg, #07172260, transparent 16%), linear-gradient(0deg, #081a24f2 0%, #0a1b2880 23%, transparent 56%); }
+  .hero-copy { left: var(--s4); right: var(--s4); width: auto; bottom: 59px; }
+  h1.hero-name { font-size: clamp(76px, 20vw, 112px); }
+  .hero-local { font-size: 15px; margin: 12px 0; }
   .hero .actions { gap: 6px; margin-top: 20px; }
   .hero .actions .btn { min-height: 46px; padding: 0 15px; }
   .hero-motion-toggle { right: var(--s4); bottom: 12px; }
@@ -442,8 +460,7 @@ button.level-cut { cursor: zoom-in; }
   .facts-grid > div:nth-child(n) { border-left: 0; }
   .level p { font-size: 14px; }
 }
-@media (max-height: 520px) and (orientation: landscape) { .hero { min-height: 365px; }.hero-copy { bottom: 22px; }h1.hero-name { font-size: 48px; } }
-@media (prefers-reduced-motion: reduce) { #hero-motion { transition: none; } }
+@media (max-height: 520px) and (orientation: landscape) { .hero { min-height: 365px; }.hero-copy { bottom: 22px; }h1.hero-name { font-size: 58px; } }
 
 </style></head>
 <body>
@@ -468,22 +485,18 @@ button.level-cut { cursor: zoom-in; }
 <main id="conteudo">
 <section class="hero" id="inicio" aria-labelledby="hero-t">
   <div class="hero-stage">
-    <picture>
-      <source media="(max-aspect-ratio: 2/3)" srcset="/assets/residencial-atlantico/vistas/fachada-m.webp">
-      <img class="layer" src="/assets/residencial-atlantico/vistas/fachada.webp" alt="Fachada do Atlântico ao entardecer, vista da avenida" width="1920" height="1080" fetchpriority="high">
-    </picture>
-    <video id="hero-motion" class="layer" muted playsinline preload="none" aria-hidden="true"></video>
+    <img class="layer" id="hero-panorama" src="/assets/residencial-atlantico/aerea.webp" srcset="/assets/residencial-atlantico/aerea-mini.webp 720w, /assets/residencial-atlantico/aerea.webp 1536w" sizes="(max-aspect-ratio: 3/2) 150svh, 100vw" alt="Perspectiva aérea do Residencial Atlântico entre a avenida e a praia de Balneário Rincão" width="1536" height="1024" fetchpriority="high">
     <div class="hero-scrim"></div>
   </div>
   <div class="hero-copy">
-    <p class="hero-local">Balneário Rincão <span>·</span> Santa Catarina</p>
-    <h1 id="hero-t" class="display hero-name">Residencial <em>Atlântico</em></h1>
+    <h1 id="hero-t" class="display hero-name"><span>Residencial</span> <em>Atlântico</em></h1>
+    <p class="hero-local">À beira-mar em Balneário Rincão, SC</p>
     <div class="actions">
       <a class="btn" data-visita href="/visitar/visita-residencial-atlantico/">Iniciar visita guiada <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
       <button class="btn btn-ghost" type="button" id="film-open"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 12 8-12 8z"/></svg> Ver o filme</button>
     </div>
   </div>
-  <button class="icon-btn hero-motion-toggle" type="button" id="motion-toggle" aria-label="Reproduzir movimento da fachada" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 12 8-12 8z"/></svg></button>
+  <button class="icon-btn hero-motion-toggle" type="button" id="motion-toggle" aria-label="Reproduzir movimento da orla" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 12 8-12 8z"/></svg></button>
 </section>
 <!-- visita guiada com a Sofia (player em /visitar/visita-residencial-atlantico, aberto por cima da página) -->
 <section class="broker" id="apresentacao" aria-labelledby="broker-t">
@@ -516,55 +529,67 @@ button.level-cut { cursor: zoom-in; }
 
 <section class="visit" id="visita" aria-labelledby="visit-t">
   <div class="wrap explore">
-    <a class="explore-preview" href="/visitar/residencial-atlantico/3d/#predio" data-palco aria-label="Abrir a torre em 3D"><img src="/assets/residencial-atlantico/3d/fachada-1845.jpg" alt="Maquete da fachada ao entardecer" width="960" height="960" loading="lazy"></a>
+    <a class="explore-preview" href="/visitar/residencial-atlantico/3d/#predio" data-palco aria-label="Entrar na visita 3D da torre">
+      <img src="/assets/residencial-atlantico/torre.webp" srcset="/assets/residencial-atlantico/torre-mini.webp 720w, /assets/residencial-atlantico/torre.webp 1254w" sizes="(min-width: 1150px) 700px, (min-width: 760px) 57vw, 100vw" alt="Perspectiva da Sonego da torre inteira, com as sacadas curvas voltadas para a praia" width="1254" height="1254" loading="lazy">
+      <span class="explore-enter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg> Entrar no 3D <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
+    </a>
     <div class="explore-title">
-      <h2 id="visit-t">Explore em <em>3D</em></h2>
-      <p>Selecione um andar na torre para abrir a planta.</p>
+      <h2 id="visit-t">Explore <em>em 3D.</em></h2>
+      <p>Escolha um andar na fachada, entre no apartamento e caminhe até a sacada.</p>
       <ul class="palco-entradas">
       <li><a href="/visitar/residencial-atlantico/3d/#predio" data-palco aria-label="A torre" title="A torre"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 21V5l9-3v19m0-14 3 1v13M9 7v1m3-2v1m-3 4v1m3-2v1m-3 4v1m3-2v1"/></svg></a></li>
       <li><a href="/visitar/residencial-atlantico/3d/#planta" data-palco id="cut-3d" aria-label="A planta por dentro" title="A planta por dentro"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM11 3v7m0 4v7m0-9h5m3 0h2M3 14h4"/></svg></a></li>
       <li><a href="/visitar/residencial-atlantico/3d/#vista" data-palco aria-label="A vista da sacada" title="A vista da sacada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14h20M3 20h18M5 14v6m5-6v6m5-6v6m5-6v6M3 11h18M8 10a4 4 0 0 1 8 0M12 2v2m-8 2 2 1m12 0 2-1"/></svg></a></li>
     </ul>
+      <a class="explore-ar" href="/visitar/residencial-atlantico/ao-vivo/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><path d="m6 6 2-3h7l2 3"/><circle cx="12" cy="13" r="3.5"/></svg> Ver a torre no terreno <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
     </div>
-    <a class="explore-ar" href="/visitar/residencial-atlantico/ao-vivo/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><path d="m6 6 2-3h7l2 3"/><circle cx="12" cy="13" r="3.5"/></svg> Ver a torre no terreno <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
   </div>
   <p class="wrap fine">Modelo ilustrativo, com medidas e entorno aproximados.</p>
 </section>
 
 <!-- apartamento -->
 <section class="apt" id="apartamento" aria-labelledby="apt-t">
-  <figure class="apt-hero">
-    <img src="/assets/residencial-atlantico/estar-mar.webp" srcset="/assets/residencial-atlantico/estar-mar-mini.webp 720w, /assets/residencial-atlantico/estar-mar.webp 1669w" sizes="100vw" alt="Living do apartamento ao entardecer, com janelas de piso a teto voltadas para o mar" loading="lazy" width="1669" height="942">
-  </figure>
   <div class="wrap apt-in">
     <div class="apt-text reveal">
-      <p class="eyebrow">O apartamento</p>
-      <h2 id="apt-t" class="display">156 m² pensados <em>para olhar o horizonte.</em></h2>
-      <ul class="spec">
-        <li><b>3 suítes</b>, 2 com sacada</li>
-        <li><b>Sacada com churrasqueira</b> a carvão</li>
-        <li><b>Living integrado</b> com cozinha e jantar</li>
-        <li><b>Lavabo</b> e <b>área de serviço</b></li>
-        <li><b>2 vagas cobertas</b> e depósito privativo</li>
-      </ul>
-      <div class="tabs" role="tablist" aria-label="Planta do apartamento">
-        <button type="button" role="tab" id="tab-01" aria-selected="true" aria-controls="plan-panel" data-plan="01">Final 01</button>
-        <button type="button" role="tab" id="tab-02" aria-selected="false" aria-controls="plan-panel" data-plan="02" tabindex="-1">Final 02</button>
-      </div>
-      <p class="hint">Os finais 01 e 02 são espelhados, um de cada lado do eixo da torre.</p>
-      <a class="btn plan-3d" id="plan-3d" href="/visitar/residencial-atlantico/3d/#planta" data-palco><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Ver a planta em 3D</span></a>
+      <p class="eyebrow">Plantas</p>
+      <h2 id="apt-t" class="display">O <em>apartamento.</em></h2>
+      <p class="apt-spec">A partir de 156,52 m² · 3 suítes, 2 com sacada.</p>
+      <details class="apt-details">
+        <summary>Detalhes do apartamento</summary>
+        <ul>
+          <li>Living integrado à cozinha e ao jantar</li>
+          <li>Sacada com churrasqueira a carvão</li>
+          <li>Lavabo e área de serviço</li>
+          <li>2 vagas cobertas e depósito privativo</li>
+          <li>Finais espelhados, um de cada lado da torre</li>
+        </ul>
+      </details>
     </div>
-    <figure class="plan" id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
-      <div class="plan-mar"><span>Oceano Atlântico</span></div>
+    <div class="plan">
+      <div class="plan-toolbar">
+        <div class="tabs" role="tablist" aria-label="Final do apartamento">
+          <button type="button" role="tab" id="tab-01" aria-selected="true" aria-controls="plan-panel" data-plan="01">Final 01</button>
+          <button type="button" role="tab" id="tab-02" aria-selected="false" aria-controls="plan-panel" data-plan="02" tabindex="-1">Final 02</button>
+        </div>
+        <div class="plan-escala" role="group" aria-label="Zoom da planta">
+          <button type="button" id="afastar-planta" aria-label="Afastar planta" disabled>−</button>
+          <output id="escala-planta" aria-live="polite">100%</output>
+          <button type="button" id="aproximar-planta" aria-label="Aproximar planta">+</button>
+        </div>
+      </div>
+      <div id="plan-panel" role="tabpanel" aria-labelledby="tab-01">
       <div class="plan-vista" id="plan-vista" data-final="01" tabindex="0" aria-label="Planta do apartamento">
-        <img id="plan-img" src="/assets/residencial-atlantico/planta-luz-natural.webp" alt="Final 01 visto de cima, com a sacada e o living voltados para o mar no alto e as suítes na parte de trás" width="691" height="1796" loading="lazy">
+        <div class="plan-diagrama">
+          <div class="plan-mar" aria-hidden="true"><span>Mar</span></div>
+          <img id="plan-img" src="/assets/residencial-atlantico/planta-luz-natural.webp" alt="Final 01 visto de cima. A sacada e o living ficam à esquerda, de frente para o mar." width="691" height="1796" loading="lazy">
+        </div>
       </div>
-      <div class="plan-escala" role="group" aria-label="Zoom da planta">
-        <button type="button" id="afastar-planta" aria-label="Afastar planta" disabled>−</button>
-        <output id="escala-planta" aria-live="polite">100%</output>
-        <button type="button" id="aproximar-planta" aria-label="Aproximar planta">+</button>
+      <div class="plan-links">
+        <button type="button" id="plan-2d" data-zoom="/assets/residencial-atlantico/planta-01.webp" data-caption="Planta 2D · Final 01"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM11 3v7m0 4v7m0-9h5m3 0h2M3 14h4"/></svg>Planta 2D</button>
+        <a id="plan-3d" href="/visitar/residencial-atlantico/3d/?andar=10#planta" data-palco><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Ver em 3D</a>
       </div>
-    </figure>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -718,33 +743,38 @@ button.level-cut { cursor: zoom-in; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.reveal').forEach(el => io.observe(el));
 
-  const motion = $('#hero-motion'), motionButton = $('#motion-toggle');
+  const motionButton = $('#motion-toggle');
   const preferenciaMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+  const panorama = $('#hero-panorama');
+  const motion = panorama.animate(
+    [{ transform: 'scale(1.14) translateX(-1.5%)' }, { transform: 'scale(1.005) translateX(0)' }],
+    { duration: 15000, easing: 'cubic-bezier(.26,.02,.36,1)', fill: 'both' }
+  );
   function atualizarMovimento() {
-    const tocando = !motion.paused && !motion.ended;
+    const tocando = motion.playState === 'running';
     motionButton.classList.toggle('playing', tocando);
-    motionButton.setAttribute('aria-label', tocando ? 'Pausar movimento da fachada' : 'Reproduzir movimento da fachada');
+    motionButton.setAttribute('aria-label', tocando ? 'Pausar movimento da orla' : 'Reproduzir movimento da orla');
   }
-  function tocarAbertura() {
-    if (!motion.src) {
-      const vertical = matchMedia('(max-aspect-ratio: 2/3)').matches;
-      motion.src = '/assets/residencial-atlantico/vistas/entrada' + (vertical ? '-m' : '') + '.mp4';
-    }
-    if (motion.ended) motion.currentTime = 0;
-    motion.play().catch(atualizarMovimento);
+  function pausarAbertura() {
+    if (motion.playState === 'running') motion.pause();
+    atualizarMovimento();
   }
+  if (preferenciaMovimento.matches || navigator.connection?.saveData || (location.hash && location.hash !== '#inicio')) motion.finish();
   motionButton.hidden = false;
-  motionButton.onclick = () => motion.paused || motion.ended ? tocarAbertura() : motion.pause();
-  motion.onplaying = () => { motion.classList.add('show'); atualizarMovimento(); };
-  motion.onpause = motion.onended = atualizarMovimento;
-  motion.onerror = () => { motion.classList.remove('show'); motionButton.hidden = true; };
+  atualizarMovimento();
+  motion.onfinish = atualizarMovimento;
+  motionButton.onclick = () => {
+    if (motion.playState === 'running') return pausarAbertura();
+    if (motion.playState === 'finished') motion.currentTime = 0;
+    motion.play();
+    atualizarMovimento();
+  };
   const visibilidade = new IntersectionObserver(([vista]) => {
-    if (!vista.isIntersecting) motion.pause();
+    if (!vista.isIntersecting) pausarAbertura();
   });
   visibilidade.observe($('#inicio'));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) motion.pause(); });
-  preferenciaMovimento.addEventListener('change', () => { if (preferenciaMovimento.matches) motion.pause(); });
-  if (!preferenciaMovimento.matches && !navigator.connection?.saveData && (!location.hash || location.hash === '#inicio')) tocarAbertura();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pausarAbertura(); });
+  preferenciaMovimento.addEventListener('change', () => { if (preferenciaMovimento.matches) pausarAbertura(); });
 
   // janela de vídeo: o filme da abertura e a visita com a Sofia tocam na mesma janela
   const film = $('#film'), filmVideo = $('#film-video'), filmX = $('#film-close');
@@ -789,7 +819,7 @@ button.level-cut { cursor: zoom-in; }
 
   const filmBtn = $('#film-open');
   filmBtn.addEventListener('click', () => {
-    motion.pause();
+    pausarAbertura();
     abrirVideo('/assets/residencial-atlantico/atlantico-filme-visita.mp4', {
       nome: 'Filme do Residencial Atlântico', fechar: 'Fechar o filme', volta: filmBtn
     });
@@ -803,7 +833,7 @@ button.level-cut { cursor: zoom-in; }
   };
   let tourFrom = null, tourY = 0, tourModo = MODOS.visita;
   function openTour(from, modo = 'visita', a = from) {
-    motion.pause();
+    pausarAbertura();
     tourModo = MODOS[modo]; tourFrom = from; tourY = scrollY;
     if (nav.classList.contains('open')) closeMenu();
     tour.setAttribute('aria-label', tourModo.nome); tourFrame.title = tourModo.nome; tourX.setAttribute('aria-label', tourModo.fechar);
@@ -860,7 +890,7 @@ button.level-cut { cursor: zoom-in; }
   }));
 
   // plantas: final 01 e 02 (abas com setas do teclado)
-  const tabs = $$('[role="tab"]'), planPanel = $('#plan-panel'), viewportPlanta = $('#plan-vista');
+  const tabs = $$('#apartamento [data-plan]'), planPanel = $('#plan-panel'), viewportPlanta = $('#plan-vista');
   const menos = $('#afastar-planta'), mais = $('#aproximar-planta');
   let escala = 100;
   function mudarEscala(valor) {
@@ -880,14 +910,18 @@ button.level-cut { cursor: zoom-in; }
     tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     const p = tab.dataset.plan;
     viewportPlanta.dataset.final = p;
-    $('#plan-img').alt = 'Final ' + p + ' visto de cima, com a sacada e o living voltados para o mar no alto e as suítes na parte de trás';
+    $('#plan-img').alt = 'Final ' + p + ' visto de cima. A sacada e o living ficam à esquerda, de frente para o mar.';
     planPanel.setAttribute('aria-labelledby', tab.id);
-    const p3d = $('#plan-3d'); if (p3d) p3d.href = '/visitar/residencial-atlantico/3d/' + (p === '02' ? '?final=02' : '') + '#planta';
+    const desenho = $('#plan-2d');
+    desenho.dataset.zoom = '/assets/residencial-atlantico/planta-' + p + '.webp';
+    desenho.dataset.caption = 'Planta 2D · Final ' + p;
+    $('#plan-3d').href = '/visitar/residencial-atlantico/3d/?andar=10' + (p === '02' ? '&final=02' : '') + '#planta';
   }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => pickPlan(t));
     t.addEventListener('keydown', e => {
       const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+      e.preventDefault();
       const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pickPlan(n);
     });
   });
