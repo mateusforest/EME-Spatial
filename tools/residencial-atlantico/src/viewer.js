@@ -95,7 +95,7 @@ export const VIEWS = {
   if (THREE.ShaderChunk.shadowmap_pars_fragment.includes(antes)) THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll(antes, depois);
 }
 
-export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45, cidade = true, alcanceSombra = 150, sombra = 4096, bloom: comBloom = true, mar = null, praia = null, prMax = null } = {}) {
+export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl = '/assets/residencial-atlantico/planta-corte.webp', interiorUrl = '/assets/residencial-atlantico/planta3d/final01.json', cutAt = 1.45, cidade = true, orlaLocal = false, alcanceSombra = 150, sombra = 4096, bloom: comBloom = true, mar = null, praia = null, prMax = null } = {}) {
   const film = quality === 'film';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: film });
   const PR = film ? 1 : Math.min(devicePixelRatio || 1, prMax ?? (coarse ? 1.6 : 1.8));
@@ -366,7 +366,7 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
   let raf = 0;
   setMoment('amanhecer', true); camera.position.set(...VIEWS.praia.pos); controls.target.set(...VIEWS.praia.target); controls.update();
   function frame(dt) {
-    clock += dt;
+    clock += dt; M.pool.userData.tempo.value = clock;
     if (mt < 1) { mt = Math.min(1, mt + dt / 1.6); applyMoment(mt); envDirty = true; }
     // o céu refletido acompanha o sol no mesmo quadro. Com o intervalo de 0,3 s que havia aqui, arrastar a barra do sol
     // punha a luz e a exposição novas sobre o reflexo velho: clarão branco ao anoitecer, quadro escuro ao voltar para
@@ -402,6 +402,16 @@ export function startViewer(canvas, { onReady, onFloor, onMode, quality, planUrl
 
   // libera tudo: laço, observadores, eventos, geometrias, materiais, texturas e o contexto WebGL
   let descartado = false;
+  if (cidade && orlaLocal) {
+    import('../palco/apartamento/modelo.js')
+      .then(({carregarGlb, BASE}) => carregarGlb(BASE + 'orla-vizinhos.glb', () => {}))
+      .then(({scene: bairro}) => {
+        if (descartado) { descartar(bairro); return; }
+        city.instalarOrla(bairro);
+        renderer.shadowMap.needsUpdate = true; sun.shadow.needsUpdate = true;
+      })
+      .catch(() => {}); // Com rede limitada, o bairro instanciado continua disponível.
+  }
   function dispose() {
     if (descartado) return; descartado = true;
     cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
@@ -473,7 +483,7 @@ function makeSea(seg) {
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const t = (3000 - p.getZ(i)) / 6000; p.setZ(i, SHORE + 8 - Math.pow(t, 2.2) * 6008); }
   g.computeBoundingSphere();
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0x0d3b48, roughness: 0.165, metalness: 0, envMapIntensity: 0.90, specularIntensity: 0.9, clearcoat: 0 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0x0d3b48, roughness: 0.23, metalness: 0, envMapIntensity: 0.90, specularIntensity: 0.9, clearcoat: 0 });
   const uni = { uTime: { value: 0 }, uNight: { value: 0 } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uni);
@@ -500,7 +510,9 @@ function makeSea(seg) {
       // arrebentação: frentes de onda andando para a praia, quebradas por ruído
       float n = vn(vWPos.xz*vec2(0.09, 0.35) + vec2(uTime*0.05, 0.0)) * 0.6 + vn(vWPos.xz*0.6) * 0.4;
       float trecho = vn(vec2(vWPos.x*0.046, dShore*0.08-uTime*0.048));
-      float crista = dShore*0.32 + uTime*0.87 + 2.7*trecho + 1.15*n;
+      float pulso = vn(vec2(vWPos.x*0.019, uTime*0.035));
+      float crista = dShore*0.32 + uTime*0.87 + 3.5*trecho + 1.65*n + pulso;
+      wc *= 0.94 + 0.12 * vn(vWPos.xz*0.027 + vec2(0.0,uTime*0.012));
       float band = smoothstep(0.46,0.93,sin(crista)) * (1.0-smoothstep(9.0,52.0,dShore));
       float wash = 1.0-smoothstep(0.3,3.6,dShore + 1.3*sin(uTime*0.64 + vWPos.x*0.08));
       float filamentos = smoothstep(0.28,0.70,n*0.72+0.28*vn(vWPos.xz*1.7));
@@ -514,20 +526,23 @@ function makeSea(seg) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
         vec2 posOnda = vWPos.xz;
-        vec2 q = posOnda + 7.0 * vec2(vn(posOnda*0.036), vn(posOnda*0.054 + vec2(17.0,3.0)));
+        vec2 q = posOnda + 12.0 * vec2(vn(posOnda*0.036), vn(posOnda*0.054 + vec2(17.0,3.0)));
         float t = uTime; vec2 s = vec2(0.0);
         // cada onda some quando o comprimento dela cabe em ~1 pixel da água (fp = metros por pixel aqui):
         // ondas menores que o pixel viravam listras de moiré ao longe, sobretudo na vista alta da sacada
         float fp = max(length(dFdx(q)), length(dFdy(q)));
         #define AA(k) (1.0 - smoothstep(0.3, 1.1, (k) * fp))
-        s += AA(0.11) * dwave(q, normalize(vec2(0.05,1.0)), 0.11, 0.34, 0.9, t);
-        s += AA(0.21) * dwave(q, normalize(vec2(0.35,0.94)), 0.21, 0.18, 1.35, t);
+        s += AA(0.11) * dwave(q, normalize(vec2(0.05,1.0)), 0.11, 0.18, 0.9, t);
+        s += AA(0.21) * dwave(q, normalize(vec2(0.35,0.94)), 0.21, 0.125, 1.35, t);
         s += AA(0.37) * dwave(q, normalize(vec2(-0.5,0.86)), 0.37, 0.09, 1.9, t);
         float camD2 = length(vWPos - cameraPosition);
         s += AA(1.3) * dwave(q, normalize(vec2(0.8,0.6)), 1.3, 0.035, 3.1, t);
         s += AA(2.1) * dwave(q, normalize(vec2(-0.7,0.7)), 2.1, 0.022, 4.0, t);
         s += AA(3.7) * dwave(q, normalize(vec2(0.2,-0.98)), 3.7, 0.012, 5.3, t);
         s += AA(6.1) * dwave(q, normalize(vec2(-0.93,-0.35)), 6.1, 0.007, 6.9, t);
+        vec2 rugas = q + 2.8 * vec2(vn(q*.26+vec2(t*.04,0.)),vn(q*.21+vec2(0.,-t*.05)));
+        s += AA(2.8) * dwave(rugas, normalize(vec2(0.97,-0.42)), 2.8, 0.018, 2.65, t);
+        s += AA(4.4) * dwave(rugas, normalize(vec2(-0.31,0.95)), 4.4, 0.009, 3.2, t);
         #undef AA
         s *= mix(0.72, 0.18, smoothstep(100.0, 1050.0, camD2));
         vec3 nW = normalize(vec3(-s.x, 1.0, -s.y));
@@ -588,7 +603,7 @@ function groundMaterial() {
       // areia seca: clara e quente, em manchas largas que o vento junta e espalha
       float manchas = vn(vGW.xz*0.025)*0.6 + vn(vGW.xz*0.11)*0.4;
       // albedo de areia de verdade (~0,5) e saturado: o ACES lava os tons claros para cinza
-      vec3 sand = mix(vec3(0.70, 0.50, 0.26), vec3(0.80, 0.62, 0.36), manchas) * (0.92 + n*0.1);
+      vec3 sand = mix(vec3(0.61, 0.49, 0.35), vec3(0.78, 0.67, 0.51), manchas) * (0.92 + n*0.1);
       // marolas do vento: cristas paralelas à praia, tortas, que somem ao longe (sem serrilhado)
       float perto = 1.0 - smoothstep(25.0, 140.0, camD);
       vec2 dirM = normalize(vec2(0.25, 1.0));

@@ -102,12 +102,51 @@ export function makeMaterials() {
     soffit: new THREE.MeshStandardMaterial({ color: 0xd8c6ab, roughness: 0.7, emissive: 0xffc38a, emissiveIntensity: 0 }),
     led: new THREE.MeshBasicMaterial({ color: 0xffe2b8 }),
     downlight: new THREE.MeshBasicMaterial({ color: 0xfff1d6 }),
-    pool: new THREE.MeshPhysicalMaterial({ color: 0x2bb3c9, roughness: 0.05, metalness: 0, envMapIntensity: 1.0, emissive: 0x2fd0e6, emissiveIntensity: 0 }),
+    pool: new THREE.MeshPhysicalMaterial({ color: 0x4b9c98, roughness: 0.12, metalness: 0, envMapIntensity: 1.0, emissive: 0x2fd0e6, emissiveIntensity: 0 }),
     deck: new THREE.MeshStandardMaterial({ color: 0x9a7556, roughness: 0.8 }),
     stone: new THREE.MeshStandardMaterial({ color: 0x8d877f, roughness: 0.9 }),
     foliage: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, side: THREE.DoubleSide }),
     garden: new THREE.MeshStandardMaterial({ color: 0x47573a, roughness: 0.95 }),
     highlight: new THREE.MeshBasicMaterial({ color: 0xd9b27c, transparent: true, opacity: 0.9, depthWrite: false }),
+  };
+  M.pool.userData.tempo = { value: 0 };
+  M.pool.onBeforeCompile = sh => {
+    sh.uniforms.uTempo = M.pool.userData.tempo;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPiscina;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPiscina = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTempo; varying vec3 vPiscina;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 refracao = 0.012 * vec2(sin(vPiscina.z*7.0+uTempo*0.9), cos(vPiscina.x*5.0-uTempo*0.72));
+        vec2 rejunte = abs(fract((vPiscina.xz+refracao)/0.14)-0.5);
+        float AA = max(fwidth(vPiscina.x),fwidth(vPiscina.z))/0.14;
+        float grade = smoothstep(0.44,0.49+AA,max(rejunte.x,rejunte.y))*(1.0-smoothstep(0.12,0.7,AA));
+        float caustica = sin(vPiscina.z*5.3+uTempo*.84+sin(vPiscina.x*3.1-uTempo*.56))
+                       + sin(vPiscina.x*5.1-uTempo*.62+cos(vPiscina.z*2.7+uTempo*.5));
+        diffuseColor.rgb *= (0.94+0.13*smoothstep(0.85,1.85,caustica))*(1.0-0.16*grade);
+      `)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        vec2 onda = vec2(sin(vPiscina.x*8.0 + vPiscina.z*3.4 + uTempo*1.2),
+                         cos(vPiscina.z*7.3 - vPiscina.x*4.2 - uTempo));
+        float nivel = 1.0-smoothstep(0.02,0.20,max(fwidth(vPiscina.x),fwidth(vPiscina.z)));
+        normal = normalize(normal + mat3(viewMatrix)*vec3(onda.x,0.,onda.y)*0.032*nivel);
+      `);
+  };
+  M.deck.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vDeck;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeck = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vDeck;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float tabua = vDeck.x/0.145;
+        float borda = min(fract(tabua),1.-fract(tabua));
+        float pixel = max(fwidth(tabua),0.003);
+        float junta = (1.-smoothstep(0.006,0.013+pixel,borda))*(1.-smoothstep(0.15,0.8,pixel));
+        float tom = fract(sin(mod(floor(tabua)*31.73,6.28318))*917.5);
+        diffuseColor.rgb *= (0.86+0.20*tom)*(1.-0.34*junta);
+      `);
   };
   M.stone.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPedra;')
@@ -435,6 +474,11 @@ export function buildTower(M, { rand = mulberry(7) } = {}) {
   // parapeito branco curvo no topo da frente (coroamento) com friso de luz
   for (const s of [1, -1]) {
     G2.pool.push(box(4.6, 0.05, 3.3, 4.3 * s, y2 + 0.06, 2.6));
+    // Borda mineral com junta entre a lâmina d'água e o deck de madeira.
+    for (const borda of [-1, 1]) {
+      G2.white.push(box(4.94, 0.10, 0.17, 4.3*s, y2+0.09, 2.6+borda*1.735));
+      G2.white.push(box(0.17, 0.10, 3.3, 4.3*s+borda*2.385, y2+0.09, 2.6));
+    }
     G2.deck.push(box(6.6, 0.04, 5.6, 4.0 * s, y2 + 0.03, 3.2));
   }
   // O pano central chega à testeira frontal. Os terraços laterais ficam abertos.

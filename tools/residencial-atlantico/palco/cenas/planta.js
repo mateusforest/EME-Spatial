@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { startViewer } from '../../src/viewer.js';
 import { floorY } from '../../src/tower.js';
 import { AMBIENTES, PX, RECORTE } from '../../planta3d/interior.js';
-import { carregarGlb, BASE } from '../apartamento/modelo.js';
+import { carregarGlb, arquivoApartamento } from '../apartamento/modelo.js';
 import { EIXO_X, FRENTE_Z } from '../apartamento/pontos.js';
 import { descartar } from '../descartar.js';
 import { barraSol, solAtual } from '../sol.js';
@@ -41,7 +41,7 @@ function nucleo(s, mapa) {
   return g;
 }
 
-// Coordenadas do modelo em metros: o veio acompanha as réguas e espelha junto com o final.
+// Os acabamentos acompanham o espelhamento do modelo e conservam a escala em metros.
 function aplicarTextura(material, acabamento) {
   material.customProgramCacheKey = () => acabamento;
   material.onBeforeCompile = shader => {
@@ -49,17 +49,18 @@ function aplicarTextura(material, acabamento) {
       '#include <begin_vertex>', '#include <begin_vertex>\n pontoMaterial = position;');
     const madeira = `
       vec2 p = pontoMaterial.xz + pontoMaterial.y * vec2(0.17, 0.43);
-      float fila = floor(p.y / 0.19);
-      vec2 grade = vec2(p.x / 1.45 + fract(fila * 0.618), p.y / 0.19);
-      float tom = fract(sin(dot(floor(grade), vec2(11.73, 62.19))) * 4375.12);
       float nervura = sin(p.y * 210.0 + 3.0 * sin(p.x * 4.0) + sin(p.x * 11.0));
       float visivel = 1.0 - smoothstep(0.15, 1.8, fwidth(p.y) * 210.0);
       diffuseColor.rgb *= 0.99 + 0.06 * nervura * visivel;
     `;
-    const reguas = `
-      vec2 borda = min(fract(grade), 1.0-fract(grade)) * vec2(1.45, 0.19);
-      float junta = smoothstep(0.0, 0.003 + fwidth(p.y), min(borda.x,borda.y));
-      diffuseColor.rgb *= mix(0.82, 1.14, tom) * mix(0.79, 1.0, junta);
+    const piso = `
+      float lado = ${acabamento === 'sacada' ? '0.60' : '0.90'};
+      vec2 grade = pontoMaterial.xz / lado;
+      vec2 distancia = (0.5 - abs(fract(grade) - 0.5)) * lado;
+      vec2 pixel = max(fwidth(pontoMaterial.xz), vec2(0.0001));
+      vec2 junta = (1.0 - smoothstep(vec2(0.0), pixel * 0.5 + 0.0015, distancia)) * min(vec2(1.0), 0.003 / pixel);
+      float tom = fract(sin(dot(floor(grade), vec2(11.73, 62.19))) * 4375.12);
+      diffuseColor.rgb *= mix(0.97, 1.0, tom) * (1.0 - 0.22 * max(junta.x, junta.y));
     `;
     const trama = `
       vec2 p = pontoMaterial.xz + pontoMaterial.y * vec2(0.4, 0.83);
@@ -69,7 +70,7 @@ function aplicarTextura(material, acabamento) {
     `;
     shader.fragmentShader = 'varying vec3 pontoMaterial;\n' + shader.fragmentShader.replace(
       '#include <color_fragment>', '#include <color_fragment>\n' +
-      (acabamento === 'trama' ? trama : madeira + (acabamento === 'assoalho' ? reguas : '')));
+      (acabamento === 'trama' ? trama : acabamento === 'veio' ? madeira : piso));
   };
 }
 
@@ -85,7 +86,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
 
   alvo.appendChild(canvas);
 
-  const v = startViewer(canvas, { planUrl: null, interiorUrl: null, cutAt: CORTE, bloom: false, alcanceSombra: 26, sombra: 2048, mar: 120, praia: [240, 40], prMax: coarse ? 1.5 : 2 });
+  const v = startViewer(canvas, { orlaLocal: true, planUrl: null, interiorUrl: null, cutAt: CORTE, bloom: false, alcanceSombra: 26, sombra: 2048, mar: 120, praia: [240, 40], prMax: coarse ? 1.5 : 2 });
   // tudo parado menos o mar: a sombra só é refeita quando algo muda (interior carregado, troca de andar)
   v.renderer.shadowMap.autoUpdate = false;
   v.setSol(solAtual(), true);
@@ -136,7 +137,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
 
   let modelo;
   try {
-    modelo = (await carregarGlb(BASE + 'apartamento/planta-mobiliada.glb?v=2', aoProgresso || (() => {}))).scene;
+    modelo = (await carregarGlb(arquivoApartamento('planta-mobiliada.glb'), aoProgresso || (() => {}))).scene;
   } catch (erro) {
     if (!cancelado()) { v.dispose(); canvas.remove(); throw erro; }
   }
@@ -154,7 +155,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     obj.castShadow = material.name !== 'vidro';
     obj.receiveShadow = true;
     material.envMapIntensity = 0.22;
-    const acabamento = material.name === 'piso' ? 'assoalho' :
+    const acabamento = material.name === 'piso' ? 'piso' : material.name === 'piso_sacada' ? 'sacada' :
       ['madeira', 'madeira_clara', 'armario'].includes(material.name) ? 'veio' :
       ['manta', 'manta_verde', 'tecido', 'almofada', 'tapete', 'lencol'].includes(material.name) ? 'trama' : null;
     if (acabamento) aplicarTextura(material, acabamento);

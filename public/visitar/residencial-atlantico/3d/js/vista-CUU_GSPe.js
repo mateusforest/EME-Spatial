@@ -1,0 +1,1 @@
+import{criar as e}from"./apartamento-Dms40n8m.js";function t(t,n={},r,i){return e(t,{...n,modo:`vista`,ambiente:`sacada`},r,i)}export{t as criar};

@@ -357,6 +357,72 @@ def cortina(nome, a, b, C, MT, ondas=6):
     return ob
 
 
+def estofar(obj, altura, abaulado, dobra=False):
+    """Costados arredondados e costura rebaixada no equador da almofada."""
+    limites = [obj.matrix_world @ Vector(v) for v in obj.bound_box]
+    minimo = Vector([min(p[i] for p in limites) for i in range(3)])
+    maximo = Vector([max(p[i] for p in limites) for i in range(3)])
+    meio = (minimo + maximo) / 2
+    raio = (maximo - minimo) / 2
+    verts, faces = [], []
+
+    def potencia(v, n):
+        return math.copysign(abs(v) ** n, v)
+
+    for j in range(17):
+        lat = math.pi * (j / 16 - 0.5)
+        costura = 0.978 if j == 8 else 1
+        borda = potencia(math.cos(lat), abaulado) * costura
+        for k in range(32):
+            lon = k * math.tau / 32
+            x = borda * potencia(math.cos(lon), 0.36)
+            y = borda * potencia(math.sin(lon), 0.36)
+            z = (1 + potencia(math.sin(lat), abaulado)) * altura / 2
+            if dobra:
+                z += (
+                    (0.018 * math.sin(19 * x + 1.3 * y) + 0.011 * math.sin(12 * y - x))
+                    * z
+                    / altura
+                )
+            verts.append((meio.x + raio.x * x, meio.y + raio.y * y, minimo.z + z))
+            if j:
+                a = (j - 1) * 32 + k
+                b = (j - 1) * 32 + (k + 1) % 32
+                faces.append((a, b, b + 32, a + 32))
+    mesh = bpy.data.meshes.new(obj.name + "_tecido")
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(obj.data.materials[0])
+    for face in mesh.polygons:
+        face.use_smooth = True
+    obj.modifiers.clear()
+    obj.data = mesh
+    obj.matrix_world.identity()
+    obj.location = (0, 0, 0)
+    obj.rotation_euler = (0, 0, 0)
+    obj.scale = (1, 1, 1)
+
+
+def estofar_mobiliario(sc):
+    bpy.context.view_layer.update()
+    for obj in list(sc.objects):
+        nome = obj.name
+        if nome.startswith("sofa_assento"):
+            estofar(obj, 0.245, 0.55)
+        elif nome.startswith("sofa_almofada"):
+            estofar(obj, 0.47, 0.78, True)
+        elif nome in ("sofa_encosto", "sofa_braco", "sofa_chaise"):
+            estofar(obj, obj.dimensions.z + 0.07, 0.47)
+        elif "_trav" in nome and "cama" in nome:
+            estofar(obj, 0.235, 0.78, True)
+            obj.location.z += 0.075
+        elif nome.endswith("_colchao"):
+            estofar(obj, 0.30, 0.35)
+        elif nome.endswith("_manta"):
+            estofar(obj, 0.088, 0.40, True)
+            obj.location.z += 0.080
+
+
+
 def living(MT):
     C = 'Assar/social'
     # painel de madeira com TV e duas arandelas redondas, na face leste do bloco da churrasqueira (x = 216)
@@ -368,16 +434,16 @@ def living(MT):
         cilindro(f'arandela{k}', 223, y, 0.11, 1.5, 0.03, MT['madeira_clara'], C, verts=32).rotation_euler = (0, math.pi / 2, 0)
         cilindro(f'arandela_luz{k}', 224, y, 0.07, 1.5, 0.02, MT['luz'], C, verts=32).rotation_euler = (0, math.pi / 2, 0)
     # sofá em L claro encostado na parede leste (x ~ 372), com chaise no alto
-    caixa('sofa_base', 314, 72, 362, 148, 0.06, 0.22, MT['tecido'], C, chanfro=0.03, seg=3)
-    caixa('sofa_rodape', 316, 74, 370, 146, 0, 0.07, MT['escuro'], C, chanfro=0)
-    for k, (y0, y1) in enumerate(((74, 99), (99, 124), (124, 147))):
-        caixa(f'sofa_assento{k}', 314, y0, 361, y1, 0.27, 0.16, MT['tecido'], C, chanfro=0.06, seg=4)
+    caixa('sofa_base', 329, 85, 362, 148, 0.06, 0.22, MT['tecido'], C, chanfro=0.03, seg=3)
+    caixa('sofa_rodape', 330, 85, 370, 146, 0, 0.07, MT['escuro'], C, chanfro=0)
+    for k, (y0, y1) in enumerate(((86, 107), (107, 128), (128, 148))):
+        caixa(f'sofa_assento{k}', 329, y0, 361, y1, 0.27, 0.16, MT['tecido'], C, chanfro=0.06, seg=4)
     caixa('sofa_encosto', 360, 52, 374, 150, 0.06, 0.72, MT['tecido'], C, chanfro=0.06, seg=4)
-    caixa('sofa_chaise', 300, 52, 362, 74, 0.06, 0.37, MT['tecido'], C, chanfro=0.06, seg=4)
-    caixa('sofa_braco', 300, 146, 374, 154, 0.06, 0.55, MT['tecido'], C, chanfro=0.06, seg=4)
-    for k, y in enumerate((80, 100, 120)):
+    caixa('sofa_chaise', 306, 52, 362, 86, 0.06, 0.37, MT['tecido'], C, chanfro=0.06, seg=4)
+    caixa('sofa_braco', 329, 147, 374, 154, 0.06, 0.55, MT['tecido'], C, chanfro=0.06, seg=4)
+    for k, y in enumerate((78, 100, 123)):
         caixa(f'sofa_almofada{k}', 352, y, 360, y + 18, 0.42, 0.38, MT['almofada'], C, chanfro=0.04, seg=3)
-    caixa('sofa_manta', 330, 72, 345, 148, 0.42, 0.03, MT['manta_verde'], C, chanfro=0.01)
+    caixa('sofa_manta', 334, 86, 346, 147, 0.42, 0.03, MT['manta_verde'], C, chanfro=0.01)
     # poltronas de couro caramelo de frente para o sofá
     for k, x in enumerate((248, 290)):
         caixa(f'poltrona{k}_base', x + 1, 164, x + 29, 196, 0.1, 0.32, MT['couro'], C, chanfro=0.07, seg=4)
@@ -386,8 +452,8 @@ def living(MT):
             caixa(f'poltrona{k}_braco{j}', xx, 168, xx + 4, 198, 0.1, 0.45, MT['couro'], C, chanfro=0.02, seg=3)
         for j, (xx, yy) in enumerate(((x + 3, 167), (x + 26, 167), (x + 3, 194), (x + 26, 194))):
             cilindro(f'poltrona{k}_pe{j}', xx, yy, 0.015, 0, 0.1, MT['metal'], C, verts=8)
-    cilindro('mesa_centro', 285, 110, 0.45, 0, 0.36, MT['branco'], C, verts=48, chanfro=0.02)
-    caixa('tapete_living', 230, 60, 300, 160, 0, 0.012, MT['tapete'], C, chanfro=0)
+    cilindro('mesa_lateral', 344, 178, 0.23, 0, 0.36, MT['branco'], C, verts=48, chanfro=0.02)
+    caixa('tapete_living', 237, 54, 372, 163, 0, 0.012, MT['tapete'], C, chanfro=0)
     # estar junto à janela: tapete redondo, duas poltronas brancas e mesinha
     cilindro('tapete_redondo', 302, 272, 0.98, 0, 0.012, MT['tapete'], C, verts=64)
     for k, (x, y) in enumerate(((280, 250), (345, 262))):
@@ -409,20 +475,20 @@ def living(MT):
 
 def jantar(MT):
     C = 'Assar/social'
-    # mesa oval de madeira (x 70-195, y 190-250) com 10 cadeiras de palha
-    t = cilindro('mesa_jantar', 132, 220, 1.0, 0.72, 0.045, MT['madeira'], C, verts=64, chanfro=0.012)
-    t.scale = (1.35, 0.68, 1)
-    p = caixa('mesa_jantar_pe', 110, 210, 155, 230, 0, 0.72, MT['madeira'], C, chanfro=0.02)
-    for k, x in enumerate((100, 132, 164)):
-        cadeira_palha(f'cad_j_n{k}', x, 186, math.pi, C, MT)
-        cadeira_palha(f'cad_j_s{k}', x, 254, 0, C, MT)
-    cadeira_palha('cad_j_o', 62, 220, math.pi / 2, C, MT)
-    cadeira_palha('cad_j_l', 202, 220, -math.pi / 2, C, MT)
-    caixa('tapete_jantar', 55, 175, 215, 268, 0, 0.012, MT['tapete'], C, chanfro=0)
+    # Tampo medido no desenho humanizado (x 87–197, y 208–249), com oito cadeiras.
+    t = cilindro('mesa_jantar', 142, 228.5, 1.0, 0.72, 0.045, MT['madeira'], C, verts=64, chanfro=0.012)
+    t.scale = (m(55), m(20.5), 1)
+    p = caixa('mesa_jantar_pe', 118, 220, 166, 237, 0, 0.72, MT['madeira'], C, chanfro=0.02)
+    for k, x in enumerate((110, 141, 171)):
+        cadeira_palha(f'cad_j_n{k}', x, 201, math.pi, C, MT)
+        cadeira_palha(f'cad_j_s{k}', x, 255, 0, C, MT)
+    cadeira_palha('cad_j_o', 78, 228, math.pi / 2, C, MT)
+    cadeira_palha('cad_j_l', 207, 228, -math.pi / 2, C, MT)
+    caixa('tapete_jantar', 64, 181, 220, 273, 0, 0.012, MT['tapete'], C, chanfro=0)
     # três pendentes de palha sobre a mesa
-    for k, x in enumerate((100, 132, 164)):
-        esfera(f'pendente_j{k}', x, 220, 1.95, 0.2, MT['palha_luz'], C, sub=3, achatar=1.1)
-        caixa(f'pendente_j_fio{k}', x - 0.3, 219.7, x + 0.3, 220.3, 2.15, PE - 2.15, MT['escuro'], C, chanfro=0)
+    for k, x in enumerate((110, 141, 171)):
+        esfera(f'pendente_j{k}', x, 228, 1.95, 0.2, MT['palha_luz'], C, sub=3, achatar=1.1)
+        caixa(f'pendente_j_fio{k}', x - 0.3, 227.7, x + 0.3, 228.3, 2.15, PE - 2.15, MT['escuro'], C, chanfro=0)
     planta_vaso('planta_jantar', 58, 165, 1.2, C, MT)
 
 
@@ -505,14 +571,14 @@ def suites(MT):
     caixa('bancada_s1', 60, 622, 150, 638, 0.74, 0.04, MT['madeira'], I, chanfro=0.006)
     # suíte 2 (x 40-230, y 785-915): cabeceira em cima
     caixa('tapete_s2', 50, 800, 165, 900, 0, 0.012, MT['tapete'], I, chanfro=0)
-    cama('cama_s2', 60, 792, 155, 895, 'n', I, MT)
+    cama('cama_s2', 61, 792, 155, 885, 'n', I, MT)
     for k, x in enumerate((44, 158)):
         caixa(f'criado_s2_{k}', x, 792, x + 14, 808, 0, 0.5, MT['madeira'], I, chanfro=0.006)
     armario('arm_s2', 200, 828, 230, 912, I, MT)
     # suíte 3 (x 240-385, y 830-1030): duas camas de solteiro com cabeceira na parede leste
     caixa('tapete_s3', 265, 885, 365, 1012, 0, 0.012, MT['tapete'], I, chanfro=0)
-    cama('cama_s3a', 290, 897, 372, 945, 'l', I, MT, casal=False)
-    cama('cama_s3b', 290, 958, 372, 1006, 'l', I, MT, casal=False)
+    cama('cama_s3a', 288, 897, 378, 945, 'l', I, MT, casal=False)
+    cama('cama_s3b', 288, 962, 378, 1008, 'l', I, MT, casal=False)
     caixa('criado_s3', 356, 946, 374, 957, 0, 0.5, MT['madeira'], I, chanfro=0.006)
     armario('arm_s3', 352, 828, 382, 892, I, MT)
     # plafons e abajures
@@ -551,7 +617,7 @@ def luzes():
         ob = objeto(nome, l, 'Luzes'); ob.location = P(x, y, z); return ob
 
     area('l_plafon_living', 300, 110, PE - 0.09, 1.1, 260)
-    for k, x in enumerate((100, 132, 164)): ponto(f'l_pend_j{k}', x, 220, 1.9, 60, 0.08)
+    for k, x in enumerate((110, 141, 171)): ponto(f'l_pend_j{k}', x, 220, 1.9, 60, 0.08)
     for k, x in enumerate((95, 160)): ponto(f'l_pend_c{k}', x, 357, 1.8, 50, 0.08)
     for k, y in enumerate((62, 138)): ponto(f'l_arandela{k}', 226, y, 1.5, 12)
     ponto('l_rack', 232, 100, 0.12, 20, 0.3)
@@ -648,6 +714,7 @@ def montar():
     sc = limpar()
     MT = materiais()
     casca(MT); sacada(MT); living(MT); jantar(MT); cozinha(MT); servico_banhos(MT); suites(MT)
+    estofar_mobiliario(sc)
     luzes(); mundo(sc); cameras(sc); pontos()
     return sc
 

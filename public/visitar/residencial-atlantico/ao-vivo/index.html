@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c191d"><title>A torre no terreno · Residencial Atlântico</title>
+<style>
+:root{color-scheme:dark;--ink:#f5f1e9;--muted:#b7c4c3;--gold:#e3c396;--edge:#ffffff26;--bg:#0c191d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}[hidden]{display:none!important}
+main{max-width:1160px;min-height:100svh;margin:auto;padding:clamp(18px,4vw,64px);display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:28px clamp(30px,6vw,90px)}
+nav{grid-column:1/-1}a{color:var(--gold)}nav a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;gap:8px}
+h1{font:normal clamp(46px,6vw,82px)/.98 Georgia,serif;letter-spacing:-.055em;margin:.2em 0 .35em}p{margin:.6em 0;color:var(--muted)}.copy{align-self:center}.copy small{color:var(--gold);letter-spacing:.07em}
+figure{margin:0;min-height:340px}figure img{display:block;width:100%;height:min(68vh,660px);min-height:340px;object-fit:cover;object-position:center 52%;border-radius:16px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:25px 0 14px}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--edge);border-radius:100px;padding:11px 20px;min-height:46px;font:600 15px/1.35 system-ui;color:var(--ink);text-decoration:none;background:transparent;cursor:pointer}
+.primary{background:var(--gold);color:#16252a;border-color:var(--gold)}:focus-visible{outline:3px solid #a2e2e8;outline-offset:3px}
+.actions a[rel=ar] img{width:18px;height:18px;border-radius:2px;object-fit:cover}
+#status,.measure{font-size:14px}.measure{border-top:1px solid var(--edge);margin-top:24px;padding-top:15px}
+#xr{position:fixed;inset:0;z-index:20;pointer-events:none;background:transparent}#xr canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#xr nav{pointer-events:auto;position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94%,510px);padding:16px;background:#102026ed;border:1px solid var(--edge);border-radius:18px}#xr p{color:var(--ink);margin:0 0 10px}#xr nav div{display:flex;gap:8px;flex-wrap:wrap}button:disabled{opacity:.45;cursor:default}
+@media(max-width:720px){main{display:flex;flex-direction:column;gap:16px;padding:16px 22px 34px}figure{order:1;min-height:0}figure img{height:32svh;min-height:185px;object-position:center 38%}.copy{order:2}h1{font-size:48px}.actions{margin:17px 0 10px}}
+</style></head>
+<body>
+<main>
+<nav><a href="../#visita">‹ &nbsp; Residencial Atlântico</a></nav>
+<figure><img src="/assets/residencial-atlantico/torre.webp" alt="Perspectiva da torre do Residencial Atlântico vista da avenida"></figure>
+<section class="copy"><small>3D ao vivo · Balneário Rincão</small><h1>A torre<br>no terreno.</h1>
+<p>No local do empreendimento, use a câmera do celular para posicionar a torre no chão e orientar a fachada em relação à avenida.</p>
+<div class="actions">
+<button class="primary" id="start" hidden>Abrir câmera no terreno</button>
+<a class="button primary" id="apple" rel="ar" href="./torre.usdz#allowsContentScaling=0" hidden><img src="/assets/residencial-atlantico/torre-mini.webp" alt="">Abrir câmera no iPhone ou iPad</a>
+<a class="button primary" id="android" hidden>Abrir no Android</a>
+<button id="share" hidden>Copiar link para o celular</button>
+<a class="button" href="../3d/#predio">Explorar a torre em 3D</a>
+</div>
+<p id="status" role="status">Abra esta página no celular para usar a câmera.</p>
+<p class="measure">Modelo em escala métrica, com 51,3 m de altura aproximada. A posição no lote é ajustada por você. As dimensões seguem o modelo ilustrativo.</p>
+</section></main>
+<div id="xr" hidden><nav aria-label="Posicionamento no terreno"><p id="guide" role="status">Preparando a torre…</p><div><button class="primary" id="confirm" disabled>Marcar ponto</button><button id="reset" hidden>Realinhar</button><button id="exit">Sair da câmera</button></div></nav></div>
+<script type="module" src="./inicio.js"></script></body></html>

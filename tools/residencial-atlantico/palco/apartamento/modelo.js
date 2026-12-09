@@ -5,6 +5,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 export const BASE = '/assets/residencial-atlantico/3d/';
+// Os mapas de noite compartilham as UVs do GLB de dia e devem trocar juntos.
+export const arquivoApartamento = nome => `${BASE}apartamento/${nome}?v=3`;
 
 export function carregarGlb(url, aoProgresso) {
   const draco = new DRACOLoader().setDecoderPath(BASE + 'draco/');
@@ -53,7 +55,7 @@ function misturaNoite(faixas) {
   }
   function baixar() {
     const loader = new THREE.TextureLoader();
-    pedida = Promise.all(faixas.map(({ letra, material }) => loader.loadAsync(`${BASE}apartamento/atlas-${letra}-noite.webp`).then((t) => {
+    pedida = Promise.all(faixas.map(({ letra, material }) => loader.loadAsync(arquivoApartamento(`atlas-${letra}-noite.webp`)).then((t) => {
       const dia = material.map;
       t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
       if (dia) { t.channel = dia.channel; t.wrapS = dia.wrapS; t.wrapT = dia.wrapT; }
@@ -103,7 +105,7 @@ export function luzInterior(cena, noite) {
 // { cena, obstaculos, noite }: obstaculos = tudo menos vidro (o que barra o toque). clip: planos de corte opcionais.
 // noite: só com { noite: true }. Quem acrescentar shader ao material deve encadear o onBeforeCompile daqui.
 export async function carregarApartamento(aoProgresso = () => {}, { clip = null, noite = false, solDireto = false } = {}) {
-  const gltf = await carregarGlb(BASE + 'apartamento/apartamento.glb', aoProgresso);
+  const gltf = await carregarGlb(arquivoApartamento('apartamento.glb'), aoProgresso);
   const obstaculos = [], faixas = [];
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;

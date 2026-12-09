@@ -19,7 +19,7 @@ export async function criar(alvo, params = {}, aoProgresso) {
 
   const mol = moldura(params.ui);
   let passeio = null;
-  const v = startViewer(canvas, {
+  const v = startViewer(canvas, { orlaLocal: true,
     planUrl: null, interiorUrl: null, sombra: 2048, mar: 160, praia: [240, 40], bloom: !coarse, prMax: coarse ? 1.5 : 2,
     onMode(modo) {
       if (!passeio) return;

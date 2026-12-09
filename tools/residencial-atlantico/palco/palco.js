@@ -17,6 +17,12 @@ const FADE = reduz ? 120 : 300;
 
 const alvo = $('#alvo');
 const ui = { cabeca: $('#cabeca'), direita: $('#direita'), acoes: $('#acoes'), aviso: $('#aviso'), rotulos: $('#rotulos') };
+const fontes = document.createElement('a');
+fontes.href = '/visitar/residencial-atlantico/decimo-andar/entorno/contornos.geojson';
+fontes.textContent = 'Entorno · Overture Maps e colaboradores (ODbL)';
+fontes.target = '_blank'; fontes.rel = 'noopener';
+fontes.className = 'credito-orla';
+ui.aviso.appendChild(fontes);
 const veu = $('#veu'), carregando = $('#carregando'), erro = $('#erro');
 
 // barra de cenários

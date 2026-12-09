@@ -332,6 +332,21 @@ export function makeCity({ leve = false, alturaDuna = () => 0 } = {}) {
 
   return {
     mesh: group,
+    instalarOrla(bairro) {
+      // A primeira quadra tem contornos próprios. O modelo leve segue visível até o GLB estar pronto.
+      const oculto = new THREE.Matrix4().makeScale(0, 0, 0);
+      for (const [malha, lotes] of [[corpo, corpos], [telha, telhados], [topo, predios]]) {
+        lotes.forEach(({x,z}, i) => {
+          if (Math.abs(x) < 171 && z > -10 && z < 78) malha.setMatrixAt(i, oculto);
+        });
+        malha.instanceMatrix.needsUpdate = true;
+      }
+      bairro.name = 'Entorno da avenida';
+      // GLB em leste/cima/sul. O mar fica em -z na torre, rumo 137° no mapa de implantação.
+      bairro.rotation.y = THREE.MathUtils.degToRad(137);
+      bairro.traverse(o => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } });
+      group.add(bairro);
+    },
     setNight(v) {
       uni.uLights.value = v;
       const k = 1 - v * 0.55;

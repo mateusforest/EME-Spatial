@@ -51,7 +51,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
 
   // o mesmo mundo do prédio (céu, mar, praia, orla, cidade e a torre) e o mesmo sol da barra.
   // O andar do apartamento sai da torre para dar lugar ao modelo; na cobertura (outra planta) fica a torre.
-  const v = startViewer(canvas, { planUrl: null, interiorUrl: null, alcanceSombra: 20, sombra: coarse ? 1024 : 2048, mar: coarse ? 160 : 260, praia: [240, 40], bloom: false, prMax: coarse ? 1.5 : 2 });
+  const v = startViewer(canvas, { orlaLocal: true, planUrl: null, interiorUrl: null, alcanceSombra: 20, sombra: coarse ? 1024 : 2048, mar: coarse ? 160 : 260, praia: [240, 40], bloom: false, prMax: coarse ? 1.5 : 2 });
   v.controls.enabled = false;
   v.renderer.shadowMap.autoUpdate = false;
   let Y = floorY(andar);
@@ -83,7 +83,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   // atual = ambiente escolhido (lista, título, endereço); onde = ponto em que a câmera de fato está (null no caminho)
   const olho = { x: 0, z: 0, yaw: 0, pitch: -0.08 };
   let atual = null, onde = null, voo = null, troca = 0;
-  const mundo = (p) => { const w = raiz.localToWorld(new THREE.Vector3(p.x, 0, p.z)); return { x: w.x, z: w.z, pitch: p.id === 'living' ? -0.43 : -0.08, yaw: final === '02' ? -p.yaw : p.yaw }; };
+  const mundo = (p) => { const w = raiz.localToWorld(new THREE.Vector3(p.x, 0, p.z)); return { x: w.x, z: w.z, pitch: p.id === 'living' ? -0.16 : -0.08, yaw: final === '02' ? -p.yaw : p.yaw }; };
 
   // modelo no referencial da torre: x = eixo do prédio, z = frente da sacada; o Final 02 é o espelho
   const cobertura = () => andar >= 13;
@@ -117,11 +117,19 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
     return false;
   };
 
+  const mirantes = {
+    terraco: { x: 1.65, z: 5.43, yaw: 0.63, pitch: -0.27 },
+    orla: { x: 7.28, z: 1.20, yaw: 1.37, pitch: -0.29 },
+    mar: { x: 1.35, z: 0.90, yaw: 0.20, pitch: -0.11 },
+  };
+  let mirante = 'terraco';
   function irPara(id, instantaneo = false) {
     const p = pontoPor(cobertura() ? 'sacada' : id);
     // na cobertura, do fundo do terraço olhando o mar (a planta do duplex não está modelada)
     // na aba Vista, encostado no guarda-corpo e olhando um pouco para baixo: mar, praia e orla no quadro
-    const para = cobertura() ? { x: (final === '02' ? 1 : -1) * 4, z: vista ? 3.8 : 5.5, yaw: vista ? (final === '02' ? -0.46 : 0.46) : 0, pitch: vista ? VISTA_PITCH : -0.12 }
+    const cameraTerraco = mirantes[mirante];
+    const lado = final === '02' ? 1 : -1;
+    const para = cobertura() ? { ...cameraTerraco, x: lado * cameraTerraco.x, yaw: -lado * cameraTerraco.yaw }
       : vista && p.id === 'sacada' ? { ...mundo({ ...p, z: VISTA_Z, yaw: 0.46 }), pitch: VISTA_PITCH } : mundo(p);
     // saindo do meio de um voo ou de um corte, a câmera não está em ponto nenhum: o caminho seguro é o corte
     const de = voo || troca ? null : onde;
@@ -183,10 +191,14 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>');
   const acoes = mol.pôr('acoes', `<label class="campo"${vista ? ' hidden' : ''}><span class="sr">Ambiente</span><select data-ambiente>${PONTOS.map((p) => `<option value="${p.id}">${p.nome}</option>`).join('')}</select></label>`
     + `<label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.map((n) => `<option value="${n}">${nomeAndar(n)}</option>`).join('')}</select></label>`);
+  const escolhaTerraco = mol.pôr('acoes', '<label class="campo"><span class="sr">Vista da cobertura</span><select data-mirante><option value="terraco">Terraço e piscina</option><option value="orla">Avenida e praia</option><option value="mar">Horizonte</option></select></label>').querySelector('select');
+  escolhaTerraco.onchange = () => { mirante = escolhaTerraco.value; irPara('sacada',true); };
   const selAmb = acoes.querySelector('[data-ambiente]'), selAndar = acoes.querySelector('[data-andar]');
   const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s); luz.aplicar(s); }, { amanhecer: vista });
   mol.pôr('aviso', vista ? 'Vista ilustrativa: altura pelo andar; a orla e o entorno são simplificados.' : 'Maquete ilustrativa: acabamentos e móveis aproximados dos renders da Sonego.');
   function marcarChips() {
+    escolhaTerraco.closest('label').hidden = !cobertura();
+    if (vista) cabeca.querySelector('h1').innerHTML = cobertura() ? 'Terraço <em>da cobertura</em>' : 'Vista <em>da sacada</em>';
     selAmb.value = atual; selAndar.value = String(andar);
     selAmb.closest('label').hidden = vista || cobertura();
     direita.querySelectorAll('[data-final]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.final === final)));
