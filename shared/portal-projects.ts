@@ -1,16 +1,19 @@
-// Projetos reais do portal: cada um é uma entrega publicada em /visitar/<slug>.
-// O orçamento e o acompanhamento de repasses de um projeto são os documentos salvos com o mesmo identificador (slug).
-// Ao incluir um projeto aqui, inclua o slug também em middleware.ts (contagem de acessos).
 import {calculateBudget, newBudget, validateBudget} from './commercial-budget.ts';
 import type {Budget} from './commercial-budget.ts';
 import {calculateOperation, newOperation, validateOperation} from './lot-operation.ts';
 import type {Operation} from './lot-operation.ts';
 
+import {featuredProjects} from './showcase.ts';
+
 export type RealProject = {slug: string; name: string; client: string; kind: string; stage: string; cover: string; url: string; leadKey: string; units: string};
-export const realProjects: RealProject[] = [
-  {slug: 'casa-bernardi-feliciano', name: 'Casa Bernardi & Feliciano', client: 'Bernardi e Feliciano Imóveis', kind: 'Duas casas de 35 m² · Vacaria', stage: 'No ar', cover: '/assets/bernardi-feliciano/oficial/compartilhar.jpg', url: '/visitar/casa-bernardi-feliciano', leadKey: 'bernardi-feliciano', units: '2'},
-  {slug: 'residencial-club-veneto', name: 'Residencial Club Vêneto', client: 'Bernardi e Feliciano Imóveis', kind: 'Duas torres com clube de lazer', stage: 'Em criação', cover: '/assets/club-veneto/compartilhar.jpg', url: '/visitar/residencial-club-veneto', leadKey: 'club-veneto', units: '1'},
-];
+const commercialDetails: Record<string, {client: string; leadKey: string; units: string}> = {
+  'casa-bernardi-feliciano': {client: 'Bernardi e Feliciano Imóveis', leadKey: 'bernardi-feliciano', units: '2'},
+  'residencial-club-veneto': {client: 'Bernardi e Feliciano Imóveis', leadKey: 'club-veneto', units: '1'},
+};
+export const realProjects: RealProject[] = featuredProjects.map(project => {
+  const details = commercialDetails[project.slug];
+  return {...project, url: '/visitar/' + project.slug, stage: 'No ar', client: details?.client ?? '', leadKey: details?.leadKey ?? '', units: details?.units ?? ''};
+});
 
 export type MetricRow = {slug: string; day: string; visits: number; clicks: number};
 export type LeadRow = {chave: string; cliques: number; atualizado: string};
@@ -32,7 +35,7 @@ export function summarizeMetrics(project: RealProject, rows: MetricRow[] | null,
     visitsToday: sum(mine.filter(r => r.day === today)),
     visitsWeek: sum(mine.filter(r => r.day >= week && r.day <= today)),
     since: mine.length ? mine.map(r => r.day).sort()[0] : null,
-    clicks: rows || leads ? pageClicks + Number(lead?.cliques || 0) : null,
+    clicks: (project.leadKey && (rows || leads)) || pageClicks > 0 ? pageClicks + Number(lead?.cliques || 0) : null,
     lastClick: lead?.atualizado || null,
   };
 }

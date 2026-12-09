@@ -1,11 +1,11 @@
 // Conta os acessos das entregas reais (/visitar/<slug>) sem mexer nas páginas.
 // Roda na Vercel antes de a página ser servida, soma 1 no banco do Spatial em segundo plano
 // e sempre deixa a página seguir, mesmo se a contagem falhar. Só conta em produção.
-// A lista abaixo deve ser a mesma de shared/portal-projects.ts (há um teste que confere).
+import {featuredProjects} from './shared/showcase';
 import {next} from '@vercel/functions';
 
 export const config = {matcher: ['/visitar/:slug','/visita-terreno/:path*','/visita-modelos/:path*','/sessao-visita','/acesso-por-email']};
-const SLUGS = new Set(['casa-bernardi-feliciano', 'residencial-club-veneto']);
+const SLUGS = new Set(featuredProjects.map(p => p.slug));
 // Robôs e prévias de link (WhatsApp, Facebook etc.) não são visitas de pessoas.
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|monitor|curl|wget|python|scrapy|vercel/i;
 

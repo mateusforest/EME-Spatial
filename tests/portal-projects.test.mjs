@@ -8,19 +8,26 @@ import {realProjects,summarizeMetrics,summarizeMoney,projectBudgetSeed,projectOp
 const root=new URL('../',import.meta.url);
 test('real projects point to published pages and are counted by the middleware',async()=>{
   const middleware=await readFile(new URL('middleware.ts',root),'utf8');
-  const counted=[...middleware.match(/new Set\(\[([^\]]*)\]\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).sort();
-  assert.deepEqual(counted,realProjects.map(p=>p.slug).sort());
+  assert.ok(middleware.includes('new Set(featuredProjects.map(p => p.slug))'));
+  const {default: plugin} = await import('../tools/showcase-plugin.ts');
+  const landing = plugin().transformIndexHtml(await readFile(new URL('index.html',root),'utf8'));
+  const urls = [...landing.matchAll(/class="study client reveal" href="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(urls,realProjects.map(p=>p.url));
+  assert.equal(new Set(urls).size,urls.length);
+  const catalog = JSON.parse(landing.match(/id="studio-catalog">([^<]*)</)[1]);
+  assert.ok(catalog.services.length && catalog.templates.length);
   for(const p of realProjects){
     assert.equal(p.url,'/visitar/'+p.slug);
     assert.ok(existsSync(new URL('public/visitar/'+p.slug+'/index.html',root)),p.slug);
     assert.ok(existsSync(new URL('public'+p.cover,root)),p.cover);
+    if(!p.leadKey) continue;
     assert.ok((await readFile(new URL('public/visitar/'+p.slug+'/index.html',root),'utf8')).includes("p_chave: '"+p.leadKey+"'"),p.leadKey);
     const page=await readFile(new URL('public/visitar/'+p.slug+'/index.html',root),'utf8');
     assert.ok(page.includes("fetch(CONTADOR, {")&&!page.includes('supabase.co')&&!page.includes('sb_publishable'),'a página não carrega endereço nem chave de banco');
   }
 });
 test('metrics: totals, today, last seven days and unavailable sources',()=>{
-  const p=realProjects[0],other=realProjects[1];
+  const p=realProjects.find(p=>p.slug==='casa-bernardi-feliciano'),other=realProjects.find(p=>p.slug==='residencial-club-veneto');
   const rows=[{slug:p.slug,day:'2026-12-04',visits:5,clicks:1},{slug:p.slug,day:'2026-11-28',visits:7,clicks:0},{slug:p.slug,day:'2026-11-27',visits:11,clicks:0},{slug:other.slug,day:'2026-12-04',visits:99,clicks:9}];
   const leads=[{chave:p.leadKey,cliques:12,atualizado:'2026-12-03T21:02:15Z'}];
   const s=summarizeMetrics(p,rows,leads,'2026-12-04');
@@ -31,7 +38,7 @@ test('metrics: totals, today, last seven days and unavailable sources',()=>{
   assert.equal(summarizeMetrics(p,[],[],'2026-12-04').visits,0);
 });
 test('money: budget value and received amounts come from the saved documents',()=>{
-  const p=realProjects[0];
+  const p=realProjects.find(p=>p.slug==='casa-bernardi-feliciano');
   assert.deepEqual(summarizeMoney(null,null,'2026-12-04'),{quoted:null,agreed:null,received:null,due:null,hasBudget:false,hasOperation:false});
   const budget=projectBudgetSeed(p),operation=projectOperationSeed(p);
   assert.equal(budget.name,p.name);assert.equal(operation.units,p.units);
