@@ -23,7 +23,7 @@ const sheet = document.querySelector('#floor-sheet');
 const title = sheet.querySelector('h2');
 const open = sheet.querySelector('.enter');
 const limit = edges.length - 1;
-let selected = 10;
+let selected = floorNumber();
 let current, target, frame;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function outline(n) {
@@ -47,8 +47,8 @@ function choose(n) {
   title.textContent = penthouse ? 'Cobertura duplex' : n+'º andar';
   sheet.querySelector('.area').textContent = penthouse ? '269,11 m²' : 'A partir de 156,52 m²';
   sheet.querySelector('.details').textContent = penthouse ? 'Terraço e piscina privativa de frente para o mar.' : '3 suítes · 2 com sacada. Living integrado e churrasqueira a carvão.';
-  open.textContent = penthouse ? 'Ver a vista da cobertura →' : 'Abrir planta · Final 01 →';
-  open.href = n===10 ? '#planta' : '../3d/?andar='+(penthouse?13:n)+'&final=01#'+(penthouse?'vista':'planta');
+  open.textContent = penthouse ? 'Conhecer a cobertura →' : 'Visitar apartamento →';
+  open.href = '?andar='+n+(penthouse?'#cobertura':'#living');
   sheet.querySelector('[data-step="-1"]').disabled = n===1;
   sheet.querySelector('[data-step="1"]').disabled = n===limit;
   sheet.style.setProperty('--position',Math.max(24,Math.min(72,edges[n][4][1]/6.4))+'%');
@@ -62,7 +62,7 @@ for(let n=1;n<=limit;n++) {
 function floorAt(event) {
   return Number(document.elementFromPoint(event.clientX,event.clientY)?.dataset.floor)||0;
 }
-let gesture=null, lastTap=0;
+let gesture=null;
 svg.addEventListener('pointerdown',e=>{
   const n=floorAt(e); if(!n)return;
   gesture={id:e.pointerId,n,x:e.clientX,y:e.clientY,moved:false};
@@ -74,14 +74,13 @@ svg.addEventListener('pointermove',e=>{
   if(gesture && Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>6)gesture.moved=true;
   if(n)choose(n);
 });
-svg.addEventListener('pointercancel',()=>{gesture=null;lastTap=0;});
+svg.addEventListener('pointercancel',()=>{gesture=null;});
 svg.addEventListener('pointerup',e=>{
   if(!gesture || e.pointerId!==gesture.id)return;
   const n=floorAt(e);
   if(n===gesture.n && !gesture.moved) {
-    if(e.pointerType==='mouse' || lastTap===n) open.click();
-    lastTap=n;
-  } else lastTap=0;
+    open.click();
+  }
   gesture=null;
 });
 sheet.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>choose(selected+Number(b.dataset.step)));
