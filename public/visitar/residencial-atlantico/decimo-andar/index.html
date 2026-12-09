@@ -1,10 +1,17 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101f23"><title>10º andar · Residencial Atlântico</title>
-<link rel="stylesheet" href="./visita.css"><link rel="stylesheet" href="./vendor/pannellum.css"><script defer src="./vendor/pannellum.js"></script><script defer src="./visita.js"></script></head><body>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101f23"><title>Explore os andares · Residencial Atlântico</title>
+<link rel="stylesheet" href="./visita.css"><link rel="stylesheet" href="./vendor/pannellum.css"><script defer src="./vendor/pannellum.js"></script><script defer src="./visita.js"></script><link rel="stylesheet" href="./fachada.css"><script defer src="./fachada.js"></script></head><body>
 <header><a href="../" aria-label="Voltar ao Residencial Atlântico">‹ &nbsp; Residencial Atlântico</a><span>Balneário Rincão · SC</span></header>
 <main>
-<section class="entry" id="torre"><div class="intro"><p class="eyebrow">Visita ao apartamento</p><h1>O décimo<br><em>andar.</em></h1><p>Toque no andar marcado para abrir a planta do Final 01.</p></div>
-<div class="tower photo"><img src="/assets/residencial-atlantico/torre.webp" alt="Fachada do Residencial Atlântico"><a class="pin floor" href="#planta"><i></i>10º andar <b>›</b></a></div></section>
+<section id="torre" aria-labelledby="tower-title">
+<div class="tower-stage">
+  <div class="tower-intro"><p class="eyebrow">Residencial Atlântico</p><h1 id="tower-title">Explore a <em>torre.</em></h1><p class="gesture-tip"><span class="mouse-tip">Passe o mouse sobre os andares.</span><span class="touch-tip">Deslize o dedo sobre os andares.</span></p></div>
+  <div class="tower-art"><img src="/assets/residencial-atlantico/torre.webp" alt="Perspectiva da fachada do Residencial Atlântico ao entardecer" fetchpriority="high">
+    <svg id="floor-map" viewBox="0 0 640 640" aria-hidden="true"><g id="bands"></g><polygon id="highlight"/></svg>
+  </div>
+  <aside id="floor-sheet" aria-label="Andar selecionado"><div class="sheet-top"><span>Andar selecionado</span><div class="floor-steps"><button type="button" data-step="-1" aria-label="Andar inferior">↓</button><button type="button" data-step="1" aria-label="Andar superior">↑</button></div></div>
+  <h2 aria-live="polite">10º andar</h2><strong class="area">A partir de 156,52 m²</strong><p class="details">3 suítes · 2 com sacada. Living integrado e churrasqueira a carvão.</p><a class="enter" href="#planta">Abrir planta · Final 01 →</a></aside>
+</div></section>
 <section class="entry" id="planta" hidden><div class="intro"><a class="back" href="#torre">‹ &nbsp; Fachada</a><p class="eyebrow">10º andar</p><h2>Final <em>01.</em></h2><p>Três suítes, living integrado e sacada de frente para o mar.</p><a class="enter" href="#living">Entrar no living <b>→</b></a></div><div class="plan photo"><img src="./vistas/planta.webp" alt="Planta mobiliada do Final 01, com o living junto à sacada"><a class="pin room" href="#living"><i></i>Living <b>›</b></a></div></section>
 <section id="tour" hidden aria-label="Panorama do apartamento"><div id="panorama"></div><img id="fallback" hidden alt="Vista do ambiente no horário selecionado"><div class="room-head"><a class="back" href="#planta">‹ &nbsp; Planta · Final 01</a><h2 id="room-name">Living</h2></div>
 <div class="controls"><div class="hours" aria-label="Luz solar"><span>Sol</span><button data-hour="9" aria-pressed="true">9h</button><button data-hour="16" aria-pressed="false">16h</button></div><a id="next" class="enter" href="#sacada">Ir à sacada →</a></div>
