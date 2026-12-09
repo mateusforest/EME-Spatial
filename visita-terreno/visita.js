@@ -39,7 +39,7 @@ let applyToHouse;
 function updateSelection() {
   const variant = wood.value === 'freijo' && fabric.value === 'linho' ? '' : '-' + wood.value + '-' + fabric.value;
   for (const [id, model] of [['apple-mini','casa-miniatura'], ['apple-ar','casa']]) {
-    $(id).href = '/visita-modelos/' + model + variant + '.usdz?v=5#allowsContentScaling=0';
+    $(id).href = '/visita-modelos/' + model + variant + '.usdz?v=6#allowsContentScaling=0';
   }
   applyToHouse?.(wood.value,fabric.value);
 }
@@ -50,15 +50,15 @@ function init() {
   const renderer = new T.WebGLRenderer({alpha:true,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.0;
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local');
   stage.append(renderer.domElement);
   const loader = new T.TextureLoader();
   const textures = {};
-  for (const name of ['freijo','cal','calcario','linho','tapete','nogueira','bucle']) {
+  for (const name of ['freijo','cal','calcario','linho','tapete','nogueira','bucle','travertino','travertino-normal']) {
     const texture = loader.load(new URL(`./materiais/${name}.jpg`,import.meta.url).href);
-    texture.colorSpace = T.SRGBColorSpace;
+    texture.colorSpace = name.endsWith('-normal') ? T.NoColorSpace : T.SRGBColorSpace;
     texture.wrapS = texture.wrapT = T.RepeatWrapping;
     texture.anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
     textures[name] = texture;
@@ -79,7 +79,7 @@ function init() {
   const path = new T.Mesh(new T.BoxGeometry(1.35,.04,6),new T.MeshStandardMaterial({color:0xd3cbb9}));
   path.position.set(2.3,-.06,2.95);
   scene.add(house,ground,path,new T.HemisphereLight(0xfffae9,0xc3b7a1,1.35));
-  const sun = new T.DirectionalLight(0xffe5c4,2.65);
+  const sun = new T.DirectionalLight(0xffe9cc,2.28);
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   sun.castShadow=true;
@@ -93,8 +93,8 @@ function init() {
   scene.add(sun);
   const camera = new T.PerspectiveCamera(58,1,.025,180);
   const views = [
-    [[8.3,2.55,7.8],[3,1.32,-1.1]],
-    [[2.3,1.6,1.8],[2.3,1.45,-3]],
+    [[7.2,1.98,5.9],[3.0,1.57,-.85]],
+    [[2.50,1.58,1.55],[2.18,1.53,-2.35]],
     [[2.3,1.6,-1.25],[4.25,1,-3.85]]
   ];
   let view = 0, session = null, hitSource = null, left = null, placed = false;

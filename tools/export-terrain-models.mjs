@@ -7,10 +7,10 @@ import {createHouse} from '../visita-terreno/casa.js';
 globalThis.HTMLImageElement = Image;
 globalThis.document = {createElement: () => createCanvas(1, 1)};
 const textures = {};
-for (const name of ['cal', 'calcario', 'freijo', 'nogueira', 'linho', 'bucle', 'tapete']) {
+for (const name of ['cal', 'calcario', 'freijo', 'nogueira', 'linho', 'bucle', 'tapete','travertino','travertino-normal']) {
   const image = await loadImage(new URL('../visita-terreno/materiais/' + name + '.jpg', import.meta.url).pathname);
   const texture = new Texture(image);
-  texture.colorSpace = SRGBColorSpace;
+  if (!name.endsWith('-normal')) texture.colorSpace = SRGBColorSpace;
   texture.wrapS = texture.wrapT = RepeatWrapping;
   texture.userData.mimeType = 'image/jpeg';
   textures[name] = texture;
