@@ -156,6 +156,14 @@ function init() {
   scene.add(lightRig);
   lightRig.add(sun,sun.target);
   sun.target.position.set(3,0,-2.5);
+  const solarPresets = [...$('solar-presets').children];
+  for (const preset of solarPresets) {
+    preset.onclick = () => {
+      $('az').value = preset.dataset.az;
+      $('alt').value = preset.dataset.alt;
+      sunlight();
+    };
+  }
   function sunlight() {
     const degrees=T.MathUtils.degToRad;
     const az=Number($('az').value), alt=Number($('alt').value);
@@ -164,6 +172,9 @@ function init() {
     sun.color.set(0xffc190).lerp(new T.Color(0xfff4e3),Math.min(1,alt/55));
     $('az-value').value=az+'°';
     $('alt-value').value=alt+'°';
+    for (const preset of solarPresets) {
+      preset.setAttribute('aria-pressed',String(Number(preset.dataset.az)===az && Number(preset.dataset.alt)===alt));
+    }
   }
   $('az').oninput=$('alt').oninput=sunlight;
   sunlight();
@@ -174,16 +185,43 @@ function init() {
     [[2.3,1.6,-1.25],[4.25,1,-3.85]]
   ];
   let view = 0, session = null, hitSource = null, left = null, placed = false;
+  let orbitAngle = 0, drag = null;
+  const center = new T.Vector3(3,1.57,-2.5);
+  const vertical = new T.Vector3(0,1,0);
+  function rotateBy(radians) {
+    if (view !== 0 || session) return;
+    orbitAngle = (orbitAngle+radians) % (2*Math.PI);
+    preview();
+  }
+  $('orbit-left').onclick = () => rotateBy(-Math.PI/8);
+  $('orbit-right').onclick = () => rotateBy(Math.PI/8);
+  stage.addEventListener('pointerdown',event=>{
+    if(view!==0 || session || !event.isPrimary || event.button!==0) return;
+    drag = {id:event.pointerId,x:event.clientX};
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointermove',event=>{
+    if(drag?.id!==event.pointerId) return;
+    rotateBy((drag.x-event.clientX)*Math.PI*2/Math.max(320,stage.clientWidth));
+    drag.x=event.clientX;
+  });
+  stage.addEventListener('lostpointercapture',()=>{drag=null;});
   function preview() {
     camera.position.fromArray(views[view][0]);
     if(view===0 && camera.aspect<1.25) {
       const target = new T.Vector3(...views[0][1]);
       camera.position.sub(target).multiplyScalar(1.25/Math.max(.55,camera.aspect)).add(target);
     }
-    camera.lookAt(...views[view][1]);
+    if(view===0) {
+      camera.position.sub(center).applyAxisAngle(vertical,orbitAngle).add(center);
+      const target = new T.Vector3(...views[0][1]).sub(center).applyAxisAngle(vertical,orbitAngle).add(center);
+      camera.lookAt(target);
+    } else camera.lookAt(...views[view][1]);
+    $('orbit-tools').hidden = view!==0;
+    stage.classList.toggle('can-orbit',view===0);
     steps.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===view)));
   }
-  steps.forEach((button,i)=>button.onclick=()=>{view=i;preview()});
+  steps.forEach((button,i)=>button.onclick=()=>{view=i;orbitAngle=0;preview()});
   function resize() {
     if(session) return;
     renderer.setSize(stage.clientWidth,stage.clientHeight,false);
@@ -291,6 +329,7 @@ function init() {
   if (!quickLook) check();
 }
 try { init(); } catch {
+  $('orbit-tools').hidden=true;
   studio.hidden=true;
   steps.forEach(button=>button.disabled=true);
   stage.textContent='A prévia 3D está indisponível neste navegador.';

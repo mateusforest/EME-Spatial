@@ -4,13 +4,14 @@
 <main><section class="intro"><div><p class="eyebrow">3D ao vivo</p><h1>Casa no terreno<span>.</span></h1><p>Explore a casa da calçada à sala. Escolha os acabamentos e veja o projeto em escala real pelo celular.</p></div><div class="spec">Fachada <b>6,00 m</b><br>Profundidade <b>5,00 m</b></div></section>
 <section class="actions"><div><h2>Veja a casa no terreno</h2><p id="placement">Em um terreno livre e plano, marque os dois cantos da fachada a 6 m de distância.</p></div><div><button id="start" disabled>Abrir câmera</button>
 <a id="apple-ar" class="apple-ar" rel="ar" href="/visita-modelos/casa.usdz?v=7#allowsContentScaling=0" aria-label="Tamanho real no terreno" hidden><img src="/spatial-home/assets/lote-projeto.webp" alt=""></a><a id="apple-mini" class="apple-ar" rel="ar" href="/visita-modelos/casa-miniatura.usdz?v=7#allowsContentScaling=0" aria-label="Miniatura na sala" hidden><img src="/spatial-home/assets/lote-projeto.webp" alt=""></a><p id="status" role="status"></p></div></section>
-<section class="viewer" aria-label="Percurso em 3D"><div id="stage"></div><div id="steps" role="group" aria-label="Pontos de vista"><button aria-pressed="true">Calçada</button><button aria-pressed="false">Entrada</button><button aria-pressed="false">Sala</button></div></section>
+<section class="viewer" aria-label="Percurso em 3D"><div id="stage"></div><div id="orbit-tools" role="group" aria-label="Girar vista externa"><button type="button" id="orbit-left" aria-label="Girar à esquerda">↶</button><span>Girar casa</span><button type="button" id="orbit-right" aria-label="Girar à direita">↷</button></div><div id="steps" role="group" aria-label="Pontos de vista"><button aria-pressed="true">Calçada</button><button aria-pressed="false">Entrada</button><button aria-pressed="false">Sala</button></div></section>
 <section class="studio" id="studio" aria-label="Personalizar a visita">
 <h2>Explore a casa</h2>
 <details open><summary>Posição solar</summary><div class="control-grid">
+<div id="solar-presets" role="group" aria-label="Cenários de luz"><button type="button" data-az="-65" data-alt="20">Manhã</button><button type="button" data-az="0" data-alt="75">Meio-dia</button><button type="button" data-az="65" data-alt="15">Fim de tarde</button></div>
 <label>Direção do sol <output id="az-value" for="az">−35°</output><input type="range" id="az" min="-180" max="180" value="-35" step="5"></label>
 <label>Altura do sol <output id="alt-value" for="alt">45°</output><input type="range" id="alt" min="5" max="85" value="45" step="5"></label>
-<p>Simulação relativa à fachada. A 0°, o sol vem da frente da casa.</p></div></details>
+<p>Cenários ilustrativos de luz, com a fachada como referência. A 0°, o sol vem da frente da casa.</p></div></details>
 <details><summary>Porta e janelas</summary><div class="control-grid openings">
 <label><input type="checkbox" id="doorOpen" checked> Abrir porta de entrada</label>
 <label><input type="checkbox" id="frontOpen"> Abrir janela da fachada</label>
