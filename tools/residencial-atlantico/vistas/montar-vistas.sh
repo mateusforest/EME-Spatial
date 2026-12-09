@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Abertura do Residencial Atlântico: quadros das vistas, passagens entre vistas vizinhas (ida e volta)
-# e a entrada rápida com som. Uso: FF=<ffmpeg com libx264> bash montar-vistas.sh
+# Abertura do Residencial Atlântico: quadros das vistas (o que a página usa: <vista>.webp, -m.webp e -p.webp),
+# passagens entre vistas vizinhas (ida e volta) e a entrada rápida com som.
+# Desde 2026-12-09 a abertura da página troca de vista por fusão entre os quadros: as passagens e a entrada em
+# vídeo continuam saindo daqui, mas a página não as carrega. Uso: FF=<ffmpeg com libx264> bash montar-vistas.sh
 # SO="fachada-piscina estar-living" refaz só essas passagens (e os quadros e miniaturas das vistas de chegada).
 # As tomadas 1c e 4 a 7 saem do chicote.py (aproximação + giro rápido + chegada, só com imagem real).
 set -e
@@ -51,10 +53,11 @@ quadro 5-living-cozinha.mp4 cozinha last living-cozinha
 quadro 6-cozinha-lobby.mp4 lobby last cozinha-lobby
 quadro 7-lobby-academia.mp4 academia last lobby-academia
 
-# miniaturas do painel
+# miniaturas do painel e a vista para tela em pé (o miolo do quadro, sem reduzir: mais leve no celular)
 for v in nuvens fachada piscina sacada estar living cozinha lobby academia; do
   [ -z "$SO" ] || [[ " $SO " == *"-$v "* ]] || continue
   $FF -v error -y -i "$OUT/$v.webp" -vf "scale=208:117:force_original_aspect_ratio=increase,crop=208:117" -c:v libwebp -quality 82 "$OUT/$v-p.webp"
+  $FF -v error -y -i "$OUT/$v.webp" -vf "$M" -c:v libwebp -quality 88 "$OUT/$v-m.webp"
 done
 }
 

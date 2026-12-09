@@ -4,7 +4,7 @@
 <meta property="og:image" content="https://www.emespatial.com/assets/residencial-atlantico/compartilhar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A torre do Residencial Atlântico ao pôr do sol, entre coqueiros">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.emespatial.com/assets/residencial-atlantico/compartilhar.jpg"><link rel="canonical" href="https://www.emespatial.com/visitar/residencial-atlantico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="/assets/residencial-atlantico/vistas/nuvens.webp" fetchpriority="high"><style>/* Residencial Atlântico · direção "oceano ao entardecer": azul-petróleo do mar à noite, marfim, areia */
+<link rel="preload" as="image" href="/assets/residencial-atlantico/vistas/fachada-m.webp" media="(max-aspect-ratio: 2/3)" fetchpriority="high"><link rel="preload" as="image" href="/assets/residencial-atlantico/vistas/fachada.webp" media="not all and (max-aspect-ratio: 2/3)" fetchpriority="high"><style>/* Residencial Atlântico · direção "oceano ao entardecer": azul-petróleo do mar à noite, marfim, areia */
 :root {
   --bg: #0b161d; --bg2: #0f1f28; --panel: #13262f; --panel2: #18303a;
   --line: rgba(243, 238, 230, .16); --line2: rgba(243, 238, 230, .28);
@@ -59,62 +59,55 @@ p { margin: 0 0 var(--s4); }
 .nav a:hover { background: rgba(243, 238, 230, .08); }
 .menu-btn { display: none; }
 
-/* abertura: palco com a vista parada (render nítido), a passagem em vídeo por cima e a entrada */
+/* abertura: a vista parada (imagem nítida); trocar de vista é uma fusão curta entre duas imagens */
 .hero { position: relative; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate; background: #0b161d; }
 .hero-stage { position: absolute; inset: 0; z-index: -1; }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-#fusao { opacity: 0; }
-#fusao.on { opacity: 1; transition: opacity .3s var(--ease); }
-#passagem { opacity: 0; transition: opacity .2s linear; }
-#passagem.on { opacity: 1; }
-#entrada { transition: opacity .3s var(--ease-in, cubic-bezier(.4, 0, 1, 1)); }
-#entrada.done { opacity: 0; pointer-events: none; }
-/* escurece só onde há texto: embaixo à esquerda (o painel da direita já é opaco); o topo leva só um véu leve para o logo */
-.hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 13, 18, .45) 0%, rgba(6, 13, 18, 0) 16%); transition: opacity .3s var(--ease); }
-.hero-scrim::before { content: ""; position: absolute; inset: 0; transition: opacity .3s var(--ease);
-  background: linear-gradient(0deg, rgba(6, 13, 18, .94) 0%, rgba(6, 13, 18, .9) 30%, rgba(6, 13, 18, .86) 54%, rgba(6, 13, 18, .55) 66%, rgba(6, 13, 18, 0) 80%);
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 58%, transparent 86%); mask-image: linear-gradient(90deg, #000 0%, #000 58%, transparent 86%); }
+/* a imagem nova entra por cima em 300 ms, assentando de leve; depois vira a imagem de baixo, sem transição */
+#fusao { opacity: 0; transform: scale(1.012); }
+#fusao.on { opacity: 1; transform: none; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+/* o topo leva só um véu leve para o logo e o menu; o texto tem o próprio véu, do tamanho dele */
+.hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 13, 18, .45) 0%, rgba(6, 13, 18, 0) 16%); }
 /* menu do topo sobre a foto: cápsula opaca em vez de escurecer o céu */
 .top:not(.solid) .nav { background: rgba(9, 18, 24, .88); border: 1px solid var(--line); border-radius: 999px; padding: 0 var(--s1); }
-.hero-copy { position: absolute; left: max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)); right: 296px; bottom: var(--s8); max-width: 40rem; }
-.hero-name { font-size: clamp(44px, 6vw, 84px); line-height: 1.02; margin: 0 0 var(--s3); }
-.hero-line { font-size: clamp(16px, 1.4vw, 19px); color: var(--ink); margin: 0 0 var(--s5); max-width: 34em; }
-.hero-view { display: flex; align-items: baseline; gap: var(--s3); margin: 0 0 var(--s2); }
-.hero-num { font: 500 14px/1 var(--sans); letter-spacing: .12em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.hero-title { font: italic 400 clamp(26px, 2.6vw, 36px)/1.15 var(--serif); color: var(--sand); }
-.hero-sub { font-size: clamp(16px, 1.4vw, 19px); color: var(--ink); max-width: 34em; margin: 0; }
-.hero .actions { margin-top: var(--s5); }
-/* entra em 300 ms com ease-out; sai em 200 ms com ease-in */
-.hero-copy > *, .views, .hero-note { transition: opacity .3s var(--ease), transform .3s var(--ease); }
-.hero-copy.out .hero-view, .hero-copy.out .hero-sub { opacity: 0; transform: translateY(8px); transition: opacity .2s cubic-bezier(.4, 0, 1, 1), transform .2s cubic-bezier(.4, 0, 1, 1); }
-.hero.intro .hero-copy > :not(.hero-name):not(.hero-line), .hero.intro .views, .hero.intro .hero-note { opacity: 0; transform: translateY(14px); pointer-events: none; }
-.hero-copy > :nth-child(2) { transition-delay: 30ms; } .hero-copy > :nth-child(3) { transition-delay: 60ms; } .hero-copy > :nth-child(4) { transition-delay: 90ms; } .hero-copy > :nth-child(5) { transition-delay: 120ms; }
-.hero-copy.out > * { transition-delay: 0ms; }
-.hero.moving .hero-copy > * { opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s cubic-bezier(.4, 0, 1, 1), transform .2s cubic-bezier(.4, 0, 1, 1); }
-.hero.moving .hero-scrim::before { opacity: 0; }
-/* lado direito: som em cima, painel de vistas centrado no espaço que sobra */
-.hero-side { position: absolute; right: var(--s5); top: 88px; bottom: var(--s5); width: 248px; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s3); pointer-events: none; }
-.hero-side > * { pointer-events: auto; }
-.sound-btn { flex: none; }
-.sound-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.views { width: 100%; min-height: 0; margin-top: auto; overflow-y: auto; padding: var(--s2); border-radius: var(--r-m); background: rgba(9, 18, 24, .9); border: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
-.views-t { font: 500 14px/1.3 var(--sans); color: var(--mute); margin: 0 var(--s1) var(--s2); }
-.views ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); }
-.views button { position: relative; display: flex; flex-direction: column; gap: var(--s1); width: 100%; height: 100%; min-height: 48px; padding: var(--s1); border: 0; border-radius: var(--r-s); background: transparent; color: var(--ink); text-align: center; cursor: pointer; transition: background .2s var(--ease); }
-.views button:hover { background: rgba(243, 238, 230, .08); }
-.views button img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
-.views button span { font-size: 14px; line-height: 1.3; min-height: 2.6em; }
-.views button small { display: none; }
-.views button[aria-current="true"] { background: rgba(243, 238, 230, .12); }
-.views button[aria-current="true"] img { outline: 2px solid var(--sand); outline-offset: 2px; }
-/* passagem ainda baixando: anel sobre a miniatura (aparece só se a espera passar de 120 ms) */
-.views button[aria-busy="true"]::after { content: ""; position: absolute; left: calc(50% - 10px); top: 12px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(243, 238, 230, .35); border-top-color: var(--ink); animation: spin 1s linear infinite; }
-/* dica do botão de som, igual ao aria-label, no hover e no foco */
-.tip { position: relative; }
-.tip::after { content: attr(data-tip); position: absolute; right: 0; top: calc(100% + var(--s2)); white-space: nowrap; padding: var(--s2) var(--s3); border-radius: var(--r-s); background: var(--ink); color: var(--bg); font: 500 14px/1.2 var(--sans); opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .15s var(--ease), transform .15s var(--ease); z-index: 3; }
-.tip:focus-visible::after { opacity: 1; transform: none; }
-@media (hover: hover) { .tip:hover::after { opacity: 1; transform: none; } }
-.hero-note { position: absolute; left: max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)); top: 88px; margin: 0; padding: var(--s1) var(--s3); border-radius: var(--r-s); background: rgba(6, 13, 18, .95); border: 1px solid rgba(255, 255, 255, .14); font-size: 13px; color: var(--ink); }
+/* texto embaixo à esquerda, pequeno; o véu escuro fica só atrás dele (contraste AAA) e some para cima e para a direita */
+.hero-copy { position: absolute; z-index: 0; left: max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)); bottom: var(--s7); width: min(26rem, 100% - 168px); }
+.hero-copy::before { content: ""; position: absolute; z-index: -1; inset: -130px -360px calc(-1 * var(--s7)) -100vw; pointer-events: none;
+  background: linear-gradient(0deg, rgba(6, 13, 18, .93) 0%, rgba(6, 13, 18, .9) calc(100% - 190px), rgba(6, 13, 18, .82) calc(100% - 130px), rgba(6, 13, 18, .66) calc(100% - 96px), rgba(6, 13, 18, .42) calc(100% - 62px), rgba(6, 13, 18, .16) calc(100% - 28px), rgba(6, 13, 18, 0) 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 300px), rgba(0, 0, 0, .5) calc(100% - 140px), transparent 100%); mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 300px), rgba(0, 0, 0, .5) calc(100% - 140px), transparent 100%); }
+h1.hero-name { font-size: clamp(34px, 3.3vw, 50px); line-height: 1.04; margin: 0 0 var(--s3); }
+.hero-line { font-size: 15px; line-height: 1.55; color: var(--ink); margin: 0; max-width: 25em; }
+.hero .actions { margin-top: var(--s5); gap: var(--s1); align-items: center; }
+/* botões mais leves: 44 px à vista, 48 px de área de toque */
+.hero .btn { position: relative; min-height: 44px; padding: 0 20px; font-size: 14px; }
+.hero .btn::after { content: ""; position: absolute; inset: -2px 0; }
+.hero .btn svg.i { width: 16px; height: 16px; }
+/* a segunda ação é um botão de texto, sem moldura: só o "Entrar no 3D" pesa */
+.hero .btn-ghost { background: transparent; border-color: transparent; padding: 0 var(--s4); font-weight: 500; }
+.hero .btn-ghost:hover { background: rgba(243, 238, 230, .1); border-color: transparent; }
+.hero .btn .curto { display: none; }
+/* legenda da vista escolhida: sai em 150 ms (ease-in) e a nova entra em 200 ms (ease-out), junto com a imagem */
+.hero-view { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); transition: opacity .2s var(--ease), transform .2s var(--ease); }
+.hero-copy.out .hero-view { opacity: 0; transform: translateY(4px); transition: opacity .15s cubic-bezier(.4, 0, 1, 1), transform .15s cubic-bezier(.4, 0, 1, 1); }
+.hero-cap { display: flex; align-items: baseline; gap: var(--s3); margin: 0 0 var(--s1); }
+.hero-num { font: 500 12px/1 var(--sans); letter-spacing: .12em; font-variant-numeric: tabular-nums; color: var(--mute); }
+.hero-title { font: italic 400 22px/1.2 var(--serif); color: var(--sand); }
+/* duas linhas reservadas: a legenda muda de tamanho de uma vista para outra e o bloco não pula */
+.hero-sub { font-size: 14px; line-height: 1.5; color: var(--ink); margin: 0; min-height: 3em; }
+.hero-note { margin: var(--s3) 0 0; font-size: 12px; line-height: 1.4; color: var(--mute); }
+/* vistas: coluna fina de miniaturas na borda direita; o nome aparece ao lado no hover e no foco */
+.views { position: absolute; right: var(--s5); top: 84px; bottom: var(--s5); display: flex; align-items: center; pointer-events: none; }
+.views ul { list-style: none; margin: 0; padding: 6px; display: flex; flex-direction: column; gap: var(--s1); border-radius: var(--r-m); background: rgba(9, 18, 24, .9); border: 1px solid var(--line); pointer-events: auto; }
+.views button { position: relative; display: block; width: 64px; height: 48px; padding: 0; border: 0; border-radius: var(--r-s); background: none; cursor: pointer; }
+.views button:focus-visible { outline-offset: 2px; border-radius: var(--r-s); }
+.views button img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-s); opacity: .7; transition: opacity .2s var(--ease); }
+.views button:hover img, .views button:focus-visible img, .views button[aria-current="true"] img { opacity: 1; }
+.views button[aria-current="true"]::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-s); box-shadow: inset 0 0 0 2px var(--sand); }
+.views button span { position: absolute; right: calc(100% + 14px); top: 50%; white-space: nowrap; padding: 6px 10px; border-radius: var(--r-s); background: rgba(9, 18, 24, .96); border: 1px solid var(--line); font: 500 13px/1.2 var(--sans); color: var(--ink); opacity: 0; transform: translate(4px, -50%); pointer-events: none; transition: opacity .15s var(--ease), transform .15s var(--ease); }
+.views button:focus-visible span { opacity: 1; transform: translate(0, -50%); }
+@media (hover: hover) { .views button:hover span { opacity: 1; transform: translate(0, -50%); } }
+/* imagem ainda baixando (rede lenta): anel sobre a miniatura */
+.views button[aria-busy="true"]::after { content: ""; position: absolute; left: calc(50% - 9px); top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(243, 238, 230, .35); border-top-color: var(--ink); animation: spin 1s linear infinite; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* números */
@@ -289,40 +282,40 @@ dialog::backdrop { background: rgba(4, 9, 12, .94); }
   .facts-grid > div:nth-child(odd) { border-right: 1px solid var(--line) !important; }
   .facts-grid > div:nth-child(even) { padding-left: var(--s4) !important; }
 }
-/* abertura no celular: título embaixo, vistas numa faixa que corre para o lado */
+/* abertura no celular: o texto embaixo à esquerda e a coluna de vistas na borda direita */
 @media (max-width: 860px) {
   .hero { min-height: 560px; }
-  /* no celular o texto ocupa mais da metade de baixo: véu quase opaco até o nome (contraste AAA) */
-  .hero-scrim::before { -webkit-mask-image: none; mask-image: none;
-    background: linear-gradient(0deg, rgba(6, 13, 18, .95) 0%, rgba(6, 13, 18, .91) 64%, rgba(6, 13, 18, .6) 74%, rgba(6, 13, 18, 0) 86%); }
-  .hero-copy { left: var(--s4); right: var(--s4); bottom: 152px; }
-  .hero-name { font-size: clamp(40px, 11vw, 56px); margin-bottom: var(--s2); }
-  .hero-line { margin-bottom: var(--s4); }
-  .hero-title { font-size: 24px; }
+  .hero-copy { left: var(--s4); right: calc(var(--s3) + 66px + var(--s4)); bottom: var(--s5); width: auto; }
+  /* o véu vira uma faixa de lado a lado, da altura do texto */
+  .hero-copy::before { inset: -130px -94px calc(-1 * var(--s5)) -100vw; -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 94px), rgba(0, 0, 0, .55) 100%); mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 94px), rgba(0, 0, 0, .55) 100%); }
+  h1.hero-name { font-size: 34px; }
+  .hero-line { font-size: 14px; }
   .hero .actions { margin-top: var(--s4); }
-  .hero .actions { gap: var(--s2); }
-  .hero .actions .btn { flex: 0 1 auto; min-height: 48px; padding: 0 var(--s4); font-size: 15px; }
-  .hero-side { left: var(--s3); right: var(--s3); top: 80px; bottom: var(--s3); width: auto; }
-  .views { margin: auto 0 0; padding: 0; overflow: hidden; }
-  .views-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .views ul { display: flex; grid-template-columns: none; gap: var(--s2); padding: var(--s2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--s2); scrollbar-width: none; }
-  .views ul::-webkit-scrollbar { display: none; }
-  .views li { flex: 0 0 104px; scroll-snap-align: start; }
-  .views button { grid-template-columns: 1fr; gap: var(--s1); padding: var(--s1); text-align: center; min-height: 0; }
-  .views button img { width: 100%; height: 54px; }
-  .views button span { font-size: 14px; min-height: 2.5em; }
-  .views button[aria-busy="true"]::after { left: calc(50% - 10px); top: 22px; }
-  .views button small { display: none; }
-  .hero-note { left: var(--s3); top: 80px; max-width: calc(100% - 96px); font-size: 13px; }
-}
-@media (max-width: 860px) and (max-height: 700px) {
+  .hero .actions .btn { flex: 0 0 auto; padding: 0 18px; }
+  .hero .actions .btn-ghost { padding: 0 var(--s2); }
+  /* no celular a segunda ação usa o nome curto, para caber ao lado da primeira */
+  .hero .btn .longo { display: none; }
+  .hero .btn .curto { display: inline; }
+  .hero-view { margin-top: var(--s4); padding-top: var(--s3); }
+  .hero-cap { margin: 0; }
+  .hero-title { font-size: 20px; }
   .hero-sub { display: none; }
+  .hero-note span { display: none; }
+  .views { right: var(--s3); top: 76px; bottom: var(--s5); align-items: flex-end; }
+  .views ul { padding: var(--s1); }
+  .views button { width: 52px; }
+}
+/* celular baixo: as miniaturas encostam uma na outra (44 px à vista, 48 px de toque) e as nove cabem sem rolar */
+@media (max-width: 860px) and (max-height: 640px) {
+  .views ul { gap: 0; padding: 2px var(--s1); }
+  .views button { padding: 2px 0; }
+  .views button[aria-current="true"]::before { inset: 2px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #fusao.on, .hero-copy > *, .views, .hero-note, .hero-scrim, .hero-scrim::before, .tip::after { transition: none; }
-  .hero-copy.out .hero-view, .hero-copy.out .hero-sub, .hero.intro .hero-copy > * { transform: none; }
+  #fusao, #fusao.on { transform: none; transition: none; }
+  .hero-view, .hero-copy.out .hero-view, .views button img, .views button span { transition: none; }
+  .hero-copy.out .hero-view { transform: none; }
   .views button[aria-busy="true"]::after { animation-duration: 3s; }
-  #entrada { display: none; }
 }
 
 /* galeria única de ambientes e lazer */
@@ -392,44 +385,42 @@ html.locked { overflow: hidden; }
 </header>
 
 <main id="conteudo">
-<!-- abertura: entrada que desce do céu sozinha; depois o visitante escolhe a vista no painel -->
+<!-- abertura: a vista parada; o visitante troca de vista na coluna de miniaturas (fusão curta entre as imagens) -->
 <section class="hero" id="inicio" aria-labelledby="hero-t">
-  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('inicio').classList.add('intro');</script>
   <div class="hero-stage">
-    <img id="vista" class="layer" src="/assets/residencial-atlantico/vistas/fachada.webp" alt="A torre ao pôr do sol vista da avenida, entre coqueiros" width="1920" height="1080" fetchpriority="high">
+    <picture>
+      <source media="(max-aspect-ratio: 2/3)" srcset="/assets/residencial-atlantico/vistas/fachada-m.webp">
+      <img id="vista" class="layer" src="/assets/residencial-atlantico/vistas/fachada.webp" alt="A torre ao pôr do sol vista da avenida, entre coqueiros" width="1920" height="1080" fetchpriority="high">
+    </picture>
     <img id="fusao" class="layer" alt="" aria-hidden="true">
-    <video id="passagem" class="layer" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-    <video id="entrada" class="layer" playsinline preload="auto" poster="/assets/residencial-atlantico/vistas/nuvens.webp" aria-hidden="true" tabindex="-1"></video>
     <div class="hero-scrim"></div>
   </div>
   <div class="hero-copy" id="hero-copy">
     <h1 id="hero-t" class="hero-name display">Residencial Atlântico</h1>
     <p class="hero-line">Frente-mar em Balneário Rincão, SC. 24 apartamentos, dois por andar.</p>
-    <p class="hero-view"><span class="hero-num" id="v-num">02 / 09</span> <span class="hero-title" id="v-nome">Fachada</span></p>
-    <p class="hero-sub" id="v-texto">De frente para o mar, na Avenida Beira-Mar de Balneário Rincão.</p>
     <div class="actions">
       <a class="btn" href="/visitar/residencial-atlantico/3d/#predio" data-palco><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Entrar no 3D</span></a>
-      <button class="btn btn-ghost" type="button" id="film-open" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Assistir ao filme</span></button>
+      <button class="btn btn-ghost" type="button" id="film-open" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span class="longo">Assistir ao filme</span><span class="curto">Ver o filme</span></button>
     </div>
+    <div class="hero-view" id="hero-view">
+      <p class="hero-cap"><span class="hero-num" id="v-num">02 / 09</span><span class="hero-title" id="v-nome">Fachada</span></p>
+      <p class="hero-sub" id="v-texto">De frente para o mar, na Avenida Beira-Mar de Balneário Rincão.</p>
+    </div>
+    <p class="hero-note">Imagens ilustrativas<span>, criadas a partir das perspectivas da Sonego</span>.</p>
   </div>
-  <div class="hero-side">
-    <button class="icon-btn sound-btn tip" id="sound-btn" type="button" aria-pressed="false" aria-label="Ligar o som" data-tip="Ligar o som"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg></button>
-    <nav class="views" id="views" aria-label="Escolha a vista">
-      <h2 class="views-t">Escolha a vista</h2>
-      <ul>
-      <li><button type="button" data-v="nuvens"><img src="/assets/residencial-atlantico/vistas/nuvens-p.webp" alt="" width="104" height="58" loading="lazy"><span>Acima das nuvens<small>O alto da torre</small></span></button></li>
-      <li><button type="button" data-v="fachada" aria-current="true"><img src="/assets/residencial-atlantico/vistas/fachada-p.webp" alt="" width="104" height="58" loading="lazy"><span>Fachada<small>Frente-mar</small></span></button></li>
-      <li><button type="button" data-v="piscina"><img src="/assets/residencial-atlantico/vistas/piscina-p.webp" alt="" width="104" height="58" loading="lazy"><span>Piscina<small>Vista para o mar</small></span></button></li>
-      <li><button type="button" data-v="sacada"><img src="/assets/residencial-atlantico/vistas/sacada-p.webp" alt="" width="104" height="58" loading="lazy"><span>Sacada<small>Com churrasqueira</small></span></button></li>
-      <li><button type="button" data-v="estar"><img src="/assets/residencial-atlantico/vistas/estar-p.webp" alt="" width="104" height="58" loading="lazy"><span>Living à noite<small>Piso a teto</small></span></button></li>
-      <li><button type="button" data-v="living"><img src="/assets/residencial-atlantico/vistas/living-p.webp" alt="" width="104" height="58" loading="lazy"><span>Living<small>Integrado</small></span></button></li>
-      <li><button type="button" data-v="cozinha"><img src="/assets/residencial-atlantico/vistas/cozinha-p.webp" alt="" width="104" height="58" loading="lazy"><span>Cozinha<small>Voltada para a vista</small></span></button></li>
-      <li><button type="button" data-v="lobby"><img src="/assets/residencial-atlantico/vistas/lobby-p.webp" alt="" width="104" height="58" loading="lazy"><span>Lobby<small>Entregue mobiliado</small></span></button></li>
-      <li><button type="button" data-v="academia"><img src="/assets/residencial-atlantico/vistas/academia-p.webp" alt="" width="104" height="58" loading="lazy"><span>Academia<small>Equipada</small></span></button></li>
-      </ul>
-    </nav>
-  </div>
-  <p class="hero-note">Imagens ilustrativas. Passagens criadas a partir das perspectivas da Sonego.</p>
+  <nav class="views" id="views" aria-label="Escolha a vista">
+    <ul>
+      <li><button type="button" data-v="nuvens"><img src="/assets/residencial-atlantico/vistas/nuvens-p.webp" alt="" width="64" height="48"><span>Acima das nuvens</span></button></li>
+      <li><button type="button" data-v="fachada" aria-current="true"><img src="/assets/residencial-atlantico/vistas/fachada-p.webp" alt="" width="64" height="48"><span>Fachada</span></button></li>
+      <li><button type="button" data-v="piscina"><img src="/assets/residencial-atlantico/vistas/piscina-p.webp" alt="" width="64" height="48"><span>Piscina</span></button></li>
+      <li><button type="button" data-v="sacada"><img src="/assets/residencial-atlantico/vistas/sacada-p.webp" alt="" width="64" height="48"><span>Sacada</span></button></li>
+      <li><button type="button" data-v="estar"><img src="/assets/residencial-atlantico/vistas/estar-p.webp" alt="" width="64" height="48"><span>Living à noite</span></button></li>
+      <li><button type="button" data-v="living"><img src="/assets/residencial-atlantico/vistas/living-p.webp" alt="" width="64" height="48"><span>Living</span></button></li>
+      <li><button type="button" data-v="cozinha"><img src="/assets/residencial-atlantico/vistas/cozinha-p.webp" alt="" width="64" height="48"><span>Cozinha</span></button></li>
+      <li><button type="button" data-v="lobby"><img src="/assets/residencial-atlantico/vistas/lobby-p.webp" alt="" width="64" height="48"><span>Lobby</span></button></li>
+      <li><button type="button" data-v="academia"><img src="/assets/residencial-atlantico/vistas/academia-p.webp" alt="" width="64" height="48"><span>Academia</span></button></li>
+    </ul>
+  </nav>
   <p class="sr-only" id="v-live" aria-live="polite"></p>
 </section>
 
@@ -666,27 +657,16 @@ html.locked { overflow: hidden; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.reveal').forEach(el => io.observe(el));
 
-  // abertura: a entrada desce do céu sozinha e para diante da fachada; depois o visitante escolhe a vista
-  const HERO = {"VA":"/assets/residencial-atlantico/vistas","start":"fachada","views":[{"id":"nuvens","nome":"Acima das nuvens","texto":"No alto, as duas coberturas duplex com piscina privativa.","alt":"Ilustração: o alto da torre acima das nuvens, com o sol no horizonte","img":"/assets/residencial-atlantico/vistas/nuvens.webp"},{"id":"fachada","nome":"Fachada","texto":"De frente para o mar, na Avenida Beira-Mar de Balneário Rincão.","alt":"A torre ao pôr do sol vista da avenida, entre coqueiros","img":"/assets/residencial-atlantico/vistas/fachada.webp"},{"id":"piscina","nome":"Piscina","texto":"Piscina com vista para o mar e área gourmet.","alt":"Deck da piscina com o mar ao fundo no fim da tarde","img":"/assets/residencial-atlantico/vistas/piscina.webp"},{"id":"sacada","nome":"Sacada","texto":"Churrasqueira a carvão e mesa de frente para o mar.","alt":"Sacada com churrasqueira, mesa redonda e o mar ao pôr do sol","img":"/assets/residencial-atlantico/vistas/sacada.webp"},{"id":"estar","nome":"Living à noite","texto":"Janelas de piso a teto e o mar no horizonte.","alt":"Living à noite, com poltrona diante das janelas e o mar ao fundo","img":"/assets/residencial-atlantico/vistas/estar.webp"},{"id":"living","nome":"Living","texto":"Estar e jantar integrados, abertos para o mar.","alt":"Living integrado ao entardecer, com casal olhando o mar pela janela","img":"/assets/residencial-atlantico/vistas/living.webp"},{"id":"cozinha","nome":"Cozinha","texto":"Bancada e cooktop integrados ao living.","alt":"Cozinha integrada com bancada, cooktop e o living ao fundo","img":"/assets/residencial-atlantico/vistas/cozinha.webp"},{"id":"lobby","nome":"Lobby","texto":"Espera mobiliada, com vista para a praia.","alt":"Lobby com luminária em anéis, plantas e vista para o mar","img":"/assets/residencial-atlantico/vistas/lobby.webp"},{"id":"academia","nome":"Academia","texto":"Academia equipada, com janelas para o mar.","alt":"Academia equipada com esteiras, bicicletas e janelas para o mar","img":"/assets/residencial-atlantico/vistas/academia.webp"}],"pass":["nuvens-fachada","fachada-piscina","piscina-sacada","sacada-estar","estar-living","living-cozinha","cozinha-lobby","lobby-academia"]};
-  const hero = $('#inicio'), copy = $('#hero-copy'), vista = $('#vista'), fusao = $('#fusao'), pass = $('#passagem'), ent = $('#entrada');
-  const soundBtn = $('#sound-btn'), live = $('#v-live'), viewBtns = $$('#views button');
-  const VOL = "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/></svg>", VOLX = "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><line x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\"/><line x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\"/></svg>";
+  // abertura: a vista é uma imagem parada; trocar de vista é uma fusão curta entre duas imagens (300 ms)
+  const HERO = {"VA":"/assets/residencial-atlantico/vistas","start":"fachada","views":[{"id":"nuvens","nome":"Acima das nuvens","texto":"No alto, as duas coberturas duplex com piscina privativa.","alt":"Ilustração: o alto da torre acima das nuvens, com o sol no horizonte","img":"/assets/residencial-atlantico/vistas/nuvens.webp","imgM":"/assets/residencial-atlantico/vistas/nuvens-m.webp"},{"id":"fachada","nome":"Fachada","texto":"De frente para o mar, na Avenida Beira-Mar de Balneário Rincão.","alt":"A torre ao pôr do sol vista da avenida, entre coqueiros","img":"/assets/residencial-atlantico/vistas/fachada.webp","imgM":"/assets/residencial-atlantico/vistas/fachada-m.webp"},{"id":"piscina","nome":"Piscina","texto":"Piscina com vista para o mar e área gourmet.","alt":"Deck da piscina com o mar ao fundo no fim da tarde","img":"/assets/residencial-atlantico/vistas/piscina.webp","imgM":"/assets/residencial-atlantico/vistas/piscina-m.webp"},{"id":"sacada","nome":"Sacada","texto":"Churrasqueira a carvão e mesa de frente para o mar.","alt":"Sacada com churrasqueira, mesa redonda e o mar ao pôr do sol","img":"/assets/residencial-atlantico/vistas/sacada.webp","imgM":"/assets/residencial-atlantico/vistas/sacada-m.webp"},{"id":"estar","nome":"Living à noite","texto":"Janelas de piso a teto e o mar no horizonte.","alt":"Living à noite, com poltrona diante das janelas e o mar ao fundo","img":"/assets/residencial-atlantico/vistas/estar.webp","imgM":"/assets/residencial-atlantico/vistas/estar-m.webp"},{"id":"living","nome":"Living","texto":"Estar e jantar integrados, abertos para o mar.","alt":"Living integrado ao entardecer, com casal olhando o mar pela janela","img":"/assets/residencial-atlantico/vistas/living.webp","imgM":"/assets/residencial-atlantico/vistas/living-m.webp"},{"id":"cozinha","nome":"Cozinha","texto":"Bancada e cooktop integrados ao living.","alt":"Cozinha integrada com bancada, cooktop e o living ao fundo","img":"/assets/residencial-atlantico/vistas/cozinha.webp","imgM":"/assets/residencial-atlantico/vistas/cozinha-m.webp"},{"id":"lobby","nome":"Lobby","texto":"Espera mobiliada, com vista para a praia.","alt":"Lobby com luminária em anéis, plantas e vista para o mar","img":"/assets/residencial-atlantico/vistas/lobby.webp","imgM":"/assets/residencial-atlantico/vistas/lobby-m.webp"},{"id":"academia","nome":"Academia","texto":"Academia equipada, com janelas para o mar.","alt":"Academia equipada com esteiras, bicicletas e janelas para o mar","img":"/assets/residencial-atlantico/vistas/academia.webp","imgM":"/assets/residencial-atlantico/vistas/academia-m.webp"}]};
+  const copy = $('#hero-copy'), vista = $('#vista'), fusao = $('#fusao');
+  const live = $('#v-live'), viewBtns = $$('#views button');
   const byId = Object.fromEntries(HERO.views.map((v, i) => [v.id, { ...v, i }]));
-  const PASS = new Set(HERO.pass.flatMap(p => { const [a, b] = p.split('-'); return [`${a}-${b}`, `${b}-${a}`]; }));
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  // vídeos recortados para tela em pé: só quando a tela é mais estreita que 2:3, assim o último quadro casa com a foto
-  const narrow = () => matchMedia('(max-aspect-ratio: 2/3)').matches;
-  let cur = HERO.start, busy = false, queued = null, soundOn = false, introOn = hero.classList.contains('intro');
-  const whoosh = new Audio(HERO.VA + '/passagem.mp3'); whoosh.preload = 'none'; whoosh.volume = .8;
-
-  function setSound(on) {
-    soundOn = on;
-    soundBtn.setAttribute('aria-pressed', String(on));
-    const t = on ? 'Desligar o som' : 'Ligar o som';
-    soundBtn.setAttribute('aria-label', t); soundBtn.dataset.tip = t; soundBtn.innerHTML = on ? VOL : VOLX;
-    if (introOn) ent.muted = !on;
-  }
-  soundBtn.addEventListener('click', () => setSound(!soundOn));
+  // tela em pé: a imagem recortada no miolo do quadro (o enquadre é o mesmo, o arquivo é bem mais leve)
+  const narrow = matchMedia('(max-aspect-ratio: 2/3)');
+  const imgOf = id => narrow.matches ? byId[id].imgM : byId[id].img;
+  let cur = HERO.start, busy = false, queued = null;
 
   function showCopy(id) {
     const v = byId[id];
@@ -695,89 +675,62 @@ html.locked { overflow: hidden; }
     live.textContent = `Vista ${v.i + 1} de ${HERO.views.length}: ${v.nome}. ${v.texto}`;
   }
   function markBtns() {
-    viewBtns.forEach(b => {
-      const on = b.dataset.v === cur;
-      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
-      // traz a vista atual para dentro do painel, sem mexer na página se a abertura já saiu da tela
-      if (on && !introOn && hero.getBoundingClientRect().bottom > innerHeight * .5) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
-    });
+    viewBtns.forEach(b => { if (b.dataset.v === cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   }
-
-  const cache = {};
-  const getBlob = src => cache[src] || (cache[src] = fetch(src).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)));
-  const passSrc = key => `${HERO.VA}/${key}${narrow() ? '-m' : ''}.mp4`;
-  // baixa só as passagens que saem da vista atual
-  const prep = id => [...PASS].filter(k => k.startsWith(id + '-')).forEach(k => getBlob(passSrc(k)).catch(() => {}));
-
-  async function fly(key, btn) {
-    // se a passagem ainda não chegou, o botão mostra que está carregando; depois de 6 s desiste e funde as fotos
-    const slow = setTimeout(() => btn && btn.setAttribute('aria-busy', 'true'), 120);
-    const src = await Promise.race([getBlob(passSrc(key)), wait(6000).then(() => null)]).catch(() => null);
-    clearTimeout(slow); if (btn) btn.removeAttribute('aria-busy');
-    if (!src) return false;
-    pass.src = src; pass.playbackRate = 1.25;
-    try { await pass.play(); } catch { return false; }
-    pass.classList.add('on');
-    if (soundOn) { whoosh.currentTime = 0; whoosh.play().catch(() => {}); }
-    await new Promise(r => { pass.onended = r; setTimeout(r, ((pass.duration || 10) / 1.25) * 1000 + 1500); });
-    return true;
-  }
-  async function fade(id) {
-    fusao.src = byId[id].img;
-    await fusao.decode().catch(() => {});
-    fusao.classList.add('on');
-    await wait(reduce ? 0 : 320);
+  // a partir da primeira troca quem manda na imagem é o script: o <source> da tela em pé sai do <picture>
+  function setVista(id) {
+    const fonte = vista.parentNode.querySelector('source');
+    if (fonte) vista.parentNode.removeChild(fonte);
+    vista.src = imgOf(id); vista.alt = byId[id].alt;
   }
   async function go(id) {
-    if (introOn) endIntro();
     if (busy) { queued = id; return; }
     if (id === cur) return;
-    busy = true;
-    const from = cur; cur = id; markBtns();
-    // com passagem em vídeo, o nome e o texto saem da frente até a câmera chegar; na fusão de fotos só troca a legenda
-    const willFly = !reduce && PASS.has(`${from}-${id}`);
-    copy.classList.add('out');
-    if (willFly) { hero.classList.add('moving'); copy.inert = true; }
-    await wait(reduce ? 0 : 250);
-    const flown = willFly && await fly(`${from}-${id}`, viewBtns.find(b => b.dataset.v === id));
-    if (!flown) { hero.classList.remove('moving'); await fade(id); }
-    vista.src = byId[id].img; vista.alt = byId[id].alt;
+    const antes = cur;
+    busy = true; cur = id; markBtns();
+    const btn = viewBtns.find(b => b.dataset.v === id);
+    // rede lenta: se a imagem ainda não chegou em 300 ms, a miniatura mostra que está carregando
+    const slow = setTimeout(() => btn && btn.setAttribute('aria-busy', 'true'), 300);
+    copy.classList.add('out');                              // a legenda da vista sai (150 ms)
+    fusao.src = imgOf(id);
+    await Promise.all([fusao.decode().catch(() => {}), wait(reduce ? 0 : 150)]);
+    clearTimeout(slow); if (btn) btn.removeAttribute('aria-busy');
+    if (!(fusao.complete && fusao.naturalWidth)) {
+      // a imagem não chegou (sem rede): a vista de antes continua na tela e a escolha volta para ela
+      cur = antes; markBtns(); copy.classList.remove('out');
+      live.textContent = `A vista ${byId[id].nome} não carregou. Toque de novo para tentar.`;
+      busy = false; queued = null;
+      return;
+    }
+    showCopy(id); copy.classList.remove('out');             // a legenda nova entra junto com a imagem
+    fusao.classList.add('on');
+    await wait(reduce ? 0 : 300);
+    setVista(id);
     await vista.decode().catch(() => {});
-    pass.classList.remove('on'); fusao.classList.remove('on');
-    showCopy(id); copy.classList.remove('out'); hero.classList.remove('moving'); copy.inert = false;
-    busy = false; prep(id);
+    fusao.classList.remove('on');
+    busy = false;
     const q = queued; queued = null;
     if (q && q !== cur) go(q);
   }
   viewBtns.forEach((b, i) => {
     b.addEventListener('click', () => go(b.dataset.v));
     b.addEventListener('keydown', e => {
-      // no computador as vistas ficam em grade: para os lados anda uma, para cima e para baixo anda uma linha
-      const cols = getComputedStyle(b.closest('ul')).display === 'grid' ? 3 : 1;
-      const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
       if (!d) return;
       e.preventDefault();
       const n = viewBtns[(i + d + viewBtns.length) % viewBtns.length]; n.focus(); go(n.dataset.v);
     });
   });
-
-  // entrada: tenta com som; se o navegador não deixar, segue sem som e o botão de som fica à mão
-  function endIntro() {
-    if (!introOn) return;
-    introOn = false; hero.classList.remove('intro'); ent.classList.add('done');
-    setTimeout(() => { ent.pause(); ent.hidden = true; }, 900);
-    markBtns(); prep(cur);
-  }
-  if (introOn) {
-    ent.src = `${HERO.VA}/entrada${narrow() ? '-m' : ''}.mp4`;
-    const giveUp = setTimeout(endIntro, 4000);        // rede lenta: não segura a página esperando a entrada
-    ent.addEventListener('playing', () => clearTimeout(giveUp), { once: true });
-    ent.addEventListener('timeupdate', () => { if (ent.currentTime > 3.6) hero.classList.remove('intro'); });
-    ent.addEventListener('ended', endIntro);
-    ent.addEventListener('error', endIntro);
-    ent.muted = false;
-    ent.play().then(() => setSound(true)).catch(() => { ent.muted = true; ent.play().catch(endIntro); });
-  } else { ent.hidden = true; prep(cur); }
+  // a tela virou: troca para a imagem que cabe (antes da primeira troca o próprio <picture> cuida disso)
+  if (narrow.addEventListener) narrow.addEventListener('change', () => { if (!vista.parentNode.querySelector('source')) vista.src = imgOf(cur); });
+  // com a página pronta, as outras vistas já vão baixando (as vizinhas primeiro): a troca sai na hora
+  const guardadas = [];
+  addEventListener('load', () => {
+    if (navigator.connection && navigator.connection.saveData) return;
+    const i0 = byId[cur].i;
+    const fila = HERO.views.filter(v => v.id !== cur).sort((a, b) => Math.abs(byId[a.id].i - i0) - Math.abs(byId[b.id].i - i0));
+    (window.requestIdleCallback || setTimeout)(() => fila.forEach(v => { const im = new Image(); im.decoding = 'async'; im.src = imgOf(v.id); guardadas.push(im); }));
+  });
 
   // janela de vídeo: o filme da abertura e a visita com a Sofia tocam na mesma janela
   const film = $('#film'), filmVideo = $('#film-video'), filmX = $('#film-close');
