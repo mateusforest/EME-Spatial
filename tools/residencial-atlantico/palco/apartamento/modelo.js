@@ -108,7 +108,21 @@ export async function carregarApartamento(aoProgresso = () => {}, { clip = null,
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     const velho = o.material, comum = clip ? { clippingPlanes: clip, toneMapped: false } : { toneMapped: false };
-    if (o.name.startsWith('vidros')) o.material = new THREE.MeshBasicMaterial({ color: 0xc9dde4, transparent: true, opacity: 0.1, depthWrite: false, ...comum });
+    if (o.name.startsWith('vidros')) {
+      const vidro = new THREE.MeshBasicMaterial({ color: 0xc6d9da, side: THREE.DoubleSide, transparent: true, opacity: 0.055, depthWrite: false, ...comum });
+      vidro.forceSinglePass = true;
+      vidro.onBeforeCompile = sh => {
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 normalVidro; varying vec3 olharVidro;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nnormalVidro = normalMatrix * normal; olharVidro = -mvPosition.xyz;');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 normalVidro; varying vec3 olharVidro;')
+          .replace('#include <opaque_fragment>', `float incidencia = abs(dot(normalize(normalVidro), normalize(olharVidro)));
+            diffuseColor.a += 0.30 * pow(1.0-clamp(incidencia,0.0,1.0),3.0);
+            #include <opaque_fragment>`);
+      };
+      o.material = vidro;
+    }
     else {
       if (o.name.startsWith('folhas')) o.material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, ...comum });
       else {
@@ -129,9 +143,29 @@ export async function carregarApartamento(aoProgresso = () => {}, { clip = null,
     const atlas = material.onBeforeCompile;
     material.onBeforeCompile = function (shader, renderer) {
       atlas.call(this, shader, renderer);
+      const malha = gltf.scene.getObjectByProperty('material', material);
+      shader.uniforms.basePeca = { value: malha.position };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 basePeca; varying vec3 pInterior;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\npInterior = position + basePeca;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>
+          varying vec3 pInterior;
+          bool dentro(vec2 p,vec4 ret) { return all(greaterThanEqual(p,ret.xy)) && all(lessThanEqual(p,ret.zw)); }
+          float tecido(vec3 p) {
+            vec2 planta = p.xz * 46.2;
+            bool sofa = dentro(planta,vec4(299.,51.,375.,155.)) && p.y > 0.21 && p.y < 0.88;
+            bool cama = (dentro(planta,vec4(87.,671.,173.,766.)) || dentro(planta,vec4(59.,791.,156.,896.)) ||
+              dentro(planta,vec4(289.,896.,373.,946.)) || dentro(planta,vec4(289.,957.,373.,1007.))) && p.y > 0.32 && p.y < 0.78;
+            if (!(sofa || cama)) return 1.0;
+            vec2 fase = vec2(p.x+p.y*0.73,p.z+p.y*0.91) * 780.;
+            vec2 filtro = 1.0-smoothstep(vec2(0.6),vec2(3.),fwidth(fase));
+            return 1.0+0.05*dot(sin(fase)*filtro,vec2(0.58,0.42));
+          }`)
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= tecido(pInterior);');
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <opaque_fragment>',
-        'outgoingLight = diffuseColor.rgb * mix(0.62, 0.92, uNoite) + reflectedLight.directDiffuse * 2.1 * (1.0 - uNoite);\n#include <opaque_fragment>'
+        'outgoingLight = diffuseColor.rgb * mix(0.62, 0.92, uNoite) + reflectedLight.directDiffuse * 1.35 * (1.0 - uNoite); outgoingLight /= 1.0 + 0.26 * max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);\n#include <opaque_fragment>'
       );
     };
   }

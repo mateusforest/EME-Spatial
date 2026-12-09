@@ -47,8 +47,8 @@ function choose(n) {
   title.textContent = penthouse ? 'Cobertura duplex' : n+'º andar';
   sheet.querySelector('.area').textContent = penthouse ? '269,11 m²' : 'A partir de 156,52 m²';
   sheet.querySelector('.details').textContent = penthouse ? 'Terraço e piscina privativa de frente para o mar.' : '3 suítes · 2 com sacada. Living integrado e churrasqueira a carvão.';
-  open.textContent = penthouse ? 'Conhecer a cobertura →' : 'Visitar apartamento →';
-  open.href = '?andar='+n+(penthouse?'#cobertura':'#living');
+  open.textContent = penthouse ? 'Conhecer a cobertura →' : 'Abrir planta · Final 01 →';
+  open.href = '../3d/?andar='+(penthouse ? 13 : n)+(penthouse ? '#vista' : '#planta');
   sheet.querySelector('[data-step="-1"]').disabled = n===1;
   sheet.querySelector('[data-step="1"]').disabled = n===limit;
   sheet.style.setProperty('--position',Math.max(24,Math.min(72,edges[n][4][1]/6.4))+'%');

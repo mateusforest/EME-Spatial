@@ -15,8 +15,8 @@ test('laje do Final 01 fica do lado de cá do eixo e chega à borda da laje', ()
 test('pontos de caminhada em metros, dentro do apartamento', () => {
   assert.equal(PONTOS.length, 7);
   const living = PONTOS.find((p) => p.id === 'living');
-  assert.ok(Math.abs(living.x - 238 / 46.2) < 1e-9);
-  assert.ok(Math.abs(living.z - 156 / 46.2) < 1e-9);
+  assert.ok(Math.abs(living.x - 285 / 46.2) < 1e-9);
+  assert.ok(Math.abs(living.z - 318 / 46.2) < 1e-9);
   for (const p of PONTOS) assert.ok(p.x > 0 && p.x < EIXO_X && p.z > 0 && p.z < 1100 / 46.2, p.id);
   for (const p of PONTOS) assert.equal(typeof p.yaw, 'number');
 });

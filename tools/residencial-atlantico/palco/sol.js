@@ -2,7 +2,7 @@
 // apresentações) e a barra que o visitante arrasta. No 3D o mar fica em −z; RUMO_MAR é para onde a praia olha.
 import { sunPosition, localToUtcMs, sunTimes } from '../../bernardi-feliciano/src/solar.js';
 
-export const LOCAL = { lat: -28.834, lon: -49.236 }; // orla de Balneário Rincão
+export const LOCAL = { lat: -28.840653, lon: -49.239382 }; // orla de Balneário Rincão
 export const RUMO_MAR = 115; // graus a partir do norte: a costa corre de nordeste a sudoeste e o mar fica a sudeste
 const ANO = 2026;
 const RAD = Math.PI / 180;
@@ -45,6 +45,8 @@ export function barraSol(mol, espaco, aoMudar, { hora = null, amanhecer = false 
   const el = mol.pôr(espaco, `<div class="sol" role="group" aria-label="Luz do sol">
     <label class="campo"><span class="sr">Dia do ano</span><select data-dia>${DIAS.map(([m, d, n]) => `<option value="${m}-${d}"${m === hoje ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <input type="range" min="5" max="20.5" step="0.0833333" aria-label="Hora do dia" data-hora>
+    <button type="button" class="chip" data-periodo="9" aria-label="Ver luz das 9 horas">9h</button>
+    <button type="button" class="chip" data-periodo="16" aria-label="Ver luz das 16 horas">16h</button>
     <output data-texto aria-hidden="true"></output>
     <button type="button" class="icone redondo" data-play aria-pressed="false" aria-label="Ver o dia passar">${PLAY}</button>
     <p class="info" data-info></p>
@@ -77,6 +79,9 @@ export function barraSol(mol, espaco, aoMudar, { hora = null, amanhecer = false 
 
   let raf = 0, hAnim = 10;
   function parar() { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.setAttribute('aria-label', 'Ver o dia passar'); play.innerHTML = PLAY; }
+  for (const b of el.querySelectorAll('[data-periodo]')) b.onclick = () => {
+    parar(); faixa.value = b.dataset.periodo; mudar();
+  };
   play.addEventListener('click', () => {
     if (raf) { parar(); return; }
     play.setAttribute('aria-pressed', 'true'); play.setAttribute('aria-label', 'Parar o dia'); play.innerHTML = PAUSA;

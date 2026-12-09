@@ -473,7 +473,7 @@ function makeSea(seg) {
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const t = (3000 - p.getZ(i)) / 6000; p.setZ(i, SHORE + 8 - Math.pow(t, 2.2) * 6008); }
   g.computeBoundingSphere();
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0x0d3b48, roughness: 0.165, metalness: 0, envMapIntensity: 0.90, specularIntensity: 0.9, clearcoat: 0 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0x0d3b48, roughness: 0.235, metalness: 0, envMapIntensity: 0.90, specularIntensity: 0.9, clearcoat: 0 });
   const uni = { uTime: { value: 0 }, uNight: { value: 0 } };
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uni);
@@ -506,6 +506,7 @@ function makeSea(seg) {
       float filamentos = smoothstep(0.28,0.70,n*0.72+0.28*vn(vWPos.xz*1.7));
       float foam = clamp(band*(0.18+0.82*filamentos)*smoothstep(0.16,0.65,trecho)+wash*(0.40+0.52*n),0.0,1.0);
       foam *= 1.0 - smoothstep(250.0, 900.0, camD);
+      wc *= 0.94 + 0.12 * vn(vWPos.xz*0.027 + vec2(0.0,uTime*0.012));
       wc = mix(wc, vec3(0.86, 0.9, 0.9) * mix(1.0, 0.25, uNight), foam);
       diffuseColor.rgb = wc;
       diffuseColor.a = smoothstep(-1.4, 0.6, dShore);`)
@@ -514,14 +515,14 @@ function makeSea(seg) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
         vec2 posOnda = vWPos.xz;
-        vec2 q = posOnda + 7.0 * vec2(vn(posOnda*0.036), vn(posOnda*0.054 + vec2(17.0,3.0)));
+        vec2 q = posOnda + 12.0 * vec2(vn(posOnda*0.036), vn(posOnda*0.054 + vec2(17.0,3.0)));
         float t = uTime; vec2 s = vec2(0.0);
         // cada onda some quando o comprimento dela cabe em ~1 pixel da água (fp = metros por pixel aqui):
         // ondas menores que o pixel viravam listras de moiré ao longe, sobretudo na vista alta da sacada
         float fp = max(length(dFdx(q)), length(dFdy(q)));
         #define AA(k) (1.0 - smoothstep(0.3, 1.1, (k) * fp))
-        s += AA(0.11) * dwave(q, normalize(vec2(0.05,1.0)), 0.11, 0.34, 0.9, t);
-        s += AA(0.21) * dwave(q, normalize(vec2(0.35,0.94)), 0.21, 0.18, 1.35, t);
+        s += AA(0.11) * dwave(q, normalize(vec2(0.05,1.0)), 0.11, 0.22, 0.9, t);
+        s += AA(0.21) * dwave(q, normalize(vec2(0.35,0.94)), 0.21, 0.13, 1.35, t);
         s += AA(0.37) * dwave(q, normalize(vec2(-0.5,0.86)), 0.37, 0.09, 1.9, t);
         float camD2 = length(vWPos - cameraPosition);
         s += AA(1.3) * dwave(q, normalize(vec2(0.8,0.6)), 1.3, 0.035, 3.1, t);

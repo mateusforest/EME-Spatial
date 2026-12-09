@@ -1,7 +1,8 @@
 const message = document.querySelector('#message');
 const floor = Number(new URLSearchParams(location.search).get('andar'));
-if (Number.isInteger(floor) && floor >= 1 && floor <= 12) {
-  document.querySelector('#back').href = '../?andar=' + floor + (floor === 12 ? '#cobertura' : '#sacada');
+if (Number.isInteger(floor) && floor >= 1 && floor <= 13) {
+  const final = new URLSearchParams(location.search).get('final') === '02' ? '02' : '01';
+  document.querySelector('#back').href = '../../3d/?andar=' + (floor === 12 ? 13 : floor) + '&final=' + final + '#vista';
 }
 async function loadCoast() {
   const C = window.Cesium;
@@ -60,7 +61,7 @@ async function loadCoast() {
   overview();
   document.querySelector('#overview').onclick=overview;
   function fromBalcony(bearing,pitch){
-    const level=floor>=1 && floor<=12 ? floor : 10;
+    const level=floor>=1 && floor<=13 ? floor : 10;
     const position=C.Matrix4.multiplyByPoint(matrix,new C.Cartesian3(-7.5,2.0,8.4+(level-1)*3.06+1.55),new C.Cartesian3());
     viewer.camera.setView({destination:position,orientation:{heading:C.Math.toRadians(bearing),pitch:C.Math.toRadians(pitch),roll:0}});
   };

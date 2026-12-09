@@ -26,7 +26,14 @@ for (const id of ids) {
   a.href = '#' + id; a.textContent = CENAS[id].nome; a.dataset.cena = id;
   li.appendChild(a); barra.appendChild(li);
 }
+function linksDasCenas() {
+  for (const a of barra.querySelectorAll('a')) {
+    const { hash, search } = escreverRota({ ...rota, cena: a.dataset.cena });
+    a.href = location.pathname + search + hash;
+  }
+}
 function marcarBarra(id) {
+  linksDasCenas();
   barra.querySelectorAll('a').forEach((a) => { if (a.dataset.cena === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 
@@ -61,6 +68,14 @@ function abrir() {
   return trocador.ir(rota.cena, { final: rota.final, andar: rota.andar, ambiente: rota.ambiente, ui });
 }
 
+// Mesmo documento: conserva a hora do sol e evita recarregar a aplicação quando a query muda.
+barra.addEventListener('click', e => {
+  const link = e.target.closest('a[data-cena]');
+  if (!link || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  if (rota.cena !== link.dataset.cena) alvo.dispatchEvent(new CustomEvent('palco:ir', { detail: { cena: link.dataset.cena } }));
+});
+
 // popstate cobre os links da barra (#cena) e o voltar do navegador, inclusive depois de um pushState
 window.addEventListener('popstate', () => { rota = lerRota(location.hash, location.search, ids); abrir(); });
 // palco:ir leva a outro cenário, podendo levar o final, o andar e o ambiente junto
@@ -74,6 +89,7 @@ alvo.addEventListener('palco:ir', (e) => {
 alvo.addEventListener('palco:rota', (e) => {
   rota = { ...rota, ...e.detail };
   const { hash, search } = escreverRota(rota);
+  linksDasCenas();
   history.replaceState(null, '', location.pathname + search + hash);
 });
 erro.querySelector('button').addEventListener('click', () => { erro.hidden = true; abrir(); });

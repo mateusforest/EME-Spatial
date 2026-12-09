@@ -131,7 +131,17 @@ h1 em { font-style: italic; color: var(--sand); }
 }
 @media (prefers-reduced-motion: reduce) { .rotulo, .veu { transition: none; } }
 #direita:has(.abrir-andar) { display: flex; align-items: center; gap: 6px; }
+#direita:has([data-entrar]) { justify-content:flex-end; flex-wrap:wrap; }
+@media (max-width:640px) { #direita:has([data-entrar]) { justify-content:flex-start; } }
 .abrir-andar { min-height: 44px; font-size: 14px; }
+.passo { display:none; }
+@media (pointer:coarse) {
+  .passo { display:grid; place-items:center; position:absolute; left:max(16px,env(safe-area-inset-left)); bottom:calc(66px + env(safe-area-inset-bottom)); width:74px; height:74px; border-radius:50%; border:1px solid rgba(222,206,178,.48); background:rgba(11,22,29,.72); color:var(--sand); touch-action:none; user-select:none; }
+  .passo span { display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--line2); border-radius:50%; background:var(--panel); font:22px var(--sans); }
+  body:has(.ajustes[aria-expanded="true"]) .passo { visibility:hidden; }
+}
+@media (min-width:641px) and (pointer:coarse) { .passo { bottom:170px; } }
+@media (max-width:640px) { .topo #direita { display:flex; align-items:center; flex-wrap:wrap; gap:4px; } }
 </style>
 </head>
 <body>
@@ -158,6 +168,6 @@ h1 em { font-style: italic; color: var(--sand); }
   <p class="dica" id="carregando" role="status">Carregando…</p>
   <div class="dica erro" id="erro" role="alert" hidden><span>Não deu para abrir este cenário.</span><button type="button">Tentar de novo</button></div>
 </main>
-<script type="module" src="/visitar/residencial-atlantico/3d/js/palco-Cgg0W_-s.js"></script>
+<script type="module" src="/visitar/residencial-atlantico/3d/js/palco-BdSGK2vb.js"></script>
 </body>
 </html>

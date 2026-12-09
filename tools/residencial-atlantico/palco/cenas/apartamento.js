@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { moldura } from '../moldura.js';
 import { descartar } from '../descartar.js';
 import { EIXO_X, FRENTE_Z, OLHOS, PONTOS, pontoPor, daPraVoar } from '../apartamento/pontos.js';
+import { mapaDePassagem, controleDePasso } from '../apartamento/caminhada.js';
 import { arrastar, interpolar } from '../apartamento/olhar.js';
 import { carregarApartamento, luzInterior } from '../apartamento/modelo.js';
 import { startViewer } from '../../src/viewer.js';
@@ -39,6 +40,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   if (cancelado()) { descartar(modelo.cena); return { sair() {}, aplicar() {}, info: () => ({}) }; }
   const { cena: casa, obstaculos, noite } = modelo;
 
+  const livre = vista ? null : mapaDePassagem(casa);
   const canvas = document.createElement('canvas');
   canvas.className = 'cena-canvas';
   canvas.tabIndex = 0;
@@ -46,12 +48,12 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   canvas.style.transition = `opacity ${ESCURO}ms ease`;
   canvas.setAttribute('role', 'application');
   canvas.setAttribute('aria-roledescription', 'apartamento em 3D');
-  canvas.setAttribute('aria-label', 'Apartamento do Residencial Atlântico por dentro. Arraste para olhar em volta; as setas do teclado também giram. Escolha um ambiente na lista para caminhar até ele.');
+  canvas.setAttribute('aria-label', 'Apartamento do Residencial Atlântico por dentro. Arraste para olhar em volta; use WASD ou as setas para caminhar. No celular, arraste o controle para andar. Escolha um ambiente na lista para caminhar até ele.');
   alvo.appendChild(canvas);
 
   // o mesmo mundo do prédio (céu, mar, praia, orla, cidade e a torre) e o mesmo sol da barra.
   // O andar do apartamento sai da torre para dar lugar ao modelo; na cobertura (outra planta) fica a torre.
-  const v = startViewer(canvas, { planUrl: null, interiorUrl: null, alcanceSombra: 20, sombra: coarse ? 1024 : 2048, mar: coarse ? 160 : 260, praia: [240, 40], bloom: false, prMax: coarse ? 1.5 : 2 });
+  const v = startViewer(canvas, { planUrl: null, interiorUrl: null, alcanceSombra: 14, sombra: coarse ? 1024 : 2048, mar: coarse ? 160 : 260, praia: [240, 40], bloom: false, prMax: coarse ? 1.5 : 2 });
   v.controls.enabled = false;
   v.renderer.shadowMap.autoUpdate = false;
   let Y = floorY(andar);
@@ -83,7 +85,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   // atual = ambiente escolhido (lista, título, endereço); onde = ponto em que a câmera de fato está (null no caminho)
   const olho = { x: 0, z: 0, yaw: 0, pitch: -0.08 };
   let atual = null, onde = null, voo = null, troca = 0;
-  const mundo = (p) => { const w = raiz.localToWorld(new THREE.Vector3(p.x, 0, p.z)); return { x: w.x, z: w.z, pitch: p.id === 'living' ? -0.43 : -0.08, yaw: final === '02' ? -p.yaw : p.yaw }; };
+  const mundo = (p) => { const w = raiz.localToWorld(new THREE.Vector3(p.x, 0, p.z)); return { x: w.x, z: w.z, pitch: p.id === 'living' ? -0.17 : -0.08, yaw: final === '02' ? -p.yaw : p.yaw }; };
 
   // modelo no referencial da torre: x = eixo do prédio, z = frente da sacada; o Final 02 é o espelho
   const cobertura = () => andar >= 13;
@@ -101,10 +103,36 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   }
 
   // o visualizador desenha todo quadro (o mar mexe); antes de cada um, a câmera vem do olhar e do voo
+  const passos = controleDePasso(canvas, () => !vista && !cobertura());
+  const acessivel = (x,z) => livre((x-raiz.position.x)*raiz.scale.x, z-raiz.position.z);
+  function retaLivre(de, para) {
+    const n = Math.max(1, Math.ceil(Math.hypot(para.x-de.x, para.z-de.z) / 0.06));
+    for (let i=1; i<=n; i++) {
+      if (!acessivel(de.x+(para.x-de.x)*i/n, de.z+(para.z-de.z)*i/n)) return false;
+    }
+    return true;
+  }
+  function mover(dt) {
+    if (vista || cobertura() || troca) return;
+    const [lado, frente, giro] = passos.eixo();
+    if (!lado && !frente && !giro) return;
+    interromper();
+    olho.yaw += giro * dt * 1.6;
+    const distancia = dt * 1.65;
+    const c = Math.cos(olho.yaw), s = Math.sin(olho.yaw);
+    const dx = (lado*c - frente*s) * distancia, dz = (-lado*s - frente*c) * distancia;
+    // Subpassos e deslizamento lateral impedem que uma queda de FPS atravesse a divisória.
+    const n = Math.max(1, Math.ceil(distancia / 0.055));
+    for (let i=0; i<n; i++) {
+      if (dx && acessivel(olho.x + dx/n, olho.z)) { olho.x += dx/n; onde = null; }
+      if (dz && acessivel(olho.x, olho.z + dz/n)) { olho.z += dz/n; onde = null; }
+    }
+  }
   let ultimo = 0;
   const pedir = () => {};
   v.controls.update = () => {
     const t = performance.now(), dt = ultimo ? Math.min(0.1, (t - ultimo) / 1000) : 0; ultimo = t;
+    mover(dt);
     if (voo) {
       voo.t = VOO ? Math.min(1, voo.t + dt / VOO) : 1;
       Object.assign(olho, interpolar(voo.de, voo.para, voo.t));
@@ -113,11 +141,12 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
     }
     camera.position.set(olho.x, Y + OLHOS, olho.z);
     camera.rotation.set(olho.pitch, olho.yaw, 0);
-    for (const m of marcas) m.grupo.visible = m.id !== onde;
+    for (const m of marcas) m.grupo.visible = !vista && !cobertura() && m.id !== onde;
     return false;
   };
 
   function irPara(id, instantaneo = false) {
+    passos.parar();
     const p = pontoPor(cobertura() ? 'sacada' : id);
     // na cobertura, do fundo do terraço olhando o mar (a planta do duplex não está modelada)
     // na aba Vista, encostado no guarda-corpo e olhando um pouco para baixo: mar, praia e orla no quadro
@@ -128,7 +157,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
     atual = p.id;
     clearTimeout(troca); troca = 0; canvas.style.opacity = '';
     if (instantaneo || !VOO || cobertura()) { Object.assign(olho, para); voo = null; onde = p.id; }
-    else if (daPraVoar(de, p.id)) { voo = { de: { ...olho }, para, t: 0, id: p.id }; onde = null; }
+    else if (!vista && daPraVoar(de, p.id) && retaLivre(olho, para)) { voo = { de: { ...olho }, para, t: 0, id: p.id }; onde = null; }
     else { // escurece, troca de cômodo e clareia: voar reto atravessaria as paredes
       voo = null; onde = null; canvas.style.opacity = '0';
       troca = setTimeout(() => { troca = 0; Object.assign(olho, para); onde = p.id; canvas.style.opacity = ''; pedir(); }, ESCURO);
@@ -143,6 +172,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   let toque = null;
   const aoBaixar = (e) => {
     if (toque || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(e.pointerId);
     toque = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY };
   };
@@ -164,6 +194,7 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   };
   const aoPerder = (e) => { if (toque && e.pointerId === toque.id) toque = null; };
   const aoTecla = (e) => {
+    if (!vista && !cobertura()) return;
     const passo = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key];
     if (!passo) return;
     e.preventDefault(); interromper();
@@ -181,12 +212,24 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
   const cabeca = mol.pôr('cabeca', vista ? '<h1>Vista <em>da sacada</em></h1><p class="sub"></p>' : '<h1>Apartamento <em>por dentro</em></h1><p class="sub"></p>');
   const sub = cabeca.querySelector('.sub');
   const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div>');
+  const destino = document.createElement('button');
+  destino.type = 'button'; destino.className = 'icone abrir-andar';
+  destino.onclick = () => escolher(atual === 'sacada' ? 'living' : 'sacada');
+  direita.appendChild(destino);
+  const entorno = document.createElement('a');
+  entorno.className = 'icone abrir-andar'; entorno.textContent = 'Ver vizinhança';
+  entorno.hidden = !vista;
+  direita.appendChild(entorno);
   const acoes = mol.pôr('acoes', `<label class="campo"${vista ? ' hidden' : ''}><span class="sr">Ambiente</span><select data-ambiente>${PONTOS.map((p) => `<option value="${p.id}">${p.nome}</option>`).join('')}</select></label>`
     + `<label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.map((n) => `<option value="${n}">${nomeAndar(n)}</option>`).join('')}</select></label>`);
   const selAmb = acoes.querySelector('[data-ambiente]'), selAndar = acoes.querySelector('[data-andar]');
   const sol = barraSol(mol, 'acoes', (s) => { v.setSol(s); luz.aplicar(s); }, { amanhecer: vista });
-  mol.pôr('aviso', vista ? 'Vista ilustrativa: altura pelo andar; a orla e o entorno são simplificados.' : 'Maquete ilustrativa: acabamentos e móveis aproximados dos renders da Sonego.');
+  mol.pôr('aviso', vista ? 'Vista ilustrativa: altura pelo andar; a orla e o entorno são simplificados.' : 'Arraste para olhar. Use o controle de caminhada no celular ou WASD e setas no teclado. Acabamentos ilustrativos.');
   function marcarChips() {
+    entorno.href = "../decimo-andar/entorno/?andar=" + andar + "&final=" + final + "&vista=casas";
+    destino.hidden = vista || cobertura();
+    destino.textContent = atual === 'sacada' ? 'Ir ao living' : 'Ir à sacada';
+    passos.controle.hidden = vista || cobertura();
     selAmb.value = atual; selAndar.value = String(andar);
     selAmb.closest('label').hidden = vista || cobertura();
     direita.querySelectorAll('[data-final]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.final === final)));
@@ -225,13 +268,13 @@ export async function criar(alvo, params = {}, aoProgresso = () => {}, cancelado
       if (novo.andar && novo.andar !== andar) trocarAndar(novo.andar);
       if (novo.ambiente && novo.ambiente !== onde) irPara(novo.ambiente);
     },
-    info: () => ({ ...v.renderer.info.render, ...v.renderer.info.memory }),
+    info: () => ({ posicao: [olho.x,Y+OLHOS,olho.z], ...v.renderer.info.render, ...v.renderer.info.memory }),
     sair() {
       clearTimeout(troca); troca = 0; sol.parar();
       canvas.removeEventListener('pointerdown', aoBaixar); canvas.removeEventListener('pointermove', aoMover);
       canvas.removeEventListener('pointerup', aoSoltar); canvas.removeEventListener('pointercancel', aoPerder);
       canvas.removeEventListener('lostpointercapture', aoPerder); canvas.removeEventListener('keydown', aoTecla);
-      luz.descartar();
+      passos.sair(); luz.descartar();
       v.dispose(); canvas.remove(); mol.limpar(); // o visualizador libera a cena inteira, o modelo e os anéis junto
     },
   };

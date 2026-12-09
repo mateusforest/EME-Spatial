@@ -103,7 +103,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     const x = (a.x + RECORTE[0] - 758) / PX;
     return new THREE.Vector3(final === '02' ? -x : x, y, (a.y + RECORTE[1] - 300) / PX);
   }
-  let naTorre = true, fechada = true, mostrarNomes = false, foco = null;
+  let naTorre = true, fechada = !ANDARES.includes(params.andar), mostrarNomes = false, foco = null;
   const fundo = new THREE.Color('#101d24');
   function visaoGeral(segundos = 0.7) {
     foco = null; selAmb.value = '';
@@ -224,8 +224,8 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
   // interface: título, finais, ambientes, aviso, rótulos
   const mol = moldura(ui);
   const cabeca = mol.pôr('cabeca', '<h1>Apartamento <em class="titulo-final"></em></h1><p class="sub"><span class="sub-andar"></span> · 156,52 m² · 3 suítes, 2 com sacada · frente para o mar</p>');
-  const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div><button class="icone destaque abrir-andar" type="button" data-abrir-andar>Abrir andar</button>');
-  const acoes = mol.pôr('acoes', `<button type="button" class="icone" data-geral>Enquadrar</button><button type="button" class="icone" data-contexto>Ver na torre</button><button type="button" class="chip" data-nomes aria-pressed="false">Nomes</button><label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.filter((n) => n <= 11).map((n) => `<option value="${n}">${n}º andar</option>`).join('')}</select></label><label class="campo"><span class="sr">Ambiente</span><select data-ambiente><option value="" disabled selected>Ambiente</option>${AMBIENTES.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('')}</select></label><button type="button" class="icone destaque" data-entrar>Entrar no apartamento</button>`);
+  const direita = mol.pôr('direita', '<div class="finais" role="group" aria-label="Escolher o final"><button type="button" data-final="01">Final 01</button><button type="button" data-final="02">Final 02</button></div><button class="icone destaque abrir-andar" type="button" data-abrir-andar>Abrir andar</button><button type="button" class="icone destaque abrir-andar" data-entrar>Entrar no apartamento</button>');
+  const acoes = mol.pôr('acoes', `<button type="button" class="icone" data-geral>Enquadrar</button><button type="button" class="icone" data-contexto>Ver na torre</button><button type="button" class="chip" data-nomes aria-pressed="false">Nomes</button><label class="campo"><span class="sr">Andar</span><select data-andar>${ANDARES.filter((n) => n <= 11).map((n) => `<option value="${n}">${n}º andar</option>`).join('')}</select></label><label class="campo"><span class="sr">Ambiente</span><select data-ambiente><option value="" disabled selected>Ambiente</option>${AMBIENTES.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('')}</select></label>`);
   // a mesma barra do sol dos outros cenários: luz, sombras e, de noite, as luminárias acesas no apartamento
   const sol = barraSol(mol, 'acoes', iluminar);
   mol.pôr('aviso', 'Maquete ilustrativa: paredes da planta divulgada pela Sonego; móveis, entorno e andar aproximados. Medidas e acabamentos conforme o memorial.');
@@ -252,7 +252,7 @@ export async function criar(alvo, params = {}, aoProgresso, cancelado = () => fa
     for (const { el } of rotulos) el.hidden = !mostrarNomes;
   });
   acoes.querySelector('[data-geral]').addEventListener('click', () => visaoGeral());
-  acoes.querySelector('[data-entrar]').addEventListener('click', () => alvo.dispatchEvent(new CustomEvent('palco:ir', { detail: { cena: 'apartamento', final, ambiente: foco || 'living' } })));
+  direita.querySelector('[data-entrar]').addEventListener('click', () => alvo.dispatchEvent(new CustomEvent('palco:ir', { detail: { cena: 'apartamento', final, andar, ambiente: foco || 'living' } })));
   const selAndar = acoes.querySelector('[data-andar]');
   function trocarAndar(n) {
     andar = andarValido(n); Y = floorY(andar);
