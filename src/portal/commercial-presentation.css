@@ -1,0 +1,86 @@
+:root {
+  --bg: #f7f7f3;
+  --ink: #172b23;
+  --green: #184934;
+  --muted: #54655d;
+  --line: #d7dfd7;
+  --shadow: none;
+}
+
+header, .footer { background: #fafbf8f5; }
+.headright .tag { display: none; }
+#fullscreen { background: var(--ink); color: white; border-color: var(--ink); }
+.shell { grid-template-columns: 174px minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); }
+.side { max-height: calc(100dvh - 185px); overflow-y: auto; }
+.side nav { margin-top: 14px; }
+.navbtn { min-height: 40px; }
+.navbtn.active { box-shadow: inset 3px 0 var(--green); }
+.page > h2 { max-width: 21ch; text-wrap: balance; }
+.page > .lead { max-width: 63ch; font-size: clamp(16px, 1.7vw, 20px); }
+.card { border-radius: 12px; }
+.grid { align-items: stretch; }
+.page > .grid.g3 > .card { background: transparent; border: 0; border-top: 1px solid #adbbb0; border-radius: 0; padding: 18px 8px 8px 0; }
+.page > .grid.g3 { column-gap: 22px; }
+
+.hero {
+  isolation: isolate;
+  background: #142e26 url('/assets/residencial-atlantico/vistas/fachada.webp') 64% 49% / cover;
+  min-height: clamp(380px, 66dvh, 630px);
+  padding: clamp(26px, 4vw, 64px);
+  gap: 38px;
+}
+.hero::after {
+  inset: 0; width: auto; height: auto; z-index: -1; border: 0; box-shadow: none;
+  border-radius: 0;
+  background: linear-gradient(90deg, #0b211bee, #0c241dc9 46%, #0d241d33 85%),
+    linear-gradient(0deg, #0d201be0, transparent 44%);
+}
+.hero h1 { max-width: 17ch; font-size: clamp(38px, 5.2vw, 78px); text-wrap: balance; }
+.hero .lead { color: #e2eae4; max-width: 44ch; font-size: clamp(15px, 1.65vw, 20px); margin-bottom: 0; }
+.hero .eyebrow { color: #e5eee7; }
+.hero-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 12px; }
+.hero-foot b { font-size: clamp(16px, 2vw, 23px); }
+.demo { padding: clamp(24px, 4vw, 54px); gap: 28px; background: linear-gradient(90deg, #102a22f2, #102a22b8 55%, #102a2238), url('/assets/residencial-atlantico/vistas/living.webp') center / cover; }
+.demo p { max-width: 40ch; color: #eef3ef; }
+
+.compare .th { background: #e8ece6; color: #334b3e; }
+.compare .th:nth-child(2) { background: var(--green); color: white; }
+.flow { gap: 0; padding-inline: 14px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.step { background: transparent; border: 0; border-radius: 0; padding-inline: 0; }
+.step + .step { border-top: 1px solid var(--line); }
+.formgrid { gap: 18px 14px; }
+.field label { color: #384c40; }
+.result { background: #173e30; border-color: #173e30; color: white; }
+.result .metric { color: white; }
+.result .label, .result p, .result .note { color: #d5e6d9; }
+.metric { font-size: clamp(24px, 2.65vw, 40px); }
+.bar { height: 8px; }
+.footer .btn { min-width: 98px; }
+
+@media (max-width: 1100px) {
+  .shell { display: block; padding: 20px clamp(16px, 3vw, 32px) 92px; }
+  .menu { display: inline-flex; }
+  .side { display: none; }
+  .side.open { display: block; position: fixed; top: 70px; left: 0; bottom: 68px; width: min(320px, 100%); z-index: 8; padding: 24px; max-height: none; background: var(--bg); box-shadow: 12px 8px 36px #172b2326; }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .page > .grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .side.open { top: 62px; }
+  .hero { border-radius: 14px; }
+  .hero-foot { grid-template-columns: 1fr; gap: 6px; padding-top: 14px; }
+  .hero-foot > div { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .footer .btn { min-width: auto; }
+}
+@media (max-width: 400px) {
+  header { padding-inline: 8px; gap: 5px; }
+  .brand { font-size: 18px; }
+  .headright { gap: 4px; }
+  .headright .btn { padding-inline: 6px; }
+  .hero { padding: 22px; }
+}
+@media print {
+  .hero { background: #173c2e; min-height: 340px; }
+  .side, .side.open { display: none; }
+}
