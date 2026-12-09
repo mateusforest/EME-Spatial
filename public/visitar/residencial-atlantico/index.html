@@ -364,6 +364,18 @@ html.locked { overflow: hidden; }
 .plan-escala button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--sand); font: 400 22px var(--sans); cursor: pointer; }
 .plan-escala button:disabled { opacity: .32; cursor: default; }
 .plan-escala output { min-width: 45px; text-align: center; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+/* Experiência no terreno */
+.at-live { padding-block:clamp(48px,7vw,96px); border-block:1px solid var(--line); background:var(--bg2); scroll-margin-top:80px }
+.at-live .wrap { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,7vw,100px); align-items:center }
+.at-live h2 { margin:.18em 0; }
+.at-live-intro { max-width:39ch; color:var(--mute); line-height:1.55 }
+.at-live ol { margin:0; padding:0; list-style:none; counter-reset:live-step }
+.at-live li { counter-increment:live-step; border-top:1px solid var(--line2); padding:16px 0; display:grid; grid-template-columns:2ch 1fr; column-gap:18px; align-items:baseline }
+.at-live li:last-child { border-bottom:1px solid var(--line2) }
+.at-live li::before { content:counter(live-step,decimal-leading-zero); font-size:.74rem; color:var(--sand); font-variant-numeric:tabular-nums }
+.at-live li strong { color:var(--ink); font-weight:500 }
+.at-live li p { grid-column:2; margin:4px 0 0; font-size:.94rem; color:var(--mute) }
+@media(max-width:720px){.at-live .wrap{grid-template-columns:1fr;gap:22px}}
 </style></head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -374,6 +386,7 @@ html.locked { overflow: hidden; }
     </a>
     <nav class="nav" id="nav" aria-label="Seções">
       <a href="#visita">3D</a>
+      <a href="#ao-vivo">3D ao vivo</a>
       <a href="#apresentacao" data-visita>Visita guiada</a>
       <a href="#apartamento">Apartamento</a>
       <a href="#ambientes">Ambientes</a>
@@ -465,6 +478,19 @@ html.locked { overflow: hidden; }
 </section>
 
 <!-- visita guiada com a Sofia (player em /visitar/visita-residencial-atlantico, aberto por cima da página) -->
+<section class="at-live" id="ao-vivo" aria-labelledby="at-live-title">
+  <div class="wrap">
+    <div><p class="eyebrow">Realidade aumentada · Em desenvolvimento</p>
+      <h2 id="at-live-title" class="display">3D <em>ao vivo.</em></h2>
+      <p class="at-live-intro">Na visita ao terreno, você poderá ver o Residencial Atlântico em escala real pela câmera do celular.</p>
+    </div>
+    <ol aria-label="Como será a visita ao terreno">
+      <li><strong>No terreno</strong><p>Com o corretor, escaneie o QR Code da placa do Atlântico.</p></li>
+      <li><strong>Pela câmera</strong><p>Aponte o celular para o terreno onde a torre será construída.</p></li>
+      <li><strong>Em escala real</strong><p>Veja onde a torre será implantada e como a fachada se relaciona com a rua.</p></li>
+    </ol>
+  </div>
+</section>
 <section class="broker" id="apresentacao" aria-labelledby="broker-t">
   <div class="wrap broker-in">
     <img class="broker-face" src="/assets/residencial-atlantico/sofia-visita.webp" alt="Retrato da Sofia, a corretora virtual" width="512" height="512" loading="lazy">
