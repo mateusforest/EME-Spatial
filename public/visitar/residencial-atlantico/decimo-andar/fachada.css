@@ -5,7 +5,7 @@
 .tower-art img{mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent)}
 #floor-map{touch-action:pan-y;overflow:visible}
 #bands polygon{fill:transparent;cursor:pointer;touch-action:none}
-#highlight{fill:#ffe4a973;stroke:#ffe0a4;stroke-width:1.4;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 0 3px #ffd39966)}
+#highlight{fill:#ffe4a94d;stroke:#ffe0a4;stroke-width:1.05;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 0 3px #ffd39966)}
 .tower-intro{position:absolute;left:4.5%;top:7%;z-index:1;pointer-events:none;text-shadow:0 2px 12px #122127}
 .tower-intro h1{font:normal clamp(42px,5vw,84px)/.98 Georgia,serif;letter-spacing:-.055em;margin:.15em 0}
 .tower-intro em{color:#f1d4a4}.gesture-tip{font-size:.88rem;color:#f5ede2}.touch-tip{display:none}

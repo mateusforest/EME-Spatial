@@ -1,14 +1,22 @@
-// Limites projetados das lajes sobre a perspectiva da Sonego (base 640 × 640).
-// Cada linha passa pelo canto esquerdo, pela quina frontal e pelo canto direito.
-const edges = [
-  [208,522,293,527,438,539], [208,497,293,490,438,509],
-  [208,466,293,452,438,478], [208,438,294,415,438,448],
-  [208,408,294,377,438,418], [208,377,295,339,438,388],
-  [208,347,295,301,438,357], [208,318,295,262,438,325],
-  [208,289,295,224,438,294], [208,260,296,185,438,262],
-  [208,231,296,147,438,230], [209,202,296,108,438,198],
-  [257,119,296,18,437,129]
+// Traçado nas coordenadas da perspectiva original, normalizadas para 640 px.
+// As cinco primeiras amostras acompanham a curva; as demais seguem a face voltada para a rua.
+const columns = [208,231,251,277,297,336,374,402,437];
+const slabHeights = [
+  [529,528,529,531,530,533,535,536,538],
+  [515,511,505,496,490,495,499,503,507],
+  [489,484,477,464,451,460,465,469,476],
+  [462,454,443,426,413,423,430,436,446],
+  [434,425,413,393,373,388,397,403,414],
+  [405,396,380,356,335,350,361,371,383],
+  [376,364,349,322,296,314,327,338,352],
+  [347,334,315,285,256,277,292,304,320],
+  [319,304,284,252,218,240,257,270,288],
+  [290,273,252,215,179,202,221,237,255],
+  [262,243,221,181,139,165,185,202,223],
+  [234,212,188,144,100,127,150,169,192]
 ];
+const edges = slabHeights.map(row => row.map((y,i) => [columns[i],y]));
+edges.push([[255,124],[264,107],[276,76],[287,46],[297,18],[336,49],[374,80],[402,103],[437,129]]);
 const svg = document.querySelector('#floor-map');
 const highlight = svg.querySelector('#highlight');
 const sheet = document.querySelector('#floor-sheet');
@@ -20,7 +28,7 @@ let current, target, frame;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function outline(n) {
   const lower = edges[n-1], upper = edges[n];
-  return [...upper,lower[4],lower[5],lower[2],lower[3],lower[0],lower[1]];
+  return [...upper,...lower.slice().reverse()].flat();
 }
 function draw() {
   current = current.map((value,i) => value + (target[i]-value)*.23);
@@ -43,7 +51,7 @@ function choose(n) {
   open.href = n===10 ? '#planta' : '../3d/?andar='+(penthouse?13:n)+'&final=01#'+(penthouse?'vista':'planta');
   sheet.querySelector('[data-step="-1"]').disabled = n===1;
   sheet.querySelector('[data-step="1"]').disabled = n===limit;
-  sheet.style.setProperty('--position',Math.max(24,Math.min(72,edges[n][3]/6.4))+'%');
+  sheet.style.setProperty('--position',Math.max(24,Math.min(72,edges[n][4][1]/6.4))+'%');
   if (!reducedMotion.matches) title.animate([{opacity:.65,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:150});
 }
 for(let n=1;n<=limit;n++) {
