@@ -414,6 +414,10 @@ h1.hero-name { font-size: clamp(85px, 11vw, 165px); letter-spacing: -.055em; lin
 .explore-title h2 { margin: 0; font: 400 clamp(66px, 7.7vw, 116px)/.83 var(--serif); letter-spacing: -.055em; }
 .explore-title h2 em { display: block; color: #816743; }
 .explore-title p { max-width: 19em; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.45; margin: clamp(15px, 2.5vw, 31px) 0 0; color: #3d4c4e; }
+.explore-studio { margin-top: 21px; }
+.explore-studio a { display: inline-flex; align-items: center; gap: 10px; padding: 0 19px; min-height: 48px; border-radius: 999px; background: #213237; color: #fff4e3; text-decoration: none; font-weight: 600; }
+.explore-studio a:hover { background: #364c50; }
+.explore-studio small { display: block; color: #545951; font-size: 13px; line-height: 1.45; margin-top: 6px; }
 .explore-title .palco-entradas { margin: 19px 0 0; gap: 8px; justify-content: flex-start; }
 .explore-title .palco-entradas a { width: 46px; height: 46px; color: #775e3a; border-color: #9b896c; }
 .explore-title .palco-entradas a:hover, .explore-title .palco-entradas a:focus-visible { color: #fff4df; background: #705b3d; }
@@ -437,12 +441,13 @@ button.level-cut { cursor: zoom-in; }
   .guide-still img { aspect-ratio: 16/9; }
   .levels-grid { grid-template-columns: 1fr; }
   .level { grid-template-columns: minmax(100px, .6fr) minmax(0, 1fr); }
-  .explore { grid-template-columns: 1fr; grid-template-areas: "titulo" "descricao" "fachada" "controles" "camera"; gap: 0; }
+  .explore { grid-template-columns: 1fr; grid-template-areas: "titulo" "descricao" "fachada" "estudio" "controles" "camera"; gap: 0; }
   .explore-title { display: contents; }
   .explore-title h2 { grid-area: titulo; font-size: clamp(48px, 10vw, 75px); line-height: 1; }
   .explore-title h2 em { display: inline; }
   .explore-title p { grid-area: descricao; max-width: 29em; margin: 8px 0 20px; }
   .explore-preview { width: 100%; }
+  .explore-studio { grid-area: estudio; margin-top: 18px; }
   .explore-title .palco-entradas { grid-area: controles; margin: 16px 0 4px; }
   .explore-ar { grid-area: camera; margin-top: 0; }
 }
@@ -529,13 +534,17 @@ button.level-cut { cursor: zoom-in; }
 
 <section class="visit" id="visita" aria-labelledby="visit-t">
   <div class="wrap explore">
-    <a class="explore-preview" href="/visitar/residencial-atlantico/3d/#predio" data-palco aria-label="Entrar na visita 3D da torre">
+    <a class="explore-preview" href="/visitar/residencial-atlantico/3d/#predio" data-palco aria-label="Abrir o 3D web da torre">
       <img src="/assets/residencial-atlantico/torre.webp" srcset="/assets/residencial-atlantico/torre-mini.webp 720w, /assets/residencial-atlantico/torre.webp 1254w" sizes="(min-width: 1150px) 700px, (min-width: 760px) 57vw, 100vw" alt="Perspectiva da Sonego da torre inteira, com as sacadas curvas voltadas para a praia" width="1254" height="1254" loading="lazy">
-      <span class="explore-enter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg> Entrar no 3D <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
+      <span class="explore-enter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg> Abrir o 3D web <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
     </a>
     <div class="explore-title">
       <h2 id="visit-t">Explore <em>em 3D.</em></h2>
       <p>Escolha um andar na fachada, entre no apartamento e caminhe até a sacada.</p>
+      <div class="explore-studio">
+        <a href="https://mateus.tail942259.ts.net:8443/" target="_blank" rel="noopener noreferrer" aria-describedby="unreal-sala">Visitar em Unreal <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+        <small id="unreal-sala">Demonstração ao vivo do estúdio · 1 visitante por vez</small>
+      </div>
       <ul class="palco-entradas">
       <li><a href="/visitar/residencial-atlantico/3d/#predio" data-palco aria-label="A torre" title="A torre"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M6 21V5l9-3v19m0-14 3 1v13M9 7v1m3-2v1m-3 4v1m3-2v1m-3 4v1m3-2v1"/></svg></a></li>
       <li><a href="/visitar/residencial-atlantico/3d/#planta" data-palco id="cut-3d" aria-label="A planta por dentro" title="A planta por dentro"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM11 3v7m0 4v7m0-9h5m3 0h2M3 14h4"/></svg></a></li>
