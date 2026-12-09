@@ -1,4 +1,4 @@
-const assets = new Set(['1', '2', '96188']);
+const assets = new Set(['1', '2', '96188', '2275207']);
 
 export default async function endpoint(req, res) {
   const asset = req.query.asset;

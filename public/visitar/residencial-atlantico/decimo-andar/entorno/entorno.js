@@ -7,7 +7,11 @@ async function loadCoast() {
   const C = window.Cesium;
   C.Ion.defaultServer = location.origin + '/atlantico-ion/';
   C.Ion.defaultAccessToken = 'entorno';
+  const google = new URLSearchParams(location.search).get('camada') === 'google';
   let imagery,terrain,ionAvailable=true;
+  if (google) {
+    terrain = await C.CesiumTerrainProvider.fromIonAssetId(1);
+  } else {
   try {
     [imagery,terrain]=await Promise.all([
       C.IonImageryProvider.fromAssetId(2), C.CesiumTerrainProvider.fromIonAssetId(1)
@@ -20,8 +24,9 @@ async function loadCoast() {
     );
     terrain=new C.EllipsoidTerrainProvider();
   }
+  }
   const viewer = new C.Viewer('map', {
-    terrainProvider:terrain, baseLayer:new C.ImageryLayer(imagery),
+    terrainProvider:terrain, baseLayer:google ? false : new C.ImageryLayer(imagery),
     animation:false, timeline:false, geocoder:false, homeButton:false,
     sceneModePicker:false, baseLayerPicker:false, navigationHelpButton:false,
     fullscreenButton:false, infoBox:false, selectionIndicator:false, requestRenderMode:true
@@ -40,11 +45,18 @@ async function loadCoast() {
     viewer.camera.lookAt(target,new C.HeadingPitchRange(C.Math.toRadians(195),C.Math.toRadians(-31),175));
     viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
   }
+  if (google) {
+    viewer.scene.globe.show=false;
+    const tiles=await C.Cesium3DTileset.fromIonAssetId(2275207,{showCreditsOnScreen:true});
+    viewer.scene.primitives.add(tiles);
+    document.querySelector('header small').textContent='Google 3D Tiles · torre com implantação aproximada';
+  } else {
   const neighborhood = await C.Model.fromGltfAsync({
     url:'./vizinhos.glb', modelMatrix:C.Transforms.eastNorthUpToFixedFrame(anchor), forwardAxis:C.Axis.X
   });
   viewer.scene.primitives.add(neighborhood);
   viewer.creditDisplay.addStaticCredit(new C.Credit('<a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> · <a href="./contornos.geojson">Contornos e fontes (ODbL)</a>',false));
+  }
   overview();
   document.querySelector('#overview').onclick=overview;
   function fromBalcony(bearing,pitch){
