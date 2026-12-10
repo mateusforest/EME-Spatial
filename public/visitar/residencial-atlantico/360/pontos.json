@@ -1,10 +1,11 @@
 {
- "v": "12101205",
+ "v": "12101232",
  "tamanhos": {
   "m": 4096
  },
  "horas": [
-  "amanhecer"
+  "amanhecer",
+  "dia"
  ],
  "grupos": [
   {
@@ -55,6 +56,10 @@
     "amanhecer": [
      "on",
      "off"
+    ],
+    "dia": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -86,6 +91,10 @@
    "pitch": -8,
    "horas": {
     "amanhecer": [
+     "on",
+     "off"
+    ],
+    "dia": [
      "on",
      "off"
     ]
@@ -126,6 +135,10 @@
     "amanhecer": [
      "on",
      "off"
+    ],
+    "dia": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -147,6 +160,10 @@
    "pitch": -3,
    "horas": {
     "amanhecer": [
+     "on",
+     "off"
+    ],
+    "dia": [
      "on",
      "off"
     ]
@@ -175,6 +192,10 @@
    "pitch": -4,
    "horas": {
     "amanhecer": [
+     "on",
+     "off"
+    ],
+    "dia": [
      "on",
      "off"
     ]
@@ -217,6 +238,10 @@
     "amanhecer": [
      "on",
      "off"
+    ],
+    "dia": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -245,6 +270,10 @@
     "amanhecer": [
      "on",
      "off"
+    ],
+    "dia": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -266,6 +295,10 @@
    "pitch": -8,
    "horas": {
     "amanhecer": [
+     "on",
+     "off"
+    ],
+    "dia": [
      "on",
      "off"
     ]
@@ -291,6 +324,10 @@
     "amanhecer": [
      "on",
      "off"
+    ],
+    "dia": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -312,6 +349,9 @@
    "pitch": -6,
    "horas": {
     "amanhecer": [
+     "on"
+    ],
+    "dia": [
      "on"
     ]
    },
@@ -336,6 +376,9 @@
    "horas": {
     "amanhecer": [
      "on"
+    ],
+    "dia": [
+     "on"
     ]
    },
    "marcas": [
@@ -358,6 +401,9 @@
    "pitch": -5,
    "horas": {
     "amanhecer": [
+     "on"
+    ],
+    "dia": [
      "on"
     ]
    },
@@ -382,6 +428,9 @@
    "horas": {
     "amanhecer": [
      "on"
+    ],
+    "dia": [
+     "on"
     ]
    },
    "marcas": [
@@ -405,6 +454,9 @@
    "horas": {
     "amanhecer": [
      "on"
+    ],
+    "dia": [
+     "on"
     ]
    },
    "marcas": [
@@ -422,6 +474,9 @@
    "pitch": 12,
    "horas": {
     "amanhecer": [
+     "on"
+    ],
+    "dia": [
      "on"
     ]
    },
@@ -446,6 +501,9 @@
    "horas": {
     "amanhecer": [
      "on"
+    ],
+    "dia": [
+     "on"
     ]
    },
    "marcas": [
@@ -469,6 +527,9 @@
    "horas": {
     "amanhecer": [
      "on"
+    ],
+    "dia": [
+     "on"
     ]
    },
    "marcas": [
@@ -486,6 +547,9 @@
    "pitch": -8,
    "horas": {
     "amanhecer": [
+     "on"
+    ],
+    "dia": [
      "on"
     ]
    },
