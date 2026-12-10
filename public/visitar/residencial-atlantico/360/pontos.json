@@ -1,11 +1,12 @@
 {
- "v": "12101232",
+ "v": "12101258",
  "tamanhos": {
   "m": 4096
  },
  "horas": [
   "amanhecer",
-  "dia"
+  "dia",
+  "entardecer"
  ],
  "grupos": [
   {
@@ -60,6 +61,10 @@
     "dia": [
      "on",
      "off"
+    ],
+    "entardecer": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -95,6 +100,10 @@
      "off"
     ],
     "dia": [
+     "on",
+     "off"
+    ],
+    "entardecer": [
      "on",
      "off"
     ]
@@ -139,6 +148,10 @@
     "dia": [
      "on",
      "off"
+    ],
+    "entardecer": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -164,6 +177,10 @@
      "off"
     ],
     "dia": [
+     "on",
+     "off"
+    ],
+    "entardecer": [
      "on",
      "off"
     ]
@@ -196,6 +213,10 @@
      "off"
     ],
     "dia": [
+     "on",
+     "off"
+    ],
+    "entardecer": [
      "on",
      "off"
     ]
@@ -242,6 +263,10 @@
     "dia": [
      "on",
      "off"
+    ],
+    "entardecer": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -274,6 +299,10 @@
     "dia": [
      "on",
      "off"
+    ],
+    "entardecer": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -299,6 +328,10 @@
      "off"
     ],
     "dia": [
+     "on",
+     "off"
+    ],
+    "entardecer": [
      "on",
      "off"
     ]
@@ -328,6 +361,10 @@
     "dia": [
      "on",
      "off"
+    ],
+    "entardecer": [
+     "on",
+     "off"
     ]
    },
    "marcas": [
@@ -352,6 +389,9 @@
      "on"
     ],
     "dia": [
+     "on"
+    ],
+    "entardecer": [
      "on"
     ]
    },
@@ -379,6 +419,9 @@
     ],
     "dia": [
      "on"
+    ],
+    "entardecer": [
+     "on"
     ]
    },
    "marcas": [
@@ -404,6 +447,9 @@
      "on"
     ],
     "dia": [
+     "on"
+    ],
+    "entardecer": [
      "on"
     ]
    },
@@ -431,6 +477,9 @@
     ],
     "dia": [
      "on"
+    ],
+    "entardecer": [
+     "on"
     ]
    },
    "marcas": [
@@ -457,6 +506,9 @@
     ],
     "dia": [
      "on"
+    ],
+    "entardecer": [
+     "on"
     ]
    },
    "marcas": [
@@ -477,6 +529,9 @@
      "on"
     ],
     "dia": [
+     "on"
+    ],
+    "entardecer": [
      "on"
     ]
    },
@@ -504,6 +559,9 @@
     ],
     "dia": [
      "on"
+    ],
+    "entardecer": [
+     "on"
     ]
    },
    "marcas": [
@@ -530,6 +588,9 @@
     ],
     "dia": [
      "on"
+    ],
+    "entardecer": [
+     "on"
     ]
    },
    "marcas": [
@@ -550,6 +611,9 @@
      "on"
     ],
     "dia": [
+     "on"
+    ],
+    "entardecer": [
      "on"
     ]
    },
