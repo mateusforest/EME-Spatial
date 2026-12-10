@@ -1,0 +1,29 @@
+<!-- abertura (versão 2): o filme de 15 s toca uma vez, sem som, atrás do texto, e para no último quadro (a fachada à
+     noite, com o letreiro). A imagem de baixo é o primeiro quadro do filme (para quem pediu menos movimento, a orla
+     com a torre): o vídeo entra por cima dela, sem pulo -->
+<section class="hero hero-filme" id="inicio" aria-labelledby="hero-t">
+  <div class="hero-stage">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce) and (max-aspect-ratio: 1/1)" srcset="/assets/residencial-atlantico/abertura-15s-parado-m.webp">
+      <source media="(prefers-reduced-motion: reduce)" srcset="/assets/residencial-atlantico/abertura-15s-parado.webp">
+      <source media="(max-aspect-ratio: 1/1)" srcset="/assets/residencial-atlantico/abertura-15s-m.webp">
+      <img id="hero-parado" class="layer" src="/assets/residencial-atlantico/abertura-15s.webp" alt="Filme de abertura: a orla de Balneário Rincão vista do alto ao pôr do sol e a torre do Residencial Atlântico de frente para o mar" width="1920" height="1080" fetchpriority="high">
+    </picture>
+    <video id="hero-video" class="layer" muted playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback></video>
+    <div class="hero-scrim"></div>
+  </div>
+  <div class="hero-copy" id="hero-copy">
+    {{TITULO}}
+    {{LINHA}}
+    <div class="actions">
+      {{BOTAO_3D}}
+      <button class="btn btn-ghost" type="button" id="film-open" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span class="longo">Assistir ao filme completo</span><span class="curto">Ver o filme</span></button>
+    </div>
+    <p class="hero-note">Filme ilustrativo<span>, criado a partir das perspectivas da Sonego</span>.</p>
+  </div>
+  <div class="hero-ctl" id="hero-ctl" hidden>
+    <button type="button" id="hv-play" data-i="1" aria-label="Pausar o vídeo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span aria-hidden="true">Pausar o vídeo</span></button>
+    <button type="button" id="hv-som" data-i="1" aria-label="Ligar o som"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><span aria-hidden="true">Ligar o som</span></button>
+  </div>
+</section>
+

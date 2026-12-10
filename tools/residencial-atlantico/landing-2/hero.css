@@ -1,0 +1,46 @@
+
+/* abertura com o filme de 15 s (versão 2). O vídeo entra em 300 ms por cima do primeiro quadro, que já está na tela;
+   toca uma vez e fica parado no último quadro */
+#hero-video { opacity: 0; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+#hero-video.on { opacity: 1; }
+/* celular em pé, no último quadro: o vídeo sobe para o letreiro do prédio aparecer acima do título (ver hero.js);
+   a borda de baixo dele some aos poucos, para não ficar uma linha atrás do véu */
+#hero-video.alto { -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 96px); mask-image: linear-gradient(0deg, transparent 0, #000 96px); }
+.hero-filme .hero-note { margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid var(--line); }
+/* o véu atrás do texto. O filme começa numa névoa clara, onde um véu retangular aparece como um bloco: na tela
+   larga ele vira uma vinheta arredondada no canto, que some aos poucos para cima e para a direita */
+@media (min-width: 861px) {
+  .hero-filme .hero-copy::before { inset: -260px -620px calc(-1 * var(--s7)) calc(-1 * max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5))); -webkit-mask-image: none; mask-image: none;
+    background: radial-gradient(ellipse 780px 100% at calc(max(var(--s5), (100vw - var(--wrap)) / 2 + var(--s5)) + 120px) 100%, rgba(6, 13, 18, .95) 0%, rgba(6, 13, 18, .93) 30%, rgba(6, 13, 18, .87) 44%, rgba(6, 13, 18, .76) 56%, rgba(6, 13, 18, .56) 68%, rgba(6, 13, 18, .32) 80%, rgba(6, 13, 18, .12) 91%, rgba(6, 13, 18, 0) 100%); }
+}
+/* no celular o véu é uma faixa de lado a lado, com a subida mais longa. Em duas cenas o letreiro iluminado do prédio
+   passa atrás da nota: a base fecha quase toda */
+@media (max-width: 860px) {
+  /* sem a coluna de vistas, o texto só deixa livre a largura dos dois controles */
+  .hero-filme .hero-copy { right: calc(var(--s3) + 40px + var(--s4)); }
+  .hero-filme .hero-copy::before { inset: -180px calc(-1 * (var(--s3) + 40px + var(--s4))) calc(-1 * var(--s5)) -100vw; -webkit-mask-image: none; mask-image: none;
+    background: linear-gradient(0deg, rgba(6, 13, 18, .98) 0%, rgba(6, 13, 18, .98) 56px, rgba(6, 13, 18, .93) 120px, rgba(6, 13, 18, .9) calc(100% - 260px), rgba(6, 13, 18, .82) calc(100% - 190px), rgba(6, 13, 18, .64) calc(100% - 136px), rgba(6, 13, 18, .4) calc(100% - 88px), rgba(6, 13, 18, .16) calc(100% - 40px), rgba(6, 13, 18, 0) 100%); }
+}
+/* controles do filme no canto de baixo à direita: pausar (ou ver de novo, no fim) e som (40 px à vista, 48 px de toque) */
+.hero-ctl { position: absolute; right: var(--s5); bottom: var(--s5); display: flex; gap: var(--s2); }
+.hero-ctl button { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line2); border-radius: 999px; background: rgba(9, 18, 24, .9); color: var(--ink); cursor: pointer; }
+.hero-ctl button[hidden] { display: none; }
+.hero-ctl button::after { content: ""; position: absolute; inset: -4px; }
+.hero-ctl button:hover { background: var(--panel2); }
+.hero-ctl button:focus-visible { border-radius: 999px; }
+.hero-ctl svg.i { display: none; width: 16px; height: 16px; }
+/* cada botão leva os ícones dos seus estados; data-i diz qual aparece (pausar, tocar, de novo; som desligado, ligado) */
+.hero-ctl button[data-i="1"] svg.i:nth-of-type(1), .hero-ctl button[data-i="2"] svg.i:nth-of-type(2), .hero-ctl button[data-i="3"] svg.i:nth-of-type(3) { display: block; }
+/* o nome do controle aparece acima dele no hover e no foco */
+.hero-ctl button span { position: absolute; right: 0; bottom: calc(100% + 12px); white-space: nowrap; padding: 6px 10px; border-radius: var(--r-s); background: rgba(9, 18, 24, .96); border: 1px solid var(--line); font: 500 13px/1.2 var(--sans); color: var(--ink); opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .15s cubic-bezier(.4, 0, 1, 1), transform .15s cubic-bezier(.4, 0, 1, 1); }
+/* entra desacelerando (o estado à vista troca a curva); sai acelerando, com a curva da regra de cima */
+.hero-ctl button:focus-visible span { opacity: 1; transform: none; transition-timing-function: var(--ease); }
+@media (hover: hover) { .hero-ctl button:hover span { opacity: 1; transform: none; transition-timing-function: var(--ease); } }
+/* celular: os dois controles em coluna na borda direita, com o nome ao lado */
+@media (max-width: 860px) {
+  .hero-ctl { right: var(--s3); flex-direction: column; }
+  .hero-ctl button span { right: calc(100% + 12px); bottom: auto; top: 50%; transform: translate(4px, -50%); }
+  .hero-ctl button:focus-visible span { transform: translate(0, -50%); }
+}
+@media (max-width: 860px) and (hover: hover) { .hero-ctl button:hover span { transform: translate(0, -50%); } }
+@media (prefers-reduced-motion: reduce) { #hero-video, .hero-ctl button span { transition: none; } }
