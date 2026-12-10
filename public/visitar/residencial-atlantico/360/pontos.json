@@ -1,0 +1,518 @@
+{
+ "v": "12101205",
+ "tamanhos": {
+  "m": 4096
+ },
+ "horas": [
+  "amanhecer"
+ ],
+ "grupos": [
+  {
+   "id": "apto",
+   "nome": "Apartamento",
+   "sub": "10º andar · Final 01"
+  },
+  {
+   "id": "lazer",
+   "nome": "Lazer"
+  },
+  {
+   "id": "predio",
+   "nome": "Prédio e orla"
+  }
+ ],
+ "ordem": [
+  "living",
+  "jantar",
+  "cozinha",
+  "sacada",
+  "circulacao",
+  "suite1",
+  "banho1",
+  "suite2",
+  "suite3",
+  "piscina",
+  "deck",
+  "salao",
+  "academia",
+  "lobby",
+  "entrada",
+  "calcadao",
+  "praia",
+  "aerea"
+ ],
+ "planta": {
+  "w": 701,
+  "h": 1831
+ },
+ "pontos": {
+  "living": {
+   "nome": "Living",
+   "grupo": "apto",
+   "yaw": 28,
+   "pitch": -8,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "jantar",
+     "yaw": -155.2,
+     "pitch": -30.0
+    },
+    {
+     "para": "sacada",
+     "yaw": -64.2,
+     "pitch": -23.2
+    },
+    {
+     "para": "circulacao",
+     "yaw": -176.3,
+     "pitch": -11.7
+    }
+   ],
+   "planta": [
+    0.7492,
+    0.1392
+   ]
+  },
+  "jantar": {
+   "nome": "Jantar",
+   "grupo": "apto",
+   "yaw": -55,
+   "pitch": -8,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 24.8,
+     "pitch": -30.0
+    },
+    {
+     "para": "cozinha",
+     "yaw": -149.8,
+     "pitch": -21.3
+    },
+    {
+     "para": "sacada",
+     "yaw": -33.8,
+     "pitch": -20.1
+    },
+    {
+     "para": "circulacao",
+     "yaw": 176.3,
+     "pitch": -15.4
+    }
+   ],
+   "planta": [
+    0.6561,
+    0.2162
+   ]
+  },
+  "cozinha": {
+   "nome": "Cozinha",
+   "grupo": "apto",
+   "yaw": 5,
+   "pitch": -10,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "jantar",
+     "yaw": 30.2,
+     "pitch": -21.3
+    }
+   ],
+   "planta": [
+    0.4358,
+    0.3612
+   ]
+  },
+  "sacada": {
+   "nome": "Sacada",
+   "grupo": "apto",
+   "yaw": 0,
+   "pitch": -3,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 115.8,
+     "pitch": -25.9
+    },
+    {
+     "para": "jantar",
+     "yaw": 146.2,
+     "pitch": -22.6
+    }
+   ],
+   "planta": [
+    0.4123,
+    0.077
+   ]
+  },
+  "circulacao": {
+   "nome": "Corredor",
+   "grupo": "apto",
+   "yaw": 180,
+   "pitch": -4,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 5.3,
+     "pitch": -19.2
+    },
+    {
+     "para": "suite1",
+     "yaw": -172.2,
+     "pitch": -26.9
+    },
+    {
+     "para": "suite2",
+     "yaw": -176.5,
+     "pitch": -12.9,
+     "lado": "esq"
+    },
+    {
+     "para": "suite3",
+     "yaw": 178.8,
+     "pitch": -12.1,
+     "lado": "dir"
+    }
+   ],
+   "planta": [
+    0.6957,
+    0.4538
+   ]
+  },
+  "suite1": {
+   "nome": "Suíte master",
+   "grupo": "apto",
+   "yaw": -95,
+   "pitch": -8,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "circulacao",
+     "yaw": 54.4,
+     "pitch": -30.0
+    },
+    {
+     "para": "banho1",
+     "yaw": -11.4,
+     "pitch": -30.0
+    }
+   ],
+   "planta": [
+    0.5321,
+    0.6069
+   ]
+  },
+  "banho1": {
+   "nome": "Banho da suíte",
+   "grupo": "apto",
+   "yaw": 20,
+   "pitch": -8,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "suite1",
+     "yaw": 146.0,
+     "pitch": -30.0
+    }
+   ],
+   "planta": [
+    0.4497,
+    0.5275
+   ]
+  },
+  "suite2": {
+   "nome": "Suíte 2",
+   "grupo": "apto",
+   "yaw": -70,
+   "pitch": -8,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "circulacao",
+     "yaw": 49.0,
+     "pitch": -30.0
+    }
+   ],
+   "planta": [
+    0.5085,
+    0.7629
+   ]
+  },
+  "suite3": {
+   "nome": "Suíte 3",
+   "grupo": "apto",
+   "yaw": 120,
+   "pitch": -8,
+   "horas": {
+    "amanhecer": [
+     "on",
+     "off"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "circulacao",
+     "yaw": -9.0,
+     "pitch": -30.0
+    }
+   ],
+   "planta": [
+    0.7171,
+    0.7875
+   ]
+  },
+  "piscina": {
+   "nome": "Piscina",
+   "grupo": "lazer",
+   "yaw": 45,
+   "pitch": -6,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "deck",
+     "yaw": 85.2,
+     "pitch": -7.7
+    },
+    {
+     "para": "salao",
+     "yaw": 175.1,
+     "pitch": -12.8
+    }
+   ]
+  },
+  "deck": {
+   "nome": "Deck",
+   "grupo": "lazer",
+   "yaw": 0,
+   "pitch": -5,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "piscina",
+     "yaw": -94.8,
+     "pitch": -7.7
+    },
+    {
+     "para": "academia",
+     "yaw": -179.3,
+     "pitch": -20.6
+    }
+   ]
+  },
+  "salao": {
+   "nome": "Salão do lazer",
+   "grupo": "lazer",
+   "yaw": 0,
+   "pitch": -5,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "piscina",
+     "yaw": -4.9,
+     "pitch": -12.8
+    },
+    {
+     "para": "academia",
+     "yaw": 71.4,
+     "pitch": -7.7
+    }
+   ]
+  },
+  "academia": {
+   "nome": "Academia",
+   "grupo": "lazer",
+   "yaw": -60,
+   "pitch": -6,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "salao",
+     "yaw": -108.6,
+     "pitch": -7.7
+    },
+    {
+     "para": "deck",
+     "yaw": 0.7,
+     "pitch": -20.6
+    }
+   ]
+  },
+  "lobby": {
+   "nome": "Hall de entrada",
+   "grupo": "predio",
+   "yaw": 120,
+   "pitch": 0,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "entrada",
+     "yaw": -34.5,
+     "pitch": -21.8
+    }
+   ]
+  },
+  "entrada": {
+   "nome": "Entrada",
+   "grupo": "predio",
+   "yaw": 150,
+   "pitch": 12,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "lobby",
+     "yaw": 145.5,
+     "pitch": -23.0
+    },
+    {
+     "para": "calcadao",
+     "yaw": 41.8,
+     "pitch": -7.0
+    }
+   ]
+  },
+  "calcadao": {
+   "nome": "Calçadão",
+   "grupo": "predio",
+   "yaw": 178,
+   "pitch": 22,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "entrada",
+     "yaw": -138.2,
+     "pitch": -7.5
+    },
+    {
+     "para": "praia",
+     "yaw": 11.2,
+     "pitch": -2.4
+    }
+   ]
+  },
+  "praia": {
+   "nome": "Praia",
+   "grupo": "predio",
+   "yaw": -176,
+   "pitch": 12,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "calcadao",
+     "yaw": -168.8,
+     "pitch": -2.7
+    }
+   ]
+  },
+  "aerea": {
+   "nome": "Vista aérea",
+   "grupo": "predio",
+   "yaw": 160,
+   "pitch": -8,
+   "horas": {
+    "amanhecer": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "praia",
+     "yaw": 61.2,
+     "pitch": -57.5,
+     "lado": "dir"
+    },
+    {
+     "para": "calcadao",
+     "yaw": 152.0,
+     "pitch": -52.4,
+     "lado": "esq"
+    },
+    {
+     "para": "piscina",
+     "yaw": 164.8,
+     "pitch": -39.3
+    },
+    {
+     "para": "sacada",
+     "yaw": 164.3,
+     "pitch": -0.1
+    }
+   ]
+  }
+ }
+}
