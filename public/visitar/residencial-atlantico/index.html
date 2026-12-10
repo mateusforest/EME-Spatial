@@ -366,15 +366,10 @@ html.locked { overflow: hidden; }
 .plan-escala output { min-width: 45px; text-align: center; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
 /* Experiência no terreno */
 .at-live { padding-block:clamp(48px,7vw,96px); border-block:1px solid var(--line); background:var(--bg2); scroll-margin-top:80px }
-.at-live .wrap { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,7vw,100px); align-items:center }
+.at-live .wrap { display:grid; grid-template-columns:minmax(0, .65fr) minmax(0, 1.35fr); gap:clamp(24px,4vw,68px); align-items:center }
+.at-live-scene { display:block; width:100%; height:auto; }
 .at-live h2 { margin:.18em 0; }
 .at-live-intro { max-width:39ch; color:var(--mute); line-height:1.55 }
-.at-live ol { margin:0; padding:0; list-style:none; counter-reset:live-step }
-.at-live li { counter-increment:live-step; border-top:1px solid var(--line2); padding:16px 0; display:grid; grid-template-columns:2ch 1fr; column-gap:18px; align-items:baseline }
-.at-live li:last-child { border-bottom:1px solid var(--line2) }
-.at-live li::before { content:counter(live-step,decimal-leading-zero); font-size:.74rem; color:var(--sand); font-variant-numeric:tabular-nums }
-.at-live li strong { color:var(--ink); font-weight:500 }
-.at-live li p { grid-column:2; margin:4px 0 0; font-size:.94rem; color:var(--mute) }
 @media(max-width:720px){.at-live .wrap{grid-template-columns:1fr;gap:22px}}
 </style></head>
 <body>
@@ -484,11 +479,7 @@ html.locked { overflow: hidden; }
       <h2 id="at-live-title" class="display">3D <em>ao vivo.</em></h2>
       <p class="at-live-intro">Na visita ao terreno, você poderá ver o Residencial Atlântico em escala real pela câmera do celular.</p>
     </div>
-    <ol aria-label="Como será a visita ao terreno">
-      <li><strong>No terreno</strong><p>Com o corretor, escaneie o QR Code da placa do Atlântico.</p></li>
-      <li><strong>Pela câmera</strong><p>Aponte o celular para o terreno onde a torre será construída.</p></li>
-      <li><strong>Em escala real</strong><p>Veja onde a torre será implantada e como a fachada se relaciona com a rua.</p></li>
-    </ol>
+    <img class="at-live-scene" src="/assets/residencial-atlantico/ao-vivo.jpg" alt="Simulação do Residencial Atlântico na tela de um celular apontado para o terreno cercado por tapumes." width="1672" height="941" loading="lazy" decoding="async">
   </div>
 </section>
 <section class="broker" id="apresentacao" aria-labelledby="broker-t">
