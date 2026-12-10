@@ -376,6 +376,17 @@ html.locked { overflow: hidden; }
 .at-live li strong { color:var(--ink); font-weight:500 }
 .at-live li p { grid-column:2; margin:4px 0 0; font-size:.94rem; color:var(--mute) }
 @media(max-width:720px){.at-live .wrap{grid-template-columns:1fr;gap:22px}}
+/* filme: o botão da abertura abre um menu com os dois filmes (o completo e o curto, de 15 s), acima do botão */
+.hero .actions { position: relative; }
+.film-menu { position: absolute; z-index: 3; left: 0; bottom: calc(100% + var(--s2)); display: grid; gap: 2px; width: max-content; min-width: 232px; padding: var(--s1); border: 1px solid var(--line2); border-radius: var(--r-m); background: var(--panel); box-shadow: 0 12px 32px rgba(4, 9, 12, .5); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s cubic-bezier(.4, 0, 1, 1), transform .15s cubic-bezier(.4, 0, 1, 1), visibility 0s .15s; }
+.film-menu.open { opacity: 1; visibility: visible; transform: none; transition: opacity .15s var(--ease), transform .15s var(--ease); }
+.film-menu button { display: flex; align-items: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s3); border: 0; border-radius: var(--r-s); background: transparent; color: var(--ink); font: 500 15px/1.2 var(--sans); text-align: left; cursor: pointer; }
+.film-menu button:hover, .film-menu button:focus-visible { background: var(--panel2); }
+.film-menu button:focus-visible { outline-offset: -3px; }
+.film-menu svg.i { width: 16px; height: 16px; color: var(--sand); }
+.film-menu span { white-space: nowrap; }
+.film-menu small { margin-left: auto; padding-left: var(--s3); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--mute); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .film-menu, .film-menu.open { transform: none; transition: none; } }
 </style></head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -413,7 +424,11 @@ html.locked { overflow: hidden; }
     <p class="hero-line">Frente-mar em Balneário Rincão, SC. 24 apartamentos, dois por andar.</p>
     <div class="actions">
       <a class="btn" href="/visitar/residencial-atlantico/3d/#predio" data-palco><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Entrar no 3D</span></a>
-      <button class="btn btn-ghost" type="button" id="film-open" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span class="longo">Assistir ao filme</span><span class="curto">Ver o filme</span></button>
+      <button class="btn btn-ghost" type="button" id="film-open" aria-haspopup="menu" aria-expanded="false" aria-controls="film-menu" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span class="longo">Assistir ao filme</span><span class="curto">Ver o filme</span></button>
+      <div class="film-menu" id="film-menu" role="menu" aria-label="Escolha o filme">
+        <button type="button" role="menuitem" data-filme="completo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Ver o filme completo</span><small>1 min</small></button>
+        <button type="button" role="menuitem" data-filme="curto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Ver o filme curto</span><small>15 s</small></button>
+      </div>
     </div>
     <div class="hero-view" id="hero-view">
       <p class="hero-cap"><span class="hero-num" id="v-num">02 / 09</span><span class="hero-title" id="v-nome">Fachada</span></p>
@@ -664,7 +679,7 @@ html.locked { overflow: hidden; }
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FILM = {"full":"/assets/residencial-atlantico/filme.mp4?v=14lp0w","loop":"/assets/residencial-atlantico/abertura.mp4","uhd":"/assets/residencial-atlantico/filme-4k.mp4?v=1dwd6s","vertical":null,"loopVertical":null};
+  const FILM = {"full":"/assets/residencial-atlantico/filme.mp4?v=14lp0w","loop":"/assets/residencial-atlantico/abertura.mp4","uhd":"/assets/residencial-atlantico/filme-4k.mp4?v=1dwd6s","vertical":null,"loopVertical":null,"curto":"/assets/residencial-atlantico/abertura-15s.mp4?v=45b6w","curtoVertical":"/assets/residencial-atlantico/abertura-15s-m.mp4?v=1y57s"};
 
   // topo opaco depois da abertura; menu no celular
   const top = $('#top'), nav = $('#nav'), menuBtn = $('#menu-btn');
@@ -809,8 +824,8 @@ html.locked { overflow: hidden; }
   });
   film.addEventListener('click', e => { if (e.target === film) closeFilm(); });
 
-  // filme completo, no botão da abertura
-  const filmBtn = $('#film-open');
+  // filme, no botão da abertura: o botão abre um menu com os dois filmes (o completo e o curto, de 15 s)
+  const filmBtn = $('#film-open'), filmMenu = $('#film-menu');
   if (FILM) {
     const vertical = matchMedia('(max-aspect-ratio: 4/5)').matches;
     filmBtn.hidden = false;
@@ -821,11 +836,37 @@ html.locked { overflow: hidden; }
       navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.12M.10"', width: 3840, height: 2160, bitrate: 11e6, framerate: 24 } })
         .then(r => { uhd = r.supported && r.smooth; }).catch(() => {});
     }
-    filmBtn.addEventListener('click', () => {
+    const verCompleto = () => {
       const alta = uhd && !(vertical && FILM.vertical);
       abrirVideo(vertical && FILM.vertical ? FILM.vertical : uhd ? FILM.uhd : FILM.full,
-        { nome: 'Filme do Residencial Atlântico', fechar: 'Fechar o filme', reserva: alta ? FILM.full : null });
-    });
+        { nome: 'Filme do Residencial Atlântico', fechar: 'Fechar o filme', reserva: alta ? FILM.full : null, volta: filmBtn });
+    };
+    // o filme curto tem um recorte para a tela em pé (o mesmo filme, em volta do assunto de cada cena)
+    const verCurto = () => abrirVideo(vertical && FILM.curtoVertical ? FILM.curtoVertical : FILM.curto,
+      { nome: 'Filme curto do Residencial Atlântico', fechar: 'Fechar o filme', volta: filmBtn });
+    if (!filmMenu || !FILM.curto) filmBtn.addEventListener('click', verCompleto);   // sem o menu, o botão toca o filme completo
+    else {
+      const itens = [...filmMenu.querySelectorAll('[role="menuitem"]')];
+      const aberto = () => filmMenu.classList.contains('open');
+      const fecharMenu = (devolve) => { filmMenu.classList.remove('open'); filmBtn.setAttribute('aria-expanded', 'false'); if (devolve) filmBtn.focus(); };
+      const abrirMenu = () => {
+        // alinhado ao botão, sem passar da largura do texto da abertura
+        filmMenu.style.left = Math.max(0, Math.min(filmBtn.offsetLeft, filmMenu.parentNode.clientWidth - filmMenu.offsetWidth)) + 'px';
+        filmMenu.classList.add('open'); filmBtn.setAttribute('aria-expanded', 'true'); itens[0].focus();
+      };
+      filmBtn.addEventListener('click', () => { if (aberto()) fecharMenu(true); else abrirMenu(); });
+      itens.forEach(b => b.addEventListener('click', () => { fecharMenu(false); (b.dataset.filme === 'curto' ? verCurto : verCompleto)(); }));
+      // teclado: setas e Tab andam entre as opções (o foco fica no menu), Esc fecha e devolve o foco ao botão
+      filmMenu.addEventListener('keydown', e => {
+        const i = itens.indexOf(document.activeElement);
+        const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, Tab: e.shiftKey ? -1 : 1 }[e.key];
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharMenu(true); }
+        else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); itens[e.key === 'Home' ? 0 : itens.length - 1].focus(); }
+        else if (d) { e.preventDefault(); itens[(i + d + itens.length) % itens.length].focus(); }
+      });
+      // clique ou toque fora do menu fecha
+      document.addEventListener('click', e => { if (aberto() && !e.target.closest('#film-menu, #film-open')) fecharMenu(false); });
+    }
   }
 
   // visita guiada interativa: abre por cima da página e, ao fechar, volta ao mesmo ponto.
