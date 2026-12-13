@@ -32,6 +32,8 @@ select{width:100%;padding:8px}
 select option{color:#111}
 form button{grid-column:1/-1;background:var(--ouro);border-color:var(--ouro);font-weight:600}
 form button:hover{background:#9b7a4b}
+.abrir{display:none}
+.mais{display:grid;gap:16px}
 .nota{font-size:11px;opacity:.6;line-height:1.4}
 #etiqueta{position:fixed;left:0;top:0;pointer-events:none;background:var(--ouro);color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #carregando{position:fixed;inset:0;display:grid;place-items:center;font-family:Cormorant,serif;font-size:28px;background:#0b1513}
@@ -40,6 +42,9 @@ form button:hover{background:#9b7a4b}
   .topo h1{font-size:18px}
   .painel{left:8px;right:8px;bottom:8px;width:auto;padding:14px;gap:12px;border-radius:16px}
   .nota{display:none}
+  .abrir{display:block;width:100%}
+  .mais{display:none;gap:12px}
+  .painel.aberto .mais{display:grid}
 }
 </style>
 </head>
@@ -59,6 +64,8 @@ form button:hover{background:#9b7a4b}
       <button data-vista="aerea" aria-pressed="true">Aérea</button>
     </div>
   </div>
+  <button type="button" id="abrir" class="abrir" aria-expanded="false" aria-controls="mais">Hora do dia e seu apartamento</button>
+  <div id="mais" class="mais">
   <div class="grupo">
     <span>Hora do dia</span>
     <div class="hora"><input type="range" id="hora" min="5.5" max="20" step="0.25" value="16.5" aria-label="Hora do dia"><output id="horaTxt"></output></div>
@@ -72,10 +79,12 @@ form button:hover{background:#9b7a4b}
       <button type="submit">Mostrar no prédio</button>
     </form>
   </div>
+  </div>
   <p class="nota">Maquete ilustrativa, feita a partir das perspectivas. Posição das torres, número de apartamentos por andar e medidas ainda serão confirmados pela Canopus.</p>
 </aside>
 <div id="etiqueta" hidden></div>
 <div id="carregando">Montando a maquete…</div>
+<script>document.getElementById('abrir').onclick=e=>{const p=document.querySelector('.painel'),a=p.classList.toggle('aberto');e.currentTarget.setAttribute('aria-expanded',a)};document.getElementById('achar').addEventListener('submit',()=>{if(matchMedia('(max-width:640px)').matches){document.querySelector('.painel').classList.remove('aberto');document.getElementById('abrir').setAttribute('aria-expanded',false)}})</script>
 <script type="module" src="./main.js"></script>
 </body>
 </html>

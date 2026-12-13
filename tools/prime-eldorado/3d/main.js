@@ -25,7 +25,7 @@ const canvas = document.getElementById('cena');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xcfd8de, 260, 1400);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 6000);
@@ -79,6 +79,14 @@ function torre({ n, x, z }) {
   for (const fx of [-7, 7, -12, 12]) cinza.push(caixa(1.1, H_TORRE + 0.6, D + 0.25, fx * (Math.abs(fx) === 12 ? 0.995 : 1), (H_TORRE + 0.6) / 2, 0));
   branco.push(caixa(W + 0.4, 0.9, D + 0.4, 0, H_TORRE + 0.45, 0)); // platibanda
   branco.push(caixa(6, 3, 5, 0, H_TORRE + 3.6, 0)); // caixa d'água
+  // como nas perspectivas: uma coluna cinza atrás de cada pilha de sacadas, faixa branca de laje em cada andar e
+  // um rodapé escuro no térreo
+  for (const lado of [1, -1]) {
+    const fz = lado * (D / 2);
+    for (const ux of UNI_X) cinza.push(caixa(3.0, H_TORRE - H_AND + 0.2, 0.1, ux + (ux > 0 ? -1.1 : 1.1), (H_TORRE + H_AND) / 2, fz + lado * 0.06));
+    for (let a = 1; a <= N_AND; a++) branco.push(caixa(W + 0.12, 0.2, 0.1, 0, a * H_AND - 0.05, fz + lado * 0.1));
+    cinzaEsc.push(caixa(W + 0.1, 0.7, 0.12, 0, 0.35, fz + lado * 0.05));
+  }
   for (let a = 0; a < N_AND; a++) {
     const y = a * H_AND;
     for (const lado of [1, -1]) for (const ux of UNI_X) {
@@ -91,8 +99,8 @@ function torre({ n, x, z }) {
       }
       // porta da sacada e janela do quarto
       const acende = R() < 0.6 ? aceso : vidro;
-      acende.push(caixa(1.6, 2.2, 0.08, bx, y + 1.15, fz + lado * 0.02));
-      acende.push(caixa(1.3, 1.1, 0.08, ux + (ux > 0 ? 1.5 : -1.5), y + 1.5, fz + lado * 0.02));
+      acende.push(caixa(1.6, 2.2, 0.08, bx, y + 1.15, fz + lado * 0.14));
+      acende.push(caixa(1.3, 1.1, 0.08, ux + (ux > 0 ? 1.5 : -1.5), y + 1.5, fz + lado * 0.14));
       // laje marcada na fachada
       cinza.push(caixa(4.6, 0.12, 0.06, ux, y + H_AND - 0.06, fz + lado * 0.04));
     }
@@ -160,6 +168,19 @@ function arvores() {
   const m = new THREE.Matrix4(), c = new THREE.Color();
   pts.forEach(([x, z], i) => { const s = 0.8 + R() * 0.6; m.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion(), new THREE.Vector3(s, s, s)); tr.setMatrixAt(i, m); fo.setMatrixAt(i, m); fo.setColorAt(i, c.setHSL(0.27 + R() * 0.05, 0.38, 0.26 + R() * 0.08)); });
   for (const o of [tr, fo]) { o.castShadow = true; o.receiveShadow = true; g.add(o); }
+  // coqueiros (aparecem em todas as perspectivas): na portaria, em volta da piscina e na rua da frente
+  const coq = [[-13, 74], [13, 74], [-20, 70], [20, 70], [-22, 14], [6, 30], [-26, 28], [26, 4], [-70, 70], [70, 70], [-6, 96], [6, 96], [-40, 96], [40, 96]];
+  const palma = [new THREE.CylinderGeometry(0.16, 0.26, 8, 6).translate(0, 4, 0)];
+  for (let k = 0; k < 8; k++) { const f = new THREE.ConeGeometry(0.5, 3.6, 4).rotateZ(Math.PI / 2 + 0.35).translate(1.8, 7.6, 0).scale(1, 1, 0.35); f.rotateY(k * Math.PI / 4); palma.push(f); }
+  const palmaG = mergeGeometries(palma.map(x => x.index ? x.toNonIndexed() : x).map(x => { for (const a of Object.keys(x.attributes)) if (!['position', 'normal'].includes(a)) x.deleteAttribute(a); return x; }));
+  const pm = new THREE.InstancedMesh(palmaG, M.folha, coq.length);
+  coq.forEach(([x, z], i) => { const s = 0.85 + R() * 0.3; m.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(s, s, s)); pm.setMatrixAt(i, m); });
+  pm.castShadow = true; g.add(pm);
+  // sombra de contato sob cada torre: o chão escurece junto à base
+  const sc = document.createElement('canvas'); sc.width = sc.height = 64; const cx = sc.getContext('2d');
+  const gr = cx.createRadialGradient(32, 32, 8, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+  const st = new THREE.CanvasTexture(sc), sm = new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false });
+  for (const t of TORRES) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W + 12, D + 12).rotateX(-Math.PI / 2), sm); p.position.set(t.x, 0.07, t.z); g.add(p); }
   // carros estacionados
   const carros = []; for (let i = 0; i < 46; i++) { const lado = i % 2 ? 1 : -1; carros.push(caixa(4.3, 1.4, 1.9, -70 + (i >> 1) * 6.1, 0.75, lado * 56)); }
   const cm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), std(0xffffff, 0.3, { metalness: 0.5 }), carros.length);
@@ -239,18 +260,23 @@ canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; voo 
 // ---------- laço ----------
 function tamanho() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(tamanho).observe(canvas); tamanho();
-camera.position.set(...VISTAS.aerea.pos); controls.target.set(...VISTAS.aerea.alvo);
+// entrada: a câmera desce do alto, de longe, até a vista aérea (como a chegada pelo céu do Atlântico)
+const temUnidade = new URLSearchParams(location.search).has('torre');
+camera.position.set(...(reduz || temUnidade ? VISTAS.aerea.pos : [520, 420, 640])); controls.target.set(...VISTAS.aerea.alvo);
+if (!reduz && !temUnidade) { voar(VISTAS.aerea.pos, VISTAS.aerea.alvo, 3.6); controls.autoRotate = !reduz; voo.depois = () => { controls.autoRotate = true; }; }
 setHora(hora);
 const v = new THREE.Vector3();
-let ultimo = performance.now();
+let ultimo = performance.now(), quadros = 0, pendente = null;
 renderer.setAnimationLoop(agora => {
-  const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
+  const dt = Math.max(0, Math.min(0.05, (agora - ultimo) / 1000)); ultimo = agora; quadros++;
+  if (pendente && quadros > 3) { const f = pendente; pendente = null; f(); }
   if (envSujo) refazEnv();
   if (voo) {
-    voo.k = Math.min(1, voo.k + dt / voo.dur); const e = voo.k < 0.5 ? 4 * voo.k ** 3 : 1 - (-2 * voo.k + 2) ** 3 / 2;
+    voo.k = Math.min(1, voo.k + Math.min(0.3, (agora - (voo.ult ?? agora)) / 1000 || dt) / voo.dur); voo.ult = agora; const e = voo.k < 0.5 ? 4 * voo.k ** 3 : 1 - (-2 * voo.k + 2) ** 3 / 2;
     camera.position.lerpVectors(voo.p0, voo.p1, e); controls.target.lerpVectors(voo.t0, voo.t1, e); camera.lookAt(controls.target);
-    if (voo.k >= 1) voo = null;
+    if (voo.k >= 1) { const d = voo.depois; voo = null; d && d(); }
   } else controls.update();
+  if (unidade) M.ouroPlaca.opacity = 0.28 + 0.16 * Math.sin(agora / 260);
   if (unidade) { // etiqueta presa à unidade
     v.copy(unidade.p).setY(unidade.p.y + 2.2).project(camera);
     const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
@@ -269,5 +295,7 @@ $('horaTxt').textContent = rotHora(hora);
 $('achar').addEventListener('submit', e => { e.preventDefault(); for (const o of document.querySelectorAll('[data-vista]')) o.setAttribute('aria-pressed', false); mostrarUnidade(+$('fTorre').value, +$('fAndar').value, +$('fFinal').value); });
 // unidade pela URL: ?torre=3&andar=5&final=2 (o link que o corretor manda para o cliente)
 const q = new URLSearchParams(location.search);
-if (q.has('torre')) setTimeout(() => { $('fTorre').value = q.get('torre'); $('fAndar').value = q.get('andar') || 5; $('fFinal').value = q.get('final') || 1; $('achar').requestSubmit(); }, 400);
+// a unidade do link só depois que a cena já desenhou alguns quadros (antes disso o voo começava fora de hora)
+const quandoPronto = fn => { pendente = fn; };
+if (q.has('torre')) quandoPronto(() => { $('fTorre').value = q.get('torre'); $('fAndar').value = q.get('andar') || 5; $('fFinal').value = q.get('final') || 1; $('achar').requestSubmit(); });
 $('carregando').hidden = true;
