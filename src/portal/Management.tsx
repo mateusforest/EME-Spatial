@@ -1,3 +1,4 @@
+import { Publication, usePublication } from './Publication';
 import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import {
@@ -67,6 +68,7 @@ type Props = {
 };
 export default function Management({ page, doc, go, entries, save, saving }: Props) {
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const publication = usePublication();
   const [edit, setEdit] = useState<Entry>(),
     [search, setSearch] = useState(''),
     [filter, setFilter] = useState(''),
@@ -295,6 +297,7 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
         <div className="mg-bar">
           {p ? (
             <>
+              {site && <Publication state={publication} slug={site.slug} name={site.name} />}
               {site && (
                 <a className="secondary" href={site.url} target="_blank" rel="noreferrer">
                   Ver projeto <ArrowUpRight size={15} />
@@ -624,7 +627,15 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                     {cover && <img src={cover} alt="" />}
                     <span>
                       <b>{x.name}</b>
-                      <small>{x.deal?.client || x.op?.name || 'Projeto publicado'}</small>
+                      <small>
+                        {x.deal?.client ||
+                          x.op?.name ||
+                          (publication.visible?.includes(x.id)
+                            ? 'Na vitrine'
+                            : publication.visible
+                              ? 'Fora da vitrine'
+                              : 'Projeto')}
+                      </small>
                     </span>
                   </span>
                   <span>

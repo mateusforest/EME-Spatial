@@ -1,3 +1,4 @@
+import { Publication, usePublication } from './Publication';
 import { key, norm } from '../../shared/management';
 import type { Entry } from '../../shared/management';
 import { useEffect, useState } from 'react';
@@ -24,6 +25,7 @@ export default function Projects({
   entries: Entry[];
   go: (page: string, doc?: string) => void;
 }) {
+  const publication = usePublication();
   const [metrics, setMetrics] = useState<{ rows: MetricRow[] | null; leads: LeadRow[] | null } | null>(null);
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState('');
@@ -82,7 +84,9 @@ export default function Projects({
           onChange={(e) => setQuery(e.target.value)}
         />
         <div>
-          <span>{cards.length} publicados</span>
+          <span>
+            {publication.visible ? publication.visible.length + ' na vitrine' : cards.length + ' projetos'}
+          </span>
           <span>{metrics?.rows ? count(total((c) => c.numbers.visits)) + ' acessos' : 'Acessos —'}</span>
           <span>
             {metrics?.leads || metrics?.rows
@@ -111,7 +115,7 @@ export default function Projects({
                 aria-label={'Abrir painel de ' + project.name}
               >
                 <img loading="lazy" src={project.cover} alt="" />
-                <span>{deal?.status || project.stage}</span>
+                <span>{deal?.status || project.kind.split(' · ')[0]}</span>
               </button>
               <div className="catalog-content">
                 <div className="catalog-title">
@@ -171,6 +175,7 @@ export default function Projects({
                   </div>
                 </div>
                 <div className="catalog-foot">
+                  <Publication state={publication} slug={project.slug} name={project.name} />
                   <button className="primary" onClick={() => go('projetos', project.slug)}>
                     Painel do projeto
                   </button>
