@@ -2,6 +2,7 @@
 // Cada ponto tem um panorama pronto por hora do sol (verão e inverno, das 6h às 18h) e, no apartamento, um com a luz
 // interna acesa e outro apagada. O apartamento existe nos dois finais (01 e 02, espelhados) e a sacada em cada andar.
 // Todos os panoramas olham para o mesmo norte (centro = mar), então trocar de luz ou andar mantém a direção do olhar.
+// O desenho é do motor.js: cubo de seis faces, mar que se mexe e caminhada até o ponto vizinho.
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -13,7 +14,8 @@
   const horaDe = (est, h) => est + String(h).padStart(2, '0');
   const base = n => dados.pontos[n].base || n;            // a sacada de outro andar responde pela sacada do 10º
   const grupoDe = n => dados.grupos.find(x => x.id === dados.pontos[n].grupo);
-  let dados, sol, viewer, tam = 'm', horaPadrao;
+  let dados, sol, motor, tam = 'm', horaPadrao;
+  const camada = $('#marcas'); let marcasNoAr = [];
   let pref = { hora: 'amanhecer', luz: 'on' };
   let atual = null, indo = null;          // { ponto, hora, luz }
   let ocupado = false, pendente = null, relogio = 0, ficha = 0, primeira = true, dicaNoAr = false;
@@ -22,15 +24,9 @@
   const avisar = t => { estado.textContent = t; estado.classList.remove('some'); };
   const calar = () => { estado.classList.add('some'); dicaNoAr = false; };
   const idCena = (p, h, l) => p + '|' + h + '|' + l;
-  const arquivo = (p, h, l) => './img/' + tam + '/' + p + '__' + h + '__' + l + '.webp?v=' + dados.v;
+  const faces = (p, h, l, t) => [0, 1, 2, 3, 4, 5].map(f => './img/' + t + '/' + p + '__' + h + '__' + l + '__' + f + '.webp?v=' + dados.v);
+  const arquivo = (p, h, l) => faces(p, h, l, 'm')[5];       // a face do mar identifica o panorama na fila de espera
   const hfovInicial = () => (innerWidth < innerHeight ? 72 : 98);
-
-  function maxTextura() {
-    try {
-      const gl = document.createElement('canvas').getContext('webgl');
-      return gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 0;
-    } catch (e) { return 0; }
-  }
 
   function resolver(ponto, hora, luz) {
     const p = dados.pontos[ponto];
@@ -46,7 +42,7 @@
   }
 
   // ---------------------------------------------------------------- panorama
-  function marca(div, m) {
+  function marca(m) {
     const nome = dados.pontos[m.para].nome;
     const b = document.createElement('button');
     b.type = 'button';
@@ -55,28 +51,42 @@
     const s = document.createElement('span');
     s.textContent = nome;
     b.append(s);
-    b.addEventListener('click', ev => { ev.stopPropagation(); mostrar(m.para, { andando: true }); });
-    for (const t of ['mousedown', 'touchstart', 'pointerdown']) b.addEventListener(t, ev => ev.stopPropagation());
-    div.append(b);
+    b.addEventListener('click', () => mostrar(m.para, { andando: true }));
+    return b;
   }
 
-  function cenas() {
-    const s = {};
-    for (const [nome, p] of Object.entries(dados.pontos)) {
-      for (const [h, luzes] of Object.entries(p.horas)) {
-        for (const l of luzes) {
-          s[idCena(nome, h, l)] = {
-            type: 'equirectangular', panorama: arquivo(nome, h, l), yaw: p.yaw, pitch: p.pitch, hfov: hfovInicial(),
-            hotSpots: (p.marcas || []).filter(m => dados.pontos[m.para]).map(m => ({ pitch: m.pitch, yaw: m.yaw, cssClass: 'ponto', createTooltipFunc: marca, createTooltipArgs: m })),
-          };
-        }
-      }
+  // as marcas ficam numa camada por cima da vista; o motor diz a cada quadro onde cada direção cai na tela
+  function montarMarcas(ponto) {
+    camada.textContent = ''; marcasNoAr = [];
+    for (const m of dados.pontos[ponto].marcas || []) {
+      if (!dados.pontos[m.para]) continue;
+      const d = document.createElement('div');
+      d.className = 'ponto'; d.hidden = true; d.append(marca(m)); camada.append(d);
+      marcasNoAr.push({ d, m });
     }
-    return s;
+  }
+
+  function porMarcas() {
+    if (!motor) return;
+    const some = motor.andando;
+    for (const { d, m } of marcasNoAr) {
+      const p = some ? null : motor.projetar(m.yaw, m.pitch);
+      d.hidden = !p;
+      if (p) d.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)';
+    }
+  }
+
+  function cena(a) {
+    const p = dados.pontos[a.ponto], b = dados.pontos[base(a.ponto)];
+    return {
+      id: idCena(a.ponto, a.hora, a.luz), ponto: a.ponto, faces: faces(a.ponto, a.hora, a.luz, 'm'), facesG: tam === 'g' && p.g ? faces(a.ponto, a.hora, a.luz, 'g') : null,
+      prof: p.prof ? './img/apoio/' + a.ponto + '__prof.png?v=' + dados.v : null, mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null,
+      pos: p.pos || b.pos || null, altura: p.pos ? p.pos[2] - dados.mar_z : 10,
+    };
   }
 
   function mostrar(ponto, o = {}) {
-    if (!dados) return;
+    if (!dados || !motor) return;
     const alvo = resolver(ponto, pref.hora, pref.luz);
     if (!alvo) return;
     if (ocupado) { pendente = [ponto, o]; return; }
@@ -84,35 +94,27 @@
     const p = dados.pontos[alvo.ponto];
     const mesmo = !!atual && atual.ponto === alvo.ponto;
     let pitch = p.pitch, yaw = p.yaw, hfov = hfovInicial();
-    if (viewer && atual) {
-      hfov = viewer.getHfov();
-      if (mesmo || o.manter) { pitch = viewer.getPitch(); yaw = viewer.getYaw(); }
-      else if (o.espelhar) { pitch = viewer.getPitch(); yaw = -viewer.getYaw(); }      // o outro final é o espelho deste
-      else if (o.andando) { yaw = viewer.getYaw(); pitch = -4; }
+    if (atual) {
+      hfov = motor.hfov;
+      if (mesmo || o.manter) { pitch = motor.pitch; yaw = motor.yaw; }
+      else if (o.espelhar) { pitch = motor.pitch; yaw = -motor.yaw; }      // o outro final é o espelho deste
+      else if (o.andando) { yaw = motor.yaw; pitch = -4; }
     }
     ocupado = true; indo = alvo; erro.hidden = true;
     clearTimeout(relogio);
     relogio = setTimeout(() => avisar(!mesmo ? 'Carregando a vista…' : alvo.hora !== atual.hora ? 'Movendo o sol…' : 'Trocando a luz…'), primeira ? 0 : 300);
-    const id = idCena(alvo.ponto, alvo.hora, alvo.luz);
-    if (viewer) { viewer.loadScene(id, pitch, yaw, hfov); return; }
-    const cs = cenas();
-    cs[id].pitch = pitch; cs[id].yaw = yaw;
-    try {
-      viewer = pannellum.viewer('pano', {
-        default: { firstScene: id, autoLoad: true, showControls: false, keyboardZoom: true, mouseZoom: true, friction: 0.12, minHfov: 55, maxHfov: 110, sceneFadeDuration: reduz ? 0 : 300 },
-        scenes: cs,
-      });
-    } catch (e) { falhar(); return; }
-    viewer.on('load', carregou);
-    viewer.on('error', falhar);
-    viewer.on('mousedown', tocou);
-    viewer.on('touchstart', tocou);
+    if (!mesmo) { camada.textContent = ''; marcasNoAr = []; }
+    // a mensagem de espera vale só para o carregamento: quando a caminhada começa, ela sai
+    motor.ir(cena(alvo), { olhar: [yaw, pitch, hfov], andar: !!o.andando, aoComecar: () => { clearTimeout(relogio); if (!dicaNoAr) calar(); } }).then(ok => { if (ok) carregou(); }, falhar);
   }
 
   function carregou() {
     clearTimeout(relogio);
     calar();
+    const mudou = !atual || atual.ponto !== indo.ponto;
     ocupado = false; atual = indo;
+    if (mudou) montarMarcas(atual.ponto);
+    porMarcas();
     if (!pendente) pref.hora = atual.hora;      // se a hora pedida não existia aqui, os controles seguem a que apareceu
     vistos.add(arquivo(atual.ponto, atual.hora, atual.luz));
     atualizar();
@@ -132,7 +134,7 @@
     clearTimeout(relogio);
     calar();
     ocupado = false; pendente = null;
-    $('#erro-texto').textContent = !maxTextura() ? 'Este navegador não abre a vista em 360°. Abra a visita em outro navegador ou aparelho.'
+    $('#erro-texto').textContent = !motor ? 'Este navegador não abre a vista em 360°. Abra a visita em outro navegador ou aparelho.'
       : navigator.onLine === false ? 'A conexão caiu e esta vista não carregou.' : 'Esta vista não carregou.';
     erro.hidden = false;
     $('#tentar').focus();
@@ -146,7 +148,7 @@
       const r = resolver(pt, h, l);
       if (!r) return;
       const u = arquivo(r.ponto, r.hora, r.luz);
-      if (!vistos.has(u)) { vistos.add(u); fila.push(u); }
+      if (!vistos.has(u)) { vistos.add(u); fila.push(...faces(r.ponto, r.hora, r.luz, 'm')); }
     };
     const p = dados.pontos[a.ponto];
     if (sol) {       // a barra do sol anda de parada em parada: as duas vizinhas e a mesma hora na outra estação
@@ -225,8 +227,8 @@
 
   let ultimoYaw = null, espelho = false;       // no Final 02 a planta aparece espelhada, e o cone gira ao contrário
   function girarCones() {
-    if (viewer && atual && dados.pontos[atual.ponto].planta) {
-      const y = Math.round(viewer.getYaw());
+    if (motor && atual && dados.pontos[atual.ponto].planta) {
+      const y = Math.round(motor.yaw);
       if (y !== ultimoYaw) { ultimoYaw = y; for (const c of cones) c.style.transform = 'rotate(' + (espelho ? -y : y) + 'deg)'; }
     }
     requestAnimationFrame(girarCones);
@@ -347,7 +349,9 @@
 
   function iniciar(d) {
     dados = d;
-    const tx = maxTextura(), tela = Math.max(screen.width, screen.height) * (devicePixelRatio || 1);
+    try { motor = criarMotor($('#pano'), { aoDesenhar: porMarcas, aoTocar: tocou, aoErro: falhar }); } catch (e) { motor = null; }
+    if (!motor) { falhar(); return; }
+    const tx = motor.maxTex, tela = Math.max(screen.width, screen.height) * (devicePixelRatio || 1);
     const pouca = navigator.deviceMemory && navigator.deviceMemory < 4;
     tam = dados.tamanhos.g && tx >= dados.tamanhos.g && tela >= 1600 && !pouca ? 'g' : 'm';
     sol = dados.sol || null;
@@ -360,8 +364,8 @@
     mostrar(d0 ? d0.ponto : dados.ordem[0]);
   }
 
-  // leitura do estado para conferência (não muda nada)
-  window.visita360 = { estado: () => ({ atual, indo, ocupado, tam, yaw: viewer && viewer.getYaw(), pitch: viewer && viewer.getPitch(), hfov: viewer && viewer.getHfov() }) };
+  // para conferência: leitura do estado e direção do olhar
+  window.visita360 = { estado: () => ({ atual, indo, ocupado, tam, ...(motor ? motor.estado() : {}) }), olhar: (y, p, h) => motor && motor.olhar(y, p, h), fixar: k => motor && motor.fixar(k) };
 
   fetch('./pontos.json', { cache: 'no-cache' })
     .then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))

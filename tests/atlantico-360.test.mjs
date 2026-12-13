@@ -10,19 +10,32 @@ const dados = JSON.parse(readFileSync(join(raiz, 'pontos.json'), 'utf8'));
 const html = readFileSync(join(raiz, 'index.html'), 'utf8');
 const nomes = Object.keys(dados.pontos);
 
-test('todo panorama do manifesto existe em disco, em todos os tamanhos anunciados', () => {
+test('todo panorama do manifesto existe em disco: seis faces no tamanho médio e, onde o ponto anuncia, no nítido', () => {
+  assert.equal(dados.formato, 'cubo');
   const faltando = [];
   for (const [nome, p] of Object.entries(dados.pontos)) {
     for (const [hora, luzes] of Object.entries(p.horas)) {
       for (const luz of luzes) {
         for (const tam of Object.keys(dados.tamanhos)) {
-          const arq = join(raiz, 'img', tam, `${nome}__${hora}__${luz}.webp`);
-          if (!existsSync(arq) || statSync(arq).size < 2000) faltando.push(`${tam}/${nome}__${hora}__${luz}`);
+          if (tam === 'g' && !p.g) continue;
+          for (let f = 0; f < 6; f++) {
+            const arq = join(raiz, 'img', tam, `${nome}__${hora}__${luz}__${f}.webp`);
+            if (!existsSync(arq) || statSync(arq).size < 500) faltando.push(`${tam}/${nome}__${hora}__${luz}__${f}`);
+          }
         }
       }
     }
   }
   assert.deepEqual(faltando, []);
+});
+
+test('mar e distância: o que o ponto anuncia existe em disco, e todo ponto tem posição', () => {
+  assert.equal(typeof dados.mar_z, 'number');
+  for (const [nome, p] of Object.entries(dados.pontos)) {
+    assert.ok(Array.isArray(p.pos) && p.pos.length === 3, nome);
+    if (p.mar) assert.ok(existsSync(join(raiz, 'img', 'apoio', `${nome}__mar.png`)), `${nome}: mar`);
+    if (p.prof) assert.ok(existsSync(join(raiz, 'img', 'apoio', `${nome}__prof.png`)), `${nome}: distância`);
+  }
 });
 
 test('cada ponto tem a luz acesa em toda hora que anuncia, e a hora é uma das do manifesto', () => {
@@ -85,9 +98,11 @@ test('os dois finais se espelham e a sacada sobe e desce de andar', { skip: !dad
 });
 
 test('a página carrega seus arquivos, não é indexada e avisa que a perspectiva é ilustrativa', () => {
-  for (const arq of ['passeio.css', 'passeio.js', 'vendor/pannellum.js', 'vendor/pannellum.css', 'vendor/COPYING']) {
+  for (const arq of ['passeio.css', 'passeio.js', 'motor.js']) {
     assert.ok(existsSync(join(raiz, arq)), arq);
   }
+  assert.match(html, /src="\.\/motor\.js/);
+  assert.doesNotMatch(html, /pannellum/);
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.match(html, /Perspectiva ilustrativa/);
   assert.match(html, /href="\.\.\/"/);

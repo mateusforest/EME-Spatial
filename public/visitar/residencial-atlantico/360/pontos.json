@@ -1,23 +1,12 @@
 {
- "v": "12130948",
+ "v": "12131517",
  "tamanhos": {
-  "m": 4096
+  "m": 1024,
+  "g": 2048
  },
  "horas": [
   "v06",
-  "v08",
-  "v10",
-  "v12",
-  "v14",
-  "v16",
-  "v18",
-  "i06",
-  "i08",
-  "i10",
-  "i12",
-  "i14",
-  "i16",
-  "i18"
+  "v10"
  ],
  "grupos": [
   {
@@ -25,12 +14,6 @@
    "nome": "Apartamento",
    "sub": "10º andar · Final 01",
    "final": "01"
-  },
-  {
-   "id": "apto2",
-   "nome": "Apartamento",
-   "sub": "10º andar · Final 02",
-   "final": "02"
   },
   {
    "id": "lazer",
@@ -51,20 +34,14 @@
   "banho1",
   "suite2",
   "suite3",
-  "living_f2",
-  "jantar_f2",
-  "cozinha_f2",
-  "sacada_f2",
-  "circulacao_f2",
-  "suite1_f2",
-  "banho1_f2",
-  "suite2_f2",
-  "suite3_f2",
   "piscina",
   "deck",
   "salao",
   "academia",
   "lobby",
+  "garagem",
+  "garagem_fundo",
+  "garagem2",
   "entrada",
   "calcadao",
   "praia",
@@ -82,60 +59,10 @@
    "pitch": -8,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -155,11 +82,18 @@
      "pitch": -11.7
     }
    ],
+   "pos": [
+    -2.298,
+    -3.004,
+    37.44
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
    "planta": [
     0.7492,
     0.1392
-   ],
-   "par": "living_f2"
+   ]
   },
   "jantar": {
    "nome": "Jantar",
@@ -168,60 +102,10 @@
    "pitch": -8,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -246,11 +130,18 @@
      "pitch": -15.4
     }
    ],
+   "pos": [
+    -3.168,
+    -4.884,
+    37.44
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
    "planta": [
     0.6561,
     0.2162
-   ],
-   "par": "jantar_f2"
+   ]
   },
   "cozinha": {
    "nome": "Cozinha",
@@ -259,60 +150,10 @@
    "pitch": -10,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -322,11 +163,18 @@
      "pitch": -21.3
     }
    ],
+   "pos": [
+    -5.228,
+    -8.424,
+    37.44
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
    "planta": [
     0.4358,
     0.3612
-   ],
-   "par": "cozinha_f2"
+   ]
   },
   "sacada": {
    "nome": "Sacada",
@@ -335,60 +183,10 @@
    "pitch": -3,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -403,25 +201,18 @@
      "pitch": -22.6
     }
    ],
+   "pos": [
+    -5.448,
+    -1.484,
+    37.54
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
    "planta": [
     0.4123,
     0.077
-   ],
-   "par": "sacada_f2",
-   "andares": {
-    "10": "sacada",
-    "1": "sacada_a01",
-    "2": "sacada_a02",
-    "3": "sacada_a03",
-    "4": "sacada_a04",
-    "5": "sacada_a05",
-    "6": "sacada_a06",
-    "7": "sacada_a07",
-    "8": "sacada_a08",
-    "9": "sacada_a09",
-    "11": "sacada_a11"
-   },
-   "andar": 10
+   ]
   },
   "circulacao": {
    "nome": "Corredor",
@@ -430,60 +221,10 @@
    "pitch": -4,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -510,11 +251,18 @@
      "lado": "dir"
     }
    ],
+   "pos": [
+    -2.798,
+    -10.684,
+    37.44
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
    "planta": [
     0.6957,
     0.4538
-   ],
-   "par": "circulacao_f2"
+   ]
   },
   "suite1": {
    "nome": "Suíte master",
@@ -523,60 +271,10 @@
    "pitch": -8,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -591,11 +289,18 @@
      "pitch": -30.0
     }
    ],
+   "pos": [
+    -4.328,
+    -14.424,
+    37.44
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true,
    "planta": [
     0.5321,
     0.6069
-   ],
-   "par": "suite1_f2"
+   ]
   },
   "banho1": {
    "nome": "Banho da suíte",
@@ -604,60 +309,10 @@
    "pitch": -8,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -667,11 +322,18 @@
      "pitch": -30.0
     }
    ],
+   "pos": [
+    -5.098,
+    -12.484,
+    37.44
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true,
    "planta": [
     0.4497,
     0.5275
-   ],
-   "par": "banho1_f2"
+   ]
   },
   "suite2": {
    "nome": "Suíte 2",
@@ -680,60 +342,10 @@
    "pitch": -8,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -743,11 +355,18 @@
      "pitch": -30.0
     }
    ],
+   "pos": [
+    -4.548,
+    -18.234,
+    37.44
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true,
    "planta": [
     0.5085,
     0.7629
-   ],
-   "par": "suite2_f2"
+   ]
   },
   "suite3": {
    "nome": "Suíte 3",
@@ -756,60 +375,10 @@
    "pitch": -8,
    "horas": {
     "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
+     "on"
     ],
     "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
+     "on"
     ]
    },
    "marcas": [
@@ -819,761 +388,18 @@
      "pitch": -30.0
     }
    ],
+   "pos": [
+    -2.598,
+    -18.834,
+    37.44
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true,
    "planta": [
     0.7171,
     0.7875
-   ],
-   "par": "suite3_f2"
-  },
-  "living_f2": {
-   "nome": "Living",
-   "grupo": "apto2",
-   "yaw": -28,
-   "pitch": -8,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "jantar_f2",
-     "yaw": 155.2,
-     "pitch": -30.0
-    },
-    {
-     "para": "sacada_f2",
-     "yaw": 64.2,
-     "pitch": -23.2
-    },
-    {
-     "para": "circulacao_f2",
-     "yaw": 176.3,
-     "pitch": -11.7
-    }
-   ],
-   "planta": [
-    0.7492,
-    0.1392
-   ],
-   "par": "living"
-  },
-  "jantar_f2": {
-   "nome": "Jantar",
-   "grupo": "apto2",
-   "yaw": 55,
-   "pitch": -8,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "living_f2",
-     "yaw": -24.8,
-     "pitch": -30.0
-    },
-    {
-     "para": "cozinha_f2",
-     "yaw": 149.8,
-     "pitch": -21.3
-    },
-    {
-     "para": "sacada_f2",
-     "yaw": 33.8,
-     "pitch": -20.1
-    },
-    {
-     "para": "circulacao_f2",
-     "yaw": -176.3,
-     "pitch": -15.4
-    }
-   ],
-   "planta": [
-    0.6561,
-    0.2162
-   ],
-   "par": "jantar"
-  },
-  "cozinha_f2": {
-   "nome": "Cozinha",
-   "grupo": "apto2",
-   "yaw": -5,
-   "pitch": -10,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "jantar_f2",
-     "yaw": -30.2,
-     "pitch": -21.3
-    }
-   ],
-   "planta": [
-    0.4358,
-    0.3612
-   ],
-   "par": "cozinha"
-  },
-  "sacada_f2": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "living_f2",
-     "yaw": -115.8,
-     "pitch": -25.9
-    },
-    {
-     "para": "jantar_f2",
-     "yaw": -146.2,
-     "pitch": -22.6
-    }
-   ],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "par": "sacada",
-   "andares": {
-    "10": "sacada_f2",
-    "1": "sacada_f2_a01",
-    "2": "sacada_f2_a02",
-    "3": "sacada_f2_a03",
-    "4": "sacada_f2_a04",
-    "5": "sacada_f2_a05",
-    "6": "sacada_f2_a06",
-    "7": "sacada_f2_a07",
-    "8": "sacada_f2_a08",
-    "9": "sacada_f2_a09",
-    "11": "sacada_f2_a11"
-   },
-   "andar": 10
-  },
-  "circulacao_f2": {
-   "nome": "Corredor",
-   "grupo": "apto2",
-   "yaw": -180,
-   "pitch": -4,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "living_f2",
-     "yaw": -5.3,
-     "pitch": -19.2
-    },
-    {
-     "para": "suite1_f2",
-     "yaw": 172.2,
-     "pitch": -26.9
-    },
-    {
-     "para": "suite2_f2",
-     "yaw": 176.5,
-     "pitch": -12.9,
-     "lado": "dir"
-    },
-    {
-     "para": "suite3_f2",
-     "yaw": -178.8,
-     "pitch": -12.1,
-     "lado": "esq"
-    }
-   ],
-   "planta": [
-    0.6957,
-    0.4538
-   ],
-   "par": "circulacao"
-  },
-  "suite1_f2": {
-   "nome": "Suíte master",
-   "grupo": "apto2",
-   "yaw": 95,
-   "pitch": -8,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "circulacao_f2",
-     "yaw": -54.4,
-     "pitch": -30.0
-    },
-    {
-     "para": "banho1_f2",
-     "yaw": 11.4,
-     "pitch": -30.0
-    }
-   ],
-   "planta": [
-    0.5321,
-    0.6069
-   ],
-   "par": "suite1"
-  },
-  "banho1_f2": {
-   "nome": "Banho da suíte",
-   "grupo": "apto2",
-   "yaw": -20,
-   "pitch": -8,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "suite1_f2",
-     "yaw": -146.0,
-     "pitch": -30.0
-    }
-   ],
-   "planta": [
-    0.4497,
-    0.5275
-   ],
-   "par": "banho1"
-  },
-  "suite2_f2": {
-   "nome": "Suíte 2",
-   "grupo": "apto2",
-   "yaw": 70,
-   "pitch": -8,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "circulacao_f2",
-     "yaw": -49.0,
-     "pitch": -30.0
-    }
-   ],
-   "planta": [
-    0.5085,
-    0.7629
-   ],
-   "par": "suite2"
-  },
-  "suite3_f2": {
-   "nome": "Suíte 3",
-   "grupo": "apto2",
-   "yaw": -120,
-   "pitch": -8,
-   "horas": {
-    "v06": [
-     "on",
-     "off"
-    ],
-    "v08": [
-     "on",
-     "off"
-    ],
-    "v10": [
-     "on",
-     "off"
-    ],
-    "v12": [
-     "on",
-     "off"
-    ],
-    "v14": [
-     "on",
-     "off"
-    ],
-    "v16": [
-     "on",
-     "off"
-    ],
-    "v18": [
-     "on",
-     "off"
-    ],
-    "i06": [
-     "on",
-     "off"
-    ],
-    "i08": [
-     "on",
-     "off"
-    ],
-    "i10": [
-     "on",
-     "off"
-    ],
-    "i12": [
-     "on",
-     "off"
-    ],
-    "i14": [
-     "on",
-     "off"
-    ],
-    "i16": [
-     "on",
-     "off"
-    ],
-    "i18": [
-     "on",
-     "off"
-    ]
-   },
-   "marcas": [
-    {
-     "para": "circulacao_f2",
-     "yaw": 9.0,
-     "pitch": -30.0
-    }
-   ],
-   "planta": [
-    0.7171,
-    0.7875
-   ],
-   "par": "suite3"
+   ]
   },
   "piscina": {
    "nome": "Piscina",
@@ -1584,58 +410,30 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
    "marcas": [
     {
      "para": "deck",
-     "yaw": 84.8,
-     "pitch": -8.2
+     "yaw": 86.7,
+     "pitch": -11.4
     },
     {
      "para": "academia",
-     "yaw": 177.9,
-     "pitch": -11.0
+     "yaw": -170.2,
+     "pitch": -21.3
     }
-   ]
+   ],
+   "pos": [
+    -3.0,
+    -0.75,
+    5.8
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true
   },
   "deck": {
    "nome": "Deck",
@@ -1646,58 +444,30 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
    "marcas": [
     {
      "para": "piscina",
-     "yaw": -95.2,
-     "pitch": -8.2
+     "yaw": -93.3,
+     "pitch": -11.4
     },
     {
      "para": "salao",
-     "yaw": -165.0,
-     "pitch": -9.1
+     "yaw": -174.3,
+     "pitch": -17.7
     }
-   ]
+   ],
+   "pos": [
+    4.9,
+    -0.3,
+    5.8
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true
   },
   "salao": {
    "nome": "Salão de festas",
@@ -1708,58 +478,30 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
    "marcas": [
     {
      "para": "deck",
-     "yaw": 15.0,
-     "pitch": -9.1
+     "yaw": 5.7,
+     "pitch": -17.7
     },
     {
      "para": "academia",
      "yaw": -86.5,
      "pitch": -11.2
     }
-   ]
+   ],
+   "pos": [
+    4.4,
+    -5.3,
+    5.8
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true
   },
   "academia": {
    "nome": "Academia",
@@ -1770,43 +512,7 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
@@ -1818,10 +524,18 @@
     },
     {
      "para": "piscina",
-     "yaw": -2.1,
-     "pitch": -11.0
+     "yaw": 9.8,
+     "pitch": -21.3
     }
-   ]
+   ],
+   "pos": [
+    -3.7,
+    -4.8,
+    5.8
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true
   },
   "lobby": {
    "nome": "Hall de entrada",
@@ -1832,43 +546,7 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
@@ -1878,7 +556,112 @@
      "yaw": -12.2,
      "pitch": -8.4
     }
-   ]
+   ],
+   "pos": [
+    -9.2,
+    -1.0,
+    1.6
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true
+  },
+  "garagem": {
+   "nome": "Garagem, térreo",
+   "grupo": "predio",
+   "yaw": 180,
+   "pitch": -4,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "calcadao",
+     "yaw": -13.8,
+     "pitch": -3.5
+    },
+    {
+     "para": "garagem_fundo",
+     "yaw": -179.1,
+     "pitch": -4.7
+    }
+   ],
+   "pos": [
+    2.9,
+    -5.5,
+    1.6
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true
+  },
+  "garagem_fundo": {
+   "nome": "Garagem, fundos",
+   "grupo": "predio",
+   "yaw": 90,
+   "pitch": -4,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "garagem",
+     "yaw": 0.9,
+     "pitch": -4.7
+    },
+    {
+     "para": "garagem2",
+     "yaw": -153.4,
+     "pitch": 3.9
+    }
+   ],
+   "pos": [
+    2.6,
+    -25.0,
+    1.6
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true
+  },
+  "garagem2": {
+   "nome": "Garagem, 2º pavimento",
+   "grupo": "predio",
+   "yaw": 90,
+   "pitch": -4,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "garagem_fundo",
+     "yaw": -168.0,
+     "pitch": -17.3
+    }
+   ],
+   "pos": [
+    2.0,
+    -24.8,
+    5.8
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true
   },
   "entrada": {
    "nome": "Entrada",
@@ -1889,43 +672,7 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
@@ -1940,7 +687,15 @@
      "yaw": 41.8,
      "pitch": -7.0
     }
-   ]
+   ],
+   "pos": [
+    -11.4,
+    9.2,
+    1.65
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true
   },
   "calcadao": {
    "nome": "Calçadão",
@@ -1951,43 +706,7 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
@@ -2001,8 +720,21 @@
      "para": "praia",
      "yaw": 11.2,
      "pitch": -2.4
+    },
+    {
+     "para": "garagem",
+     "yaw": 166.2,
+     "pitch": -3.9
     }
-   ]
+   ],
+   "pos": [
+    -3.0,
+    18.6,
+    1.7
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true
   },
   "praia": {
    "nome": "Praia",
@@ -2013,43 +745,7 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
@@ -2059,7 +755,15 @@
      "yaw": -168.8,
      "pitch": -2.7
     }
-   ]
+   ],
+   "pos": [
+    4.0,
+    54.0,
+    1.8
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true
   },
   "aerea": {
    "nome": "Vista aérea",
@@ -2070,43 +774,7 @@
     "v06": [
      "on"
     ],
-    "v08": [
-     "on"
-    ],
     "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
      "on"
     ]
    },
@@ -2125,1199 +793,39 @@
     },
     {
      "para": "piscina",
-     "yaw": 164.3,
-     "pitch": -35.6
+     "yaw": 163.5,
+     "pitch": -34.9
     },
     {
      "para": "sacada",
      "yaw": 166.7,
      "pitch": -0.1
     }
-   ]
-  },
-  "sacada_a01": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
    ],
-   "base": "sacada",
-   "andar": 1,
-   "par": "sacada_f2_a01"
-  },
-  "sacada_a02": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
+   "pos": [
+    -16.0,
+    43.0,
+    36.0
    ],
-   "base": "sacada",
-   "andar": 2,
-   "par": "sacada_f2_a02"
-  },
-  "sacada_a03": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada",
-   "andar": 3,
-   "par": "sacada_f2_a03"
-  },
-  "sacada_a04": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada",
-   "andar": 4,
-   "par": "sacada_f2_a04"
-  },
-  "sacada_a05": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada",
-   "andar": 5,
-   "par": "sacada_f2_a05"
-  },
-  "sacada_a06": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada",
-   "andar": 6,
-   "par": "sacada_f2_a06"
-  },
-  "sacada_a07": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada",
-   "andar": 7,
-   "par": "sacada_f2_a07"
-  },
-  "sacada_a08": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada",
-   "andar": 8,
-   "par": "sacada_f2_a08"
-  },
-  "sacada_a09": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada",
-   "andar": 9,
-   "par": "sacada_f2_a09"
-  },
-  "sacada_a11": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada",
-   "andar": 11,
-   "par": "sacada_f2_a11"
-  },
-  "sacada_f2_a01": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 1,
-   "par": "sacada_a01"
-  },
-  "sacada_f2_a02": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 2,
-   "par": "sacada_a02"
-  },
-  "sacada_f2_a03": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 3,
-   "par": "sacada_a03"
-  },
-  "sacada_f2_a04": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 4,
-   "par": "sacada_a04"
-  },
-  "sacada_f2_a05": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 5,
-   "par": "sacada_a05"
-  },
-  "sacada_f2_a06": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 6,
-   "par": "sacada_a06"
-  },
-  "sacada_f2_a07": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 7,
-   "par": "sacada_a07"
-  },
-  "sacada_f2_a08": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 8,
-   "par": "sacada_a08"
-  },
-  "sacada_f2_a09": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 9,
-   "par": "sacada_a09"
-  },
-  "sacada_f2_a11": {
-   "nome": "Sacada",
-   "grupo": "apto2",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "planta": [
-    0.4123,
-    0.077
-   ],
-   "base": "sacada_f2",
-   "andar": 11,
-   "par": "sacada_a11"
+   "mar": true,
+   "prof": true,
+   "g": true
   }
  },
+ "formato": "cubo",
+ "mar_z": -1.6,
  "sol": {
   "estacoes": [
    {
     "id": "v",
     "nome": "Verão",
     "data": "21 de dezembro"
-   },
-   {
-    "id": "i",
-    "nome": "Inverno",
-    "data": "21 de junho"
    }
   ],
   "horarios": [
    6,
-   8,
-   10,
-   12,
-   14,
-   16,
-   18
+   10
   ],
-  "padrao": "v08"
+  "padrao": "v10"
  }
 }

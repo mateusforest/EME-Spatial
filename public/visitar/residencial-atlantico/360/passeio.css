@@ -13,11 +13,12 @@ button { font: inherit; color: inherit; }
 /* palco */
 #palco, #pano { position: fixed; inset: 0; }
 #pano:focus-visible { outline-offset: -3px; }
-.pnlm-container { background: var(--bg) !important; font-family: var(--sans) !important; }
-.pnlm-load-box, .pnlm-about-msg, .pnlm-panorama-info, .pnlm-controls-container, .pnlm-orientation-button { display: none !important; }
+#pano canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#pano canvas:active { cursor: grabbing; }
+#marcas { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 
 /* marcas no chão: levam ao ambiente vizinho */
-.pnlm-hotspot-base.ponto { width: 56px; height: 56px; }
+#marcas .ponto { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; pointer-events: auto; will-change: transform; }
 .marca { position: relative; display: block; width: 56px; height: 56px; padding: 0; border: 2px solid var(--sand); border-radius: 50%; background: rgba(11,22,29,.86); cursor: pointer; transition: transform 150ms var(--ease-out); }
 .marca::before { content: ""; position: absolute; inset: 16px; border-radius: 50%; background: var(--sand); }
 .marca span { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); padding: 6px 12px; border: 1px solid var(--line2); border-radius: 999px; background: var(--scrim); color: var(--ink); font: 500 13px/1.2 var(--sans); white-space: nowrap; }
@@ -61,7 +62,7 @@ h1 em { font-style: italic; color: var(--sand); }
 .finais button:disabled { opacity: .45; cursor: not-allowed; }
 .hora { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 999px; background: rgba(19,38,47,.96); font: 500 15px/1 var(--sans); white-space: nowrap; cursor: pointer; }
 .hora output { display: inline-block; min-width: 3ch; color: var(--sand); font-variant-numeric: tabular-nums; }
-.hora input { width: 168px; height: 46px; margin: 0; padding: 0; background: transparent; accent-color: var(--sand); cursor: pointer; }
+.hora input { width: 168px; height: 48px; margin: 0; padding: 0; background: transparent; accent-color: var(--sand); cursor: pointer; }
 .planta.espelho { transform: scaleX(-1); }
 .luz .chave { position: relative; width: 36px; height: 20px; border-radius: 999px; background: rgba(243,238,230,.22); flex: none; }
 .luz .chave::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: transform 150ms var(--ease-out); }
