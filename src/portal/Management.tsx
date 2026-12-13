@@ -124,6 +124,7 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
           units: Number(get('units')),
           fee: Number(get('fee')),
           monthly: Number(get('monthly')),
+          deposit: Number(get('deposit')),
           high: Number(get('high')),
         });
         validateDeal(row);
@@ -320,7 +321,11 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                 range(p.amount, p.deal?.high),
                 p.deal?.fee ? money(p.deal.fee) + ' por unidade' : undefined,
               ],
-              ['Recebido', money(p.received)],
+              [
+                'Recebido',
+                money(p.received),
+                p.deal?.deposit ? 'Entrada de ' + money(p.deal.deposit) : undefined,
+              ],
               [
                 'Saldo global',
                 p.amount && !p.deal?.high && !p.deal?.monthly
@@ -440,6 +445,23 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
             Saldo atual mais lançamentos previstos e repasses em aberto. Vencidos entram no primeiro mês.
             Mensalidades só entram no fluxo quando lançadas. Propostas e rascunhos ficam fora.
           </small>
+          {f.booked.some((x) => x.deal?.deposit) && (
+            <>
+              <h2>Entradas de contratos</h2>
+              <div className="mg-list">
+                {f.booked
+                  .filter((x) => x.deal?.deposit)
+                  .map((x) => (
+                    <button key={x.id} onClick={() => panel(x.id)}>
+                      <b>{x.name}</b>
+                      <span>Recebido</span>
+                      <b>{money(x.deal!.deposit!)}</b>
+                      <ChevronRight size={15} />
+                    </button>
+                  ))}
+              </div>
+            </>
+          )}
           <h2>Lançamentos</h2>
           {toolbar}
           {ledger}
@@ -463,7 +485,11 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                 f.pipeline.length + ' oportunidades',
               ],
               ['Recebido', money(f.income), 'Inclui outras receitas'],
-              ['Repasses a receber', money(f.due), money(f.overdue) + ' vencidos'],
+              [
+                'Saldo dos contratos',
+                money(f.remaining),
+                money(f.due) + ' em repasses · ' + money(f.overdue) + ' vencidos',
+              ],
             ]}
           />
           {home ? (
@@ -612,6 +638,14 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                   </label>
                 </div>
                 <label>
+                  Entrada já recebida (R$)
+                  <input type="number" name="deposit" min="0" step=".01" defaultValue={edit.deposit || ''} />
+                </label>
+                <small>
+                  A entrada soma ao caixa. Se já foi lançada no financeiro ou nos repasses, deixe este campo
+                  vazio.
+                </small>
+                <label>
                   Mensalidade recorrente (R$)
                   <input type="number" name="monthly" min="0" step=".01" defaultValue={edit.monthly || ''} />
                 </label>
@@ -638,7 +672,8 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
         <Dialog title="Revisar novos contratos" onClose={() => setBatch([])}>
           {batch.map((e) => (
             <p key={e.id}>
-              {e.name} · {e.status} · {range(e.value, e.high)}{' '}
+              {e.name} · {e.status} · {range(e.value, e.high)}
+              {e.deposit ? ' · Entrada recebida ' + money(e.deposit) : ''}{' '}
               {e.fee ? ' · ' + money(e.fee) + ' por venda' : ''}
             </p>
           ))}

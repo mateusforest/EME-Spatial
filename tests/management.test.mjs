@@ -69,3 +69,14 @@ test('estoque desconhecido não representa disponibilidade', () => {
   assert.equal(p.available, 0);
   assert.ok(p.issues.length);
 });
+test('entrada abate o saldo sem gerar venda, repasse ou mensalidade', () => {
+  const row = { ...deal, monthly: 0, deposit: 500 };
+  validateDeal(row);
+  const p = summarize('p', '', [row], undefined, now);
+  const f = finance([row], [p], now);
+  assert.deepEqual(
+    [f.income, p.received, f.remaining, p.sold, f.due, f.mrr, f.forecast[5].balance],
+    [500, 500, 2500, 0, 0, 0, 500],
+  );
+  assert.throws(() => validateDeal({ ...row, status: 'Proposta' }));
+});

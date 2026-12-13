@@ -12,6 +12,7 @@ export type Entry = {
   direction: string;
   project?: string;
   monthly?: number;
+  deposit?: number;
   units?: number;
   fee?: number;
   high?: number;
@@ -36,7 +37,7 @@ export function validateDeal(e: Entry) {
     !stages.includes(e.status) ||
     !validDate(e.date) ||
     !/^[-\w]{1,100}$/.test(key(e)) ||
-    ![e.value, e.monthly ?? 0, e.high ?? 0, e.fee ?? 0].every(
+    ![e.value, e.deposit ?? 0, e.monthly ?? 0, e.high ?? 0, e.fee ?? 0].every(
       (v) => Number.isFinite(v) && v >= 0 && v <= 1e12,
     ) ||
     !Number.isSafeInteger(e.units ?? 0) ||
@@ -47,6 +48,8 @@ export function validateDeal(e: Entry) {
     Object.entries(e.inventory || {}).some(([u, s]) => !u.trim() || u.length > 80 || !states.includes(s))
   )
     throw Error('Confira o contrato, as unidades e os valores.');
+  if (e.deposit && (!['Fechado', 'Concluído'].includes(e.status) || (e.value && e.deposit > e.value)))
+    throw Error('Confira a entrada recebida e o valor fechado.');
   if (e.high && (e.high < e.value || ['Fechado', 'Concluído'].includes(e.status)))
     throw Error('Defina o valor final e limpe o teto da proposta para fechar.');
 }
@@ -81,6 +84,7 @@ export function summarize(
     (e) => e.type === 'financeiro' && e.project === id && e.status === 'Realizado' && e.date <= today,
   );
   const received = sum([
+    deal?.deposit || 0,
     data?.received || 0,
     ...actual.filter((e) => e.direction === 'Entrada').map((e) => e.value),
   ]);
@@ -140,6 +144,7 @@ export function finance(entries: Entry[], projects: Project[], today: string) {
   );
   const receipts = projects.flatMap((p) => p.receipts);
   const income = sum([
+    ...projects.map((p) => p.deal?.deposit || 0),
     ...actual.filter((e) => e.direction === 'Entrada').map((e) => e.value),
     ...receipts.filter((r) => r.paidDate <= today).map((r) => Number(r.received)),
   ]);
@@ -175,6 +180,7 @@ export function finance(entries: Entry[], projects: Project[], today: string) {
     arr: round(12 * mrr),
     booked,
     pipeline,
+    remaining: sum(booked.filter((p) => !p.deal?.monthly).map((p) => Math.max(0, p.amount - p.received))),
     total: sum(booked.map((p) => p.amount)),
     due: sum(projects.map((p) => p.due)),
     overdue: sum(projects.map((p) => p.overdue)),
