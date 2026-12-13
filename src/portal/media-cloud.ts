@@ -6,7 +6,7 @@ const bucket='spatial-portal-media';
 async function digest(blob:Blob){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');}
 export async function list74():Promise<Media74[]>{
  if(!supabase||!workspace.userId)throw Error('Entre novamente para acessar os arquivos.');
- return workspace.list('media').map(record=>({...record.payload as StoredMedia,blob:new Blob()}));
+ return workspace.list('media').filter(record=>(record.payload as {kind:string}).kind!=='material').map(record=>({...record.payload as StoredMedia,blob:new Blob()}));
 }
 export async function readBlob74(row:Media74):Promise<Blob>{
  if(row.blob.size)return row.blob;

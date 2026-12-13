@@ -1,5 +1,5 @@
 import { Publication, usePublication } from './Publication';
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import {
   ArrowUpRight,
@@ -22,6 +22,7 @@ import type { Entry, Project } from '../../shared/management';
 import type { Operation } from '../../shared/lot-operation';
 import { loadMetrics } from './metrics';
 import './management.css';
+const Materials = lazy(() => import('./Materials'));
 const money = (x: number) =>
   x.toLocaleString('pt-BR', {
     style: 'currency',
@@ -388,12 +389,17 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
             </div>
           </section>
           <nav className="project-tabs" aria-label="Seções do projeto">
-            {['Resumo', 'Unidades', 'Financeiro'].map((label) => (
+            {['Resumo', 'Unidades', 'Financeiro', 'Materiais'].map((label) => (
               <button key={label} aria-pressed={view === label} onClick={() => setView(label)}>
                 {label}
               </button>
             ))}
           </nav>
+          {view === 'Materiais' && (
+            <Suspense fallback={<p>Carregando materiais…</p>}>
+              <Materials entries={entries} go={go} project={doc} />
+            </Suspense>
+          )}
           <div className="project-section" hidden={view !== 'Resumo'}>
             <div className="project-panels">
               <section className="project-card">

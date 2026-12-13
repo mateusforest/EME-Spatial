@@ -1,13 +1,14 @@
 import {useEffect,useRef,useState,lazy,Suspense} from 'react';
 import type {FormEvent} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Presentation,LayoutDashboard,Box,Image,Clapperboard,Calculator,FileText,Receipt,Wallet,ArrowUpRight,Plus,ChevronRight,PanelLeftClose,PanelLeftOpen,Download,FolderOpen,Check,Settings2,X,Layers3} from 'lucide-react';
+import {FolderClosed,Presentation,LayoutDashboard,Box,Image,Clapperboard,Calculator,FileText,Receipt,Wallet,ArrowUpRight,Plus,ChevronRight,PanelLeftClose,PanelLeftOpen,Download,FolderOpen,Check,Settings2,X,Layers3} from 'lucide-react';
 
 import '@fontsource-variable/geist/index.css';
 import './portal.css';
 import './shell.css';
 import {PortalAccess,AccountMenu,AccountSettings} from './PortalAccess';
 import {workspace,canLeaveWorkspace,setEditorDirty} from './cloud';
+const Materials=lazy(()=>import('./Materials'));
 const Studio=lazy(()=>import('./SpatialStudio'));
 const CommercialPresentation=lazy(()=>import('./CommercialPresentation'));
 const CommercialBudget=lazy(()=>import('./CommercialBudget'));
@@ -15,7 +16,7 @@ const LotOperation=lazy(()=>import('./LotOperation'));
 const Production=lazy(()=>import('./ProductionStudio74'));
 const ShowcaseTools=lazy(()=>import('./ShowcaseTools'));
 const Projects=lazy(()=>import('./Projects'));
-const sections=[{id:'inicio',label:'Visão geral',icon:LayoutDashboard},{id:'projetos',label:'Projetos',icon:FolderOpen},{id:'contratos',label:'Contratos',icon:FileText},{id:'financeiro',label:'Financeiro',icon:Wallet},{id:'orcamentos',label:'Orçamentos',icon:Calculator},{id:'notas',label:'Notas e faturamento',icon:Receipt},{id:'apresentacao',label:'Apresentação comercial',icon:Presentation},{id:'solucoes',label:'Soluções e ferramentas',icon:Layers3},{id:'estudio',label:'Estúdio 3D',icon:Box},{id:'producao',label:'Produção visual',icon:Clapperboard},{id:'imagens',label:'Imagens',icon:Image},{id:'videos',label:'Vídeos',icon:Clapperboard}];
+const sections=[{id:'inicio',label:'Visão geral',icon:LayoutDashboard},{id:'projetos',label:'Projetos',icon:FolderOpen},{id:'materiais',label:'Materiais',icon:FolderClosed},{id:'contratos',label:'Contratos',icon:FileText},{id:'financeiro',label:'Financeiro',icon:Wallet},{id:'orcamentos',label:'Orçamentos',icon:Calculator},{id:'notas',label:'Notas e faturamento',icon:Receipt},{id:'apresentacao',label:'Apresentação comercial',icon:Presentation},{id:'solucoes',label:'Soluções e ferramentas',icon:Layers3},{id:'estudio',label:'Estúdio 3D',icon:Box},{id:'producao',label:'Produção visual',icon:Clapperboard},{id:'imagens',label:'Imagens',icon:Image},{id:'videos',label:'Vídeos',icon:Clapperboard}];
 import type {Entry} from '../../shared/management'
 const Management=lazy(()=>import('./Management'))
 type Brief={id:string;type:string;name:string;prompt:string;format:string;reference:string};
@@ -49,7 +50,8 @@ function App(){
  return <div className="workspace select-portal"><a className="skip-link" href="#main">Pular para o conteúdo</a>{menu&&<button aria-label="Fechar menu" className="scrim" onClick={()=>setMenu(false)}/>}
  <aside className={menu?'sidebar open':'sidebar'}><button className="brand" aria-label="Início do portal" onClick={()=>go("inicio")}><img src="/assets/eme-spatial-logo.png" alt="" width={64} height={64}/><span><b>eme</b>spatial<b>.</b></span></button><p className="nav-label">GESTÃO</p><nav aria-label="Portal">{sections.map(s=><div key={s.id}>{s.id==='orcamentos'&&<p className="nav-label">COMERCIAL</p>}{s.id==='solucoes'&&<p className="nav-label">ESTÚDIO</p>}<button onClick={()=>go(s.id)} className={(page==='operacao'?'contratos':page)===s.id?'nav-item active':'nav-item'} aria-current={page===s.id?'page':undefined}><s.icon size={18} strokeWidth={1.65}/>{s.label}</button></div>)}</nav><div className="sidebar-bottom"><button className="nav-item" onClick={()=>go('configuracoes')}><Settings2 size={18}/>Configurações</button><div className="profile"><span>MF</span><div>Mateus Forest<small>Minha conta</small></div><button aria-label="Recolher menu" className="mobile-only" onClick={()=>setMenu(false)}><PanelLeftClose size={18}/></button></div></div></aside>
  <div className="workspace-body"><header className="topbar"><div className="breadcrumb"><button className="mobile-only" aria-label="Abrir menu" onClick={()=>setMenu(true)}><PanelLeftOpen size={20}/></button><button className="crumb-home" onClick={()=>go('inicio')}>Portal</button><ChevronRight size={14}/>{page==='projetos'&&doc?<button className="crumb-home" onClick={()=>go('projetos')}>Projetos</button>:<strong>{title}</strong>}</div><div className="top-actions"><AccountMenu/><a href="/" target="_blank" rel="noreferrer">Ver site <ArrowUpRight size={15}/></a></div></header>
- <main id="main">{!managed&&<div className="page-heading"><div><h1>{page==='operacao'||page==='contratos'?'Etapas e repasses':title}</h1></div>{page==='contratos'||page==='operacao'?<button className="secondary" onClick={()=>go(doc?'projetos':'contratos',doc)}>Voltar à carteira</button>:page==='projetos'?<button className="primary" onClick={()=>go('estudio')}><Plus size={16}/>Novo projeto</button>:null}</div>}
+ <main id="main">{!managed&&page!=='materiais'&&<div className="page-heading"><div><h1>{page==='operacao'||page==='contratos'?'Etapas e repasses':title}</h1></div>{page==='contratos'||page==='operacao'?<button className="secondary" onClick={()=>go(doc?'projetos':'contratos',doc)}>Voltar à carteira</button>:page==='projetos'?<button className="primary" onClick={()=>go('estudio')}><Plus size={16}/>Novo projeto</button>:null}</div>}
+{page==='materiais'&&<Suspense fallback={<p>Carregando materiais…</p>}><Materials entries={entries} go={go}/></Suspense>}
 {managed&&<Suspense fallback={<p>Carregando carteira…</p>}><Management key={page+doc} page={page} doc={doc} go={go} entries={entries} saving={saving} save={rows=>persist('eme-spatial:management:v1',rows,()=>setEntries(rows))}/></Suspense>}
 {(page==='operacao'||page==='contratos'&&doc)&&<Suspense fallback={<p>Carregando…</p>}><LotOperation/></Suspense>}
  {page==='solucoes'&&<Suspense fallback={<div className="panel">Carregando soluções…</div>}><ShowcaseTools/></Suspense>}

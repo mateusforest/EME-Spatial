@@ -1,3 +1,4 @@
+import {validateMaterial,type Material} from './materials.ts';
 import {validateBudget} from './commercial-budget.ts';
 import {validateOperation} from './lot-operation.ts';
 import {validateSpatialProject} from './spatial-studio.mjs';
@@ -17,6 +18,7 @@ export function validatePayload(kind: DocumentKind, value: unknown) {
   if (kind === 'budget') return validateBudget(value);
   if (kind === 'operation') return validateOperation(value);
   if (kind === 'media') {
+    if ((value as Material)?.kind==='material') return validateMaterial(value as Material);
     const v = value as {id: string; name: string; path: string; sha256: string; mime: string; kind: string; createdAt: string; approvedAt: string | null; origin: {projectId: string; projectName: string}};
     if (!v || !text(v.id, 80) || !text(v.name, 240) || !text(v.path, 240) || !/^[a-f0-9]{64}$/.test(v.sha256) || !['image/png', 'image/jpeg', 'image/webp', 'video/mp4'].includes(v.mime) || !v.mime.startsWith(v.kind + '/') || !Number.isFinite(Date.parse(v.createdAt)) || !(v.approvedAt === null || Number.isFinite(Date.parse(v.approvedAt))) || !v.origin || !text(v.origin.projectId, 80) || !text(v.origin.projectName, 120)) throw Error('Metadados do arquivo inválidos.');
     return value;
