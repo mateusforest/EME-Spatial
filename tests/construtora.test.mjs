@@ -15,7 +15,7 @@ async function banco(){
     create table storage.buckets(id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     create table storage.objects(id serial primary key,bucket_id text,name text); alter table storage.objects enable row level security;
     grant usage on schema public,auth,storage to anon,authenticated;`);
-  for(const f of ['20261113060601_spatial_portal_private_workspace.sql','20261113062509_spatial_portal_member_initplan.sql','20261204120000_spatial_delivery_metrics.sql','20261213120000_spatial_construtora.sql'])await db.exec(await readFile(new URL('supabase/migrations/'+f,root),'utf8'));
+  for(const f of ['20261113060601_spatial_portal_private_workspace.sql','20261113062509_spatial_portal_member_initplan.sql','20261204120000_spatial_delivery_metrics.sql','20261213120000_spatial_construtora.sql','20261213180000_spatial_construtora_desempenho.sql'])await db.exec(await readFile(new URL('supabase/migrations/'+f,root),'utf8'));
   await db.exec(`insert into public.spatial_empreendimentos(slug,nome,construtora,pagina) values ('outro-predio','Outro','Outra','/visitar/outro-predio');
     insert into public.spatial_unidades(slug,codigo,andar) values ('outro-predio','101',1);
     insert into public.spatial_construtora_membros(email,slug,papel) values ('${SONEGO}','residencial-atlantico','gestor'),('${CONSULTA}','residencial-atlantico','consulta'),('${OUTRA}','outro-predio','gestor');`);
@@ -87,4 +87,31 @@ test('contatos: gestor inclui, desativa e o rodízio passa pelos ativos; acessos
   await db.entrar(SONEGO);
   assert.deepEqual((await db.query('select slug from public.spatial_delivery_metrics')).rows,[{slug:'residencial-atlantico'}]);
   assert.deepEqual((await db.query('select chave,cliques::int from public.spatial_lead_rotacao')).rows,[{chave:'residencial-atlantico',cliques:4}]);
+});
+
+test('valor da unidade: gestor grava, consulta não, mapa público não mostra',async t=>{
+  const db=await banco();t.after(()=>db.close());
+  await db.entrar(SONEGO);
+  await db.query("update public.spatial_unidades set preco=1250000 where codigo='502'");
+  await assert.rejects(db.query("update public.spatial_unidades set preco=-1 where codigo='502'"),/check/);
+  assert.equal(Number((await db.query("select preco from public.spatial_unidades where codigo='502'")).rows[0].preco),1250000);
+  await db.entrar(CONSULTA);
+  assert.equal((await db.query("update public.spatial_unidades set preco=1 where codigo='502' returning codigo")).rows.length,0);
+  await db.anonimo();
+  assert.ok(!('preco' in (await db.query("select * from public.spatial_mapa_unidades('residencial-atlantico')")).rows[0]));
+});
+
+test('desempenho: a página soma seções, imagens e cliques; só a construtora lê; lixo é recusado',async t=>{
+  const db=await banco();t.after(()=>db.close());
+  await db.anonimo();
+  const visita=JSON.stringify([{tipo:'sessao',alvo:'total',n:1,ms:90000},{tipo:'secao',alvo:'apartamento',rotulo:'O apartamento',n:1,ms:40000},{tipo:'imagem',alvo:'piscina.webp',rotulo:'Piscina',n:2,ms:8000},{tipo:'clique',alvo:'contato:falar',rotulo:'Falar com um corretor',n:1},{tipo:'inventado',alvo:'x',n:1},{tipo:'secao',alvo:'local',n:999,ms:99999999}]);
+  await db.query("select public.spatial_pagina_registrar('residencial-atlantico',$1::jsonb)",[visita]);
+  await db.query("select public.spatial_pagina_registrar('residencial-atlantico',$1::jsonb)",[visita]);
+  await assert.rejects(db.query("select public.spatial_pagina_registrar('nao-cadastrado','[]'::jsonb)"),/INVALID_EVENT/);
+  await assert.rejects(db.query('select * from public.spatial_pagina_eventos'),/permission denied/);
+  await db.entrar(OUTRA);
+  assert.equal((await db.query('select * from public.spatial_pagina_eventos')).rows.length,0);
+  await db.entrar(SONEGO);
+  const r=Object.fromEntries((await db.query('select tipo,alvo,n::int,ms::int from public.spatial_pagina_eventos order by tipo,alvo')).rows.map(x=>[x.tipo+'/'+x.alvo,[x.n,x.ms]]));
+  assert.deepEqual(r,{'clique/contato:falar':[2,0],'imagem/piscina.webp':[4,16000],'secao/apartamento':[2,80000],'secao/local':[100,3600000],'sessao/total':[2,180000]});
 });

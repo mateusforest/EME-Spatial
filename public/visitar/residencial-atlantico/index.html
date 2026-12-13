@@ -972,5 +972,74 @@ document.addEventListener('click', e => {
     .then(d => { const n = d && d.whatsapp; ir(n && /^55\d{10,11}$/.test(n) ? fixo.replace(/wa\.me\/\d+/, 'wa.me/' + n) : fixo); })
     .catch(() => ir(fixo)).finally(() => clearTimeout(limite));
 });
+
+// Desempenho da página para o portal da construtora (/construtora → Desempenho).
+// Mede, sem identificar ninguém: tempo e visitas por seção (a seção no meio da tela, com a aba visível),
+// imagens abertas e quanto tempo ficaram ampliadas, cliques em botões e links, origem e aparelho.
+// Junta tudo na memória e manda um resumo só quando a pessoa sai ou troca de aba (/api/evento).
+(() => {
+  const SLUG = 'residencial-atlantico', soma = new Map(), vistas = new Set();
+  let primeira = true, ultimo = performance.now(), secAtual = null, imgAtual = null;
+  const add = (tipo, alvo, rotulo, n, ms) => {
+    alvo = String(alvo).slice(0, 80); if (!alvo) return;
+    const k = tipo + '|' + alvo, v = soma.get(k) || {tipo, alvo, rotulo: null, n: 0, ms: 0};
+    v.n += n; v.ms += Math.round(ms); if (rotulo) v.rotulo = String(rotulo).replace(/\s+/g, ' ').trim().slice(0, 120); soma.set(k, v);
+  };
+  const chave = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  const nomeSecao = s => { const h = s.getAttribute('aria-labelledby'); return (h && document.getElementById(h)?.textContent) || s.querySelector('h1,h2,h3')?.textContent || s.id || ''; };
+  const idSecao = s => s.id || (s.className && String(s.className).split(' ')[0]) || 'secao';
+  const secoes = () => [...document.querySelectorAll('main section, body > section, footer')];
+  const secaoNoMeio = () => { const y = innerHeight / 2; return secoes().find(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; }) || null; };
+  const imagemAberta = () => { const d = document.querySelector('dialog.lightbox[open]'); const i = d && d.querySelector('img'); return i && i.currentSrc ? i : null; };
+
+  function tique() {
+    const agora = performance.now(), dt = Math.min(agora - ultimo, 5000); ultimo = agora;
+    if (document.visibilityState !== 'visible') return;
+    add('sessao', 'total', null, 0, dt);
+    const img = imagemAberta();
+    if (img) {
+      const arq = img.currentSrc.split('/').pop().split('?')[0];
+      if (imgAtual !== arq) { imgAtual = arq; add('imagem', arq, img.alt, 1, 0); }
+      add('imagem', arq, null, 0, dt); return;
+    }
+    imgAtual = null;
+    if (document.querySelector('dialog[open]')) return;
+    const s = secaoNoMeio(); if (!s) return;
+    const id = idSecao(s);
+    if (!vistas.has(id)) { vistas.add(id); add('secao', id, nomeSecao(s), 1, 0); }
+    if (secAtual !== id) secAtual = id;
+    add('secao', id, null, 0, dt);
+  }
+  setInterval(tique, 1000);
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('a, button, summary, [role="button"], [role="tab"]');
+    if (!el) return;
+    const rotulo = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!rotulo) return;
+    const s = el.closest('section, header, footer, dialog');
+    const lugar = s ? (s.tagName === 'DIALOG' ? s.id || 'janela' : s.tagName === 'HEADER' ? 'menu' : idSecao(s)) : 'pagina';
+    add('clique', lugar + ':' + chave(rotulo), rotulo, 1, 0);
+  }, true);
+
+  function enviar() {
+    tique();
+    if (primeira) {
+      primeira = false;
+      add('sessao', 'total', 'Visitas medidas', 1, 0);
+      add('sessao', 'aparelho:' + (matchMedia('(pointer: coarse)').matches ? 'celular' : 'computador'), null, 1, 0);
+      let o = 'direto';
+      try { const r = document.referrer && new URL(document.referrer).hostname; if (r && r !== location.hostname) o = /instagram/.test(r) ? 'instagram' : /facebook|fb\./.test(r) ? 'facebook' : /whatsapp|wa\.me/.test(r) ? 'whatsapp' : /google/.test(r) ? 'google' : r.replace(/^www\./, ''); } catch {}
+      const u = new URLSearchParams(location.search).get('utm_source'); if (u) o = chave(u);
+      add('sessao', 'origem:' + o, null, 1, 0);
+    }
+    const itens = [...soma.values()].filter(v => v.n || v.ms >= 500); soma.clear();
+    if (!itens.length) return;
+    const corpo = JSON.stringify({slug: SLUG, itens: itens.slice(0, 80)});
+    if (!(navigator.sendBeacon && navigator.sendBeacon('/api/evento', corpo))) fetch('/api/evento', {method: 'POST', body: corpo, keepalive: true}).catch(() => {});
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') enviar(); });
+  addEventListener('pagehide', enviar);
+})();
 </script>
 </body></html>

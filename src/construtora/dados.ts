@@ -4,11 +4,12 @@ import {createClient} from '@supabase/supabase-js';
 
 export type Status = 'disponivel' | 'reservada' | 'vendida' | 'bloqueada';
 export type Empreendimento = {slug: string; nome: string; construtora: string; pagina: string | null; lead_chave: string | null};
-export type Unidade = {codigo: string; andar: number | null; final: string | null; tipo: string | null; area: number | null; status: Status; observacao: string | null; atualizado: string; atualizado_por: string | null};
+export type Unidade = {codigo: string; andar: number | null; final: string | null; tipo: string | null; area: number | null; preco: number | null; status: Status; observacao: string | null; atualizado: string; atualizado_por: string | null};
 export type Contato = {id: string; nome: string; whatsapp: string; email: string | null; ativo: boolean; ordem: number};
 export type Evento = {codigo: string; de: string | null; para: Status; por: string | null; em: string};
 export type Dia = {day: string; visits: number; clicks: number};
-export type Painel = {emp: Empreendimento; papel: 'gestor' | 'consulta'; unidades: Unidade[]; contatos: Contato[]; historico: Evento[]; dias: Dia[] | null; cliquesWhats: number | null};
+export type Evento2 = {day: string; tipo: 'sessao' | 'secao' | 'imagem' | 'clique'; alvo: string; rotulo: string | null; n: number; ms: number};
+export type Painel = {emp: Empreendimento; papel: 'gestor' | 'consulta'; unidades: Unidade[]; contatos: Contato[]; historico: Evento[]; dias: Dia[] | null; cliquesWhats: number | null; eventos: Evento2[] | null};
 
 export const STATUS: Record<Status, string> = {disponivel: 'Disponível', reservada: 'Reservada', vendida: 'Vendida', bloqueada: 'Bloqueada'};
 
@@ -38,9 +39,9 @@ const hoje = new Date();
 const diaISO = (n: number) => { const d = new Date(hoje); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
 function painelDemo(): Painel {
   const unidades: Unidade[] = [];
-  for (let a = 2; a <= 12; a++) for (const f of ['01', '02']) unidades.push({codigo: `${a}${f}`, andar: a, final: f, tipo: 'Apartamento tipo', area: null, status: 'disponivel', observacao: null, atualizado: hoje.toISOString(), atualizado_por: null});
-  unidades.push({codigo: '1301', andar: 13, final: '01', tipo: 'Cobertura duplex', area: 269.11, status: 'disponivel', observacao: null, atualizado: hoje.toISOString(), atualizado_por: null});
-  unidades.push({codigo: '1302', andar: 13, final: '02', tipo: 'Cobertura duplex', area: 269.11, status: 'reservada', observacao: null, atualizado: hoje.toISOString(), atualizado_por: 'demo@sonego.test'});
+  for (let a = 2; a <= 12; a++) for (const f of ['01', '02']) unidades.push({codigo: `${a}${f}`, andar: a, final: f, tipo: 'Apartamento tipo', area: 156, preco: 1180000 + a * 22000 + (f === '01' ? 15000 : 0), status: 'disponivel', observacao: null, atualizado: hoje.toISOString(), atualizado_por: null});
+  unidades.push({codigo: '1301', andar: 13, final: '01', tipo: 'Cobertura duplex', area: 269.11, preco: 2650000, status: 'disponivel', observacao: null, atualizado: hoje.toISOString(), atualizado_por: null});
+  unidades.push({codigo: '1302', andar: 13, final: '02', tipo: 'Cobertura duplex', area: 269.11, preco: null, status: 'reservada', observacao: null, atualizado: hoje.toISOString(), atualizado_por: 'demo@sonego.test'});
   for (const c of ['301', '402', '702', '1101']) unidades.find(u => u.codigo === c)!.status = 'vendida';
   unidades.find(u => u.codigo === '502')!.status = 'reservada';
   const dias = Array.from({length: 30}, (_, i) => ({day: diaISO(29 - i), visits: Math.round(18 + 14 * Math.sin(i / 3) + i * 0.8), clicks: i % 3 === 0 ? 2 : 1}));
@@ -49,8 +50,24 @@ function painelDemo(): Painel {
     papel: 'gestor', unidades,
     contatos: [{id: 'd1', nome: 'Sonego (número do site)', whatsapp: '5548991590915', email: null, ativo: true, ordem: 0}],
     historico: [{codigo: '1302', de: 'disponivel', para: 'reservada', por: 'demo@sonego.test', em: hoje.toISOString()}],
-    dias, cliquesWhats: 37,
+    dias, cliquesWhats: 37, eventos: eventosDemo(),
   };
+}
+function eventosDemo(): Evento2[] {
+  const out: Evento2[] = [];
+  const secs: [string, string, number, number][] = [['inicio', 'Residencial Atlântico', 1, 14], ['visita', 'Conheça por dentro', .82, 22], ['ao-vivo', '3D ao vivo', .64, 31], ['apresentacao', 'Visita guiada com a Sofia', .58, 48], ['apartamento', '156 m² pensados para olhar o horizonte', .55, 37], ['ambientes', 'Em cada espaço, a luz do mar', .47, 29], ['local', 'Beira-mar de Balneário Rincão', .31, 18], ['contato', 'Agende sua visita', .22, 11]];
+  const imgs: [string, string, number, number][] = [['piscina.webp', 'Piscina', 9, 7], ['sacada.webp', 'Sacada com churrasqueira', 7, 9], ['living.webp', 'Living integrado', 6, 6], ['lobby.webp', 'Lobby', 3, 4], ['cozinha.webp', 'Cozinha', 2, 5], ['academia.webp', 'Academia', 1, 3]];
+  const clq: [string, string, number][] = [['contato:falar-com-um-corretor', 'Falar com um corretor', 2], ['visita:comecar-a-visita', 'Começar a visita', 3], ['inicio:assistir-ao-filme', 'Assistir ao filme', 4], ['apartamento:final-02', 'Final 02', 2], ['menu:o-apartamento', 'O apartamento', 1]];
+  for (let i = 0; i < 30; i++) {
+    const day = diaISO(29 - i), s = Math.round(14 + 10 * Math.sin(i / 3) + i * .6);
+    out.push({day, tipo: 'sessao', alvo: 'total', rotulo: null, n: s, ms: s * 152000});
+    out.push({day, tipo: 'sessao', alvo: 'aparelho:celular', rotulo: null, n: Math.round(s * .78), ms: 0}, {day, tipo: 'sessao', alvo: 'aparelho:computador', rotulo: null, n: s - Math.round(s * .78), ms: 0});
+    out.push({day, tipo: 'sessao', alvo: 'origem:instagram', rotulo: null, n: Math.round(s * .46), ms: 0}, {day, tipo: 'sessao', alvo: 'origem:whatsapp', rotulo: null, n: Math.round(s * .31), ms: 0}, {day, tipo: 'sessao', alvo: 'origem:direto', rotulo: null, n: s - Math.round(s * .46) - Math.round(s * .31), ms: 0});
+    for (const [alvo, rotulo, alc, seg] of secs) { const n = Math.round(s * alc); out.push({day, tipo: 'secao', alvo, rotulo, n, ms: n * seg * 1000}); }
+    for (const [alvo, rotulo, n, seg] of imgs) out.push({day, tipo: 'imagem', alvo, rotulo, n: Math.round(n * s / 20), ms: Math.round(n * s / 20) * seg * 1000});
+    for (const [alvo, rotulo, n] of clq) out.push({day, tipo: 'clique', alvo, rotulo, n: Math.round(n * s / 16), ms: 0});
+  }
+  return out;
 }
 let memoria: Painel | null = null;
 
@@ -66,33 +83,35 @@ export async function carregarPainel(emp: Empreendimento, email: string): Promis
   if (!supabase) return structuredClone(memoria ||= painelDemo());
   const desde = new Date(); desde.setDate(desde.getDate() - 89);
   const pagSlug = emp.pagina?.split('/')[2] || '';
-  const [u, c, h, m, l, p] = await Promise.all([
-    supabase.from('spatial_unidades').select('codigo,andar,final,tipo,area,status,observacao,atualizado,atualizado_por').eq('slug', emp.slug).order('andar', {ascending: false}).order('codigo'),
+  const [u, c, h, m, l, ev, p] = await Promise.all([
+    supabase.from('spatial_unidades').select('codigo,andar,final,tipo,area,preco,status,observacao,atualizado,atualizado_por').eq('slug', emp.slug).order('andar', {ascending: false}).order('codigo'),
     supabase.from('spatial_contatos_lead').select('id,nome,whatsapp,email,ativo,ordem').eq('slug', emp.slug).order('ordem').order('criado'),
     supabase.from('spatial_unidades_historico').select('codigo,de,para,por,em').eq('slug', emp.slug).order('em', {ascending: false}).limit(30),
     supabase.from('spatial_delivery_metrics').select('day,visits,clicks').eq('slug', pagSlug).gte('day', desde.toISOString().slice(0, 10)).order('day'),
     emp.lead_chave ? supabase.from('spatial_lead_rotacao').select('cliques').eq('chave', emp.lead_chave).maybeSingle() : Promise.resolve({data: null, error: null}),
+    supabase.from('spatial_pagina_eventos').select('day,tipo,alvo,rotulo,n,ms').eq('slug', emp.slug).gte('day', desde.toISOString().slice(0, 10)).limit(5000),
     supabase.from('spatial_construtora_membros').select('papel').eq('slug', emp.slug).eq('email', email.toLowerCase()).maybeSingle(),
   ]);
   if (u.error || c.error || h.error) falha('Não foi possível carregar o painel. Confira a conexão e tente de novo.')(u.error || c.error || h.error);
   return {
     emp, papel: (p.data?.papel as Painel['papel']) || 'gestor',
-    unidades: (u.data as Unidade[]).map(x => ({...x, area: x.area === null ? null : Number(x.area)})),
+    unidades: (u.data as Unidade[]).map(x => ({...x, area: x.area === null ? null : Number(x.area), preco: x.preco === null ? null : Number(x.preco)})),
     contatos: c.data as Contato[], historico: h.data as Evento[],
     dias: m.error ? null : (m.data as Dia[]).map(d => ({day: d.day, visits: Number(d.visits), clicks: Number(d.clicks)})),
+    eventos: ev.error ? null : (ev.data as Evento2[]).map(e => ({...e, n: Number(e.n), ms: Number(e.ms)})),
     cliquesWhats: l.error ? null : Number((l.data as {cliques?: number} | null)?.cliques || 0),
   };
 }
 
 // ---------- escrita ----------
-export async function salvarUnidade(slug: string, codigo: string, status: Status, observacao: string | null) {
+export async function salvarUnidade(slug: string, codigo: string, status: Status, observacao: string | null, preco: number | null) {
   if (!supabase) {
     const u = memoria!.unidades.find(x => x.codigo === codigo)!;
     if (u.status !== status) memoria!.historico.unshift({codigo, de: u.status, para: status, por: 'demonstração', em: new Date().toISOString()});
-    Object.assign(u, {status, observacao, atualizado: new Date().toISOString(), atualizado_por: 'demonstração'});
+    Object.assign(u, {status, observacao, preco, atualizado: new Date().toISOString(), atualizado_por: 'demonstração'});
     return;
   }
-  const {data, error} = await supabase.from('spatial_unidades').update({status, observacao}).eq('slug', slug).eq('codigo', codigo).select('codigo');
+  const {data, error} = await supabase.from('spatial_unidades').update({status, observacao, preco}).eq('slug', slug).eq('codigo', codigo).select('codigo');
   if (error || !data?.length) falha('Não foi possível salvar a unidade. Tente de novo; se continuar, fale com a equipe Spatial.')(error);
 }
 
@@ -127,4 +146,48 @@ export function resumoAcessos(dias: Dia[] | null, periodo: number) {
   const lim = corte.toISOString().slice(0, 10);
   const janela = dias.filter(d => d.day >= lim);
   return {visitas: janela.reduce((s, d) => s + d.visits, 0), cliques: janela.reduce((s, d) => s + d.clicks, 0), janela};
+}
+
+const dinheiro = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});
+export function formatarPreco(v: number | null) { return v === null ? '—' : dinheiro.format(v); }
+export function compactoPreco(v: number) { return v >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mi' : v >= 1e3 ? 'R$ ' + Math.round(v / 1e3) + ' mil' : dinheiro.format(v); }
+// Aceita 1.250.000, 1250000, R$ 1.250.000,00. Vazio = sem valor.
+export function lerPreco(t: string): number | null | 'erro' {
+  const s = t.replace(/[R\$\s]/g, ''); if (!s) return null;
+  const n = Number(s.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+  return Number.isFinite(n) && n > 0 && n < 1e9 ? Math.round(n * 100) / 100 : 'erro';
+}
+export function valores(us: Unidade[]) {
+  const soma = (l: Unidade[]) => l.reduce((s, u) => s + (u.preco || 0), 0);
+  return {vendido: soma(us.filter(u => u.status === 'vendida')), reservado: soma(us.filter(u => u.status === 'reservada')), disponivel: soma(us.filter(u => u.status === 'disponivel')), semValor: us.filter(u => u.preco === null).length};
+}
+export type Linha = {alvo: string; rotulo: string; n: number; ms: number};
+export function desempenho(eventos: Evento2[] | null, periodo: number) {
+  if (!eventos) return null;
+  const corte = new Date(); corte.setDate(corte.getDate() - (periodo - 1));
+  const lim = corte.toISOString().slice(0, 10);
+  const grupos: Record<string, Map<string, Linha>> = {sessao: new Map(), secao: new Map(), imagem: new Map(), clique: new Map()};
+  const porDia = new Map<string, number>();
+  for (const e of eventos) {
+    if (e.day < lim) continue;
+    const g = grupos[e.tipo]; if (!g) continue;
+    const l = g.get(e.alvo) || {alvo: e.alvo, rotulo: '', n: 0, ms: 0};
+    l.n += e.n; l.ms += e.ms; if (e.rotulo) l.rotulo = e.rotulo; g.set(e.alvo, l);
+    if (e.tipo === 'sessao' && e.alvo === 'total') porDia.set(e.day, (porDia.get(e.day) || 0) + e.n);
+  }
+  const lista = (t: string) => [...grupos[t].values()];
+  const total = grupos.sessao.get('total') || {alvo: 'total', rotulo: '', n: 0, ms: 0};
+  const prefixo = (p: string) => lista('sessao').filter(l => l.alvo.startsWith(p)).map(l => ({...l, rotulo: l.alvo.slice(p.length)})).sort((a, b) => b.n - a.n);
+  return {
+    sessoes: total.n, tempoMedio: total.n ? total.ms / total.n : 0,
+    secoes: lista('secao').sort((a, b) => b.n - a.n),
+    imagens: lista('imagem').sort((a, b) => b.n - a.n || b.ms - a.ms),
+    cliques: lista('clique').sort((a, b) => b.n - a.n),
+    aparelhos: prefixo('aparelho:'), origens: prefixo('origem:'),
+    porDia: [...porDia.entries()].sort(),
+  };
+}
+export function duracao(ms: number) {
+  const s = Math.round(ms / 1000); if (s < 60) return s + ' s';
+  const m = Math.floor(s / 60), r = s % 60; return m + ' min' + (r ? ' ' + r + ' s' : '');
 }
