@@ -5,6 +5,7 @@ import type {User} from '@supabase/supabase-js';
 import {Activity, Building2, ExternalLink, Image as ImageIcon, LayoutGrid, LayoutDashboard, List, LogOut, MessageCircle, MousePointerClick, Pencil, Plus, RefreshCw, Smartphone, Timer, Trash2, Users, X} from 'lucide-react';
 import {STATUS, carregarPainel, compactoPreco, demo, desempenho, duracao, formatarPreco, formatarWhats, lerPreco, listarEmpreendimentos, normalizarWhats, removerContato, resumoAcessos, resumoUnidades, salvarContato, salvarUnidade, supabase, valores} from './dados';
 import type {Contato, Empreendimento, Linha, Painel, Status, Unidade} from './dados';
+import {FACHADAS, FachadaPredio} from './fachada';
 import './construtora.css';
 
 const data = (iso: string) => new Date(iso).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
@@ -228,12 +229,14 @@ function Geral({p, irPara}: {p: Painel; irPara: (a: Aba) => void}) {
 
 // ---------- unidades ----------
 function Unidades({p, mudou}: {p: Painel; mudou: () => void}) {
-  const [filtro, setFiltro] = useState<Status | 'todas'>('todas'), [aberta, setAberta] = useState<Unidade | null>(null);
+  const [filtro, setFiltro] = useState<Status | 'todas'>('todas'), [aberta, setAberta] = useState<Unidade | null>(null), [alvo, setFoco] = useState<string | null>('901');
+  const temFachada = !!FACHADAS[p.emp.slug];
   const [vista, setVista] = useState<'predio' | 'lista'>(() => (localStorage.getItem('construtora:vista') as 'lista') || 'predio');
   useEffect(() => { localStorage.setItem('construtora:vista', vista); }, [vista]);
   const andares = [...new Set(p.unidades.map(u => u.andar ?? 0))].sort((a, b) => b - a);
   const r = resumoUnidades(p.unidades), v = valores(p.unidades);
   const visiveis = p.unidades.filter(u => filtro === 'todas' || u.status === filtro);
+  const foco = temFachada ? (visiveis.find(u => u.codigo === alvo) ?? visiveis[0])?.codigo ?? null : alvo;
   return <div className="grade">
     <section className="bloco largo">
       <div className="bloco-topo">
@@ -247,12 +250,14 @@ function Unidades({p, mudou}: {p: Painel; mudou: () => void}) {
       </div>
       {p.papel === 'consulta' && <p className="nota">Seu acesso é só de consulta. Para mudar unidades, peça a um gestor.</p>}
 
+      <div className={temFachada ? 'unidades-layout' : ''}>
+      {temFachada && <FachadaPredio slug={p.emp.slug} unidades={visiveis} foco={foco} setFoco={setFoco} abrir={setAberta} />}
       {vista === 'predio' ? <div className="predio">
         {andares.map(a => <div className="andar" key={a}>
           <span className="n-andar">{a === 13 ? 'Cob.' : a + 'º'}</span>
           {p.unidades.filter(u => (u.andar ?? 0) === a).map(u => {
             const apagada = filtro !== 'todas' && u.status !== filtro;
-            return <button key={u.codigo} className={`unidade st-${u.status}${apagada ? ' apagada' : ''}`} onClick={() => setAberta(u)} aria-label={`Unidade ${u.codigo}, ${STATUS[u.status]}${u.preco ? ', ' + formatarPreco(u.preco) : ''}`}>
+            return <button key={u.codigo} disabled={apagada} className={`unidade st-${u.status}${apagada ? ' apagada' : ''}${foco === u.codigo ? ' foco' : ''}`} onClick={() => setAberta(u)} onMouseEnter={() => setFoco(u.codigo)} onFocus={() => setFoco(u.codigo)} aria-label={`Unidade ${u.codigo}, ${STATUS[u.status]}${u.preco ? ', ' + formatarPreco(u.preco) : ''}`}>
               <span className="u-l1"><b>{u.codigo}</b><span className="u-st">{STATUS[u.status]}</span></span>
               <span className="u-l2">{u.preco ? compactoPreco(u.preco) : 'Sem valor'}</span>
             </button>;
@@ -260,7 +265,7 @@ function Unidades({p, mudou}: {p: Painel; mudou: () => void}) {
         </div>)}
       </div> : <div className="tabela-rolo"><table className="tabela">
         <thead><tr><th scope="col">Unidade</th><th scope="col">Tipo</th><th scope="col" className="num">Área</th><th scope="col" className="num">Valor</th><th scope="col">Situação</th><th scope="col">Atualizado</th></tr></thead>
-        <tbody>{visiveis.map(u => <tr key={u.codigo} onClick={() => setAberta(u)}>
+        <tbody>{visiveis.map(u => <tr key={u.codigo} className={foco === u.codigo ? 'foco' : ''} onClick={() => setAberta(u)} onMouseEnter={() => setFoco(u.codigo)}>
           <th scope="row"><button className="link-linha" onClick={e => { e.stopPropagation(); setAberta(u); }}>{u.codigo}</button></th>
           <td>{[u.tipo, u.final && 'final ' + u.final].filter(Boolean).join(' · ')}</td>
           <td className="num">{u.area ? u.area.toLocaleString('pt-BR') + ' m²' : '—'}</td>
@@ -269,6 +274,7 @@ function Unidades({p, mudou}: {p: Painel; mudou: () => void}) {
           <td className="sub">{data(u.atualizado)}</td>
         </tr>)}</tbody>
       </table></div>}
+      </div>
 
       <dl className="resumo-valores">
         <div><dt>Vendido</dt><dd>{formatarPreco(v.vendido)}</dd></div>

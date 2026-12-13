@@ -251,3 +251,33 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:16px;min-width:0}legend{fo
 .tm-marcas{display:flex;align-items:center;gap:12px;min-width:0}.tm-marcas .selo{border-radius:9px;display:block}
 .tm-emp{height:30px;width:auto;max-width:60vw}
 @media (max-width:820px){.entrar-arte img{width:150px}.faixa-marca{padding:18px;gap:16px 20px}.fm-emp{height:40px}.fm-sep{display:none}.fm-spatial{display:none}.fm-cons img{height:28px}}
+
+/* fachada interativa */
+.unidades-layout{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:28px;align-items:start}
+.unidades-layout>.predio{max-width:none}
+.fachada{margin:0;position:sticky;top:20px;display:grid;gap:10px}
+.fachada-quadro{position:relative;border-radius:var(--r2);overflow:hidden;background:#1d2a2a;box-shadow:var(--sombra)}
+.fachada svg{display:block;width:100%;height:auto;aspect-ratio:600/1110}
+.fachada-quadro{width:min(100%,max(260px,calc((100dvh - 110px)*.54)));margin:auto}
+.fu{fill:transparent;cursor:pointer;outline:none}
+.fu:focus-visible{stroke:white;stroke-width:4}
+.pino{pointer-events:none;animation:unidade-entra .18s ease-out;--luz:#96ffcb;--fundo:#07503c}
+.pino.st-reservada{--luz:#ffda84;--fundo:#80480a}
+.pino.st-vendida{--luz:#ff9597;--fundo:#852c38}
+.pino.st-bloqueada{--luz:#e2e9ec;--fundo:#39474c}
+.pino path{stroke-linejoin:round;stroke:var(--luz)}
+.pino .halo{fill:none;stroke-width:9;opacity:.55;filter:blur(6px)}
+.pino .contorno{fill:var(--luz);fill-opacity:.11;stroke-width:2.6}
+.pino circle{fill:white;stroke:var(--luz);stroke-width:3;filter:drop-shadow(0 0 6px var(--luz))}
+.pino rect{fill:var(--fundo);stroke:var(--luz);stroke-width:1.8}
+.pino text{fill:white;font:600 27px system-ui,sans-serif;text-anchor:middle}
+@keyframes unidade-entra{from{opacity:.25}to{opacity:1}}
+.fachada-ficha{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:11px 13px;border-radius:var(--r2);background:rgb(255 255 255 / .96);box-shadow:0 5px 20px #10231a26;pointer-events:none}
+.fachada-ficha.alta{top:10px;bottom:auto}
+.fachada-ficha small{width:100%;color:var(--sub)}
+.fachada figcaption{font-size:.8125rem;color:var(--mudo)}
+.unidade.foco{border-color:var(--c);box-shadow:inset 3px 0 0 var(--cf),0 0 0 2px var(--cf)}
+.tabela tbody tr.foco{background:var(--sup-2)}
+@media (max-width:1100px){html{scroll-padding-top:76px}.unidades-layout{grid-template-columns:1fr}.fachada{position:static;max-width:420px;margin:0 auto;width:100%}.fachada-quadro{width:min(100%,310px)}}
+@media (max-width:560px){.fachada{max-width:280px}.fachada-quadro{width:100%}}
+@media (prefers-reduced-motion:reduce){.pino{animation:none}}
