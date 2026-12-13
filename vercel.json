@@ -116,6 +116,10 @@
       "destination": "/marketing.html"
     },
     {
+      "source": "/construtora",
+      "destination": "/construtora.html"
+    },
+    {
       "source": "/portal",
       "destination": "/portal.html"
     },

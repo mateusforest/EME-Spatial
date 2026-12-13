@@ -956,5 +956,21 @@ html.locked { overflow: hidden; }
   });
 
 })();
+
+// Portal da construtora: o WhatsApp de quem atende vem da lista que a Sonego mantém em /construtora
+// (rodízio entre os contatos ativos, /api/contato). Abre a aba na hora do clique para o navegador não bloquear;
+// se o servidor não responder em 1,5 s ou não houver contato ativo, segue o número fixo do link.
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const fixo = a.href, aba = window.open('', '_blank');
+  const ir = url => { if (aba && !aba.closed) { try { aba.opener = null; } catch {} aba.location.href = url; } else location.href = url; };
+  const t = new AbortController(), limite = setTimeout(() => t.abort(), 1500);
+  fetch('/api/contato', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({slug: 'residencial-atlantico'}), signal: t.signal})
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { const n = d && d.whatsapp; ir(n && /^55\d{10,11}$/.test(n) ? fixo.replace(/wa\.me\/\d+/, 'wa.me/' + n) : fixo); })
+    .catch(() => ir(fixo)).finally(() => clearTimeout(limite));
+});
 </script>
 </body></html>
