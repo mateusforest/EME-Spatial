@@ -1,3 +1,5 @@
+import {key} from '../../shared/management'
+import type {Entry} from '../../shared/management'
 import {useEffect, useState} from 'react';
 import {ArrowUpRight, Check, Copy, RefreshCw} from 'lucide-react';
 import {realProjects, summarizeMetrics, summarizeMoney} from '../../shared/portal-projects';
@@ -13,7 +15,7 @@ const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Sao_Pau
 
 const otherDeliveries = publishedDeliveries.filter(d => !realProjects.some(p => p.slug === d.slug));
 
-export default function Projects({go}: {go: (page: string, doc?: string) => void}) {
+export default function Projects({go,entries}: {entries:Entry[],go: (page: string, doc?: string) => void}) {
   const [metrics, setMetrics] = useState<{rows: MetricRow[] | null; leads: LeadRow[] | null} | null>(null);
   const [copied, setCopied] = useState('');
   const refresh = () => { setMetrics(null); loadMetrics().then(setMetrics); };
@@ -43,7 +45,7 @@ export default function Projects({go}: {go: (page: string, doc?: string) => void
       <a className="real-cover" href={project.url} target="_blank" rel="noreferrer"><img src={project.cover} alt={'Capa de ' + project.name}/><span className="image-tag">{project.stage.toUpperCase()}</span></a>
       <div className="real-body">
         <small>{[project.client, project.kind].filter(Boolean).join(' · ')}</small>
-        <h3>{project.name}</h3>
+        <h3>{project.name}</h3><button className="secondary" onClick={()=>go('projetos',project.slug)}>Painel do projeto <ArrowUpRight size={14}/></button>
         <div className="real-link"><a href={project.url} target="_blank" rel="noreferrer">emespatial.com{project.url} <ArrowUpRight size={13}/></a><button className="text-button" onClick={() => copy(project.slug, project.url)}>{copied === project.slug ? <><Check size={13}/>Copiado</> : <><Copy size={13}/>Copiar link</>}</button></div>
         <dl className="real-numbers">
           <div><dt>Acessos</dt><dd>{loading ? '…' : numbers.visits === null ? '—' : count(numbers.visits)}</dd><small>{numbers.visits === null ? 'Contagem ainda não ligada' : numbers.since ? 'Hoje ' + count(numbers.visitsToday) + ' · 7 dias ' + count(numbers.visitsWeek) + ' · desde ' + day(numbers.since) : 'Nenhum acesso contado ainda'}</small></div>
@@ -53,7 +55,7 @@ export default function Projects({go}: {go: (page: string, doc?: string) => void
         </dl>
       </div>
     </article>)}</div>
-    {otherDeliveries.length > 0 && <details className="panel showcase-deliveries"><summary>Outras entregas públicas ({otherDeliveries.length})</summary>
+    {entries.filter(e=>e.type==='contratos'&&!realProjects.some(p=>p.slug===key(e))).map(e=><button className="secondary" key={e.id} onClick={()=>go('projetos',key(e))}>{e.name} ↗</button>)}{otherDeliveries.length > 0 && <details className="panel showcase-deliveries"><summary>Outras entregas públicas ({otherDeliveries.length})</summary>
       {otherDeliveries.map(d => <a className="showcase-tool" key={d.slug} href={d.href} target="_blank" rel="noreferrer"><div><strong>{d.name}</strong><small>{d.category} · {d.stage}</small></div><ArrowUpRight size={15}/></a>)}
     </details>}
   </>;
