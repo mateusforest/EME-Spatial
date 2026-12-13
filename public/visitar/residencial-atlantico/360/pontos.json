@@ -1,5 +1,5 @@
 {
- "v": "12130208",
+ "v": "12130502",
  "tamanhos": {
   "m": 4096
  },
@@ -398,13 +398,13 @@
    "marcas": [
     {
      "para": "deck",
-     "yaw": 85.2,
-     "pitch": -7.7
+     "yaw": 84.8,
+     "pitch": -8.2
     },
     {
-     "para": "salao",
-     "yaw": 175.1,
-     "pitch": -12.8
+     "para": "academia",
+     "yaw": 177.9,
+     "pitch": -11.0
     }
    ]
   },
@@ -427,18 +427,18 @@
    "marcas": [
     {
      "para": "piscina",
-     "yaw": -94.8,
-     "pitch": -7.7
+     "yaw": -95.2,
+     "pitch": -8.2
     },
     {
-     "para": "academia",
-     "yaw": -179.3,
-     "pitch": -20.6
+     "para": "salao",
+     "yaw": -165.0,
+     "pitch": -9.1
     }
    ]
   },
   "salao": {
-   "nome": "Salão do lazer",
+   "nome": "Salão de festas",
    "grupo": "lazer",
    "yaw": 0,
    "pitch": -5,
@@ -455,14 +455,14 @@
    },
    "marcas": [
     {
-     "para": "piscina",
-     "yaw": -4.9,
-     "pitch": -12.8
+     "para": "deck",
+     "yaw": 15.0,
+     "pitch": -9.1
     },
     {
      "para": "academia",
-     "yaw": 71.4,
-     "pitch": -7.7
+     "yaw": -86.5,
+     "pitch": -11.2
     }
    ]
   },
@@ -485,13 +485,13 @@
    "marcas": [
     {
      "para": "salao",
-     "yaw": -108.6,
-     "pitch": -7.7
+     "yaw": 93.5,
+     "pitch": -11.2
     },
     {
-     "para": "deck",
-     "yaw": 0.7,
-     "pitch": -20.6
+     "para": "piscina",
+     "yaw": -2.1,
+     "pitch": -11.0
     }
    ]
   },
@@ -514,8 +514,8 @@
    "marcas": [
     {
      "para": "entrada",
-     "yaw": -34.5,
-     "pitch": -21.8
+     "yaw": -12.2,
+     "pitch": -8.4
     }
    ]
   },
@@ -538,8 +538,8 @@
    "marcas": [
     {
      "para": "lobby",
-     "yaw": 145.5,
-     "pitch": -23.0
+     "yaw": 167.8,
+     "pitch": -9.0
     },
     {
      "para": "calcadao",
@@ -632,12 +632,12 @@
     },
     {
      "para": "piscina",
-     "yaw": 164.8,
-     "pitch": -39.3
+     "yaw": 164.3,
+     "pitch": -35.6
     },
     {
      "para": "sacada",
-     "yaw": 164.3,
+     "yaw": 166.7,
      "pitch": -0.1
     }
    ]
