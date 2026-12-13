@@ -53,6 +53,14 @@ section{padding:96px 0}
 .fichas div{font-size:13px;opacity:.85}
 .fichas b{display:block;font-family:Cormorant,serif;font-weight:500;font-size:30px;line-height:1.1;opacity:1}
 
+.hero .filme{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:opacity 1s var(--ease)}
+.hero .conteudo{transition:opacity .8s var(--ease)}
+.hero.filmando .conteudo{opacity:0;pointer-events:none}
+.hero:not(.filmando) .filme{opacity:0;pointer-events:none}
+.som{position:absolute;z-index:3;right:24px;bottom:24px;display:none;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:600 14px "Hanken Grotesk",sans-serif;cursor:pointer;min-height:44px}
+.hero.filmando .som{display:inline-flex}
+.btn-texto{background:none;border:0;color:#fff;font:600 15px "Hanken Grotesk",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:13px 8px}
+.hero .conteudo{z-index:2}
 /* preço */
 .preco{background:var(--verde);color:#fff;padding:40px 0}
 .preco .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
@@ -163,6 +171,8 @@ footer{background:#0b1513;color:rgba(255,255,255,.5);font-size:12px;padding:0 0 
 <main>
 <section class="hero" id="inicio" style="padding:0">
   <img src="img/pergolado.jpg" alt="Torre do Village Prime Eldorado vista da praça">
+  <video class="filme" id="filme" muted playsinline preload="metadata" aria-label="Filme de abertura do Village Prime Eldorado"></video>
+  <button class="som" id="som" type="button" aria-pressed="false">Ativar o som</button>
   <div class="conteudo wrap">
     <p class="eyebrow" style="color:var(--ouro2)">Canopus · Lançamento · São Luís/MA</p>
     <h1>Village Prime<br><em>Eldorado</em></h1>
@@ -170,6 +180,7 @@ footer{background:#0b1513;color:rgba(255,255,255,.5);font-size:12px;padding:0 0 
     <div class="acoes">
       <a class="btn btn-ouro" href="#vistas">Conhecer o lazer</a>
       <a class="btn btn-linha" href="3d/">Visita 3D</a>
+      <button class="btn-texto" id="rever" type="button">Ver o filme com som</button>
     </div>
     <div class="fichas">
       <div><b>2</b>quartos</div>
@@ -375,6 +386,18 @@ $('form').addEventListener('submit',e=>{
   const msg=`Olá! Sou ${nome} e quero saber mais sobre o Village Prime Eldorado. Simulei: imóvel ${$('oValor').textContent}, entrada ${$('oEntrada').textContent}, ${$('oPrazo').textContent}, parcela de ${$('parcela').textContent}.`;
   window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
 });
+
+// filme de abertura: toca uma vez, sem som, e depois mostra a página; o botão de baixo liga o som
+const hero=document.getElementById('inicio'), filme=$('filme'), som=$('som');
+const emPe=matchMedia('(max-aspect-ratio: 1/1)').matches;
+filme.src=emPe?'video/abertura-15s-m.mp4':'video/abertura-15s.mp4';
+filme.poster=emPe?'video/abertura-parado-m.webp':'video/abertura-parado.webp';
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData);
+function tocar(comSom){hero.classList.add('filmando');filme.currentTime=0;filme.muted=!comSom;som.textContent=comSom?'Desligar o som':'Ativar o som';som.setAttribute('aria-pressed',comSom);filme.play().catch(()=>hero.classList.remove('filmando'))}
+filme.addEventListener('ended',()=>hero.classList.remove('filmando'));
+som.onclick=()=>{filme.muted=!filme.muted;som.textContent=filme.muted?'Ativar o som':'Desligar o som';som.setAttribute('aria-pressed',!filme.muted)};
+$('rever').onclick=()=>{scrollTo({top:0});tocar(true)};
+if(!calmo)tocar(false);
 
 // topo e revelação
 const topo=$('topo');
