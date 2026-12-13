@@ -10,6 +10,11 @@ import './construtora.css';
 const data = (iso: string) => new Date(iso).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
 const numero = (n: number) => n.toLocaleString('pt-BR');
 const pct = (a: number, b: number) => b ? Math.round(100 * a / b) : 0;
+// Marcas de cada empreendimento: logo do empreendimento e da construtora, em versão clara e escura.
+const MARCAS: Record<string, {emp: string; construtora: string; vertical?: string}> = {
+  'residencial-atlantico': {emp: '/assets/marcas/atlantico', construtora: '/assets/marcas/sonego', vertical: '/assets/marcas/sonego-vertical'},
+};
+const Spatial = ({claro = true}: {claro?: boolean}) => <span className={'spatial' + (claro ? ' claro' : '')}><img className="selo" src="/assets/marcas/spatial-selo.webp" alt="" width={40} height={40} /><span className="palavra"><b>eme</b>spatial<i>.</i></span></span>;
 const ORIGEM: Record<string, string> = {instagram: 'Instagram', whatsapp: 'WhatsApp', facebook: 'Facebook', google: 'Google', direto: 'Link direto'};
 
 // ---------- acesso ----------
@@ -29,9 +34,9 @@ function Entrar() {
     else setAviso('Se este e-mail tiver acesso, o link de nova senha chega em instantes.');
   }
   return <main className="entrar">
-    <div className="entrar-arte" aria-hidden="true"><img src="/assets/residencial-atlantico/torre.webp" alt="" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} /></div>
+    <div className="entrar-arte"><img src="/assets/marcas/spatial-logo.webp" alt="EME Spatial" width={320} height={320} /></div>
     <form onSubmit={enviar} noValidate>
-      <p className="marca">EME Spatial</p>
+      <Spatial claro={false} />
       <h1>Portal da construtora</h1>
       <p className="sub">Unidades, valores, contatos dos leads e o desempenho da página do seu empreendimento.</p>
       <label>E-mail<input type="email" autoComplete="email" value={email} onChange={e => { setEmail(e.target.value); setErro(''); }} required /></label>
@@ -91,16 +96,18 @@ function Portal({email, sair}: {email: string; sair: (() => void) | null}) {
   useEffect(() => { history.replaceState(null, '', '#' + aba); window.scrollTo(0, 0); }, [aba]);
   useEffect(() => { const f = () => { const h = location.hash.slice(1) as Aba; if (ABAS.some(a => a[0] === h)) setAba(h); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   const nome = painel?.emp.nome || emps?.find(e => e.slug === slug)?.nome || '';
+  const marca = MARCAS[slug];
 
   return <div className="portal">
     <aside className="lateral">
-      <div className="lat-marca"><span className="selo" aria-hidden="true">S</span><div><p>EME Spatial</p><small>Portal da construtora</small></div></div>
+      <div className="lat-marca"><Spatial /><small>Portal da construtora</small></div>
       <div className="lat-emp">
         <span className="rotulo">Empreendimento</span>
         {emps && emps.length > 1
           ? <label><span className="vh">Empreendimento</span><select value={slug} onChange={e => { setPainel(null); setSlug(e.target.value); }}>{emps.map(e => <option key={e.slug} value={e.slug}>{e.nome}</option>)}</select></label>
-          : <b>{nome || 'Carregando…'}</b>}
-        {painel && <small>{painel.emp.construtora}</small>}
+          : <b className={marca ? 'vh' : ''}>{nome || 'Carregando…'}</b>}
+        {marca && <img className="lat-logo-emp" src={marca.emp + '-claro.svg'} alt="" />}
+        {painel && (marca ? <span className="lat-por"><span>por</span><img src={marca.construtora + '-claro.svg'} alt={painel.emp.construtora} /></span> : <small>{painel.emp.construtora}</small>)}
       </div>
       <nav className="lat-nav" aria-label="Seções">
         {ABAS.map(([id, n, i]) => <button key={id} className={aba === id ? 'ativa' : ''} aria-current={aba === id ? 'page' : undefined} onClick={() => setAba(id)}>{i}<span>{n}</span></button>)}
@@ -113,11 +120,17 @@ function Portal({email, sair}: {email: string; sair: (() => void) | null}) {
 
     <div className="principal">
       <header className="topo-movel">
-        <div><small>Portal da construtora</small><b>{nome || 'Carregando…'}</b></div>
+        <div className="tm-marcas"><img className="selo" src="/assets/marcas/spatial-selo.webp" alt="EME Spatial" width={36} height={36} />{marca ? <img className="tm-emp" src={marca.emp + '-claro.svg'} alt={nome} /> : <b>{nome || 'Carregando…'}</b>}</div>
         {sair && <button className="btn icone" onClick={sair} aria-label="Sair" title="Sair"><LogOut /></button>}
       </header>
       {demo && <p className="faixa-demo">Demonstração com números de exemplo. As mudanças ficam só nesta aba e somem ao recarregar.</p>}
       <main className="conteudo" id="conteudo">
+        {marca && painel && aba === 'geral' && <div className="faixa-marca">
+          <img className="fm-emp" src={marca.emp + '-escuro.svg'} alt={nome} />
+          <span className="fm-sep" aria-hidden="true" />
+          <div className="fm-cons"><small>Incorporação</small><img src={marca.construtora + '-escuro.svg'} alt={painel.emp.construtora} /></div>
+          <div className="fm-cons fm-spatial"><small>Tecnologia e vendas digitais</small><Spatial claro={false} /></div>
+        </div>}
         <div className="cabeca"><h1>{ABAS.find(a => a[0] === aba)![1]}</h1>{painel && <button className="btn fantasma" onClick={recarregar}><RefreshCw />Atualizar</button>}</div>
         {erro && <div className="aviso-erro" role="alert"><p>{erro}</p><button className="btn" onClick={recarregar}><RefreshCw />Tentar de novo</button></div>}
         {emps && !emps.length && <div className="vazio"><h2>Nenhum empreendimento liberado ainda</h2><p>Esta conta entrou, mas ainda não está ligada a um empreendimento. Peça à equipe Spatial para liberar o acesso de <b>{email}</b>.</p></div>}
