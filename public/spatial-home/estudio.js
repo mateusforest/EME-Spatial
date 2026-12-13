@@ -1,6 +1,27 @@
 const {services, templates} = JSON.parse(document.getElementById('studio-catalog').textContent);
 
 const find = selector => document.querySelector(selector);
+const arrowIcon = find('#explore .sp-arrow').outerHTML;
+const header = find('.sc-head');
+const toggle = find('.sc-toggle');
+function setMenu(open) {
+  toggle.setAttribute('aria-expanded', String(open));
+}
+toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('click', event => {
+  if (!toggle.contains(event.target)) setMenu(false);
+});
+header.addEventListener('focusout', event => {
+  if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+    setMenu(false);
+    toggle.focus();
+  }
+});
+matchMedia('(max-width: 720px)').addEventListener('change', () => setMenu(false));
+window.addEventListener('pageshow', () => setMenu(false));
 const stage = find('.sc-stage');
 const range = find('.sc-range');
 const index = find('.sc-index');
@@ -89,14 +110,11 @@ services.forEach((service, i) => {
   button.type = 'button';
   const text = document.createElement('span');
   text.textContent = service.title;
-  const arrow = document.createElement('span');
-  arrow.textContent = '↗';
-  arrow.setAttribute('aria-hidden', 'true');
   const thumbnail = new Image();
   thumbnail.alt = '';
   thumbnail.src = asset(service.images?.[1] || service.cover);
   button.dataset.type = service.type;
-  button.append(thumbnail, text, arrow);
+  button.append(thumbnail, text);
   button.onclick = () => showService(i);
   index.append(button);
   const option = document.createElement('label');
@@ -186,17 +204,17 @@ function detailPage(service) {
       <div class="detail-visual"></div></section>
     <section class="detail-body section"><div><h2>O que envolve.</h2><p class="detail-copy">${service.context}</p></div>
       <div><ul>${service.deliverables.map(item => '<li>' + item + '</li>').join('')}</ul>
-      <a class="text-link detail-cta" href="#briefing">Preparar meu briefing ↗</a></div></section>`;
+      <a class="text-link detail-cta" href="#briefing">Preparar meu briefing ${arrowIcon}</a></div></section>`;
   const visual = detail.querySelector('.detail-visual');
   if (service.type === 'sites') {
     visual.innerHTML = `<div class="template-gallery">${templates.map(t => `<a href="${templateUrl(t.slug)}">
       <img src="${asset('modelo-' + t.slug)}" alt="Prévia do modelo ${t.name}">
-      <small>${t.sector}</small><h2>${t.name}</h2><p>${t.feature}</p><span>Abrir modelo ↗</span></a>`).join('')}</div>`;
+      <small>${t.sector}</small><h2>${t.name}</h2><p>${t.feature}</p><span>Abrir modelo ${arrowIcon}</span></a>`).join('')}</div>`;
   } else if (service.type === 'live') {
     const visit = document.createElement("a");
     visit.className = "text-link";
     visit.href = "/visita-terreno/";
-    visit.textContent = "Abrir a casa no terreno ↗";
+    visit.innerHTML = `Abrir a casa no terreno ${arrowIcon}`;
     visual.before(visit);
     showLiveConcept(visual);
   } else {
