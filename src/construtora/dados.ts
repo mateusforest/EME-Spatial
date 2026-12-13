@@ -9,7 +9,16 @@ export type Contato = {id: string; nome: string; whatsapp: string; email: string
 export type Evento = {codigo: string; de: string | null; para: Status; por: string | null; em: string};
 export type Dia = {day: string; visits: number; clicks: number};
 export type Evento2 = {day: string; tipo: 'sessao' | 'secao' | 'imagem' | 'clique'; alvo: string; rotulo: string | null; n: number; ms: number};
-export type Painel = {emp: Empreendimento; papel: 'gestor' | 'consulta'; unidades: Unidade[]; contatos: Contato[]; historico: Evento[]; dias: Dia[] | null; cliquesWhats: number | null; eventos: Evento2[] | null};
+export type Forma = 'financiamento' | 'direto' | 'a_vista' | 'permuta' | 'outro';
+export type Repasse = 'nao_se_aplica' | 'aguardando' | 'em_analise' | 'assinado' | 'liberado';
+export type Venda = {codigo: string; valor: number | null; data: string | null; forma: Forma; repasse: Repasse; repasse_valor: number | null; repasse_data: string | null; comissao_pct: number | null; comissao_paga: boolean; observacao: string | null; atualizado?: string; atualizado_por?: string | null};
+export type Financeiro = {custo_total: number | null; comissao_padrao: number};
+export type Material = {id: string; nome: string; arquivo: string; categoria: string; setor: string; tamanho: number; criado: string | null; url?: string; capa?: string; origem: 'site' | 'portal'};
+export type Painel = {emp: Empreendimento; papel: 'gestor' | 'consulta'; unidades: Unidade[]; contatos: Contato[]; historico: Evento[]; dias: Dia[] | null; cliquesWhats: number | null; eventos: Evento2[] | null;
+  vendas: Venda[] | null; financeiro: Financeiro | null; materiais: Material[] | null};
+
+export const FORMA: Record<Forma, string> = {financiamento: 'Financiamento', direto: 'Direto com a construtora', a_vista: 'À vista', permuta: 'Permuta', outro: 'Outra'};
+export const REPASSE: Record<Repasse, string> = {nao_se_aplica: 'Não se aplica', aguardando: 'Aguardando', em_analise: 'Em análise no banco', assinado: 'Contrato assinado', liberado: 'Liberado'};
 
 export const STATUS: Record<Status, string> = {disponivel: 'Disponível', reservada: 'Reservada', vendida: 'Vendida', bloqueada: 'Bloqueada'};
 
@@ -51,6 +60,14 @@ function painelDemo(): Painel {
     contatos: [{id: 'd1', nome: 'Sonego (número do site)', whatsapp: '5548991590915', email: null, ativo: true, ordem: 0}],
     historico: [{codigo: '1302', de: 'disponivel', para: 'reservada', por: 'demo@sonego.test', em: hoje.toISOString()}],
     dias, cliquesWhats: 37, eventos: eventosDemo(),
+    vendas: [
+      {codigo: '301', valor: 1225000, data: diaISO(64), forma: 'financiamento', repasse: 'liberado', repasse_valor: 857500, repasse_data: diaISO(20), comissao_pct: 5, comissao_paga: true, observacao: null},
+      {codigo: '402', valor: 1250000, data: diaISO(41), forma: 'financiamento', repasse: 'assinado', repasse_valor: null, repasse_data: null, comissao_pct: 5, comissao_paga: false, observacao: null},
+      {codigo: '702', valor: 1290000, data: diaISO(18), forma: 'financiamento', repasse: 'em_analise', repasse_valor: null, repasse_data: null, comissao_pct: 5, comissao_paga: false, observacao: null},
+      {codigo: '1101', valor: 1380000, data: diaISO(6), forma: 'direto', repasse: 'nao_se_aplica', repasse_valor: null, repasse_data: null, comissao_pct: 4, comissao_paga: false, observacao: null},
+    ],
+    financeiro: {custo_total: 21500000, comissao_padrao: 5},
+    materiais: [{id: 'mat-demo', nome: 'Tabela de vendas dezembro', arquivo: 'tabela-dezembro.pdf', categoria: 'Documentos', setor: 'Comercial', tamanho: 412000, criado: hoje.toISOString(), origem: 'portal'}],
   };
 }
 function eventosDemo(): Evento2[] {
@@ -83,7 +100,7 @@ export async function carregarPainel(emp: Empreendimento, email: string): Promis
   if (!supabase) return structuredClone(memoria ||= painelDemo());
   const desde = new Date(); desde.setDate(desde.getDate() - 89);
   const pagSlug = emp.pagina?.split('/')[2] || '';
-  const [u, c, h, m, l, ev, p] = await Promise.all([
+  const [u, c, h, m, l, ev, p, vd, fi, mt] = await Promise.all([
     supabase.from('spatial_unidades').select('codigo,andar,final,tipo,area,preco,status,observacao,atualizado,atualizado_por').eq('slug', emp.slug).order('andar', {ascending: false}).order('codigo'),
     supabase.from('spatial_contatos_lead').select('id,nome,whatsapp,email,ativo,ordem').eq('slug', emp.slug).order('ordem').order('criado'),
     supabase.from('spatial_unidades_historico').select('codigo,de,para,por,em').eq('slug', emp.slug).order('em', {ascending: false}).limit(30),
@@ -91,6 +108,9 @@ export async function carregarPainel(emp: Empreendimento, email: string): Promis
     emp.lead_chave ? supabase.from('spatial_lead_rotacao').select('cliques').eq('chave', emp.lead_chave).maybeSingle() : Promise.resolve({data: null, error: null}),
     supabase.from('spatial_pagina_eventos').select('day,tipo,alvo,rotulo,n,ms').eq('slug', emp.slug).gte('day', desde.toISOString().slice(0, 10)).limit(5000),
     supabase.from('spatial_construtora_membros').select('papel').eq('slug', emp.slug).eq('email', email.toLowerCase()).maybeSingle(),
+    supabase.from('spatial_vendas').select('codigo,valor,data,forma,repasse,repasse_valor,repasse_data,comissao_pct,comissao_paga,observacao,atualizado,atualizado_por').eq('slug', emp.slug),
+    supabase.from('spatial_financeiro').select('custo_total,comissao_padrao').eq('slug', emp.slug).maybeSingle(),
+    supabase.rpc('spatial_construtora_materiais', {p_slug: emp.slug}),
   ]);
   if (u.error || c.error || h.error) falha('Não foi possível carregar o painel. Confira a conexão e tente de novo.')(u.error || c.error || h.error);
   return {
@@ -100,10 +120,41 @@ export async function carregarPainel(emp: Empreendimento, email: string): Promis
     dias: m.error ? null : (m.data as Dia[]).map(d => ({day: d.day, visits: Number(d.visits), clicks: Number(d.clicks)})),
     eventos: ev.error ? null : (ev.data as Evento2[]).map(e => ({...e, n: Number(e.n), ms: Number(e.ms)})),
     cliquesWhats: l.error ? null : Number((l.data as {cliques?: number} | null)?.cliques || 0),
+    vendas: vd.error ? null : (vd.data as Venda[]).map(v => ({...v, valor: num(v.valor), repasse_valor: num(v.repasse_valor), comissao_pct: num(v.comissao_pct)})),
+    financeiro: vd.error || fi.error ? null : fi.data ? {custo_total: num((fi.data as Financeiro).custo_total), comissao_padrao: Number((fi.data as Financeiro).comissao_padrao)} : {custo_total: null, comissao_padrao: 5},
+    materiais: mt.error ? null : (mt.data as Material[]).map(x => ({...x, tamanho: Number(x.tamanho), origem: 'portal' as const})),
   };
 }
 
+const num = (v: unknown) => v === null || v === undefined ? null : Number(v);
+
 // ---------- escrita ----------
+export async function salvarVenda(slug: string, v: Venda) {
+  const {atualizado: _a, atualizado_por: _p, ...campos} = v;
+  if (!supabase) {
+    const lista = memoria!.vendas!, i = lista.findIndex(x => x.codigo === v.codigo);
+    if (i >= 0) lista[i] = campos; else lista.push(campos);
+    return;
+  }
+  const {data, error} = await supabase.from('spatial_vendas').upsert({...campos, slug}).select('codigo');
+  if (error || !data?.length) falha('Não foi possível salvar a venda. Tente de novo; se continuar, fale com a equipe Spatial.')(error);
+}
+
+export async function salvarFinanceiro(slug: string, f: Financeiro) {
+  if (!supabase) { memoria!.financeiro = f; return; }
+  const {data, error} = await supabase.from('spatial_financeiro').upsert({...f, slug}).select('slug');
+  if (error || !data?.length) falha('Não foi possível salvar os parâmetros. Tente de novo.')(error);
+}
+
+// Link temporário (15 min) de um arquivo anexado no portal Spatial.
+export async function linkMaterial(id: string) {
+  if (!supabase) throw Error('Na demonstração os arquivos do portal não abrem.');
+  const s = (await supabase.auth.getSession()).data.session;
+  if (!s) throw Error('Entre de novo para abrir o arquivo.');
+  const r = await fetch('/api/materiais', {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token}, body: JSON.stringify({action: 'compartilhado', id})});
+  if (!r.ok) throw Error('Não foi possível abrir o arquivo agora. Tente de novo em instantes.');
+  return (await r.json()).url as string;
+}
 export async function salvarUnidade(slug: string, codigo: string, status: Status, observacao: string | null, preco: number | null) {
   if (!supabase) {
     const u = memoria!.unidades.find(x => x.codigo === codigo)!;
@@ -135,6 +186,52 @@ export async function removerContato(id: string) {
 }
 
 // ---------- números ----------
+export function financas(p: Painel) {
+  const padrao = p.financeiro?.comissao_padrao ?? 5, vendas = new Map((p.vendas || []).map(v => [v.codigo, v]));
+  const soma = (l: number[]) => l.reduce((a, b) => a + b, 0);
+  const vendidas = p.unidades.filter(u => u.status === 'vendida').map(u => {
+    const v = vendas.get(u.codigo);
+    const valor = v?.valor ?? u.preco ?? 0, pctC = v?.comissao_pct ?? padrao;
+    return {u, v, valor, comissao: valor * pctC / 100, pctC};
+  });
+  const reservado = soma(p.unidades.filter(u => u.status === 'reservada').map(u => u.preco || 0));
+  const estoque = soma(p.unidades.filter(u => u.status === 'disponivel' || u.status === 'bloqueada').map(u => u.preco || 0));
+  const vendido = soma(vendidas.map(x => x.valor)), potencial = vendido + reservado + estoque;
+  const semValor = p.unidades.filter(u => u.status !== 'vendida' && !u.preco).length + vendidas.filter(x => !x.valor).length;
+  const comVendida = soma(vendidas.map(x => x.comissao)), comPaga = soma(vendidas.filter(x => x.v?.comissao_paga).map(x => x.comissao));
+  const comEstimada = comVendida + (reservado + estoque) * padrao / 100;
+  const repasses = vendidas.filter(x => (x.v?.repasse ?? 'aguardando') !== 'nao_se_aplica');
+  const porRepasse = (r: Repasse) => repasses.filter(x => (x.v?.repasse ?? 'aguardando') === r);
+  const liberado = soma(porRepasse('liberado').map(x => x.v?.repasse_valor ?? x.valor));
+  const custo = p.financeiro?.custo_total ?? null;
+  const resultado = custo === null ? null : potencial - custo - comEstimada;
+  return {vendidas, vendido, reservado, estoque, potencial, semValor, comVendida, comPaga, comAPagar: comVendida - comPaga, comEstimada, padrao,
+    repasses, porRepasse, liberado, aReceber: soma(repasses.filter(x => x.v?.repasse !== 'liberado').map(x => x.valor)), custo, resultado,
+    margem: resultado === null || !potencial ? null : resultado / potencial, ticket: vendidas.length ? vendido / vendidas.length : 0};
+}
+
+// Materiais publicados com a página do empreendimento (os mesmos que o portal Spatial lista para o projeto).
+const PASTAS: Record<string, [string, string]> = {
+  'residencial-atlantico': ['/assets/residencial-atlantico/', 'torre.webp aerea.webp piscina.webp living.webp cozinha.webp academia.webp hall.webp sacada.webp estar-mar.webp lobby.webp acesso.webp jantar.webp mare-sacada.webp sol-no-living.webp planta-01.webp planta-02.webp planta-corte.webp planta-frente-mar.webp planta-luz-natural.webp implantacao.webp sonego.png sonego-claro.png filme.mp4 filme-4k.mp4 visita-sofia.mp4 voo.mp4 abertura-15s.mp4'],
+};
+const CAPAS: Record<string, string> = {'filme.mp4': 'torre.webp', 'filme-4k.mp4': 'aerea.webp', 'visita-sofia.mp4': 'visita-sofia-poster.webp', 'voo.mp4': 'voo-poster.webp', 'abertura-15s.mp4': 'abertura-15s-parado.webp'};
+export function categoriaArquivo(nome: string) {
+  if (/logo|sonego|assinatura|marca[-_ ]/i.test(nome)) return 'Logos';
+  if (/planta|implanta|pavimento|\.(dwg|dxf|rvt)$/i.test(nome)) return 'Plantas';
+  if (/\.(mp4|webm|mov|m4v)$/i.test(nome)) return 'Vídeos';
+  if (/\.(png|jpe?g|avif|gif|webp|svg)$/i.test(nome)) return 'Imagens';
+  if (/\.(pdf|docx?|xlsx?|pptx?|txt|csv)$/i.test(nome)) return 'Documentos';
+  return 'Arquivos';
+}
+export function materiaisDoSite(slug: string): Material[] {
+  const pasta = PASTAS[slug]; if (!pasta) return [];
+  return pasta[1].split(' ').map(arq => {
+    const nome = arq.replace(/\.[^.]+$/, '').replaceAll('-', ' ').replace('aerea', 'aérea').replace('implantacao', 'implantação').replace('sonego', 'Sonego').replace(' 4k', ' 4K');
+    return {id: pasta[0] + arq, nome: nome[0].toUpperCase() + nome.slice(1), arquivo: arq, categoria: categoriaArquivo(arq), setor: 'Marketing', tamanho: 0, criado: null, url: pasta[0] + arq, capa: CAPAS[arq] ? pasta[0] + CAPAS[arq] : undefined, origem: 'site' as const};
+  });
+}
+export function tamanho(n: number) { return !n ? '' : n >= 1048576 ? (n / 1048576).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' MB' : Math.ceil(n / 1024) + ' KB'; }
+
 export function resumoUnidades(us: Unidade[]) {
   const n = (s: Status) => us.filter(u => u.status === s).length;
   const vendidas = n('vendida');

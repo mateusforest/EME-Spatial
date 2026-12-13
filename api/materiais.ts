@@ -26,6 +26,24 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
   };
   if (req.method !== 'POST') return send(405);
   try {
+    // Portal da construtora: só leitura de um anexo do projeto que a pessoa acessa (conferido no banco).
+    const pedido = (req.body || {}) as Record<string, unknown>;
+    if (pedido.action === 'compartilhado') {
+      const base = process.env.VITE_SPATIAL_SUPABASE_URL, apikey = process.env.VITE_SPATIAL_SUPABASE_PUBLISHABLE_KEY;
+      const auth = req.headers.authorization;
+      if (!base || !apikey || !auth?.startsWith('Bearer ')) return send(403);
+      if (typeof pedido.id !== 'string' || !/^mat-[a-f0-9-]{36}$/.test(pedido.id)) return send(400);
+      const r = await fetch(base + '/rest/v1/rpc/spatial_construtora_material_dono', {
+        method: 'POST', headers: {authorization: auth, apikey, 'Content-Type': 'application/json'},
+        body: JSON.stringify({p_id: pedido.id}), signal: AbortSignal.timeout(7000),
+      });
+      const dono = r.ok ? await r.json() : null;
+      if (typeof dono !== 'string' || !/^[a-f0-9-]{36}$/.test(dono)) return send(403);
+      const pathname = 'materials/' + dono + '/' + pedido.id;
+      const scope = await issueSignedToken({pathname, operations: ['get'], validUntil: Date.now() + 900000});
+      const { presignedUrl } = await presignUrl(scope, { operation: 'get', access: 'private', pathname });
+      return send(200, { url: presignedUrl });
+    }
     const uid = await owner(req.headers.authorization);
     if (!uid) return send(403);
     const { action, id, mime } = (req.body || {}) as Record<string, unknown>;

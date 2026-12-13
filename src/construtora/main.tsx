@@ -2,9 +2,9 @@ import {StrictMode, useCallback, useEffect, useRef, useState} from 'react';
 import type {FormEvent, ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import type {User} from '@supabase/supabase-js';
-import {Activity, Building2, ExternalLink, Image as ImageIcon, LayoutGrid, LayoutDashboard, List, LogOut, MessageCircle, MousePointerClick, Pencil, Plus, RefreshCw, Smartphone, Timer, Trash2, Users, X} from 'lucide-react';
-import {STATUS, carregarPainel, compactoPreco, demo, desempenho, duracao, formatarPreco, formatarWhats, lerPreco, listarEmpreendimentos, normalizarWhats, removerContato, resumoAcessos, resumoUnidades, salvarContato, salvarUnidade, supabase, valores} from './dados';
-import type {Contato, Empreendimento, Linha, Painel, Status, Unidade} from './dados';
+import {Activity, Building2, CheckCircle2, Download, ExternalLink, FileText, Film, FolderOpen, Layers, Palette, Wallet, Image as ImageIcon, LayoutGrid, LayoutDashboard, List, LogOut, MessageCircle, MousePointerClick, Pencil, Plus, RefreshCw, Smartphone, Timer, Trash2, Users, X} from 'lucide-react';
+import {FORMA, REPASSE, STATUS, financas, linkMaterial, materiaisDoSite, salvarFinanceiro, salvarVenda, tamanho, carregarPainel, compactoPreco, demo, desempenho, duracao, formatarPreco, formatarWhats, lerPreco, listarEmpreendimentos, normalizarWhats, removerContato, resumoAcessos, resumoUnidades, salvarContato, salvarUnidade, supabase, valores} from './dados';
+import type {Contato, Empreendimento, Forma, Linha, Material, Painel, Repasse, Status, Unidade, Venda} from './dados';
 import {FACHADAS, FachadaPredio} from './fachada';
 import './construtora.css';
 
@@ -82,8 +82,10 @@ function App() {
 }
 
 // ---------- moldura ----------
-type Aba = 'geral' | 'unidades' | 'desempenho' | 'contatos';
-const ABAS: [Aba, string, ReactNode][] = [['geral', 'Visão geral', <LayoutDashboard key="g" />], ['unidades', 'Unidades', <Building2 key="u" />], ['desempenho', 'Desempenho', <Activity key="d" />], ['contatos', 'Contatos', <Users key="c" />]];
+type Aba = 'geral' | 'unidades' | 'financeiro' | 'desempenho' | 'materiais' | 'contatos';
+const ABAS: [Aba, string, ReactNode][] = [['geral', 'Visão geral', <LayoutDashboard key="g" />], ['unidades', 'Unidades', <Building2 key="u" />], ['financeiro', 'Financeiro', <Wallet key="f" />], ['desempenho', 'Desempenho', <Activity key="d" />], ['materiais', 'Materiais', <FolderOpen key="m" />], ['contatos', 'Contatos', <Users key="c" />]];
+
+const CURTO: Partial<Record<Aba, string>> = {geral: 'Início', desempenho: 'Acessos'};
 
 function Portal({email, sair}: {email: string; sair: (() => void) | null}) {
   const [emps, setEmps] = useState<Empreendimento[] | null>(null), [slug, setSlug] = useState(''), [painel, setPainel] = useState<Painel | null>(null);
@@ -139,12 +141,14 @@ function Portal({email, sair}: {email: string; sair: (() => void) | null}) {
         {painel && aba === 'geral' && <Geral p={painel} irPara={setAba} />}
         {painel && aba === 'unidades' && <Unidades p={painel} mudou={recarregar} />}
         {painel && aba === 'desempenho' && <Desempenho p={painel} />}
+        {painel && aba === 'financeiro' && <Financeiro p={painel} mudou={recarregar} />}
+        {painel && aba === 'materiais' && <Materiais p={painel} />}
         {painel && aba === 'contatos' && <Contatos p={painel} mudou={recarregar} />}
       </main>
     </div>
 
     <nav className="abas-movel" aria-label="Seções">
-      {ABAS.map(([id, n, i]) => <button key={id} className={aba === id ? 'ativa' : ''} aria-current={aba === id ? 'page' : undefined} onClick={() => setAba(id)}>{i}<span>{n}</span></button>)}
+      {ABAS.map(([id, n, i]) => <button key={id} className={aba === id ? 'ativa' : ''} aria-current={aba === id ? 'page' : undefined} onClick={() => setAba(id)}>{i}<span>{CURTO[id] || n}</span></button>)}
     </nav>
   </div>;
 }
@@ -332,6 +336,191 @@ function EditarUnidade({u, p, fechar, salvo}: {u: Unidade; p: Painel; fechar: ()
       </div>
     </form>
   </Dialogo>;
+}
+
+// ---------- financeiro ----------
+const moeda = (v: number) => formatarPreco(v);
+const pctTxt = (v: number) => (100 * v).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%';
+const dataCurta = (d: string | null) => d ? new Date(d + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+const REPASSE_ORDEM: Repasse[] = ['aguardando', 'em_analise', 'assinado', 'liberado'];
+
+function Financeiro({p, mudou}: {p: Painel; mudou: () => void}) {
+  const [venda, setVenda] = useState<Unidade | null>(null), [param, setParam] = useState(false);
+  if (p.papel !== 'gestor') return <div className="vazio"><h2>O financeiro é só para gestores</h2><p>Vendas, repasses, comissões e margem ficam visíveis para quem gerencia o empreendimento. Peça acesso a um gestor da construtora.</p></div>;
+  if (!p.vendas || !p.financeiro) return <div className="vazio"><h2>Financeiro indisponível agora</h2><p>Não conseguimos ler os dados financeiros. Toque em Atualizar; se continuar, fale com a equipe Spatial.</p></div>;
+  const f = financas(p);
+  const pv = f.potencial || 1;
+  return <div className="grade">
+    <section className="bloco destaque largo">
+      <div className="bloco-topo"><h2>VGV do empreendimento</h2><button className="btn link claro" onClick={() => setParam(true)}>Custo e comissão</button></div>
+      <dl className="numeros quatro">
+        <Kpi rotulo="VGV total" valor={compactoPreco(f.potencial)} detalhe={f.semValor ? `${f.semValor} unidade(s) sem valor` : 'vendido + reservado + estoque'} />
+        <Kpi rotulo="Vendido" valor={compactoPreco(f.vendido)} detalhe={`${f.vendidas.length} unidades · ${pctTxt(f.vendido / pv)} do VGV`} />
+        <Kpi rotulo="Ticket médio" valor={f.ticket ? compactoPreco(f.ticket) : '—'} detalhe="por unidade vendida" />
+        <Kpi rotulo="Margem projetada" valor={f.margem === null ? '—' : pctTxt(f.margem)} detalhe={f.resultado === null ? 'informe o custo total' : 'resultado ' + compactoPreco(f.resultado)} />
+      </dl>
+      <div className="barra-vgv" aria-hidden="true"><span className="st-vendida" style={{flexGrow: f.vendido}} /><span className="st-reservada" style={{flexGrow: f.reservado}} /><span className="st-disponivel" style={{flexGrow: f.estoque}} /></div>
+      <ul className="legenda claro"><li className="st-vendida"><i />Vendido {moeda(f.vendido)}</li><li className="st-reservada"><i />Reservado {moeda(f.reservado)}</li><li className="st-disponivel"><i />Em estoque {moeda(f.estoque)}</li></ul>
+    </section>
+
+    <section className="bloco">
+      <h2>Repasses</h2>
+      <dl className="numeros dois">
+        <Kpi rotulo="Liberado" valor={compactoPreco(f.liberado)} detalhe={`${f.porRepasse('liberado').length} de ${f.repasses.length} unidades`} />
+        <Kpi rotulo="A receber" valor={compactoPreco(f.aReceber)} detalhe="vendas ainda sem repasse liberado" />
+      </dl>
+      <ol className="funil">{REPASSE_ORDEM.map(r => { const l = f.porRepasse(r); return <li key={r} className={'rp-' + r}><b>{l.length}</b><span>{REPASSE[r]}</span></li>; })}</ol>
+    </section>
+
+    <section className="bloco">
+      <h2>Comissões</h2>
+      <dl className="numeros dois">
+        <Kpi rotulo="Sobre o vendido" valor={compactoPreco(f.comVendida)} detalhe={`padrão ${f.padrao.toLocaleString('pt-BR')}%`} />
+        <Kpi rotulo="A pagar" valor={compactoPreco(f.comAPagar)} detalhe={`pago ${compactoPreco(f.comPaga)}`} />
+      </dl>
+      <p className="nota">Se vender todo o estoque na tabela, as comissões somam {compactoPreco(f.comEstimada)}.</p>
+    </section>
+
+    <section className="bloco largo">
+      <div className="bloco-topo"><div><h2>Vendas</h2><p className="sub">Toque numa venda para lançar valor fechado, forma de pagamento, repasse e comissão.</p></div></div>
+      {f.vendidas.length === 0 ? <div className="vazio-mini"><p>Nenhuma unidade vendida ainda. Quando marcar uma unidade como vendida em Unidades, ela aparece aqui.</p></div> :
+      <div className="tabela-rolo"><table className="tabela">
+        <thead><tr><th scope="col">Unidade</th><th scope="col">Data</th><th scope="col" className="num">Valor</th><th scope="col">Pagamento</th><th scope="col">Repasse</th><th scope="col" className="num">Comissão</th></tr></thead>
+        <tbody>{f.vendidas.map(({u, v, valor, comissao}) => <tr key={u.codigo} onClick={() => setVenda(u)}>
+          <th scope="row"><button className="link-linha" onClick={e => { e.stopPropagation(); setVenda(u); }}>{u.codigo}</button></th>
+          <td className="sub">{dataCurta(v?.data ?? null)}</td>
+          <td className="num">{valor ? moeda(valor) : '—'}{!v?.valor && valor ? <small className="sub bloco-txt">valor de tabela</small> : null}</td>
+          <td>{v ? FORMA[v.forma] : <span className="sub">Lançar</span>}</td>
+          <td><span className={'tag rp-' + (v?.repasse ?? 'aguardando')}>{REPASSE[v?.repasse ?? 'aguardando']}</span></td>
+          <td className="num">{moeda(comissao)}{v?.comissao_paga && <CheckCircle2 className="pago" aria-label="paga" />}</td>
+        </tr>)}</tbody>
+      </table></div>}
+      <p className="nota">Margem projetada = VGV total menos custo total e comissões estimadas, sobre o VGV. Sem impostos e despesas de venda além da comissão. Valores internos: não aparecem no site.</p>
+    </section>
+    {venda && <EditarVenda u={venda} v={p.vendas.find(x => x.codigo === venda.codigo)} padrao={f.padrao} p={p} fechar={() => setVenda(null)} salvo={() => { setVenda(null); mudou(); }} />}
+    {param && <EditarParametros p={p} fechar={() => setParam(false)} salvo={() => { setParam(false); mudou(); }} />}
+  </div>;
+}
+
+function CampoMoeda({rotulo, valor, set, erro, id, falhou}: {rotulo: ReactNode; valor: string; set: (v: string) => void; erro: string; id: string; falhou?: (m: string) => void}) {
+  return <label>{rotulo}
+    <span className="campo-moeda"><span aria-hidden="true">R$</span><input inputMode="decimal" value={valor} aria-invalid={!!erro} aria-describedby={erro ? id : undefined}
+      onChange={e => set(e.target.value)} onBlur={() => { const v = lerPreco(valor); if (v === 'erro') falhou?.('Escreva só o valor, como 1.250.000.'); else set(v === null ? '' : v.toLocaleString('pt-BR', {maximumFractionDigits: 2})); }} placeholder="1.250.000" /></span>
+    {erro && <span className="erro" id={id}>{erro}</span>}
+  </label>;
+}
+const txtMoeda = (v: number | null | undefined) => v ? v.toLocaleString('pt-BR', {maximumFractionDigits: 2}) : '';
+const lerPct = (t: string): number | null | 'erro' => { const s = t.trim().replace('%', '').replace(',', '.'); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n >= 0 && n <= 20 ? n : 'erro'; };
+
+function EditarVenda({u, v, padrao, p, fechar, salvo}: {u: Unidade; v?: Venda; padrao: number; p: Painel; fechar: () => void; salvo: () => void}) {
+  const [valor, setValor] = useState(txtMoeda(v?.valor ?? u.preco)), [dataV, setData] = useState(v?.data || ''), [forma, setForma] = useState<Forma>(v?.forma || 'financiamento');
+  const [repasse, setRepasse] = useState<Repasse>(v?.repasse || 'aguardando'), [rValor, setRValor] = useState(txtMoeda(v?.repasse_valor)), [rData, setRData] = useState(v?.repasse_data || '');
+  const [pctC, setPct] = useState(v?.comissao_pct?.toLocaleString('pt-BR') ?? ''), [paga, setPaga] = useState(v?.comissao_paga || false), [obs, setObs] = useState(v?.observacao || '');
+  const [erros, setErros] = useState<Record<string, string>>({}), [erro, setErro] = useState(''), [salvando, setSalvando] = useState(false);
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    const a = lerPreco(valor), b = lerPreco(rValor), c = lerPct(pctC), es: Record<string, string> = {};
+    if (a === 'erro') es.valor = 'Escreva só o valor, como 1.250.000.';
+    if (b === 'erro') es.rvalor = 'Escreva só o valor, como 875.000.';
+    if (c === 'erro') es.pct = 'Use um número de 0 a 20, como 5 ou 4,5.';
+    setErros(es); if (Object.keys(es).length) return;
+    setSalvando(true); setErro('');
+    try {
+      await salvarVenda(p.emp.slug, {codigo: u.codigo, valor: a as number | null, data: dataV || null, forma, repasse, repasse_valor: repasse === 'nao_se_aplica' ? null : b as number | null, repasse_data: repasse === 'nao_se_aplica' ? null : rData || null, comissao_pct: c as number | null, comissao_paga: paga, observacao: obs.trim() || null});
+      salvo();
+    } catch (x) { setErro((x as Error).message); setSalvando(false); }
+  }
+  return <Dialogo titulo={`Venda da unidade ${u.codigo}`} fechar={fechar}>
+    <p className="sub">Sem dados do comprador: só os números da venda.</p>
+    <form onSubmit={enviar} noValidate>
+      <div className="duas">
+        <CampoMoeda rotulo="Valor fechado" valor={valor} set={x => { setValor(x); setErros({...erros, valor: ''}); }} erro={erros.valor || ''} id="v-erro" falhou={m => setErros(x => ({...x, valor: m}))} />
+        <label>Data da venda<input type="date" value={dataV} onChange={e => setData(e.target.value)} /></label>
+      </div>
+      <label>Forma de pagamento<select value={forma} onChange={e => { const f = e.target.value as Forma; setForma(f); if (f !== 'financiamento' && repasse === 'aguardando') setRepasse('nao_se_aplica'); if (f === 'financiamento' && repasse === 'nao_se_aplica') setRepasse('aguardando'); }}>
+        {(Object.keys(FORMA) as Forma[]).map(k => <option key={k} value={k}>{FORMA[k]}</option>)}</select></label>
+      <fieldset>
+        <legend>Repasse do banco</legend>
+        <div className="opcoes">{(Object.keys(REPASSE) as Repasse[]).map(r => <label key={r} className="opcao"><input type="radio" name="repasse" checked={repasse === r} onChange={() => setRepasse(r)} />{REPASSE[r]}</label>)}</div>
+        {repasse !== 'nao_se_aplica' && <div className="duas">
+          <CampoMoeda rotulo={<>Valor repassado <span className="opc">(opcional)</span></>} valor={rValor} set={x => { setRValor(x); setErros({...erros, rvalor: ''}); }} erro={erros.rvalor || ''} id="rv-erro" falhou={m => setErros(x => ({...x, rvalor: m}))} />
+          <label>Data do repasse <span className="opc">(opcional)</span><input type="date" value={rData} onChange={e => setRData(e.target.value)} /></label>
+        </div>}
+      </fieldset>
+      <div className="duas">
+        <label>Comissão (%)<input inputMode="decimal" value={pctC} placeholder={padrao.toLocaleString('pt-BR') + ' (padrão)'} aria-invalid={!!erros.pct} aria-describedby={erros.pct ? 'pct-erro' : undefined} onChange={e => { setPct(e.target.value); setErros({...erros, pct: ''}); }} onBlur={() => { if (lerPct(pctC) === 'erro') setErros(x => ({...x, pct: 'Use um número de 0 a 20, como 5 ou 4,5.'})); }} />{erros.pct && <span className="erro" id="pct-erro">{erros.pct}</span>}</label>
+        <label className="marcar"><input type="checkbox" checked={paga} onChange={e => setPaga(e.target.checked)} />Comissão já paga</label>
+      </div>
+      <label>Observação interna <span className="opc">(opcional)</span><textarea rows={2} maxLength={280} value={obs} onChange={e => setObs(e.target.value)} placeholder="Ex.: parcelas mensais até a entrega" /></label>
+      {v?.atualizado && <p className="nota">Última mudança {data(v.atualizado)}{v.atualizado_por ? ' por ' + v.atualizado_por : ''}.</p>}
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      <div className="acoes"><button type="button" className="btn" onClick={fechar}>Cancelar</button><button className="btn primario" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar venda'}</button></div>
+    </form>
+  </Dialogo>;
+}
+
+function EditarParametros({p, fechar, salvo}: {p: Painel; fechar: () => void; salvo: () => void}) {
+  const [custo, setCusto] = useState(txtMoeda(p.financeiro!.custo_total)), [pctC, setPct] = useState(p.financeiro!.comissao_padrao.toLocaleString('pt-BR'));
+  const [erros, setErros] = useState<Record<string, string>>({}), [erro, setErro] = useState(''), [salvando, setSalvando] = useState(false);
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    const a = lerPreco(custo), c = lerPct(pctC), es: Record<string, string> = {};
+    if (a === 'erro') es.custo = 'Escreva só o valor, como 21.500.000.';
+    if (c === 'erro' || c === null) es.pct = 'Use um número de 0 a 20, como 5.';
+    setErros(es); if (Object.keys(es).length) return;
+    setSalvando(true); setErro('');
+    try { await salvarFinanceiro(p.emp.slug, {custo_total: a as number | null, comissao_padrao: c as number}); salvo(); } catch (x) { setErro((x as Error).message); setSalvando(false); }
+  }
+  return <Dialogo titulo="Custo e comissão" fechar={fechar}>
+    <form onSubmit={enviar} noValidate>
+      <CampoMoeda rotulo={<>Custo total do empreendimento <span className="opc">(terreno, obra e despesas)</span></>} valor={custo} set={x => { setCusto(x); setErros({...erros, custo: ''}); }} erro={erros.custo || ''} id="c-erro" falhou={m => setErros(x => ({...x, custo: m}))} />
+      <label>Comissão padrão (%)<input inputMode="decimal" value={pctC} aria-invalid={!!erros.pct} aria-describedby={erros.pct ? 'pp-erro' : undefined} onChange={e => { setPct(e.target.value); setErros({...erros, pct: ''}); }} onBlur={() => { if (lerPct(pctC) === 'erro') setErros(x => ({...x, pct: 'Use um número de 0 a 20, como 5 ou 4,5.'})); }} />{erros.pct && <span className="erro" id="pp-erro">{erros.pct}</span>}</label>
+      <p className="nota">A comissão padrão vale para vendas sem percentual próprio e para a projeção do estoque.</p>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      <div className="acoes"><button type="button" className="btn" onClick={fechar}>Cancelar</button><button className="btn primario" disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</button></div>
+    </form>
+  </Dialogo>;
+}
+
+// ---------- materiais ----------
+const ICONES: Record<string, ReactNode> = {Imagens: <ImageIcon />, Vídeos: <Film />, Plantas: <Layers />, Logos: <Palette />, Documentos: <FileText />, Arquivos: <FolderOpen />};
+function Materiais({p}: {p: Painel}) {
+  const todos = [...(p.materiais || []), ...materiaisDoSite(p.emp.slug)];
+  const cats = ['Todos', ...['Imagens', 'Vídeos', 'Plantas', 'Logos', 'Documentos', 'Arquivos'].filter(c => todos.some(m => m.categoria === c))];
+  const [cat, setCat] = useState('Todos'), [abrindo, setAbrindo] = useState(''), [erro, setErro] = useState('');
+  const lista = todos.filter(m => cat === 'Todos' || m.categoria === cat);
+  async function abrir(m: Material, baixar: boolean) {
+    setErro('');
+    const aba = !baixar && m.origem === 'portal' ? window.open('', '_blank') : null;
+    try {
+      setAbrindo(m.id);
+      const url = m.url || await linkMaterial(m.id);
+      if (baixar) { const a = document.createElement('a'); a.href = url; a.download = m.arquivo; a.click(); }
+      else if (aba) aba.location.href = url; else window.open(url, '_blank', 'noopener');
+    } catch (x) { aba?.close(); setErro((x as Error).message); } finally { setAbrindo(''); }
+  }
+  return <div className="grade">
+    <section className="bloco largo">
+      <div className="bloco-topo">
+        <div className="filtros" role="group" aria-label="Mostrar">{cats.map(c => <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)}>{c}<span>{c === 'Todos' ? todos.length : todos.filter(m => m.categoria === c).length}</span></button>)}</div>
+      </div>
+      <p className="sub">Tudo o que a equipe Spatial anexa ao projeto no portal aparece aqui, junto com as imagens, plantas e filmes da página.{p.materiais === null && ' Os anexos do portal não carregaram agora; toque em Atualizar.'}</p>
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      {lista.length === 0 ? <div className="vazio-mini"><p>Nenhum material nesta categoria.</p></div> :
+      <ul className="materiais">{lista.map(m => <li key={m.id} className="material">
+        <div className={'mt-capa' + (m.categoria === 'Logos' ? ' logo' : m.categoria === 'Plantas' ? ' planta' : '')}>
+          {m.url && m.categoria !== 'Vídeos' ? <img src={m.url} alt="" loading="lazy" /> : m.capa ? <img src={m.capa} alt="" loading="lazy" /> : <span className="mt-ico" aria-hidden="true">{ICONES[m.categoria] || <FileText />}</span>}
+          {m.origem === 'portal' && <span className="mt-novo">Anexo do portal</span>}
+        </div>
+        <div className="mt-info"><b>{m.nome}</b><small>{[m.categoria, m.setor !== 'Marketing' && m.setor, tamanho(m.tamanho), m.criado && new Date(m.criado).toLocaleDateString('pt-BR')].filter(Boolean).join(' · ')}</small></div>
+        <div className="mt-acoes">
+          <button className="btn" disabled={abrindo === m.id} onClick={() => void abrir(m, false)}><ExternalLink />Abrir</button>
+          <button className="btn icone borda" disabled={abrindo === m.id} onClick={() => void abrir(m, true)} aria-label={'Baixar ' + m.nome} title="Baixar"><Download /></button>
+        </div>
+      </li>)}</ul>}
+      <p className="nota">Os materiais são para uso na divulgação do empreendimento. Links de anexos do portal valem por 15 minutos.</p>
+    </section>
+  </div>;
 }
 
 // ---------- desempenho ----------
