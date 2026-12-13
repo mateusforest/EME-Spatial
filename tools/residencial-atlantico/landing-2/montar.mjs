@@ -38,7 +38,7 @@ export function montar() {
   const hero = ler(join(AQUI, 'hero.html'))
     .replace('{{TITULO}}', () => achar(heroDaOriginal, /<h1 id="hero-t"[^>]*>[^<]*<\/h1>/, 'o título da abertura'))
     .replace('{{LINHA}}', () => achar(heroDaOriginal, /<p class="hero-line">[^<]*<\/p>/, 'a frase da abertura'))
-    .replace('{{BOTAO_3D}}', () => achar(heroDaOriginal, /<a class="btn" href="\/visitar\/residencial-atlantico\/3d\/#predio"[^>]*>.*?<\/a>/, 'o botão do 3D'));
+    .replace('{{BOTAO_3D}}', () => achar(heroDaOriginal, /<a class="btn" href="\/visitar\/residencial-atlantico\/360\/#aerea"[^>]*>.*?<\/a>/, 'o botão do 3D'));
   html = trocarEntre(html, '<!-- abertura:', '<!-- números -->', hero);
 
   // o script da abertura (a troca de vistas sai, entra o filme)

@@ -61,7 +61,7 @@ test('/2: todo endereço é absoluto e todo arquivo citado existe (a página fic
     if (e.startsWith('/assets/')) assert.ok(existsSync(join(PUB, e.split('?')[0])), `não existe: ${e}`);
     if (e.startsWith('/visitar/')) assert.ok(existsSync(join(PUB, e.split(/[?#]/)[0], 'index.html')), `rota sem página: ${e}`);
   }
-  for (const rota of ['/visitar/residencial-atlantico/3d/#predio', '/visitar/residencial-atlantico/3d/#planta', '/visitar/visita-residencial-atlantico/'])
+  for (const rota of ['/visitar/residencial-atlantico/360/#aerea', '/visitar/residencial-atlantico/360/#living', '/visitar/visita-residencial-atlantico/'])
     assert.ok(dois.includes(`href="${rota}"`), `falta o link ${rota}`);
 });
 
