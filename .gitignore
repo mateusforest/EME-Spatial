@@ -12,6 +12,7 @@ prepare-assets.cjs
 *.blend1
 
 dist/
+/public/sennatower/v7/filme.mp4
 *.tsbuildinfo
 supabase/.temp/
 __pycache__/

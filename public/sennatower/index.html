@@ -1,0 +1,53 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Senna Tower — Domingo lá em casa? · EME Spatial</title>
+<meta name="description" content="Do calçadão de Balneário Camboriú à mansão suspensa, acompanhe Sofia por 12 cenas do Senna Tower e escolha onde tomar o café.">
+<link rel="canonical" href="https://www.emespatial.com/sennatower">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="EME Spatial">
+<meta property="og:url" content="https://www.emespatial.com/sennatower">
+<meta property="og:title" content="Senna Tower — Domingo lá em casa?">
+<meta property="og:description" content="Uma visita interativa com Sofia em Balneário Camboriú. No fim, você escolhe a vista.">
+<meta property="og:image" content="https://www.emespatial.com/sennatower/v7/capa.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="Sofia aponta para o Senna Tower na orla de Balneário Camboriú.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c1111">
+<link rel="preload" href="/sennatower/v7/capa.jpg" as="image" fetchpriority="high">
+<link rel="preload" href="/sennatower/v7/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/sennatower/v7/visita.css"></head>
+<body><main id="app">
+<video id="film" poster="/sennatower/v7/capa.jpg" playsinline preload="metadata" aria-label="Domingo lá em casa? Uma visita com Sofia"></video>
+<div id="cover" class="abs"><img id="photo" fetchpriority="high" alt="Sofia aponta para o Senna Tower na orla de Balneário Camboriú" src="/sennatower/v7/capa.jpg"><div id="veil" class="abs"></div></div>
+<header><button id="back" aria-label="Voltar ao início"><img class="brand" src="/sennatower/v7/senna-tower.png" alt="Senna Tower"></button><div class="tools" id="tools">
+<button class="icon" id="sub" aria-label="Legendas" title="Legendas" aria-pressed="false"><small>CC</small></button>
+<button class="icon" id="sound" aria-label="Som" title="Som"></button><button class="icon" id="wide" title="Tela cheia" aria-label="Tela cheia"></button></div></header>
+
+<section class="screen active" id="start"><div class="copy"><div class="eyebrow">Uma visita com Sofia</div><h1>Domingo<br><em>lá em casa?</em></h1><div class="row cta"><button class="primary pill" id="go"><i data-icon="play"></i> <span id="entrylabel">Assistir ao filme</span></button><button class="plain" id="explore">Visita interativa <i data-icon="arrow"></i></button></div></div></section>
+<section class="screen" id="player"><div id="portraitTitle"></div><div id="caption"><span id="cc"></span></div><button id="playcentre" aria-label="Continuar filme"><i data-icon="play"></i></button><div id="status" role="alert" hidden></div><div id="bar"><input type="range" min="0" max="1000" value="0" id="seek" aria-label="Posição do filme"><div id="transport"><div class="row"><button id="pause" aria-label="Pausar"></button><span id="step"></span><span class="dot"></span><span id="time"></span></div><div class="row"><button class="plain" id="floor">Torre 3D <i data-icon="tower"></i></button><button id="skip" title="Avançar" aria-label="Avançar"><i data-icon="skip"></i></button></div></div></div></section>
+
+<section class="screen" id="map"><canvas id="tower" aria-label="Torre em pontos de luz. Arraste ou use as setas para girar." tabindex="0"></canvas><div id="turn">↔ &nbsp; Girar</div><div id="levels"><div class="eyebrow">Senna Tower</div><h2>Por onde vamos?</h2><div id="stops"></div><div class="jump"><button id="cafe">Escolher a vista <i data-icon="arrow"></i></button><button id="resume"><i data-icon="play"></i> <span>Assistir ao filme</span></button></div></div></section>
+<section class="screen" id="homes">
+<button class="home" id="mar"><img loading="lazy" src="/sennatower/v7/terraco.jpg" alt=""><div><div class="eyebrow">Terraço</div><strong>De frente pro mar.</strong><p>Sentar aqui <i data-icon="arrow"></i></p></div></button>
+<button class="home" id="mata"><img loading="lazy" src="/sennatower/v7/estar.jpg" alt=""><div><div class="eyebrow">Estar</div><strong>De frente pra mata.</strong><p>Sentar aqui <i data-icon="arrow"></i></p></div></button>
+<div class="question">Onde você serviria o café?</div></section>
+<video id="reaction" playsinline preload="metadata" aria-label="Sofia convida para o café"></video>
+<section class="screen" id="answer"><div id="shortline"></div><div id="shortcuts"><button id="playShort" aria-label="Pausar"></button><button id="skipShort">Ver ambiente <i data-icon="arrow"></i></button></div></section>
+<section class="screen" id="final">
+<img class="abs" id="endphoto" alt=""><div class="abs" id="endveil"></div>
+<div class="copy"><div class="eyebrow">Mansão suspensa &nbsp;·&nbsp; 563 m²</div>
+<h2 id="endtitle"></h2><p id="endingline"></p>
+<div class="row cta"><button class="primary pill" id="viewplan">Ver na planta <i data-icon="arrow"></i></button>
+<button class="plain" id="switch"><span id="newview"></span><i data-icon="arrow"></i></button><button class="plain" id="seeagain"><i data-icon="play"></i> Rever convite</button></div></div>
+</section>
+<dialog id="plan" aria-labelledby="plantitle">
+<header><div><div class="eyebrow">563 m²</div><h2 id="plantitle"></h2></div>
+<button id="closeplan" class="icon" aria-label="Fechar planta"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button></header>
+<div id="planview"><img alt="Planta da mansão suspensa. O estar está à esquerda e o terraço com piscina à direita." loading="lazy" src="/sennatower/v7/planta.jpg"><button id="pointMar" aria-label="Terraço de frente pro mar"></button><button id="pointMata" aria-label="Estar de frente pra mata"></button></div>
+<div id="planfooter"><p>Planta ilustrativa do projeto.</p><button id="otherplan"></button></div>
+</dialog>
+<footer><button class="sig" id="credits" aria-label="Créditos da EME Spatial"><span>eme</span>spatial.</button><a id="photoLink" download="Domingo-la-em-casa.jpg" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v4h16v-4M12 3v12M7 10l5 5 5-5"/></svg>Salvar a foto da orla</a><button id="other">Sobre a visita</button></footer>
+<dialog id="about"><div class="eyebrow">EME Spatial</div><h2>Domingo lá em casa?</h2><p>Estudo independente de visita guiada ao Senna Tower, em Balneário Camboriú. As perspectivas ilustram o projeto e podem mudar. Este material não constitui oferta de venda.</p><p>Imagens, marca e informações do <a href="https://www.sennatower.com/" target="_blank" rel="noopener">Senna Tower</a>, com dados de <a href="https://www.sennatower.com/unidades" target="_blank" rel="noopener">unidades</a> e <a href="https://www.sennatower.com/areas-de-lazer" target="_blank" rel="noopener">lazer</a>. O capacete aparece como homenagem a Ayrton Senna. Visualização de pontos baseada na maquete da <a href="https://www.hollox.com.br/sennatower/" target="_blank" rel="noopener">Hollox</a>, em escala ilustrativa.</p><p>Sofia é a apresentadora virtual da EME Spatial. Voz e cenas criadas com IA na Lupa, a partir das imagens do projeto.</p><button class="pill primary" id="close">Voltar</button></dialog>
+</main>
+
+<script src="/sennatower/v7/visita.js" defer></script></body></html>
