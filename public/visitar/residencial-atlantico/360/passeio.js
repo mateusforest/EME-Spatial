@@ -1,5 +1,6 @@
 // Visita 360° do Residencial Atlântico.
-// Cada ponto tem um panorama pronto por hora do sol e, no apartamento, um com a luz interna acesa e outro apagada.
+// Cada ponto tem um panorama pronto por hora do sol (verão e inverno, das 6h às 18h) e, no apartamento, um com a luz
+// interna acesa e outro apagada. O apartamento existe nos dois finais (01 e 02, espelhados) e a sacada em cada andar.
 // Todos os panoramas olham para o mesmo norte (centro = mar), então trocar de luz ou andar mantém a direção do olhar.
 (() => {
   'use strict';
@@ -8,7 +9,11 @@
   const NOME_HORA = { amanhecer: 'Amanhecer', dia: 'Dia', entardecer: 'Entardecer' };
 
   const estado = $('#estado'), erro = $('#erro'), horasEl = $('#horas'), luzBtn = $('#luz'), mapa = $('#mapa'), folha = $('#ambientes');
-  let dados, viewer, tam = 'm';
+  const estacoesEl = $('#estacoes'), horaIn = $('#hora'), horaTxt = $('#hora-texto'), finaisEl = $('#finais'), andarSel = $('#andar');
+  const horaDe = (est, h) => est + String(h).padStart(2, '0');
+  const base = n => dados.pontos[n].base || n;            // a sacada de outro andar responde pela sacada do 10º
+  const grupoDe = n => dados.grupos.find(x => x.id === dados.pontos[n].grupo);
+  let dados, sol, viewer, tam = 'm', horaPadrao;
   let pref = { hora: 'amanhecer', luz: 'on' };
   let atual = null, indo = null;          // { ponto, hora, luz }
   let ocupado = false, pendente = null, relogio = 0, ficha = 0, primeira = true, dicaNoAr = false;
@@ -36,7 +41,7 @@
   }
 
   function seguinte(ponto) {
-    const o = dados.ordem, i = o.indexOf(ponto);
+    const o = dados.ordem, i = o.indexOf(base(ponto));
     return o[(i + 1) % o.length];
   }
 
@@ -81,12 +86,13 @@
     let pitch = p.pitch, yaw = p.yaw, hfov = hfovInicial();
     if (viewer && atual) {
       hfov = viewer.getHfov();
-      if (mesmo) { pitch = viewer.getPitch(); yaw = viewer.getYaw(); }
+      if (mesmo || o.manter) { pitch = viewer.getPitch(); yaw = viewer.getYaw(); }
+      else if (o.espelhar) { pitch = viewer.getPitch(); yaw = -viewer.getYaw(); }      // o outro final é o espelho deste
       else if (o.andando) { yaw = viewer.getYaw(); pitch = -4; }
     }
     ocupado = true; indo = alvo; erro.hidden = true;
     clearTimeout(relogio);
-    relogio = setTimeout(() => avisar(mesmo ? 'Trocando a luz…' : 'Carregando a vista…'), primeira ? 0 : 300);
+    relogio = setTimeout(() => avisar(!mesmo ? 'Carregando a vista…' : alvo.hora !== atual.hora ? 'Movendo o sol…' : 'Trocando a luz…'), primeira ? 0 : 300);
     const id = idCena(alvo.ponto, alvo.hora, alvo.luz);
     if (viewer) { viewer.loadScene(id, pitch, yaw, hfov); return; }
     const cs = cenas();
@@ -107,6 +113,7 @@
     clearTimeout(relogio);
     calar();
     ocupado = false; atual = indo;
+    if (!pendente) pref.hora = atual.hora;      // se a hora pedida não existia aqui, os controles seguem a que apareceu
     vistos.add(arquivo(atual.ponto, atual.hora, atual.luz));
     atualizar();
     if (primeira) {
@@ -141,10 +148,18 @@
       const u = arquivo(r.ponto, r.hora, r.luz);
       if (!vistos.has(u)) { vistos.add(u); fila.push(u); }
     };
+    const p = dados.pontos[a.ponto];
+    if (sol) {       // a barra do sol anda de parada em parada: as duas vizinhas e a mesma hora na outra estação
+      const hs = sol.horarios, i = hs.indexOf(+a.hora.slice(1));
+      for (const k of [i + 1, i - 1]) if (hs[k] !== undefined) por(a.ponto, horaDe(a.hora[0], hs[k]), a.luz);
+      for (const e of sol.estacoes) if (e.id !== a.hora[0]) por(a.ponto, e.id + a.hora.slice(1), a.luz);
+    } else for (const h of dados.horas) if (h !== a.hora) por(a.ponto, h, a.luz);
     por(a.ponto, a.hora, a.luz === 'on' ? 'off' : 'on');
+    const andares = dados.pontos[base(a.ponto)].andares;
+    if (andares) for (const k of [p.andar + 1, p.andar - 1]) if (andares[k]) por(andares[k], a.hora, a.luz);
     por(seguinte(a.ponto), a.hora, a.luz);
-    for (const h of dados.horas) if (h !== a.hora) por(a.ponto, h, a.luz);
-    for (const m of dados.pontos[a.ponto].marcas || []) por(m.para, a.hora, a.luz);
+    if (p.par) por(p.par, a.hora, a.luz);
+    for (const m of p.marcas || []) por(m.para, a.hora, a.luz);
     (function prox() {
       if (minha !== ficha || !fila.length) return;
       const im = new Image();
@@ -155,11 +170,12 @@
 
   // ---------------------------------------------------------------- interface
   function atualizar() {
-    const p = dados.pontos[atual.ponto], g = dados.grupos.find(x => x.id === p.grupo);
-    $('#grupo').textContent = g.sub ? g.nome + ' · ' + g.sub : g.nome;
+    const p = dados.pontos[atual.ponto], g = grupoDe(atual.ponto), b = base(atual.ponto);
+    const lugarTxt = g.final ? (p.andar || dados.andar || 10) + 'º andar · Final ' + g.final : '';
+    $('#grupo').textContent = g.final ? g.nome + ' · ' + lugarTxt : g.sub ? g.nome + ' · ' + g.sub : g.nome;
     $('#nome').textContent = p.nome;
-    document.title = p.nome + ' · Visita 360° · Residencial Atlântico';
-    const padrao = atual.hora === dados.horas[0] && atual.luz === 'on';
+    document.title = p.nome + (lugarTxt ? ' · ' + lugarTxt : '') + ' · Visita 360° · Residencial Atlântico';
+    const padrao = atual.hora === horaPadrao && atual.luz === 'on';
     history.replaceState(null, '', '#' + atual.ponto + (padrao ? '' : '/' + atual.hora + '/' + atual.luz));
     for (const b of horasEl.children) {
       b.disabled = !p.horas[b.dataset.hora];
@@ -167,21 +183,51 @@
     }
     luzBtn.hidden = !p.horas[atual.hora].includes('off');
     luzBtn.setAttribute('aria-checked', String(atual.luz === 'on'));
-    const prox = dados.pontos[seguinte(atual.ponto)].nome;
-    $('#proximo-texto').textContent = 'Seguir para ' + prox;
-    for (const b of document.querySelectorAll('[data-ponto]')) b.setAttribute('aria-current', String(b.dataset.ponto === atual.ponto));
+    if (sol) {
+      const est = atual.hora[0], h = +atual.hora.slice(1), e = sol.estacoes.find(x => x.id === est);
+      for (const bt of estacoesEl.children) bt.setAttribute('aria-pressed', String(bt.dataset.estacao === est));
+      horaIn.value = sol.horarios.indexOf(h);
+      horaTxt.textContent = h + 'h';
+      horaIn.setAttribute('aria-valuetext', h + ' horas, ' + e.nome.toLowerCase() + ', ' + e.data);
+    }
+    // onde estou: o lado do apartamento e, na sacada, o andar
+    const andares = dados.pontos[b].andares;
+    finaisEl.hidden = !p.par;
+    for (const bt of finaisEl.children) bt.setAttribute('aria-pressed', String(bt.dataset.final === g.final));
+    $('#andar-campo').hidden = !andares;
+    if (andares) {
+      if (andarSel.dataset.de !== b) {
+        andarSel.dataset.de = b; andarSel.textContent = '';
+        for (const n of Object.keys(andares).map(Number).sort((x, y) => y - x)) andarSel.append(new Option(n + 'º', andares[n]));
+      }
+      andarSel.value = atual.ponto;
+    }
+    $('#lugar').hidden = !p.par && !andares;
+    const sg = seguinte(atual.ponto), gs = grupoDe(sg);
+    $('#proximo-texto').textContent = 'Seguir para ' + dados.pontos[sg].nome + (gs.final && gs.final !== g.final ? ' · Final ' + gs.final : '');
+    for (const bt of document.querySelectorAll('[data-ponto]')) {
+      bt.setAttribute('aria-current', String(bt.dataset.ponto === b));
+      if (bt.dataset.planta) bt.hidden = dados.pontos[bt.dataset.ponto].grupo !== p.grupo;     // na planta, só os pontos deste final
+    }
     mapa.hidden = !p.planta;
+    espelho = g.final === '02'; ultimoYaw = null;
+    if (g.final) $('#mapa-titulo').textContent = 'Planta · Final ' + g.final;
+    for (const pl of document.querySelectorAll('.planta')) {
+      pl.classList.toggle('espelho', espelho);
+      const im = $('img', pl);
+      if (im && g.final) im.alt = 'Planta do apartamento Final ' + g.final + ' com os pontos da visita';
+    }
     for (const c of cones) {
       c.hidden = !p.planta;
       if (p.planta) { c.style.left = p.planta[0] * 100 + '%'; c.style.top = p.planta[1] * 100 + '%'; }
     }
   }
 
-  let ultimoYaw = null;
+  let ultimoYaw = null, espelho = false;       // no Final 02 a planta aparece espelhada, e o cone gira ao contrário
   function girarCones() {
     if (viewer && atual && dados.pontos[atual.ponto].planta) {
       const y = Math.round(viewer.getYaw());
-      if (y !== ultimoYaw) { ultimoYaw = y; for (const c of cones) c.style.transform = 'rotate(' + y + 'deg)'; }
+      if (y !== ultimoYaw) { ultimoYaw = y; for (const c of cones) c.style.transform = 'rotate(' + (espelho ? -y : y) + 'deg)'; }
     }
     requestAnimationFrame(girarCones);
   }
@@ -196,9 +242,9 @@
     cone.className = 'cone'; cone.hidden = true;
     el.append(cone); cones.push(cone);
     for (const [nome, p] of Object.entries(dados.pontos)) {
-      if (!p.planta) continue;
+      if (!p.planta || p.base) continue;
       const b = document.createElement('button');
-      b.type = 'button'; b.dataset.ponto = nome; b.title = p.nome;
+      b.type = 'button'; b.dataset.ponto = nome; b.dataset.planta = '1'; b.title = p.nome;
       b.style.left = p.planta[0] * 100 + '%'; b.style.top = p.planta[1] * 100 + '%';
       b.setAttribute('aria-label', 'Ir para ' + p.nome);
       b.addEventListener('click', () => { if (folha.open) folha.close(); mostrar(nome); });
@@ -212,9 +258,9 @@
       const nomes = dados.ordem.filter(n => dados.pontos[n].grupo === g.id);
       if (!nomes.length) continue;
       const h = document.createElement('h3');
-      h.textContent = g.nome;
+      h.textContent = g.final ? g.nome + ' · Final ' + g.final : g.nome;
       lista.append(h);
-      if (g.sub) { const s = document.createElement('p'); s.className = 'sub'; s.textContent = g.sub; lista.append(s); }
+      if (g.sub) { const s = document.createElement('p'); s.className = 'sub'; s.textContent = g.final ? g.sub.split(' · ')[0] : g.sub; lista.append(s); }
       const ul = document.createElement('ul');
       for (const n of nomes) {
         const li = document.createElement('li'), b = document.createElement('button');
@@ -234,14 +280,40 @@
   }
 
   function ligarControles() {
-    for (const h of dados.horas) {
+    if (sol) {
+      for (const e of sol.estacoes) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.estacao = e.id; b.textContent = e.nome; b.title = e.nome + ' · ' + e.data;
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { pref.hora = e.id + pref.hora.slice(1); if (atual) mostrar(atual.ponto); });
+        estacoesEl.append(b);
+      }
+      estacoesEl.hidden = sol.estacoes.length < 2;
+      horaIn.max = sol.horarios.length - 1;
+      horaIn.addEventListener('input', () => {
+        const h = sol.horarios[+horaIn.value];
+        horaTxt.textContent = h + 'h';
+        pref.hora = horaDe(pref.hora[0], h);
+        if (atual) mostrar(atual.ponto);
+      });
+      $('#hora-campo').hidden = false;
+    }
+    for (const f of dados.grupos.filter(g => g.final)) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.final = f.final; b.textContent = 'Final ' + f.final;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { const p = atual && dados.pontos[atual.ponto]; if (p && p.par && grupoDe(atual.ponto).final !== f.final) mostrar(p.par, { espelhar: true }); });
+      finaisEl.append(b);
+    }
+    andarSel.addEventListener('change', () => { if (dados.pontos[andarSel.value]) mostrar(andarSel.value, { manter: true }); });
+    for (const h of sol ? [] : dados.horas) {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.hora = h; b.textContent = NOME_HORA[h] || h;
       b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => { pref.hora = h; if (atual) mostrar(atual.ponto); });
       horasEl.append(b);
     }
-    horasEl.hidden = dados.horas.length < 2;   // com uma hora só não há o que escolher
+    horasEl.hidden = !!sol || dados.horas.length < 2;   // com uma hora só não há o que escolher
     luzBtn.addEventListener('click', () => { if (!atual) return; pref.luz = atual.luz === 'on' ? 'off' : 'on'; mostrar(atual.ponto); });
     $('#proximo').addEventListener('click', () => { if (atual) mostrar(seguinte(atual.ponto)); });
     $('#abrir-ambientes').addEventListener('click', () => folha.showModal());
@@ -278,7 +350,8 @@
     const tx = maxTextura(), tela = Math.max(screen.width, screen.height) * (devicePixelRatio || 1);
     const pouca = navigator.deviceMemory && navigator.deviceMemory < 4;
     tam = dados.tamanhos.g && tx >= dados.tamanhos.g && tela >= 1600 && !pouca ? 'g' : 'm';
-    pref.hora = dados.horas[0];
+    sol = dados.sol || null;
+    horaPadrao = pref.hora = sol ? sol.padrao : dados.horas[0];
     ligarControles();
     montarPlanta($('[data-planta]', mapa));
     montarLista();

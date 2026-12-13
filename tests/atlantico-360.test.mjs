@@ -37,7 +37,8 @@ test('cada ponto tem a luz acesa em toda hora que anuncia, e a hora é uma das d
 });
 
 test('ordem, grupos e marcas só apontam para pontos que existem', () => {
-  assert.deepEqual([...dados.ordem].sort(), [...nomes].sort());
+  // a sacada dos outros andares fica fora da ordem do passeio: chega-se a ela pelo seletor de andar
+  assert.deepEqual([...dados.ordem].sort(), nomes.filter(n => !dados.pontos[n].base).sort());
   const grupos = dados.grupos.map(g => g.id);
   for (const [nome, p] of Object.entries(dados.pontos)) {
     assert.ok(p.nome && grupos.includes(p.grupo), nome);
@@ -52,11 +53,35 @@ test('ordem, grupos e marcas só apontam para pontos que existem', () => {
 test('só o apartamento tem luz interna e ponto na planta, e os pontos caem dentro da planta', () => {
   for (const [nome, p] of Object.entries(dados.pontos)) {
     const temOff = Object.values(p.horas).some(l => l.includes('off'));
-    if (p.grupo !== 'apto') { assert.equal(temOff, false, nome); assert.equal(p.planta, undefined, nome); continue; }
+    if (!p.grupo.startsWith('apto')) { assert.equal(temOff, false, nome); assert.equal(p.planta, undefined, nome); continue; }
+    if (p.base) assert.equal(temOff, false, nome);
     assert.ok(Array.isArray(p.planta), nome);
     for (const v of p.planta) assert.ok(v > 0.02 && v < 0.98, `${nome}: ${p.planta}`);
   }
   assert.ok(existsSync(join(raiz, 'planta.webp')));
+});
+
+test('a barra do sol: toda parada de hora e estação existe em todos os pontos', { skip: !dados.sol }, () => {
+  const { estacoes, horarios, padrao } = dados.sol;
+  assert.ok(estacoes.length >= 1 && horarios.length >= 2);
+  const todas = estacoes.flatMap(e => horarios.map(h => e.id + String(h).padStart(2, '0')));
+  assert.deepEqual([...dados.horas].sort(), [...todas].sort());
+  assert.ok(todas.includes(padrao));
+  for (const [nome, p] of Object.entries(dados.pontos)) for (const h of todas) assert.ok(p.horas[h], `${nome}: falta ${h}`);
+});
+
+test('os dois finais se espelham e a sacada sobe e desce de andar', { skip: !dados.sol }, () => {
+  for (const [nome, p] of Object.entries(dados.pontos)) {
+    if (p.par) {
+      const q = dados.pontos[p.par];
+      assert.ok(q && q.par === nome, `${nome} <-> ${p.par}`);
+      assert.notEqual(q.grupo, p.grupo, nome);
+      assert.equal(q.andar, p.andar, nome);
+    }
+    if (p.base) { assert.ok(dados.pontos[p.base].andares[p.andar] === nome, nome); assert.deepEqual(p.marcas, [], nome); }
+    if (p.andares) for (const [a, n] of Object.entries(p.andares)) assert.ok(dados.pontos[n] && (n === nome || dados.pontos[n].andar === Number(a)), `${nome}: ${a}`);
+  }
+  for (const g of dados.grupos.filter(x => x.final)) assert.ok(nomes.some(n => dados.pontos[n].grupo === g.id), g.id);
 });
 
 test('a página carrega seus arquivos, não é indexada e avisa que a perspectiva é ilustrativa', () => {
@@ -67,4 +92,6 @@ test('a página carrega seus arquivos, não é indexada e avisa que a perspectiv
   assert.match(html, /Perspectiva ilustrativa/);
   assert.match(html, /href="\.\.\/"/);
   assert.match(html, /role="switch"/);
+  assert.match(html, /<input type="range" id="hora"/);
+  assert.match(html, /id="andar"/);
 });

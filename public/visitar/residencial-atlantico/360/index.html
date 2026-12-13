@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b161d">
 <title>Visita 360° · Residencial Atlântico</title>
-<meta name="description" content="Caminhe pelo apartamento, pelo lazer e pela orla do Residencial Atlântico em 360°, com a luz do amanhecer, do dia e do entardecer.">
+<meta name="description" content="Caminhe pelo apartamento, pelo lazer e pela orla do Residencial Atlântico em 360°, com o sol de cada hora, no verão e no inverno.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./vendor/pannellum.css">
-<link rel="stylesheet" href="./passeio.css?v=5">
+<link rel="stylesheet" href="./passeio.css?v=6">
 </head>
 <body>
 <main id="palco">
@@ -25,10 +25,15 @@
   <div class="lado">
     <button type="button" class="icone redondo" id="tela-cheia" aria-pressed="false" aria-label="Ver em tela cheia" title="Ver em tela cheia" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
   </div>
+  <span class="quebra" aria-hidden="true"></span>
+  <div class="lugar" id="lugar" hidden>
+    <div class="finais" id="finais" role="group" aria-label="Lado do apartamento" hidden></div>
+    <label class="andar" id="andar-campo" hidden><span>Andar</span><select id="andar"></select></label>
+  </div>
 </header>
 
 <aside class="mapa" id="mapa" aria-label="Planta do apartamento" hidden>
-  <p class="mapa-titulo">Planta · Final 01</p>
+  <p class="mapa-titulo" id="mapa-titulo">Planta · Final 01</p>
   <div class="planta" data-planta></div>
   <p class="mapa-nota"><span class="mar" aria-hidden="true"></span>Mar à frente da sacada</p>
 </aside>
@@ -36,11 +41,13 @@
 <footer class="base">
   <div class="acoes" id="acoes" hidden>
     <button type="button" class="icone" id="abrir-ambientes" aria-haspopup="dialog" aria-controls="ambientes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Ambientes</span></button>
-    <div class="finais" id="horas" role="group" aria-label="Luz do sol"></div>
+    <div class="finais" id="estacoes" role="group" aria-label="Época do ano" hidden></div>
+    <label class="hora" id="hora-campo" hidden><span>Sol às <output id="hora-texto" for="hora">8h</output></span><input type="range" id="hora" min="0" max="6" step="1" value="1"></label>
+    <div class="finais" id="horas" role="group" aria-label="Luz do sol" hidden></div>
     <button type="button" class="chip luz" id="luz" role="switch" aria-checked="true" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Luz interna</span><span class="chave" aria-hidden="true"></span></button>
     <button type="button" class="icone destaque" id="proximo"><span id="proximo-texto">Seguir</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
   </div>
-  <p class="aviso">Perspectiva ilustrativa. Mobiliário, acabamentos, lazer e paisagem são sugestões e podem mudar.</p>
+  <p class="aviso">Perspectiva ilustrativa. Mobiliário, acabamentos, lazer e paisagem são sugestões e podem mudar. A posição do sol é aproximada.</p>
 </footer>
 
 <dialog id="ambientes" aria-labelledby="amb-titulo">
@@ -62,6 +69,6 @@
 <noscript><p class="dica">A visita 360° precisa de JavaScript. <a href="../">Voltar ao Residencial Atlântico</a></p></noscript>
 
 <script src="./vendor/pannellum.js" defer></script>
-<script src="./passeio.js?v=5" defer></script>
+<script src="./passeio.js?v=6" defer></script>
 </body>
 </html>
