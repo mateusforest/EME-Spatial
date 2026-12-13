@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visita 3D · Village Prime Eldorado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#16302b;--ouro:#b08d5b;--ouro2:#d9bf94}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0b1513;font-family:"Hanken Grotesk",system-ui,sans-serif;color:#fff}
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.topo{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(rgba(8,18,16,.75),transparent);pointer-events:none}
+.topo>*{pointer-events:auto}
+.topo a{color:#fff;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.25)}
+.topo h1{font-family:Cormorant,serif;font-weight:400;font-size:22px}
+.topo h1 em{color:var(--ouro2)}
+.painel{position:fixed;left:16px;bottom:16px;width:min(360px,calc(100% - 32px));background:rgba(12,26,23,.86);backdrop-filter:blur(10px);border:1px solid rgba(217,191,148,.2);border-radius:18px;padding:18px;display:grid;gap:16px}
+.grupo>span{display:block;font-size:12px;color:var(--ouro2);font-weight:600;margin-bottom:8px}
+.vistas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button,select{font:500 13px "Hanken Grotesk",sans-serif;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 6px;cursor:pointer;min-height:40px}
+button:hover{background:rgba(255,255,255,.14)}
+button[aria-pressed="true"]{background:var(--ouro);border-color:var(--ouro)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ouro2);outline-offset:2px}
+.hora{display:flex;align-items:center;gap:12px}
+.hora input{flex:1;accent-color:var(--ouro)}
+.hora output{font-variant-numeric:tabular-nums;font-size:14px;min-width:46px;text-align:right}
+form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+form label{font-size:11px;opacity:.75;display:grid;gap:4px}
+select{width:100%;padding:8px}
+select option{color:#111}
+form button{grid-column:1/-1;background:var(--ouro);border-color:var(--ouro);font-weight:600}
+form button:hover{background:#9b7a4b}
+.nota{font-size:11px;opacity:.6;line-height:1.4}
+#etiqueta{position:fixed;left:0;top:0;pointer-events:none;background:var(--ouro);color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#carregando{position:fixed;inset:0;display:grid;place-items:center;font-family:Cormorant,serif;font-size:28px;background:#0b1513}
+[hidden]{display:none!important}
+@media (max-width:640px){
+  .topo h1{font-size:18px}
+  .painel{left:8px;right:8px;bottom:8px;width:auto;padding:14px;gap:12px;border-radius:16px}
+  .nota{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="cena" aria-label="Maquete 3D do condomínio Village Prime Eldorado. Arraste para girar."></canvas>
+<header class="topo">
+  <a href="../">← Voltar</a>
+  <h1>Village Prime <em>Eldorado</em></h1>
+</header>
+<aside class="painel">
+  <div class="grupo">
+    <span>Vista</span>
+    <div class="vistas">
+      <button data-vista="portaria" aria-pressed="false">Portaria</button>
+      <button data-vista="lazer" aria-pressed="false">Lazer</button>
+      <button data-vista="torres" aria-pressed="false">Torres</button>
+      <button data-vista="aerea" aria-pressed="true">Aérea</button>
+    </div>
+  </div>
+  <div class="grupo">
+    <span>Hora do dia</span>
+    <div class="hora"><input type="range" id="hora" min="5.5" max="20" step="0.25" value="16.5" aria-label="Hora do dia"><output id="horaTxt"></output></div>
+  </div>
+  <div class="grupo">
+    <span>Encontre seu apartamento</span>
+    <form id="achar">
+      <label>Torre<select id="fTorre"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      <label>Andar<select id="fAndar"><option value="0">Térreo</option><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+      <label>Final<select id="fFinal"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <button type="submit">Mostrar no prédio</button>
+    </form>
+  </div>
+  <p class="nota">Maquete ilustrativa, feita a partir das perspectivas. Posição das torres, número de apartamentos por andar e medidas ainda serão confirmados pela Canopus.</p>
+</aside>
+<div id="etiqueta" hidden></div>
+<div id="carregando">Montando a maquete…</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

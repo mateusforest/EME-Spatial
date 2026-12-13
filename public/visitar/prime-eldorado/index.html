@@ -127,6 +127,8 @@ input[type=range]{width:100%;accent-color:var(--ouro)}
 .canopus .bloco p{font-size:15px;opacity:.8}
 .canopus .assina{margin-top:48px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,.1);padding-top:28px;font-size:14px;opacity:.85}
 
+.v3d{position:relative;color:#fff;background:linear-gradient(90deg,rgba(8,18,16,.92),rgba(8,18,16,.35)),url(img/campo.jpg) center/cover}
+.v3d p{max-width:460px;opacity:.85;margin-bottom:26px}
 footer{background:#0b1513;color:rgba(255,255,255,.5);font-size:12px;padding:0 0 40px}
 
 .revela{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
@@ -154,7 +156,7 @@ footer{background:#0b1513;color:rgba(255,255,255,.5);font-size:12px;padding:0 0 
 <header class="topo" id="topo">
   <a class="marca" href="#inicio"><span class="losango"><i></i></span>Village Prime Eldorado</a>
   <nav>
-    <a href="#vistas">Lazer</a><a href="#apartamento">Apartamento</a><a href="#simulador">Simulador</a><a href="#contato">Contato</a>
+    <a href="#visita-3d">Visita 3D</a><a href="#vistas">Lazer</a><a href="#apartamento">Apartamento</a><a href="#simulador">Simulador</a><a href="#contato">Contato</a>
   </nav>
 </header>
 
@@ -167,7 +169,7 @@ footer{background:#0b1513;color:rgba(255,255,255,.5);font-size:12px;padding:0 0 
     <p class="sub">Condomínio fechado entre o Cohama e o Turu, com lazer de clube e cinco torres. Entrega prevista para outubro de 2028.</p>
     <div class="acoes">
       <a class="btn btn-ouro" href="#vistas">Conhecer o lazer</a>
-      <a class="btn btn-linha" href="#simulador">Simular minha parcela</a>
+      <a class="btn btn-linha" href="3d/">Visita 3D</a>
     </div>
     <div class="fichas">
       <div><b>2</b>quartos</div>
@@ -189,6 +191,17 @@ footer{background:#0b1513;color:rgba(255,255,255,.5);font-size:12px;padding:0 0 
     </ul>
   </div>
 </div>
+
+<section class="v3d" id="visita-3d">
+  <div class="wrap">
+    <div class="revela">
+      <span class="eyebrow" style="color:var(--ouro2)">Visita 3D</span>
+      <h2 style="color:#fff">Ache o <em>seu apartamento</em> no prédio</h2>
+      <p>Gire o condomínio, veja o lazer, mude a hora do dia e escolha torre, andar e final para ver onde fica a sua unidade.</p>
+      <a class="btn btn-ouro" href="3d/">Abrir a visita 3D</a>
+    </div>
+  </div>
+</section>
 
 <section class="vistas" id="vistas" aria-label="Lazer do condomínio">
   <div class="palco" id="palco">
@@ -290,7 +303,7 @@ footer{background:#0b1513;color:rgba(255,255,255,.5);font-size:12px;padding:0 0 
     <p style="max-width:680px;opacity:.8">A EME Spatial transforma os renders e o memorial que a construtora já tem em uma visita digital que vende: o cliente passeia, simula e chama o corretor, e a Canopus acompanha cada lead.</p>
     <div class="grade3">
       <div class="bloco"><b>Visita digital</b><p>Página própria do empreendimento, com abertura animada, lazer vista a vista, simulador e contato direto. Rápida no celular.</p></div>
-      <div class="bloco"><b>3D e filme</b><p>Torre em 3D com a unidade marcada na fachada, visita 360° do decorado e filme de abertura, como fizemos no Residencial Atlântico.</p></div>
+      <div class="bloco"><b>3D e filme</b><p>A maquete 3D desta página, com a unidade marcada na fachada; com as plantas, vêm a visita 360° do decorado e o filme de abertura, como no Residencial Atlântico.</p></div>
       <div class="bloco"><b>Portal da construtora</b><p>Leads, unidades vendidas, VGV e comissões num só painel, com rodízio de WhatsApp entre corretores e imobiliárias.</p></div>
     </div>
     <div class="assina">
