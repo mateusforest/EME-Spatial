@@ -1,6 +1,18 @@
 import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUpRight, ChevronRight, Plus } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronRight,
+  Plus,
+  Pencil,
+  ChartNoAxesCombined,
+  CircleCheck,
+  CircleAlert,
+  Building2,
+  Wallet,
+  ArrowRight,
+  FileText,
+} from 'lucide-react';
 import { Dialog } from '../ui';
 import { workspace } from './cloud';
 import { realProjects, summarizeMetrics, summarizeMoney } from '../../shared/portal-projects';
@@ -35,7 +47,10 @@ function Health({ title, list }: { title: string; list: string[] }) {
   return (
     <div>
       <small>{title}</small>
-      <b className={list.length ? 'mg-warn' : ''}>{list.length ? 'Atenção' : 'Sem alertas'}</b>
+      <b className={list.length ? 'mg-warn' : ''}>
+        {list.length ? <CircleAlert size={15} /> : <CircleCheck size={15} />}
+        {list.length ? 'Atenção' : 'Sem alertas'}
+      </b>
       {list.map((x) => (
         <p key={x}>{x}</p>
       ))}
@@ -57,6 +72,7 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
     [filter, setFilter] = useState(''),
     [error, setError] = useState(''),
     [batch, setBatch] = useState<Entry[]>([]);
+  const [view, setView] = useState('Resumo');
   const [counts, setCounts] = useState<Awaited<ReturnType<typeof loadMetrics>>>();
   const operations = workspace.list('operation');
   const names = new Map(realProjects.map((p) => [p.slug, p.name]));
@@ -82,6 +98,10 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
   const quote = summarizeMoney(workspace.get('budget', doc)?.payload, null, today).quoted;
   const cash = page === 'financeiro',
     home = page === 'inicio';
+  const closed = p && ['Fechado', 'Concluído'].includes(p.status);
+  const track = !!(closed && p?.amount && !p.deal?.monthly && !p.deal?.high);
+  const percent = track && p ? (100 * p.received) / p.amount : 0;
+  const balance = track && p ? round(Math.max(0, p.amount - p.received)) : 0;
   const blank = (type: string, x?: Project): Entry => ({
     id: crypto.randomUUID(),
     project: x?.id,
@@ -261,16 +281,27 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
     <div className="mg">
       <div className="mg-head">
         <div>
-          <small>EME SPATIAL　 /　 {date(today)}</small>
+          {!p && (
+            <small>
+              {new Date(today + 'T12:00:00').toLocaleDateString('pt-BR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              })}
+            </small>
+          )}
           <h1>{p?.name || (cash ? 'Financeiro' : home ? 'Visão geral' : 'Contratos')}</h1>
         </div>
         <div className="mg-bar">
           {p ? (
             <>
-              <button className="secondary" onClick={() => go('projetos')}>
-                Todos os projetos
-              </button>
+              {site && (
+                <a className="secondary" href={site.url} target="_blank" rel="noreferrer">
+                  Ver projeto <ArrowUpRight size={15} />
+                </a>
+              )}
               <button className="primary" onClick={() => open(p.deal || blank('contratos', p))}>
+                <Pencil size={14} />
                 {p.deal ? 'Editar contrato' : 'Criar contrato'}
               </button>
             </>
@@ -302,104 +333,185 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
       {error && !edit && <p role="alert">{error}</p>}
       {p ? (
         <>
-          <div className="mg-bar">
-            <b>{p.status}</b>
-            {p.deal?.client} {p.deal?.date && ' · Prazo ' + date(p.deal.date)}
-            {site && (
-              <a href={site.url} target="_blank" rel="noreferrer">
-                Ver projeto ↗
-              </a>
-            )}
-            <button onClick={() => go('orcamentos', doc)}>Orçamento {quote ? money(quote) : '↗'}</button>
-            <button onClick={() => go('contratos', doc)}>Etapas e repasses ↗</button>
-          </div>
-          {p.deal?.note && <p>{p.deal.note}</p>}
-          <Stats
-            items={[
-              [
-                ['Proposta', 'Prospecção'].includes(p.status) ? 'Valor proposto' : 'Valor global',
-                range(p.amount, p.deal?.high),
-                p.deal?.fee ? money(p.deal.fee) + ' por unidade' : undefined,
-              ],
-              [
-                'Recebido',
-                money(p.received),
-                p.deal?.deposit ? 'Entrada de ' + money(p.deal.deposit) : undefined,
-              ],
-              [
-                'Saldo global',
-                p.amount && !p.deal?.high && !p.deal?.monthly
-                  ? money(round(Math.max(0, p.amount - p.received)))
-                  : '—',
-                'Inclui valores ainda não exigíveis',
-              ],
-              ['Resultado de caixa', money(p.received - p.costs), money(p.costs) + ' em despesas'],
-            ]}
-          />
-          <div className="mg-health">
-            <Health title="Saúde do contrato" list={p.risks} />
-            <Health title="Saúde da operação" list={p.issues} />
-            <div>
-              <small>Desempenho comercial</small>
-              <b>
-                {p.units && p.stock.size
-                  ? Math.round((100 * p.sold) / p.units) + '% vendido'
-                  : 'Sem base de estoque'}
-              </b>
-              {stats && (
-                <p>
-                  {stats.visits ?? '—'} acessos · {stats.visits === null ? '—' : stats.visitsWeek} nos últimos
-                  7 dias · {stats.clicks ?? '—'} cliques no WhatsApp
-                </p>
+          <section className="project-banner">
+            {site && <img src={site.cover} alt="" />}
+            <div className="project-copy">
+              <div className="project-meta">
+                <span>{p.status}</span>
+                {p.deal?.client || site?.client}
+                {p.units > 0 && <span>{p.units} unidades</span>}
+              </div>
+              <div className="project-value">
+                <small>
+                  {track
+                    ? 'Saldo a receber'
+                    : closed
+                      ? p.deal?.fee
+                        ? 'Valor por venda'
+                        : 'Valor contratado'
+                      : p.deal
+                        ? 'Valor em negociação'
+                        : 'Valor do projeto'}
+                </small>
+                <strong>
+                  {track
+                    ? money(balance)
+                    : closed && p.deal?.fee
+                      ? money(p.deal.fee)
+                      : range(p.amount, p.deal?.high)}
+                </strong>
+              </div>
+              {track ? (
+                <>
+                  <div className="project-track">
+                    <i style={{ width: Math.min(percent, 100) + '%' }} />
+                  </div>
+                  <div className="project-progress">
+                    <span>
+                      <b>{money(p.received)}</b> de {money(p.amount)}
+                    </span>
+                    <span>{percent.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% recebido</span>
+                  </div>
+                </>
+              ) : (
+                <div className="project-progress">
+                  {p.deal?.fee && !closed
+                    ? money(p.deal.fee) + ' por unidade'
+                    : closed
+                      ? 'Total contratado a confirmar'
+                      : 'Aguardando fechamento'}
+                </div>
               )}
             </div>
+          </section>
+          <nav className="project-tabs" aria-label="Seções do projeto">
+            {['Resumo', 'Unidades', 'Financeiro'].map((label) => (
+              <button key={label} aria-pressed={view === label} onClick={() => setView(label)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div className="project-section" hidden={view !== 'Resumo'}>
+            <div className="project-panels">
+              <section className="project-card">
+                <h2>
+                  <Building2 /> Operação
+                </h2>
+                <div className="project-checks">
+                  <Health title="Contrato" list={p.risks} />
+                  <Health title="Estoque e operação" list={p.issues} />
+                </div>
+                {p.deal?.date && <p>Prazo · {date(p.deal.date)}</p>}
+                {p.deal?.note && <p className="project-note">{p.deal.note}</p>}
+                <button className="project-link" onClick={() => setView('Unidades')}>
+                  Ver unidades <ArrowRight size={15} />
+                </button>
+              </section>
+              <section className="project-card">
+                <h2>
+                  <ChartNoAxesCombined /> Desempenho
+                </h2>
+                {stats && (
+                  <div className="project-checks">
+                    <div>
+                      <small>Acessos em 7 dias</small>
+                      <strong>{stats.visits === null ? '—' : stats.visitsWeek}</strong>
+                    </div>
+                    <div>
+                      <small>Cliques no WhatsApp</small>
+                      <strong>{stats.clicks ?? '—'}</strong>
+                    </div>
+                  </div>
+                )}
+                <p>
+                  {stats?.visits != null ? stats.visits.toLocaleString('pt-BR') + ' acessos no total · ' : ''}
+                  {p.units && p.stock.size
+                    ? p.sold + ' de ' + p.units + ' unidades vendidas'
+                    : 'Vendas a confirmar'}
+                </p>
+                <button className="project-link" onClick={() => go('orcamentos', doc)}>
+                  <FileText size={15} /> Orçamento {quote ? money(quote) : ''}
+                  <ArrowUpRight size={15} />
+                </button>
+              </section>
+            </div>
+            <div className="project-actions">
+              <button onClick={() => setView('Financeiro')}>
+                <Wallet size={18} /> Financeiro do projeto <ChevronRight size={16} />
+              </button>
+              <button onClick={() => go('contratos', doc)}>
+                Etapas e repasses <ArrowUpRight size={16} />
+              </button>
+            </div>
           </div>
-          <h2>Estoque · {p.units || 'Total a confirmar'}</h2>
-          <Stats
-            items={[
-              [states[0], String(p.available)],
-              [states[1], String(p.reserved)],
-              [states[2], String(p.sold)],
-              ['A confirmar', p.units ? String(Math.max(0, p.units - p.stock.size)) : '—'],
-            ]}
-          />
-          {p.deal ? (
-            <Inventory
-              project={p}
-              saving={saving}
-              update={(row) => save(entries.map((e) => (e.id === row.id ? row : e)))}
+          <div className="project-section" hidden={view !== 'Unidades'}>
+            <h2>Estoque · {p.units || 'Total a confirmar'}</h2>
+            <Stats
+              items={[
+                [states[0], String(p.available)],
+                [states[1], String(p.reserved)],
+                [states[2], String(p.sold)],
+                ['A confirmar', p.units ? String(Math.max(0, p.units - p.stock.size)) : '—'],
+              ]}
             />
-          ) : (
-            <p>Vincule o contrato para editar as unidades.</p>
-          )}
-          <div className="mg-head">
-            <h2>
-              Repasses · {p.receipts.length - p.open} de {p.receipts.length} quitados
-            </h2>
-            <button className="secondary" onClick={() => go('contratos', doc)}>
-              Gerenciar repasses
-            </button>
+            {p.deal ? (
+              <Inventory
+                project={p}
+                saving={saving}
+                update={(row) => save(entries.map((e) => (e.id === row.id ? row : e)))}
+              />
+            ) : (
+              <p>Vincule o contrato para editar as unidades.</p>
+            )}
           </div>
-          <Stats
-            items={[
-              ['Total registrado', money(p.earned)],
-              ['Repassado', money(p.earned - p.due)],
-              ['Falta receber', money(p.due), p.open + ' em aberto'],
-              ['Vencido', money(p.overdue)],
-            ]}
-          />
-          {receipts([p])}
-          <div className="mg-head">
-            <h2>Outras receitas e despesas</h2>
-            <button className="secondary" onClick={() => open(blank('financeiro', p))}>
-              Novo lançamento
-            </button>
+          <div className="project-section" hidden={view !== 'Financeiro'}>
+            <Stats
+              items={[
+                [
+                  closed ? 'Valor contratado' : 'Valor proposto',
+                  range(p.amount, p.deal?.high),
+                  p.deal?.fee ? money(p.deal.fee) + ' por unidade' : undefined,
+                ],
+                [
+                  'Recebido',
+                  money(p.received),
+                  p.deal?.deposit ? 'Entrada de ' + money(p.deal.deposit) : undefined,
+                ],
+                ['Despesas', money(p.costs)],
+                ['Resultado de caixa', money(p.received - p.costs)],
+              ]}
+            />
+            <div className="mg-head">
+              <h2>
+                Repasses{' '}
+                {p.receipts.length > 0 &&
+                  '· ' + (p.receipts.length - p.open) + ' de ' + p.receipts.length + ' quitados'}
+              </h2>
+              <button className="secondary" onClick={() => go('contratos', doc)}>
+                Gerenciar repasses
+              </button>
+            </div>
+            <Stats
+              items={[
+                ['Total registrado', money(p.earned)],
+                ['Repassado', money(p.earned - p.due)],
+                ['Repasses pendentes', money(p.due), p.open + ' em aberto'],
+                ['Vencido', money(p.overdue)],
+              ]}
+            />
+            {receipts([p])}
+            <div className="mg-head">
+              <h2>Outras receitas e despesas</h2>
+              <button className="secondary" onClick={() => open(blank('financeiro', p))}>
+                Novo lançamento
+              </button>
+            </div>
+            {ledger}
+            <small>
+              Custos informados nas etapas • {money(p.spent)}. Registre os pagamentos no financeiro para
+              afetar o caixa.
+            </small>
           </div>
-          {ledger}
-          <small>
-            Custos informados nas etapas • {money(p.spent)}. Registre os pagamentos no financeiro para afetar
-            o caixa.
-          </small>
         </>
       ) : cash ? (
         <>
@@ -476,13 +588,13 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                 'Contratado',
                 f.booked.length ? range(f.total) : money(0),
                 f.booked.length +
-                  ' contrato(s)' +
+                  (f.booked.length === 1 ? ' contrato' : ' contratos') +
                   (f.booked.some((x) => !x.amount) ? ' · total pendente' : ''),
               ],
               [
                 'Em negociação',
                 f.pipeline.length ? range(f.low, f.high) : money(0),
-                f.pipeline.length + ' oportunidades',
+                f.pipeline.length + (f.pipeline.length === 1 ? ' oportunidade' : ' oportunidades'),
               ],
               ['Recebido', money(f.income), 'Inclui outras receitas'],
               [
@@ -516,7 +628,9 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                     </span>
                   </span>
                   <span>
-                    {x.status}
+                    <span className="portfolio-state" data-status={x.status}>
+                      {x.status}
+                    </span>
                     <small className={alerts.length ? 'mg-warn' : ''}>
                       {alerts[0] || 'Sem alertas'}
                       {alerts.length > 1 ? ' +' + (alerts.length - 1) : ''}
@@ -722,7 +836,7 @@ function Inventory({
     } else setError('Não foi possível salvar o estoque.');
   }
   return (
-    <details className="mg-stock">
+    <details className="mg-stock" open>
       <summary>Consultar ou atualizar unidades</summary>
       <form className="mg-bar" onSubmit={submit}>
         <input
