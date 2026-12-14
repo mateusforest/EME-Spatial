@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* cores do próprio prédio: grafite da platibanda, madeira das faixas, verde-limão do "B" da Benetton */
+      :root { --grafite: #1e2631; --limao: #d4e24a; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #141a22; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .cena { position: absolute; inset: 0; overflow: hidden; }
+      .quadro { position: absolute; inset: 0; }
+      .quadro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 100%; }
+      .quadro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(14,19,26,.85) 0%, rgba(14,19,26,0) 55%); }
+      .texto { position: absolute; left:96px;right:120px;bottom:440px; color: #fff; }
+      .legenda { font-family: Outfit, sans-serif; font-weight: 500; font-size: 88px; line-height: 1.02; letter-spacing: -.02em; }
+      .sub { margin-top: 20px; font-family: Outfit, sans-serif; font-size: 32px; color: var(--limao); }
+      .titulo { font-family: Outfit, sans-serif; font-weight: 500; font-size: 150px; line-height: .9; letter-spacing: -.03em; }
+      .titulo span { display: block; font-weight: 400; font-size: .4em; letter-spacing: 0; color: rgba(255,255,255,.85); margin-top: 18px; }
+      #fim { background: var(--grafite); display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; }
+      .marca { width: 120px; height: 120px; border-radius: 18px; background: var(--limao); color: var(--grafite); font: 600 78px/120px Outfit, sans-serif; margin: 0 auto 56px; }
+      .fim-nome { font-family: Outfit, sans-serif; font-weight: 500; font-size: 104px; line-height: 1; letter-spacing: -.02em; }
+      .fim-dados { margin-top: 34px; font-family: Outfit, sans-serif; font-size: 36px; color: rgba(255,255,255,.88); }
+      .fim-mcmv { margin-top: 14px; font-family: Outfit, sans-serif; font-weight: 500; font-size: 36px; color: var(--limao); }
+      .fim-assina { margin-top: 56px; font-family: Outfit, sans-serif; font-size: 28px; color: rgba(255,255,255,.6); letter-spacing: .06em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+
+      <div id="s1" class="cena clip" data-start="0.0" data-duration="3.55" data-track-index="0" style="z-index:1">
+        <div id="s1q" class="quadro"><img id="s1i" src="assets/img/vertical.jpg" alt=""></div>
+        <div class="texto"><div id="s1t" class="titulo">Primum<br><span>Residencial</span></div><div id="s1s" class="sub">Benetton Empreendimentos · Cocal do Sul, SC</div></div>
+      </div>
+      <div id="s2" class="cena clip" data-start="3.2" data-duration="2.35" data-track-index="1" style="z-index:2">
+        <div id="s2q" class="quadro"><img id="s2i" src="assets/img/aerea.jpg" alt="" style="object-position:72% 50%"></div>
+        <div class="texto"><div id="s2t" class="legenda">No Jardim Elizabeth</div><div id="s2s" class="sub">De frente para o verde</div></div>
+      </div>
+      <div id="s3" class="cena clip" data-start="5.2" data-duration="2.15" data-track-index="0" style="z-index:3">
+        <div id="s3q" class="quadro"><img id="s3i" src="assets/img/cozinha.jpg" alt=""></div>
+        <div class="texto"><div id="s3t" class="legenda">2 dormitórios</div><div id="s3s" class="sub">Opção de suíte, até 71,83 m²</div></div>
+      </div>
+      <div id="s4" class="cena clip" data-start="7.0" data-duration="2.35" data-track-index="1" style="z-index:4">
+        <div id="s4q" class="quadro"><img id="s4i" src="assets/img/varanda.jpg" alt=""></div>
+        <div class="texto"><div id="s4t" class="legenda">Varanda com churrasqueira</div><div id="s4s" class="sub">A carvão</div></div>
+      </div>
+      <div id="s5" class="cena clip" data-start="9.0" data-duration="1.95" data-track-index="0" style="z-index:5">
+        <div id="s5q" class="quadro"><img id="s5i" src="assets/img/kids.jpg" alt=""></div>
+        <div class="texto"><div id="s5t" class="legenda">Espaço kids e espaço pet</div></div>
+      </div>
+      <div id="s6" class="cena clip" data-start="10.6" data-duration="2.15" data-track-index="1" style="z-index:6">
+        <div id="s6q" class="quadro"><img id="s6i" src="assets/img/salao.jpg" alt=""></div>
+        <div class="texto"><div id="s6t" class="legenda">Salão de festas</div><div id="s6s" class="sub">e academia</div></div>
+      </div>
+
+      <div id="fim" class="cena clip" data-start="12.4" data-duration="2.6" data-track-index="0" style="z-index:7">
+        <div id="fimc">
+          <div id="fiml" class="marca">B</div>
+          <div id="fimn" class="fim-nome">Primum<br>Residencial</div>
+          <div id="fimd" class="fim-dados">2 dormitórios · até 71,83 m²</div>
+          <div id="fimp" class="fim-mcmv">Minha Casa Minha Vida</div>
+          <div id="fima" class="fim-assina">BENETTON · COCAL DO SUL/SC</div>
+        </div>
+      </div>
+
+      <audio id="trilha" src="assets/audio/trilha.wav" data-start="0" data-duration="15" data-track-index="10" data-volume="0.8" data-fade-in="0.3" data-fade-out="1.4"></audio>
+      <audio id="som-titulo" src="assets/audio/titulo.wav" data-start="0.55" data-duration="0.22" data-track-index="11" data-volume="0.7"></audio>
+      <audio id="som-passa1" src="assets/audio/passagem.wav" data-start="3.15" data-duration="0.39" data-track-index="11" data-volume="0.55"></audio>
+      <audio id="som-passa2" src="assets/audio/passagem.wav" data-start="6.95" data-duration="0.39" data-track-index="11" data-volume="0.4"></audio>
+      <audio id="som-passa3" src="assets/audio/passagem.wav" data-start="10.55" data-duration="0.39" data-track-index="11" data-volume="0.5"></audio>
+      <audio id="som-logo" src="assets/audio/logo.wav" data-start="12.45" data-duration="0.5" data-track-index="11" data-volume="0.75"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // cada cena: [início, duração, zoom de, zoom até, deriva x]
+      const C = { s1: [0.0, 3.55, 1.2, 1.1, -30], s2: [3.2, 2.35, 1.1, 1.2, -50], s3: [5.2, 2.15, 1.12, 1.2, 40], s4: [7.0, 2.35, 1.12, 1.2, 0], s5: [9.0, 1.95, 1.12, 1.2, -40], s6: [10.6, 2.15, 1.2, 1.12, 30] };
+      for (const [id, [t, d, a, b, dx]] of Object.entries(C)) {
+        tl.fromTo(`#${id}i`, { scale: a, x: 0 }, { scale: b, x: dx, duration: d, ease: "none" }, t);
+        if (id !== "s1") tl.fromTo(`#${id}q`, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.inOut" }, t);
+        tl.fromTo(`#${id}t`, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, t + (id === "s1" ? 0.55 : 0.3));
+        if (document.getElementById(`${id}s`)) tl.fromTo(`#${id}s`, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, t + (id === "s1" ? 0.9 : 0.5));
+      }
+      // fim: o grafite entra, o "B" gira para o lugar e os dados sobem em sequência
+      tl.fromTo("#fimc", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 12.4);
+      tl.fromTo("#fiml", { rotation: -90, scale: 0.6, opacity: 0 }, { rotation: 0, scale: 1, opacity: 1, duration: 0.7, ease: "power3.out" }, 12.45);
+      tl.fromTo("#fimn", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 12.6);
+      tl.fromTo("#fimd", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 12.75);
+      tl.fromTo("#fimp", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 12.85);
+      tl.fromTo("#fima", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 12.85);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

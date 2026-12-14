@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primum Residencial · Cocal do Sul · Benetton Empreendimentos</title>
+<meta name="description" content="Primum Residencial, Cocal do Sul/SC: apartamentos de 2 dormitórios com opção de suíte, até 71,83 m², varanda com churrasqueira. Demonstração EME Spatial para a Benetton.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Identidade tirada do próprio prédio: grafite da platibanda, madeira das faixas da fachada,
+   o verde-limão do "B" da Benetton como único acento (só sobre o escuro). */
+:root{
+  --grafite:#1e2631; --grafite2:#2a3441; --madeira:#7a4420; --madeira-clara:#b8733d;
+  --limao:#d4e24a; --areia:#f3f0ea; --cartao:#e9e4db; --tinta:#1a1f26; --suave:#4a525c;
+  --linha:#d6cfc3; --r1:6px; --r2:12px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--areia);color:var(--tinta);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Outfit,Manrope,sans-serif;font-weight:500;line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.2vw,48px)}
+h3{font-size:21px}
+p{margin:0 0 1em;max-width:62ch}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(5vw,16px)}
+section{padding-block:clamp(64px,8vw,112px)}
+.rotulo{display:block;font-weight:700;font-size:14px;color:var(--madeira);margin-bottom:14px}
+.escuro .rotulo,.hero .rotulo{color:var(--limao)}
+.lede{font-size:18px;color:var(--suave)}
+.nota{font-size:14px;color:var(--suave)}
+.escuro{background:var(--grafite);color:#f1eee8}
+.escuro .lede,.escuro .nota{color:#c9cdd3}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;font:700 15px Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.btn.cheio{background:var(--grafite);border-color:var(--grafite);color:#fff}
+.escuro .btn.cheio,.hero .btn.cheio{background:var(--limao);border-color:var(--limao);color:var(--grafite)}
+.btn svg{width:18px;height:18px}
+:focus-visible{outline:3px solid var(--madeira-clara);outline-offset:3px}
+.escuro :focus-visible{outline-color:var(--limao)}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:30;background:var(--grafite);color:#fff}
+.topo .wrap{display:flex;align-items:center;gap:24px;min-height:64px}
+.marca{font-family:Outfit,sans-serif;font-size:20px;font-weight:500;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px;min-height:48px}
+.marca i{width:26px;height:26px;border-radius:5px;background:var(--limao);color:var(--grafite);font:600 16px/26px Outfit,sans-serif;text-align:center;font-style:normal}
+.topo nav{display:flex;gap:4px}
+.topo nav a{text-decoration:none;font-size:14px;padding:12px 10px;color:#d9dde2}
+.topo nav a:hover{color:#fff}
+
+/* abertura */
+.hero{background:var(--grafite);color:#fff;padding:0;position:relative;overflow:hidden}
+/* filme de abertura: cobre a abertura uma vez, sem som, e some quando acaba */
+.hero .filme{position:absolute;left:0;top:0;width:100%;height:min(100%,calc(100svh - 64px));object-fit:cover;z-index:2;background:var(--grafite);transition:opacity .9s ease}
+.hero .grade{transition:opacity .7s ease}
+.hero.filmando .grade{opacity:0;pointer-events:none}
+.hero:not(.filmando) .filme,.hero:not(.filmando) .controles{opacity:0;pointer-events:none}
+.controles{position:absolute;z-index:3;right:16px;top:calc(min(100%,calc(100svh - 64px)) - 64px);display:flex;gap:8px;transition:opacity .5s}
+.controles button{min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:rgba(20,26,34,.72);color:#fff;font:700 14px Manrope,sans-serif;cursor:pointer}
+.hero .grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:clamp(28px,5vw,72px);align-items:center;padding-block:clamp(40px,6vw,80px)}
+.hero h1{font-size:clamp(52px,8vw,108px);font-weight:500}
+.hero h1 span{display:block;font-size:.36em;font-weight:400;color:#c9cdd3;letter-spacing:0;margin-top:14px}
+.hero .sub{font-size:19px;color:#d9dde2;margin-top:22px;max-width:36ch}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.fichas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:40px;background:#3a4552;border-radius:var(--r2);overflow:hidden}
+.fichas div{background:var(--grafite2);padding:16px;font-size:13px;color:#c9cdd3}
+.fichas b{display:block;font:500 22px/1.15 Outfit,sans-serif;color:#fff;margin-bottom:4px}
+.hero figure{margin:0;position:relative}
+.hero figure img{width:100%;aspect-ratio:1600/2360;max-height:82svh;object-fit:cover;object-position:center 30%;border-radius:var(--r2)}
+.hero figcaption{font-size:13px;color:#aeb4bb;margin-top:10px}
+
+/* faixa MCMV */
+.faixa{background:var(--cartao);padding-block:28px}
+.faixa .wrap{display:flex;gap:16px 40px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.faixa ul{display:flex;gap:12px 36px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.faixa li{font-size:14px;color:var(--suave)}
+.faixa li b{display:block;font:500 18px Outfit,sans-serif;color:var(--tinta)}
+.faixa .mcmv{font:500 17px Outfit,sans-serif}
+
+/* plantas */
+.plantas .topo-sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:36px}
+.abas{display:flex;gap:8px;flex-wrap:wrap}
+.abas button{min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);font:600 15px Manrope,sans-serif;cursor:pointer}
+.abas button[aria-selected=true]{background:var(--grafite);border-color:var(--grafite);color:#fff}
+.planta{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center;background:#fff;border:1px solid var(--linha);border-radius:var(--r2);padding:clamp(16px,3vw,36px)}
+.planta img{width:100%;border-radius:var(--r1);background:#111}
+.planta h3{font-size:clamp(26px,3vw,34px)}
+.planta .area{font:500 44px/1 Outfit,sans-serif;margin:18px 0 6px}
+.itens{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--linha)}
+.itens li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--linha);font-size:15px}
+.itens li span:last-child{font-weight:700;text-align:right}
+.pavimento{margin-top:28px}
+.pavimento summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
+.pavimento img{width:100%;border-radius:var(--r2);border:1px solid var(--linha);margin-top:8px;background:#fff}
+
+/* galeria */
+.gal-cab{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.setas{display:flex;gap:10px}
+.setas button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--linha);background:#fff;color:var(--tinta);cursor:pointer;display:grid;place-items:center}
+.escuro .setas button{background:var(--grafite2);border-color:#46515e;color:#fff}
+.setas svg{width:20px;height:20px}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:32px;padding-bottom:12px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(80%,820px);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r2)}
+.gal figcaption{margin-top:12px;font-size:15px;color:var(--suave)}
+.gal figcaption b{display:block;font:500 20px Outfit,sans-serif;color:var(--tinta)}
+.escuro .gal figcaption{color:#c9cdd3}.escuro .gal figcaption b{color:#fff}
+
+/* estrutura */
+.estrutura{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.estrutura div{border-top:2px solid var(--limao);padding-top:16px}
+.estrutura b{display:block;font:500 18px Outfit,sans-serif;color:#fff;margin-bottom:6px}
+.estrutura p{font-size:15px;color:#c9cdd3;margin:0}
+
+/* obra */
+.obra{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
+.etapas{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.etapas li{display:grid;grid-template-columns:130px minmax(0,1fr) 44px;gap:14px;align-items:center;font-size:15px}
+.etapas .trilho{height:8px;border-radius:4px;background:var(--cartao);overflow:hidden}
+.etapas .trilho i{display:block;height:100%;background:var(--madeira);border-radius:4px;min-width:3px}
+.etapas li span:last-child{text-align:right;font-weight:700}
+
+/* simulador */
+.sim .grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.caixa{background:#fff;border:1px solid var(--linha);border-radius:var(--r2);padding:clamp(20px,3vw,32px)}
+fieldset{border:0;margin:0 0 22px;padding:0}
+legend{font-weight:700;margin-bottom:12px}
+.opcoes{display:grid;gap:8px}
+.opcoes label{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 16px;border:1.5px solid var(--linha);border-radius:var(--r1);cursor:pointer;font-size:15px}
+.opcoes input{width:20px;height:20px;accent-color:var(--grafite);margin:0}
+.opcoes label:has(input:checked){border-color:var(--grafite);background:var(--areia)}
+.resultado{background:var(--grafite);color:#fff;border-radius:var(--r1);padding:20px}
+.resultado small{color:#c9cdd3;font-size:14px}
+.resultado .valor{font:500 36px/1.1 Outfit,sans-serif;margin:4px 0 10px}
+.resultado p{font-size:14px;color:#d9dde2;margin:0}
+
+/* contato */
+.contato .grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.form{display:grid;gap:6px}
+.form label{font-weight:700;font-size:15px;margin-top:10px}
+.form input,.form select{min-height:52px;border-radius:var(--r1);border:1.5px solid #5a6573;background:var(--grafite2);color:#fff;font:16px Manrope,sans-serif;padding:0 14px}
+.form .btn{margin-top:20px}
+.dados{display:grid;gap:18px;margin:28px 0 0;padding:0}
+.dados dt{font-size:14px;color:#c9cdd3}.dados dd{margin:0;font-size:17px}
+
+/* para a Benetton */
+.eme{background:var(--cartao)}
+.eme .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.eme .bloco{background:#fff;border:1px solid var(--linha);border-radius:var(--r2);padding:24px}
+.eme .bloco p{font-size:15px;color:var(--suave);margin:8px 0 0}
+.lugar{position:relative;padding:0;min-height:min(88svh,820px);display:grid;align-items:end;color:#fff;background:var(--grafite)}
+.lugar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lugar .wrap{position:relative;width:100%;padding-block:40px}
+.cartao-lugar{max-width:460px;background:var(--grafite);border-radius:var(--r2);padding:28px}
+.cartao-lugar .rotulo{color:var(--limao)}
+.cartao-lugar p{color:#d9dde2;margin-top:14px}
+.pavimento img+img{margin-top:12px}
+footer{background:#141a22;color:#aeb4bb;font-size:14px;padding:28px 0}
+
+@media (max-width:900px){
+  .hero .grade,.plantas .topo-sec,.planta,.obra,.sim .grade,.contato .grade{grid-template-columns:minmax(0,1fr)}
+  .hero figure{order:-1}
+  .hero figure img{aspect-ratio:4/5;max-height:none}
+  .estrutura{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eme .tres{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .topo nav{display:none}
+  .fichas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .estrutura{grid-template-columns:minmax(0,1fr)}
+  .gal figure{flex-basis:88%}
+  .etapas li{grid-template-columns:100px minmax(0,1fr) 40px;gap:10px;font-size:14px}
+  .acoes .btn{flex:1 1 100%}
+  .lugar{display:block;min-height:0}
+  .lugar>img{position:relative;height:auto;aspect-ratio:4/3;object-position:72% 50%}
+  .lugar .wrap{padding-block:0 32px}
+  .cartao-lugar{position:relative;margin-top:-28px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="#inicio"><i aria-hidden="true">B</i>Primum Residencial</a>
+    <nav aria-label="Seções">
+      <a href="#plantas">Plantas</a><a href="#apartamento">Apartamento</a><a href="#estrutura">Estrutura</a><a href="#obra">Obra</a><a href="#simulador">Simulador</a><a href="#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <video class="filme" id="filme" muted playsinline preload="metadata" aria-label="Filme de abertura do Primum Residencial"></video>
+  <div class="controles">
+    <button type="button" id="som" aria-pressed="false">Ativar o som</button>
+    <button type="button" id="pular">Pular</button>
+  </div>
+  <div class="wrap grade">
+    <div>
+      <span class="rotulo">Benetton Empreendimentos · Cocal do Sul, SC</span>
+      <h1>Primum<span>Residencial</span></h1>
+      <p class="sub">Apartamentos de 2 dormitórios, com ou sem suíte, e varanda com churrasqueira no Jardim Elizabeth.</p>
+      <div class="acoes">
+        <a class="btn cheio" href="#plantas">Ver as plantas</a>
+        <a class="btn" href="3d/">Ver em 3D</a>
+        <button class="btn" id="rever" type="button">Ver o filme com som</button>
+      </div>
+      <div class="fichas">
+        <div><b>2</b>dormitórios</div>
+        <div><b>71,83 m²</b>até, de área total</div>
+        <div><b>144</b>vagas de garagem</div>
+        <div><b>2</b>elevadores por torre</div>
+      </div>
+    </div>
+    <figure>
+      <img src="img/fachada-vertical.webp" alt="As duas torres do Primum ao entardecer, com portaria e estacionamento arborizado" fetchpriority="high">
+      <figcaption>Perspectiva ilustrativa.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="faixa">
+  <div class="wrap">
+    <span class="mcmv">Minha Casa Minha Vida, com condições facilitadas</span>
+    <ul>
+      <li><b>Varanda</b>com churrasqueira a carvão</li>
+      <li><b>Espera para split</b>nos ambientes</li>
+      <li><b>Medição individual</b>de água, energia e gás</li>
+    </ul>
+  </div>
+</div>
+
+<section class="plantas" id="plantas">
+  <div class="wrap">
+    <div class="topo-sec">
+      <div>
+        <span class="rotulo">Plantas</span>
+        <h2>Três plantas, oito apartamentos por andar</h2>
+      </div>
+      <div class="abas" role="tablist" aria-label="Tipos de apartamento" id="abas"></div>
+    </div>
+    <div class="planta" id="planta" role="tabpanel" aria-live="polite">
+      <img id="plantaImg" src="img/planta-tipo1.webp" alt="">
+      <div>
+        <h3 id="plantaNome"></h3>
+        <div class="area" id="plantaArea"></div>
+        <p class="nota" id="plantaResumo"></p>
+        <ul class="itens" id="plantaItens"></ul>
+      </div>
+    </div>
+    <details class="pavimento">
+      <summary>Ver o pavimento tipo completo</summary>
+      <img src="img/planta-pavimento.webp" alt="Planta do pavimento tipo com oito apartamentos, escada, antecâmara e dois elevadores" loading="lazy">
+    </details>
+    <details class="pavimento">
+      <summary>Ver o térreo e a implantação</summary>
+      <img src="img/planta-terreo.webp" alt="Térreo do bloco B com salão de festas, academia, hall de entrada, espaço pet e bicicletário" loading="lazy">
+      <img src="img/planta-cobertura.webp" alt="Implantação vista de cima: as duas torres, o playground entre elas e o estacionamento" loading="lazy">
+    </details>
+  </div>
+</section>
+
+<section class="escuro" id="apartamento">
+  <div class="wrap">
+    <div class="gal-cab">
+      <div>
+        <span class="rotulo">O apartamento</span>
+        <h2>Pronto para receber em casa</h2>
+      </div>
+      <div class="setas">
+        <button type="button" data-g="gal1" data-d="-1" aria-label="Imagem anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" data-g="gal1" data-d="1" aria-label="Próxima imagem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </div>
+    <div class="gal" id="gal1" tabindex="0" aria-label="Galeria do apartamento"></div>
+    <p class="nota">Imagens ilustrativas com sugestão de decoração. Móveis e eletrodomésticos não fazem parte do imóvel.</p>
+  </div>
+</section>
+
+<section class="escuro" id="estrutura" style="background:var(--grafite2)">
+  <div class="wrap">
+    <div class="gal-cab">
+      <div>
+        <span class="rotulo">Estrutura do empreendimento</span>
+        <h2>Da portaria ao salão de festas</h2>
+      </div>
+      <div class="setas">
+        <button type="button" data-g="gal2" data-d="-1" aria-label="Imagem anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" data-g="gal2" data-d="1" aria-label="Próxima imagem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </div>
+    <div class="gal" id="gal2" tabindex="0" aria-label="Galeria das áreas comuns"></div>
+    <div class="estrutura">
+      <div><b>Hall de entrada</b><p>Recepção na chegada de cada torre.</p></div>
+      <div><b>Espaço kids</b><p>Área ao ar livre para as crianças brincarem.</p></div>
+      <div><b>Espaço pet</b><p>Ambiente reservado e seguro para o pet.</p></div>
+      <div><b>Segurança</b><p>Tubulação seca pronta para vigilância 24 h.</p></div>
+    </div>
+    <p class="nota" style="margin-top:28px">Salão de festas e academia são implantados pelo condomínio.</p>
+  </div>
+</section>
+
+<section class="lugar" id="lugar">
+  <img src="img/aerea-2.webp" alt="Vista aérea de Cocal do Sul com as duas torres do Primum inseridas no terreno, junto à área verde" loading="lazy">
+  <div class="wrap">
+    <div class="cartao-lugar">
+      <span class="rotulo">Onde fica</span>
+      <h2>No Jardim Elizabeth, de frente para o verde</h2>
+      <p>Na Av. Valdemar Kleinumbing, em Cocal do Sul, com a mata de um lado e a cidade do outro.</p>
+      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Av.+Valdemar+Kleinumbing,+Jardim+Elizabeth,+Cocal+do+Sul,+SC" target="_blank" rel="noopener">Ver no mapa</a>
+    </div>
+  </div>
+</section>
+
+<section id="obra">
+  <div class="wrap obra">
+    <div>
+      <span class="rotulo">Acompanhe a obra</span>
+      <h2>A obra começou</h2>
+      <p class="lede" style="margin-top:18px">O andamento de cada etapa, como a Benetton publica no site do empreendimento.</p>
+    </div>
+    <ul class="etapas" id="etapas"></ul>
+  </div>
+</section>
+
+<section class="sim" id="simulador" style="background:var(--cartao)">
+  <div class="wrap grade">
+    <div>
+      <span class="rotulo">Simulador</span>
+      <h2>Quanto da sua renda vai para a parcela?</h2>
+      <p class="lede" style="margin-top:18px">Escolha a faixa de renda da família e o tipo de apartamento. A conta mostra a parcela que o banco costuma aceitar, e você leva a simulação direto para o WhatsApp.</p>
+      <p class="nota">Estimativa ilustrativa: parcela de até 30% da renda, pelo teto da faixa. Os valores, subsídios e juros dependem da análise de crédito e das regras do Minha Casa Minha Vida no momento da compra.</p>
+    </div>
+    <form class="caixa" id="sim">
+      <fieldset>
+        <legend>Renda familiar mensal</legend>
+        <div class="opcoes" id="faixas"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Tipo de apartamento</legend>
+        <div class="opcoes">
+          <label><input type="radio" name="tipo" value="2 dormitórios sem suíte" checked>2 dormitórios, sem suíte</label>
+          <label><input type="radio" name="tipo" value="2 dormitórios com suíte">2 dormitórios, com suíte</label>
+        </div>
+      </fieldset>
+      <div class="resultado" aria-live="polite">
+        <small>Parcela de até</small>
+        <div class="valor" id="parcela">—</div>
+        <p id="simTexto"></p>
+      </div>
+      <a class="btn cheio" href="#contato" id="levar" style="width:100%;margin-top:18px">Levar esta simulação ao consultor</a>
+    </form>
+  </div>
+</section>
+
+<section class="escuro contato" id="contato">
+  <div class="wrap grade">
+    <div>
+      <span class="rotulo">Fale com a Benetton</span>
+      <h2>Plantas, valores e condições com um consultor</h2>
+      <p class="lede" style="margin-top:18px">Deixe seu nome e a conversa abre no WhatsApp com o que você escolheu aqui.</p>
+      <dl class="dados">
+        <div><dt>Endereço do empreendimento</dt><dd>Av. Valdemar Kleinumbing, Jardim Elizabeth, Cocal do Sul, SC</dd></div>
+        <div><dt>Escritório de vendas</dt><dd>R. José Gaidzinski, 138, sala 06, Pio Corrêa, Criciúma, SC</dd></div>
+        <div><dt>Atendimento</dt><dd>9h às 12h e 13h30 às 18h · (48) 99217-1157</dd></div>
+      </dl>
+      <a class="btn" style="margin-top:24px" href="https://www.google.com/maps/search/?api=1&query=Av.+Valdemar+Kleinumbing,+Jardim+Elizabeth,+Cocal+do+Sul,+SC" target="_blank" rel="noopener">Ver como chegar</a>
+    </div>
+    <form class="form" id="form">
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" required autocomplete="name">
+      <label for="renda">Renda familiar mensal</label>
+      <select id="renda" name="renda"></select>
+      <label for="tipoF">Tipo de apartamento</label>
+      <select id="tipoF" name="tipo">
+        <option>2 dormitórios sem suíte</option>
+        <option>2 dormitórios com suíte</option>
+        <option>Apartamento adaptado PCD</option>
+      </select>
+      <button class="btn cheio" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        Conversar no WhatsApp
+      </button>
+    </form>
+  </div>
+</section>
+
+<section class="eme" id="benetton">
+  <div class="wrap">
+    <span class="rotulo">Para a Benetton</span>
+    <h2>Feito com os renders e as plantas do Primum</h2>
+    <p class="lede" style="margin-top:18px">O filme de abertura e a maquete 3D desta página saíram do material do projeto. O próximo passo é a Sofia levar o cliente para dentro do apartamento.</p>
+    <div class="tres">
+      <div class="bloco"><h3>Visita 3D</h3><p>As duas torres para girar, com a hora do dia e o apartamento escolhido aceso na fachada.</p><a class="btn" style="margin-top:16px" href="3d/">Abrir a visita 3D</a></div>
+      <div class="bloco"><h3>Filme de abertura</h3><p>15 segundos, deitado para o site e em pé para o celular e o Instagram.</p><button class="btn" style="margin-top:16px" type="button" id="rever2">Ver o filme com som</button></div>
+      <div class="bloco"><h3>Sofia, a corretora virtual</h3><p>Recebe o cliente na portaria, mostra o apartamento, responde às dúvidas e entrega o contato pronto ao corretor.</p><a class="btn" style="margin-top:16px" href="/visitar/visita-residencial-atlantico">Ver no Residencial Atlântico</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Demonstração preparada pela EME Spatial com o material de divulgação do Primum Residencial. Imagens ilustrativas; plantas, áreas, valores e condições sujeitos a confirmação pela Benetton Empreendimentos.</div>
+</footer>
+
+<script>
+// filme de abertura: deitado no computador, em pé no celular; toca uma vez sem som
+const hero=document.getElementById('inicio'), filme=document.getElementById('filme'), som=document.getElementById('som');
+const emPe=matchMedia('(max-aspect-ratio: 1/1)').matches;
+filme.src=emPe?'video/abertura-15s-m.mp4':'video/abertura-15s.mp4';
+filme.poster=emPe?'video/abertura-parado-m.webp':'video/abertura-parado.webp';
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData);
+function rotuloSom(){som.textContent=filme.muted?'Ativar o som':'Desligar o som';som.setAttribute('aria-pressed',!filme.muted)}
+function tocar(comSom){hero.classList.add('filmando');filme.currentTime=0;filme.muted=!comSom;rotuloSom();filme.play().catch(()=>hero.classList.remove('filmando'))}
+function parar(){filme.pause();hero.classList.remove('filmando')}
+filme.addEventListener('ended',parar);
+som.onclick=()=>{filme.muted=!filme.muted;rotuloSom()};
+document.getElementById('pular').onclick=()=>{parar();document.getElementById('rever').focus()};
+document.getElementById('rever').onclick=document.getElementById('rever2').onclick=()=>{scrollTo({top:0});tocar(true)};
+if(!calmo)tocar(false);
+
+// WhatsApp: telefone de atendimento publicado no site da Benetton. Confirmar se é o WhatsApp de vendas.
+const WHATS = '5548992171157';
+
+const tipos = [
+  {id:'t1', nome:'Tipo 1', area:'64,67 m²', img:'img/planta-tipo1.webp', resumo:'2 dormitórios. Finais 1, 4, 5 e 8.',
+   itens:[['Dormitório 1','11,20 m²'],['Dormitório 2','8,50 m²'],['Área social','16,80 m²'],['Banheiro','3,10 m²'],['Sacada com churrasqueira','3,80 m²']]},
+  {id:'t2', nome:'Tipo 2', area:'71,83 m²', img:'img/planta-tipo2.webp', resumo:'2 dormitórios, sendo 1 suíte. Finais 2, 3, 6 e 7.',
+   itens:[['Suíte','10,60 m²'],['Dormitório','8,50 m²'],['Área social','18,50 m²'],['Banheiros','3,25 m² e 2,85 m²'],['Sacada com churrasqueira','3,80 m²']]},
+  {id:'t3', nome:'Tipo 3 · adaptado PCD', area:'64,67 m²', img:'img/planta-tipo3.webp', resumo:'Planta adaptada para pessoa com deficiência, com dormitório e banheiro amplos. Finais 1, 4, 5 e 8.',
+   itens:[['Dormitório','13,30 m²'],['Área social','16,80 m²'],['Banheiro adaptado','5,80 m²'],['Sacada com churrasqueira','3,80 m²']]},
+];
+// Áreas dos ambientes lidas nas plantas publicadas de cada tipo.
+const abas = document.getElementById('abas');
+tipos.forEach((t,i)=>{
+  const b=document.createElement('button');b.type='button';b.role='tab';b.id='aba-'+t.id;b.textContent=t.nome;
+  b.setAttribute('aria-controls','planta');b.onclick=()=>mostrar(i);abas.append(b);
+});
+function mostrar(i){
+  const t=tipos[i];
+  abas.querySelectorAll('button').forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1});
+  document.getElementById('planta').setAttribute('aria-labelledby','aba-'+t.id);
+  const img=document.getElementById('plantaImg');img.src=t.img;img.alt='Planta do '+t.nome+', '+t.area;
+  document.getElementById('plantaNome').textContent=t.nome;
+  document.getElementById('plantaArea').textContent=t.area;
+  document.getElementById('plantaResumo').textContent=t.resumo+' Área total.';
+  document.getElementById('plantaItens').innerHTML=t.itens.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('');
+}
+abas.addEventListener('keydown',e=>{
+  const bs=[...abas.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(i<0)return;
+  const n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:null;if(n===null)return;
+  const k=(n+bs.length)%bs.length;mostrar(k);bs[k].focus();e.preventDefault();
+});
+mostrar(0);
+
+const galerias = {
+  gal1:[
+    ['ap2-02','Cozinha, jantar e estar','Tudo num ambiente só, do balcão até a sacada.'],
+    ['ap1-02','Sala integrada','Estar e jantar abertos para a sacada, no apartamento de 2 dormitórios.'],
+    ['ap2-01','Cozinha','Cozinha linear com a porta da varanda ao lado.'],
+    ['ap1-04','Varanda com churrasqueira','Churrasqueira a carvão e lugar para a mesa.'],
+    ['ap2-04','Sacada ao entardecer','A churrasqueira com a vista para o verde.'],
+    ['ap2-05','Suíte','No apartamento Tipo 2, a suíte com banheiro próprio.'],
+    ['ap1-05','Dormitório de casal','Com espera para split.'],
+    ['ap2-08','Segundo dormitório','Cabem duas camas de solteiro.'],
+    ['ap2-07a','Banheiro','Box de vidro e bancada com nicho.'],
+  ],
+  gal2:[
+    ['fachada-01','As duas torres','A entrada pela avenida, com a portaria e o jardim.'],
+    ['fachada-04','O conjunto','Bloco A e bloco B, com o estacionamento entre o jardim e o verde.'],
+    ['fachada-02','Ao entardecer','A fachada em grafite, lilás e madeira.'],
+    ['fachada-05','Portaria','Acesso de pedestres na calçada.'],
+    ['fachada-07','Espaço kids','Playground ao ar livre, entre as torres.'],
+    ['fachada-06','Espaço pet e bicicletário','Área cercada para o pet, ao lado das bicicletas.'],
+    ['salao-1','Salão de festas','Mesas para receber a família.'],
+    ['salao-6','Cozinha do salão','Bancada com cooktop e apoio para as festas.'],
+    ['academia-1','Academia','Equipamentos de musculação e funcional.'],
+  ],
+};
+for (const [id,fotos] of Object.entries(galerias)){
+  document.getElementById(id).innerHTML=fotos.map(([f,t,d])=>`<figure><img src="img/${f}.webp" alt="${t}: ${d}" loading="lazy"><figcaption><b>${t}</b>${d}</figcaption></figure>`).join('');
+}
+document.querySelectorAll('.setas button').forEach(b=>b.onclick=()=>{
+  const g=document.getElementById(b.dataset.g),f=g.querySelector('figure');
+  g.scrollBy({left:+b.dataset.d*(f.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+
+const etapas=[['Fundações',3],['Estrutura',0],['Cobertura',1],['Instalações',1],['Revestimento',0],['Aberturas',0],['Pintura',0],['Pavimentação',0],['Urbanização',1]];
+document.getElementById('etapas').innerHTML=etapas.map(([n,p])=>`<li><span>${n}</span><span class="trilho" role="progressbar" aria-label="${n}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></span><span>${p}%</span></li>`).join('');
+
+// Faixas de renda do formulário publicado pela Benetton.
+const faixas=[
+  {t:'Até R$ 3.200',teto:3200},
+  {t:'De R$ 3.200 a R$ 5.000',teto:5000},
+  {t:'De R$ 5.000 a R$ 9.600',teto:9600},
+  {t:'De R$ 9.600 a R$ 13.000',teto:13000},
+  {t:'Acima de R$ 13.000',teto:null},
+];
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+document.getElementById('faixas').innerHTML=faixas.map((f,i)=>`<label><input type="radio" name="faixa" value="${i}" ${i===1?'checked':''}>${f.t}</label>`).join('');
+document.getElementById('renda').innerHTML=faixas.map((f,i)=>`<option value="${i}" ${i===1?'selected':''}>${f.t}</option>`).join('');
+const sim=document.getElementById('sim');
+function calcular(){
+  const f=faixas[+sim.faixa.value];
+  const p=document.getElementById('parcela'),t=document.getElementById('simTexto');
+  if(f.teto){p.textContent=brl(f.teto*.3);t.textContent=`Com renda de até ${brl(f.teto)}, o banco costuma aceitar parcela de até 30% da renda. O consultor confere o subsídio e os juros da sua faixa.`}
+  else{p.textContent='Acima de '+brl(13000*.3);t.textContent='Acima do teto do programa, o financiamento segue as regras do banco. O consultor mostra as opções.'}
+  document.getElementById('renda').value=sim.faixa.value;
+  document.getElementById('tipoF').value=sim.tipo.value;
+}
+sim.addEventListener('change',calcular);calcular();
+document.getElementById('levar').onclick=()=>setTimeout(()=>document.getElementById('nome').focus(),400);
+
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target),f=faixas[+fd.get('renda')];
+  const msg=`Olá! Sou ${fd.get('nome').trim()} e vi o Primum Residencial. Renda familiar: ${f.t}. Tenho interesse no apartamento de ${fd.get('tipo')}. Pode me passar valores e condições?`;
+  window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+});
+</script>
+</body>
+</html>

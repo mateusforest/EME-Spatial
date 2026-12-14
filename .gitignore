@@ -16,3 +16,6 @@ dist/
 *.tsbuildinfo
 supabase/.temp/
 __pycache__/
+
+# renders originais da Benetton (pesados; ficam só no computador)
+tools/primum/originais/

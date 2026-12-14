@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visita 3D · Primum Residencial</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>:root{--grafite:#1e2631;--grafite2:#2a3441;--limao:#d4e24a}*{box-sizing:border-box;margin:0;padding:0}html,body{color:#fff;background:#141a22;height:100%;font-family:Manrope,system-ui,sans-serif;overflow:hidden}#cena{touch-action:none;width:100%;height:100%;display:block;position:fixed;inset:0}.topo{background:var(--grafite);justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;display:flex;position:fixed;top:0;left:0;right:0}.topo a{color:#fff;border:1.5px solid #fff6;border-radius:999px;align-items:center;gap:6px;min-height:48px;padding:0 14px;font-size:14px;font-weight:700;text-decoration:none;display:inline-flex}.topo h1{align-items:center;gap:10px;font-family:Outfit,sans-serif;font-size:20px;font-weight:500;display:flex}.topo h1 i{background:var(--limao);width:26px;height:26px;color:var(--grafite);text-align:center;border-radius:5px;font:600 16px/26px Outfit,sans-serif}.painel{background:var(--grafite);border:1px solid #3a4552;border-radius:12px;gap:16px;width:min(380px,100% - 32px);padding:18px;display:grid;position:fixed;bottom:16px;left:16px}.grupo>span{color:var(--limao);margin-bottom:8px;font-size:13px;font-weight:700;display:block}.vistas{grid-template-columns:repeat(4,1fr);gap:6px;display:grid}button,select{color:#fff;background:var(--grafite2);cursor:pointer;border:1.5px solid #4a5563;border-radius:8px;min-height:48px;padding:0 6px;font:700 13px Manrope,sans-serif}button:hover{border-color:#8a95a3}button[aria-pressed=true]{background:var(--limao);border-color:var(--limao);color:var(--grafite)}:focus-visible{outline:3px solid var(--limao);outline-offset:2px}.hora{align-items:center;gap:12px;display:flex}.hora input{accent-color:var(--limao);flex:1;height:48px}.hora output{font-variant-numeric:tabular-nums;text-align:right;min-width:50px;font-size:15px}form{grid-template-columns:1fr 1fr 1fr;gap:6px;display:grid}form label{color:#c9cdd3;gap:4px;font-size:12px;display:grid}select{width:100%;padding:0 8px}select option{color:#111}form button{background:var(--limao);border-color:var(--limao);color:var(--grafite);grid-column:1/-1}.abrir{display:none}.mais{gap:16px;display:grid}.nota{color:#aeb4bb;font-size:12px;line-height:1.45}#etiqueta{pointer-events:none;background:var(--limao);color:var(--grafite);white-space:nowrap;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;position:fixed;top:0;left:0;box-shadow:0 6px 18px #00000059}#carregando{background:#141a22;place-items:center;font-family:Outfit,sans-serif;font-size:24px;display:grid;position:fixed;inset:0}[hidden]{display:none!important}@media (width<=640px){.topo h1{font-size:17px}.painel{gap:12px;width:auto;padding:14px;bottom:8px;left:8px;right:8px}.nota{display:none}.abrir{width:100%;display:block}.mais{gap:12px;display:none}.painel.aberto .mais{display:grid}}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+  <script type="module" crossorigin src="./assets/index-ChcvcYUi.js"></script>
+</head>
+<body>
+<canvas id="cena" aria-label="Maquete 3D do Primum Residencial. Arraste para girar, use dois dedos ou a roda do mouse para aproximar."></canvas>
+<header class="topo">
+  <a href="../">← Voltar</a>
+  <h1><i aria-hidden="true">B</i>Primum Residencial</h1>
+</header>
+<aside class="painel">
+  <div class="grupo">
+    <span>Vista</span>
+    <div class="vistas">
+      <button type="button" data-vista="portaria" aria-pressed="false">Portaria</button>
+      <button type="button" data-vista="kids" aria-pressed="false">Kids</button>
+      <button type="button" data-vista="frente" aria-pressed="false">Frente</button>
+      <button type="button" data-vista="aerea" aria-pressed="true">Aérea</button>
+    </div>
+  </div>
+  <button type="button" id="abrir" class="abrir" aria-expanded="false" aria-controls="mais">Hora do dia e seu apartamento</button>
+  <div id="mais" class="mais">
+  <div class="grupo">
+    <span>Hora do dia</span>
+    <div class="hora"><input type="range" id="hora" min="6" max="20.5" step="0.25" value="17" aria-label="Hora do dia"><output id="horaTxt"></output></div>
+  </div>
+  <div class="grupo">
+    <span>Encontre seu apartamento</span>
+    <form id="achar">
+      <label>Bloco<select id="fTorre"><option value="A">A</option><option value="B" selected>B</option></select></label>
+      <label>Andar<select id="fAndar"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+      <label>Final<select id="fFinal"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <button type="submit">Mostrar no prédio</button>
+    </form>
+  </div>
+  </div>
+  <p class="nota">Maquete ilustrativa, feita a partir da implantação, da planta tipo e das perspectivas. Número de andares e posição de cada final ainda serão confirmados pela Benetton.</p>
+</aside>
+<div id="etiqueta" hidden></div>
+<div id="carregando">Montando a maquete…</div>
+<script>document.getElementById('abrir').onclick=e=>{const p=document.querySelector('.painel'),a=p.classList.toggle('aberto');e.currentTarget.setAttribute('aria-expanded',a)};document.getElementById('achar').addEventListener('submit',()=>{if(matchMedia('(max-width:640px)').matches){document.querySelector('.painel').classList.remove('aberto');document.getElementById('abrir').setAttribute('aria-expanded',false)}})</script>
+</body>
+</html>
