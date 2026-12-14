@@ -1,3 +1,4 @@
+import ProjectAccess from './ProjectAccess';
 import { Publication, usePublication } from './Publication';
 import { lazy, Suspense, useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
@@ -389,12 +390,13 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
             </div>
           </section>
           <nav className="project-tabs" aria-label="Seções do projeto">
-            {['Resumo', 'Unidades', 'Financeiro', 'Materiais'].map((label) => (
+            {['Resumo', 'Unidades', 'Financeiro', 'Materiais', 'Acessos'].map((label) => (
               <button key={label} aria-pressed={view === label} onClick={() => setView(label)}>
                 {label}
               </button>
             ))}
           </nav>
+          {view === 'Acessos' && <ProjectAccess key={p.id} slug={p.id} name={p.name} client={p.deal?.client || site?.client || ''} />}
           {view === 'Materiais' && (
             <Suspense fallback={<p>Carregando materiais…</p>}>
               <Materials entries={entries} go={go} project={doc} />
@@ -883,3 +885,4 @@ function Inventory({
     </details>
   );
 }
+

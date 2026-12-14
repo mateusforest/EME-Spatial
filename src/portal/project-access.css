@@ -1,0 +1,13 @@
+.mg .project-tabs{flex-wrap:wrap;height:auto}
+.mg .pa{padding:clamp(16px,3vw,32px);display:grid;gap:16px;min-width:0}
+.pa .pa-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pa .pa-row>:first-child:not(button){margin:0 auto 0 0;overflow-wrap:anywhere;min-width:0}
+.pa p,.pa a,.pa label,.pa [role=status]{font-size:14px;line-height:1.55;margin:0;color:#465e56}
+.pa [role=alert]{color:#923f20}
+.pa fieldset{display:grid;gap:16px;padding:20px 0;margin:0;border:0;border-block:1px solid #dde5df;min-width:0}
+.pa fieldset>button{justify-self:start}
+.pa .pa-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px}
+.pa label{display:grid;gap:6px;min-width:0}
+.pa input,.pa select{border:1px solid #cbd7d2;border-radius:10px;min-height:44px;padding:10px 12px;font:inherit;background:white;color:#142d25;min-width:0;max-width:100%;box-sizing:border-box}
+.pa .pa-member{border-top:1px solid #dde5df;padding-top:16px}
+.pa button:disabled{opacity:.55}
