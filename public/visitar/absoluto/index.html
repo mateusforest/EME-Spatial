@@ -132,6 +132,39 @@ header,.lefttools,#basket,#leg,#hint,.light,#sunbox,.dock,.tools,#walkpad,.capti
 #shell:has(#trackSun:not([hidden])) #walkpad{visibility:visible;bottom:calc(var(--bottom) + 245px)}
 #shell:has(#sunbox[hidden]) #walkpad{bottom:calc(var(--bottom) + 92px)}}
 @media(max-height:550px){#trackSun,#shell.opened #trackSun{top:calc(var(--top) + 42px);left:var(--gap);transform:none}}
+</style><style>.bookname{display:flex;align-items:center;gap:10px}.bookname svg{width:1em;height:1em;color:#e1c495}
+#book:has(.renders){width:min(1120px,96vw);height:min(880px,96dvh)}
+#pages:has(.renders){padding:16px 26px}
+.renders{display:grid;grid-template-rows:minmax(180px,1fr) auto auto auto;height:100%;gap:10px}
+.canvas-wrap{position:relative;overflow:hidden;border-radius:14px;background:#0b1e18;touch-action:pan-y pinch-zoom}
+.full-art{width:100%;height:100%;object-fit:contain;display:block}
+.renders .expand{position:absolute;right:12px;top:12px;background:#0a201bce;color:white}
+.r-caption{display:flex;align-items:center;gap:7px}.r-caption span{font:normal 25px Georgia,serif;margin-right:auto;display:flex;align-items:center;gap:17px}
+.r-caption small{font:500 11px Geist,sans-serif;color:#dbc8a8;letter-spacing:.08em}
+.r-caption button{border:var(--line)}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.strip button{height:clamp(48px,8.5dvh,92px);border-radius:9px;overflow:hidden;padding:0;opacity:.64;background:none}
+.strip img{width:100%;height:100%;object-fit:cover}.strip button:is(:hover,[aria-pressed=true]){opacity:1}
+.strip button[aria-pressed=true]{outline:2px solid #e6d3b2;outline-offset:2px}
+.r-note{font-size:12px;line-height:1.45;color:#c3d0c9;margin-top:3px}
+@media(max-width:739px){
+#book:has(.renders){width:100%;height:100dvh}
+#pages:has(.renders){padding:13px 15px}
+.renders{grid-template-rows:auto auto auto auto;align-content:center;min-height:min-content;gap:14px}
+.canvas-wrap{aspect-ratio:16/9}.renders .expand{top:6px;right:6px;width:35px;height:35px}
+.strip{grid-template-columns:repeat(3,1fr)}.strip button{height:auto;aspect-ratio:16/9}
+.r-caption span{display:grid;font-size:21px;gap:3px}.r-note{font-size:11px}}
+#book.cinema{width:100vw;height:100dvh;border:0;border-radius:0;background:#07110f}
+#book.cinema :is(.bar,nav,.bookfooter,.strip){display:none}
+#book.cinema #pages{padding:0}
+#book.cinema .renders{grid-template-rows:minmax(0,1fr) auto auto;gap:4px;min-height:0}
+#book.cinema .canvas-wrap{aspect-ratio:auto;background:none;border-radius:0}
+#book.cinema .r-caption{padding:0 16px}#book.cinema .r-note{padding:0 16px 10px}
+@media(max-height:540px){#book:has(.renders) .bar,#book:has(.renders) .bookfooter,.strip{display:none}
+#book:has(.renders) nav{padding:4px 8px}#pages:has(.renders){padding:4px 12px}
+.renders{grid-template-rows:minmax(0,1fr) auto auto;gap:4px;min-height:0}.canvas-wrap{aspect-ratio:auto}.r-caption span{font-size:18px;display:flex;gap:10px}.r-note{font-size:10px}.r-caption .round{width:34px;height:34px}
+#book:not(.cinema):has(.renders) .bar{display:flex;padding:1px 10px;position:absolute;right:0;top:0;z-index:2;background:#122821}
+#book:has(.renders) nav{margin-right:56px}#book:has(.renders) .bar :is(img,.bookname){display:none}}
 </style></head>
 <body><div id="shell"><div id="scene"><div class="pins"></div></div>
 <div class="shade"></div><div id="fallback" hidden><svg viewBox="76 242 796 1042" xmlns="http://www.w3.org/2000/svg" class="mapa" role="group" aria-label="Planta esquemática do Absoluto, com 22 unidades.">
@@ -161,10 +194,10 @@ header,.lefttools,#basket,#leg,#hint,.light,#sunbox,.dock,.tools,#walkpad,.capti
 <div id="walkpad" class="glass" hidden><button data-move="turnL" aria-label="Olhar à esquerda"><i data-icon="chevron-left"></i></button><button data-move="up" aria-label="Avançar"><i data-icon="arrow-up"></i></button><button data-move="down" aria-label="Recuar"><i data-icon="arrow-down"></i></button><button data-move="turnR" aria-label="Olhar à direita"><i data-icon="chevron-right"></i></button></div>
 <section id="guide" hidden></section><div class="caption">Relevo ilustrativo · Planta v. 07 · Estoque sob consulta</div>
 <aside id="panel" hidden></aside><div id="message" role="status" hidden></div>
-<dialog id="book"><div class="bar"><div class="bookname">Absoluto</div><img src="/visitar/absoluto/sao-marcos.webp" alt="Imobiliária São Marcos"><button class="round" data-act="exit" aria-label="Fechar apresentação"><i data-icon="x"></i></button></div>
+<dialog id="book"><div class="bar"><div class="bookname"><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M2 92Q8 91 12 83L49 5H52L88 82Q92 90 99 91V94H73V91Q80 90 77 83L48 20L18 85H57L55 93H2Z"/></svg>Absoluto</div><img src="/visitar/absoluto/sao-marcos.webp" alt="Imobiliária São Marcos"><button class="round" data-act="exit" aria-label="Fechar apresentação"><i data-icon="x"></i></button></div>
 <nav id="chapters"></nav><div class="pages" id="pages"></div><div class="bookfooter"><span>Condomínio Residencial Absoluto · São Marcos, RS</span><button data-act="exit">Voltar à visita <i data-icon="arrow-right"></i></button></div></dialog>
 <div id="loading"><div class="title">Absoluto<span>Carregando a visita</span></div></div></div>
-<script defer src="/visitar/absoluto/maquete-618868f7e.js"></script><script defer src="/visitar/absoluto/visita-c3345e80b.js"></script><!-- The MIT License
+<script defer src="/visitar/absoluto/maquete-4afc08b0a.js"></script><script defer src="/visitar/absoluto/visita-5e0404f2e.js"></script><!-- The MIT License
 
 Copyright © 2010-2026 three.js authors
 
