@@ -114,6 +114,24 @@ header,.lefttools,#basket,#leg,#hint,.light,#sunbox,.dock,.tools,#walkpad,.capti
  #panel[data-view="detail"]:has(.rear) .body .choices button{height:35px}
  #panel[data-view="detail"]:has(.rear) .body .choices.rear{margin-top:5px}
 }
+</style><style>
+#trackSun{position:absolute;z-index:3;top:calc(var(--top) + 65px);left:50%;transform:translateX(-50%);font-size:12px;gap:9px;min-height:0;height:34px;color:#ffdf9b;padding:0 14px;background:#102820e0;box-shadow:0 1px 12px #06221e1a}
+#trackSun b{font-weight:550;font-variant-numeric:tabular-nums}#trackSun span{padding-left:9px;border-left:1px solid #fff4;color:#fff}
+#shell.opened #trackSun{left:calc(50% - 175px)}
+#pages{position:relative}
+#book .masterPlan{margin:0;padding:0;width:100%;height:100%;min-height:0;display:block;background:#f5f3e9;position:relative;overflow:hidden;cursor:zoom-in;border-radius:16px;text-align:initial}
+#book .masterPlan img{width:100%;height:100%;object-fit:contain;display:block}
+#book .masterPlan span{position:absolute;right:12px;top:12px;display:grid;place-items:center;background:#123428e8;border-radius:50%;color:white;width:34px;height:34px}
+#book .masterPlan.enlarged{position:absolute;inset:0;height:100%;z-index:6;overflow:auto;cursor:zoom-out;border-radius:0;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+#book .masterPlan.enlarged img{height:auto;width:min(100%,980px);min-width:665px;margin:auto}
+#book .masterPlan.enlarged span{position:sticky;display:grid;float:right;bottom:15px;right:15px;margin-top:-54px}
+#pages:has(.enlarged){overflow:hidden}
+@media(max-width:739px){#shell.opened #trackSun,#trackSun{top:calc(var(--top) + 57px);left:var(--gap);transform:none}
+#trackSun b{display:none}#trackSun span{padding:0;border:0}
+#book .masterPlan{height:clamp(310px,49dvh,590px)}#book .masterPlan span{right:7px;top:7px;width:29px;height:29px}
+#shell:has(#trackSun:not([hidden])) #walkpad{visibility:visible;bottom:calc(var(--bottom) + 245px)}
+#shell:has(#sunbox[hidden]) #walkpad{bottom:calc(var(--bottom) + 92px)}}
+@media(max-height:550px){#trackSun,#shell.opened #trackSun{top:calc(var(--top) + 42px);left:var(--gap);transform:none}}
 </style></head>
 <body><div id="shell"><div id="scene"><div class="pins"></div></div>
 <div class="shade"></div><div id="fallback" hidden><svg viewBox="76 242 796 1042" xmlns="http://www.w3.org/2000/svg" class="mapa" role="group" aria-label="Planta esquemática do Absoluto, com 22 unidades.">
@@ -135,7 +153,8 @@ header,.lefttools,#basket,#leg,#hint,.light,#sunbox,.dock,.tools,#walkpad,.capti
 <button class="glass basket" id="basket" data-act="compare" hidden></button>
 <div id="leg" class="glass"><span><b></b>Sob consulta</span><span><b></b>Venda marcada</span></div>
 <div class="light glass" id="light"><button data-act="sun" id="sun" aria-label="Ajustar luz"></button><button id="play" data-act="play" aria-label="Simular o dia"><i data-icon="play"></i><span>Simular dia</span></button></div>
-<div id="sunbox" hidden class="glass"><div><b>Trajetória solar</b><button class="round" data-act="sun" aria-label="Fechar luz"><i data-icon="x"></i></button></div><input type="range" id="clock" min="6.5" max="20" step=".25" value="16.5" aria-label="Hora simulada"><div class="times"><button data-hour="7">Manhã</button><button data-hour="13">Meio-dia</button><button data-hour="17.75">Tarde</button><button data-hour="20">Noite</button></div><button data-act="play" id="playMini">Simular dia</button><p>Simulação sem orientação solar aferida.</p></div>
+<button type="button" hidden id="trackSun" class="glass"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17V3M4 9L10 3L16 9"/></svg><b></b><span>Ver sol</span></button>
+<div id="sunbox"  hidden class="glass"><div><b>Trajetória solar</b><button class="round" data-act="sun" aria-label="Fechar luz"><i data-icon="x"></i></button></div><input type="range" id="clock" min="6.5" max="20" step=".25" value="16.5" aria-label="Hora simulada"><div class="times"><button data-hour="7">Manhã</button><button data-hour="13">Meio-dia</button><button data-hour="17.75">Tarde</button><button data-hour="20">Noite</button></div><button data-act="play" id="playMini">Simular dia</button><p>Simulação sem orientação solar aferida.</p></div>
 <div id="hint">Arraste para girar · Toque em um terreno</div>
 <div class="dock glass" role="group" aria-label="Modo de navegação"><button data-mode="air" aria-pressed="true"><i data-icon="orbit"></i>Aérea</button><button data-mode="walk"><i data-icon="footprints"></i>Passear</button><button data-mode="plan"><i data-icon="map"></i>Planta</button></div>
 <div class="tools glass" id="tools"><button data-act="in" aria-label="Aproximar"><i data-icon="plus"></i></button><button data-act="out" aria-label="Afastar"><i data-icon="minus"></i></button><button data-act="center" aria-label="Restaurar vista"><i data-icon="rotate-ccw"></i></button></div>
@@ -145,7 +164,7 @@ header,.lefttools,#basket,#leg,#hint,.light,#sunbox,.dock,.tools,#walkpad,.capti
 <dialog id="book"><div class="bar"><div class="bookname">Absoluto</div><img src="/visitar/absoluto/sao-marcos.webp" alt="Imobiliária São Marcos"><button class="round" data-act="exit" aria-label="Fechar apresentação"><i data-icon="x"></i></button></div>
 <nav id="chapters"></nav><div class="pages" id="pages"></div><div class="bookfooter"><span>Condomínio Residencial Absoluto · São Marcos, RS</span><button data-act="exit">Voltar à visita <i data-icon="arrow-right"></i></button></div></dialog>
 <div id="loading"><div class="title">Absoluto<span>Carregando a visita</span></div></div></div>
-<script defer src="/visitar/absoluto/maquete-0104d76ca.js"></script><script defer src="/visitar/absoluto/visita-7676489a1.js"></script><!-- The MIT License
+<script defer src="/visitar/absoluto/maquete-618868f7e.js"></script><script defer src="/visitar/absoluto/visita-c3345e80b.js"></script><!-- The MIT License
 
 Copyright © 2010-2026 three.js authors
 
