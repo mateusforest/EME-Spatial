@@ -31,6 +31,27 @@ export const featuredProjects = [
   }
 ];
 
+// Páginas abertas por link que não entram na vitrine da página inicial. O portal usa capa,
+// cliente e unidades para cadastrar o contrato; os acessos são contados como nas demais.
+export const unlistedProjects = [
+  {
+    "slug": "absoluto",
+    "cover": "/assets/capas/absoluto.webp",
+    "kind": "Loteamento · São Marcos (RS)",
+    "name": "Residencial Absoluto",
+    "client": "Imobiliária São Marcos",
+    "units": 22
+  },
+  {
+    "slug": "primum-residencial",
+    "cover": "/assets/capas/primum.webp",
+    "kind": "Edifício · Cocal do Sul (SC)",
+    "name": "Primum Residencial",
+    "client": "Benetton Empreendimentos",
+    "units": 120
+  }
+];
+
 export const services = [
   {
     slug: 'arquitetura-e-urbanismo', title: 'Arquitetura e urbanismo', type: 'architecture',

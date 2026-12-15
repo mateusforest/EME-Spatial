@@ -3,7 +3,7 @@ import { category, ext, types, maxSize, validateMaterial } from '../../shared/ma
 import type { Material } from '../../shared/materials';
 import { key, norm } from '../../shared/management';
 import type { Entry } from '../../shared/management';
-import { realProjects } from '../../shared/portal-projects';
+import { pageOf, realProjects } from '../../shared/portal-projects';
 import { workspace, supabase } from './cloud';
 import { readBlob74 } from './media-cloud';
 import type { Media74 } from './production74';
@@ -18,7 +18,8 @@ type Project = { id: string; name: string; company: string };
 const brand = 'EME Spatial';
 export function projectList(entries: Entry[]) {
   const projects = new Map<string, Project>();
-  for (const s of realProjects)
+  const linked = new Set(entries.filter((e) => e.type === 'contratos').map((e) => pageOf(e)?.slug));
+  for (const s of realProjects.filter((s) => !linked.has(s.slug)))
     projects.set(s.slug, { id: s.slug, name: s.name, company: s.client || s.name });
   for (const r of workspace.list('operation'))
     if (!projects.has(r.document_id))
@@ -173,6 +174,7 @@ export async function sendFile(
     onUploadProgress: (p) => onProgress(Math.round(p.percentage)),
   });
   await workspace.save('media', id, m, 0, owner);
+  return id;
 }
 export async function updateItem(item: Item, patch: Partial<Material>) {
   if (item.url || item.legacy) throw Error('Edite este arquivo na origem.');

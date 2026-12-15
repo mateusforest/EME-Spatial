@@ -1,4 +1,5 @@
 import {key} from '../../shared/management'
+import {dealTerms} from '../../shared/deal'
 import type {Entry} from '../../shared/management'
 import {useEffect, useRef, useState} from 'react';
 import type {FormEvent} from 'react';
@@ -26,7 +27,7 @@ function NumberField({label, value, onChange, max = 1e9}: {label: string; value:
 }
 export default function LotOperation(){return <DocumentLibrary<Operation> kind="operation" label="Acompanhamento" copy={copyOperationPlan} seedFor={id=>{const p=realProjects.find(p=>p.slug===id);const deal=(workspace.get('management')?.payload as Entry[]|undefined)?.find(e=>e.type==='contratos'&&key(e)===id)
  const base=p?projectOperationSeed(p):newOperation()
- return deal?{...base,name:deal.name,units:String(deal.units||1),fee:deal.fee?String(deal.fee):''}:p?base:undefined;}}>{props=><OperationEditor {...props}/>}</DocumentLibrary>;}
+ return deal?{...base,name:deal.name,units:String(deal.units||1),fee:String(dealTerms(deal).balancePerUnit||'')}:p?base:undefined;}}>{props=><OperationEditor {...props}/>}</DocumentLibrary>;}
 function OperationEditor({documentId,seed,onSaved}:EditorDocument<Operation>) {
   const [data, setData] = useState<Operation>(()=>seed||newOperation());
   const [ready, setReady] = useState(false), [blocked, setBlocked] = useState(false), [notice, setNotice] = useState('');

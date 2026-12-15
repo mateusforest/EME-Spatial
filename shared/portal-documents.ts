@@ -1,5 +1,6 @@
 import {validateMaterial,type Material} from './materials.ts';
 import {validateBudget} from './commercial-budget.ts';
+import {isQuote,validateQuote} from './quote.ts';
 import {validateOperation} from './lot-operation.ts';
 import {validateSpatialProject} from './spatial-studio.mjs';
 
@@ -15,7 +16,7 @@ export function validatePayload(kind: DocumentKind, value: unknown) {
   if (!['studio', 'budget', 'operation', 'management', 'briefs', 'production-queue', 'media'].includes(kind)) throw Error('Tipo de documento desconhecido.');
   if (JSON.stringify(value)?.length > 1500000) throw Error('Documento muito grande. Divida o conteúdo antes de salvar.');
   if (kind === 'studio') return validateSpatialProject(value);
-  if (kind === 'budget') return validateBudget(value);
+  if (kind === 'budget') return isQuote(value) ? validateQuote(value) : validateBudget(value);
   if (kind === 'operation') return validateOperation(value);
   if (kind === 'media') {
     if ((value as Material)?.kind==='material') return validateMaterial(value as Material);
@@ -28,7 +29,7 @@ export function validatePayload(kind: DocumentKind, value: unknown) {
   for (const row of value) {
     if (!row || !text(row.id, 100) || !row.id || ids.has(row.id)) throw Error('Registro sem identificação ou duplicado.');
     ids.add(row.id);
-    if (kind === 'management' && (!['contratos', 'financeiro'].includes(row.type) || !text(row.name, 180) || !text(row.client, 180) || !Number.isFinite(row.value) || row.value < 0 || row.value > 1e12 || !text(row.date, 10) || !text(row.status, 80) || !['Entrada', 'Saída'].includes(row.direction))) throw Error('Registro de gestão inválido.');
+    if (kind === 'management' && (!['contratos', 'financeiro'].includes(row.type) || !text(row.name, 180) || !text(row.client, 180) || !Number.isFinite(row.value) || row.value < 0 || row.value > 1e12 || !text(row.date, 10) || !text(row.status, 80) || !['Entrada', 'Saída'].includes(row.direction) || (row.cover && !/^mat-[a-f0-9-]{36}$/.test(row.cover)))) throw Error('Registro de gestão inválido.');
     if (kind === 'briefs' && (!['imagens', 'videos'].includes(row.type) || !text(row.name, 120) || !text(row.prompt, 3000) || !text(row.format, 100) || !text(row.reference, 100))) throw Error('Briefing inválido.');
     if (kind === 'production-queue' && !text(row.projectName, 180)) throw Error('Pedido de produção inválido.');
   }

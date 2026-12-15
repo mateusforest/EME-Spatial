@@ -8,7 +8,7 @@ import {realProjects,summarizeMetrics,summarizeMoney,projectBudgetSeed,projectOp
 const root=new URL('../',import.meta.url);
 test('real projects point to published pages and are counted by the middleware',async()=>{
   const middleware=await readFile(new URL('middleware.ts',root),'utf8');
-  assert.ok(middleware.includes('new Set(featuredProjects.map(p => p.slug))'));
+  assert.ok(middleware.includes('new Set([...featuredProjects, ...unlistedProjects].map(p => p.slug))'));
   const {default: plugin} = await import('../tools/showcase-plugin.ts');
   const landing = plugin().transformIndexHtml(await readFile(new URL('index.html',root),'utf8'));
   const urls = [...landing.matchAll(/class="study client reveal" href="([^"]+)"/g)].map(m=>m[1]);

@@ -330,7 +330,7 @@
 .catalog-photo:hover img {
   transform: scale(1.025);
 }
-.catalog-photo span {
+.catalog-photo span:not(.cover-empty) {
   position: absolute;
   top: 16px;
   left: 16px;
@@ -506,5 +506,31 @@
   }
   .catalog-foot button.primary {
     flex: 1 0 100%;
+  }
+}
+
+.catalog-bar select {
+  width: auto;
+  flex: 0 1 240px;
+  min-height: 48px;
+  min-width: 0;
+  margin-right: auto;
+  padding: 11px 14px;
+  border: 1px solid #dde5dc;
+  border-radius: 10px;
+  background: white;
+  color: #17392e;
+  font-size: 13px;
+}
+.catalog-bar input {
+  min-height: 48px;
+}
+.select-portal .catalog-foot :is(.primary, a, button.publication) {
+  min-height: 48px;
+}
+@media (max-width: 620px) {
+  .catalog-bar select {
+    flex: 1 0 100%;
+    font-size: 16px;
   }
 }

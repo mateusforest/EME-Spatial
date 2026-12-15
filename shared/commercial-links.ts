@@ -1,10 +1,16 @@
 import {calculateBudget,mediaItems,tiers,validateBudget} from './commercial-budget.ts';
+import {isQuote,quoteResult,validateQuote} from './quote.ts';
 import {newOperation,validateOperation} from './lot-operation.ts';
 import type {Operation} from './lot-operation.ts';
 
 export function operationFromBudget(input:unknown,id:string,revision:number,current:Operation=newOperation()):Operation{
- const b=validateBudget(input);
  if(current.receipts.length||current.stages.some(s=>s.authorized||Number(s.progress)>0||Number(s.spent)>0)||current.cloud.activated)throw Error('Este acompanhamento já tem execução ou repasses. Crie outro acompanhamento para usar uma nova proposta.');
+ if(isQuote(input)){
+  const q=validateQuote(input),t=quoteResult(q).terms,fee=String(t.balancePerUnit);
+  if(!t.units||!t.balancePerUnit)throw Error('Informe as unidades e o preço no orçamento antes de preparar o acompanhamento.');
+  return validateOperation({...current,name:q.name||'Projeto',units:String(t.units),fee});
+ }
+ const b=validateBudget(input);
  if(b.commercial.mode!=='lot'||b.commercial.installments!=='1')throw Error('O acompanhamento exige valor fixo por lote e remuneração em parcela única após a entrada do comprador.');
  if(!b.commercial.price||Number(b.commercial.price)<=0)throw Error('Defina um valor positivo por lote no orçamento antes de preparar o acompanhamento.');
  const costs=calculateBudget(b);

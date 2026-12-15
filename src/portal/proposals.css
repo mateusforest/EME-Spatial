@@ -1,0 +1,163 @@
+.df.pp {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.pp-tabs {
+  display: none;
+  grid-column: 1/-1;
+}
+.pp-aside {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 32px);
+  min-width: 0;
+}
+.pp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pp-actions > * {
+  flex: 1 1 auto;
+}
+.pp-preview {
+  min-height: 0;
+  overflow: hidden auto;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #dfe5dd;
+}
+.pp-preview:focus-visible {
+  outline: 3px solid #0a6b4f;
+  outline-offset: 2px;
+}
+.pp-preview > div {
+  overflow: hidden;
+}
+.pp-preview iframe {
+  display: block;
+  width: 834px;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.pp-image {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.pp-thumb {
+  display: grid;
+  place-items: center;
+  height: 94px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #e6ede5;
+}
+.pp-thumb img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.pp-thumb.logo {
+  padding: 14px;
+}
+.pp-thumb.logo img {
+  object-fit: contain;
+}
+.pp-color {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.df .pp-color input[type='color'] {
+  width: 96px;
+  padding: 5px;
+  cursor: pointer;
+}
+.pp .df-check {
+  align-items: center;
+}
+.pp-item,
+.pp-condition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+.pp-item {
+  align-items: center;
+}
+.pp-item .df-check {
+  font-size: 15px;
+  font-weight: 560;
+}
+.pp-item + .pp-item,
+.pp-condition {
+  padding-top: 20px;
+  border-top: 1px solid var(--edge);
+}
+.pp-tools {
+  display: flex;
+  gap: 8px;
+}
+.pp-fields,
+.pp-condition > .df-field:last-child {
+  grid-column: 1/-1;
+}
+.pp-fields {
+  display: grid;
+  gap: 16px;
+}
+.pp-titles summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 18px;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  cursor: pointer;
+}
+.pp-titles summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 22px;
+  font-weight: 400;
+}
+.pp-titles[open] summary::after {
+  content: '−';
+}
+.pp-titles summary:focus-visible {
+  outline: 3px solid #0a6b4f;
+  outline-offset: 2px;
+}
+.pp-titles > div {
+  margin-top: 16px;
+}
+@media (max-width: 1180px) {
+  .df.pp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-tabs {
+    display: block;
+  }
+  .pp-aside {
+    position: static;
+    max-height: none;
+  }
+  .pp.edit .pp-preview,
+  .pp.view .df-main {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .pp-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

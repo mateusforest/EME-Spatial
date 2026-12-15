@@ -13,16 +13,20 @@ import {
   Building2,
   Wallet,
   ArrowRight,
+  FileSignature,
   FileText,
 } from 'lucide-react';
 import { Dialog } from '../ui';
 import { workspace } from './cloud';
-import { realProjects, summarizeMetrics, summarizeMoney } from '../../shared/portal-projects';
-import { finance, key, norm, stages, states, summarize, validateDeal, round } from '../../shared/management';
+import { isListed, portfolio, summarizeMetrics, summarizeMoney } from '../../shared/portal-projects';
+import { finance, key, norm, stages, states, summarize, validateDeal } from '../../shared/management';
 import type { Entry, Project } from '../../shared/management';
 import type { Operation } from '../../shared/lot-operation';
 import { loadMetrics } from './metrics';
 import './management.css';
+import { Cover } from './Cover';
+import { quoteOf } from './use-quote';
+import './deal.css';
 const Materials = lazy(() => import('./Materials'));
 const money = (x: number) =>
   x.toLocaleString('pt-BR', {
@@ -79,10 +83,10 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
   const [view, setView] = useState('Resumo');
   const [counts, setCounts] = useState<Awaited<ReturnType<typeof loadMetrics>>>();
   const operations = workspace.list('operation');
-  const names = new Map(realProjects.map((p) => [p.slug, p.name]));
+  const items = portfolio(entries);
+  const names = new Map(items.map((p) => [p.id, p.name]));
   for (const row of operations)
     if (!names.has(row.document_id)) names.set(row.document_id, (row.payload as Operation).name);
-  for (const e of entries) if (e.type === 'contratos') names.set(key(e), e.name);
   const projects = [...names].map(([id, name]) =>
     summarize(
       id,
@@ -94,29 +98,28 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
   );
   const f = finance(entries, projects, today),
     p = projects.find((x) => x.id === doc),
-    site = realProjects.find((x) => x.slug === doc);
+    site = items.find((x) => x.id === doc)?.site;
   useEffect(() => {
     if (site) void loadMetrics().then(setCounts);
-  }, [site]);
+  }, [site?.slug]);
   const stats = site && summarizeMetrics(site, counts?.rows || null, counts?.leads || null, today);
-  const quote = summarizeMoney(workspace.get('budget', doc)?.payload, null, today).quoted;
+  const quote = summarizeMoney(doc && quoteOf(doc, entries)?.payload, null, today).quoted;
   const cash = page === 'financeiro',
     home = page === 'inicio';
-  const closed = p && ['Fechado', 'Concluído'].includes(p.status);
-  const track = !!(closed && p?.amount && !p.deal?.monthly && !p.deal?.high);
-  const percent = track && p ? (100 * p.received) / p.amount : 0;
-  const balance = track && p ? round(Math.max(0, p.amount - p.received)) : 0;
+  const closed = p?.closed;
+  const track = !!(closed && p?.amount);
+  const percent = track && p ? (100 * p.settled) / p.amount : 0;
+  const balance = track && p ? Math.max(0, Math.round((p.amount - p.settled) * 100) / 100) : 0;
   const blank = (type: string, x?: Project): Entry => ({
     id: crypto.randomUUID(),
     project: x?.id,
     type,
-    name: type === 'contratos' ? x?.name || '' : '',
-    client: x?.deal?.client || realProjects.find((r) => r.slug === x?.id)?.client || '',
-    status: type === 'contratos' ? 'Prospecção' : 'Previsto',
-    value: type === 'contratos' ? x?.amount || 0 : 0,
-    date: type === 'contratos' ? '' : today,
+    name: '',
+    client: x?.deal?.client || '',
+    status: 'Previsto',
+    value: 0,
+    date: today,
     direction: 'Entrada',
-    units: x?.units,
   });
   function open(e: Entry) {
     setError('');
@@ -143,20 +146,8 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
     };
     try {
       if (!row.name || !row.client) throw Error('Preencha o nome e o contato.');
-      if (row.type === 'contratos') {
-        Object.assign(row, {
-          units: Number(get('units')),
-          fee: Number(get('fee')),
-          monthly: Number(get('monthly')),
-          deposit: Number(get('deposit')),
-          high: Number(get('high')),
-        });
-        validateDeal(row);
-        if (entries.some((e) => e.id !== row.id && e.type === 'contratos' && key(e) === key(row)))
-          throw Error('Já há um contrato vinculado. Abra o projeto para editá-lo.');
-        if (row.units && Object.keys(row.inventory || {}).length > row.units)
-          throw Error('Revise o estoque antes de reduzir o total.');
-      } else if (row.status === 'Realizado' && row.date > today)
+      if (row.project !== edit.project) delete row.installment;
+      if (row.status === 'Realizado' && row.date > today)
         throw Error('Use Previsto para datas futuras.');
       if (await save([row, ...entries.filter((e) => e.id !== row.id)])) setEdit(undefined);
       else setError('Falha ao salvar. Confira a conexão e a versão do registro.');
@@ -239,17 +230,6 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
       </select>
     </div>
   );
-  const linked =
-    edit &&
-    entries.some(
-      (e) =>
-        e.id === edit.id &&
-        (e.project ||
-          e.inventory ||
-          workspace.get('operation', e.id) ||
-          entries.some((i) => i.project === e.id)),
-    );
-  const deal = edit?.type === 'contratos';
   const filtered = projects
     .filter((x) => match(x.name + ' ' + (x.deal?.client || ''), x.status))
     .sort(
@@ -299,15 +279,17 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
         <div className="mg-bar">
           {p ? (
             <>
-              {site && <Publication state={publication} slug={site.slug} name={site.name} />}
+              {site && isListed(site.slug) && (
+                <Publication state={publication} slug={site.slug} name={p.name} />
+              )}
               {site && (
                 <a className="secondary" href={site.url} target="_blank" rel="noreferrer">
                   Ver projeto <ArrowUpRight size={15} />
                 </a>
               )}
-              <button className="primary" onClick={() => open(p.deal || blank('contratos', p))}>
+              <button className="primary" onClick={() => go('cadastro', p.id)}>
                 <Pencil size={14} />
-                {p.deal ? 'Editar contrato' : 'Criar contrato'}
+                {p.deal ? 'Editar projeto e contrato' : 'Cadastrar contrato'}
               </button>
             </>
           ) : (
@@ -327,9 +309,12 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                   />
                 </label>
               )}
-              <button className="primary" onClick={() => open(blank(cash ? 'financeiro' : 'contratos'))}>
+              <button
+                className="primary"
+                onClick={() => (cash ? open(blank('financeiro')) : go('cadastro'))}
+              >
                 <Plus size={16} />
-                {cash ? 'Novo lançamento' : 'Novo contrato'}
+                {cash ? 'Novo lançamento' : 'Novo projeto'}
               </button>
             </>
           )}
@@ -339,12 +324,16 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
       {p ? (
         <>
           <section className="project-banner">
-            {site && <img src={site.cover} alt="" />}
+            {(site || p.deal?.cover) && <Cover deal={p.deal} site={site} />}
             <div className="project-copy">
               <div className="project-meta">
                 <span>{p.status}</span>
                 {p.deal?.client || site?.client}
-                {p.units > 0 && <span>{p.units} unidades</span>}
+                {p.units > 0 && (
+                  <span>
+                    {p.units} {p.units === 1 ? 'unidade' : 'unidades'}
+                  </span>
+                )}
               </div>
               <div className="project-value">
                 <small>
@@ -363,7 +352,7 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                     ? money(balance)
                     : closed && p.deal?.fee
                       ? money(p.deal.fee)
-                      : range(p.amount, p.deal?.high)}
+                      : range(p.amount, p.terms.high)}
                 </strong>
               </div>
               {track ? (
@@ -373,15 +362,15 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                   </div>
                   <div className="project-progress">
                     <span>
-                      <b>{money(p.received)}</b> de {money(p.amount)}
+                      <b>{money(p.settled)}</b> de {money(p.amount)}
                     </span>
                     <span>{percent.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% recebido</span>
                   </div>
                 </>
               ) : (
                 <div className="project-progress">
-                  {p.deal?.fee && !closed
-                    ? money(p.deal.fee) + ' por unidade'
+                  {p.terms.perUnit && !closed
+                    ? money(p.terms.perUnit) + ' por unidade'
                     : closed
                       ? 'Total contratado a confirmar'
                       : 'Aguardando fechamento'}
@@ -412,7 +401,11 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                   <Health title="Contrato" list={p.risks} />
                   <Health title="Estoque e operação" list={p.issues} />
                 </div>
-                {p.deal?.date && <p>Prazo · {date(p.deal.date)}</p>}
+                {p.deal?.date && (
+                  <p>
+                    {closed ? 'Prazo de entrega' : 'Próximo retorno'} · {date(p.deal.date)}
+                  </p>
+                )}
                 {p.deal?.note && <p className="project-note">{p.deal.note}</p>}
                 <button className="project-link" onClick={() => setView('Unidades')}>
                   Ver unidades <ArrowRight size={15} />
@@ -444,6 +437,9 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                   <FileText size={15} /> Orçamento {quote ? money(quote) : ''}
                   <ArrowUpRight size={15} />
                 </button>
+                <button className="project-link" onClick={() => go('propostas', doc)}>
+                  <FileSignature size={15} /> Proposta <ArrowUpRight size={15} />
+                </button>
               </section>
             </div>
             <div className="project-actions">
@@ -454,6 +450,41 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                 Etapas e repasses <ArrowUpRight size={16} />
               </button>
             </div>
+          </div>
+          <div className="project-section" hidden={view !== 'Resumo' || !p.deal}>
+            <h2>Valor e pagamento</h2>
+            <Stats
+              items={[
+                [
+                  closed ? 'Valor contratado' : 'Valor proposto',
+                  range(p.amount, p.terms.high),
+                  p.units && p.terms.perUnit
+                    ? p.units + ' × ' + money(p.terms.perUnit)
+                    : undefined,
+                ],
+                [
+                  'Entrada',
+                  p.terms.entry ? money(p.terms.entry) : 'Sem entrada',
+                  p.terms.entry && p.amount
+                    ? p.terms.entryPct.toLocaleString('pt-BR') + '% do total'
+                    : undefined,
+                ],
+                [
+                  'Mensalidade',
+                  p.terms.monthly ? money(p.terms.monthly) : 'Sem mensalidade',
+                  p.terms.months
+                    ? p.terms.months +
+                      ' meses · ' +
+                      (p.terms.included ? 'desconta do total' : 'cobrada à parte')
+                    : undefined,
+                ],
+                [
+                  'Saldo nas vendas',
+                  p.amount ? money(p.terms.balance) : 'A definir',
+                  p.terms.balancePerUnit ? money(p.terms.balancePerUnit) + ' por unidade' : undefined,
+                ],
+              ]}
+            />
           </div>
           <div className="project-section" hidden={view !== 'Unidades'}>
             <h2>Estoque · {p.units || 'Total a confirmar'}</h2>
@@ -480,8 +511,8 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
               items={[
                 [
                   closed ? 'Valor contratado' : 'Valor proposto',
-                  range(p.amount, p.deal?.high),
-                  p.deal?.fee ? money(p.deal.fee) + ' por unidade' : undefined,
+                  range(p.amount, p.terms.high),
+                  p.terms.perUnit ? money(p.terms.perUnit) + ' por unidade' : undefined,
                 ],
                 [
                   'Recebido',
@@ -492,6 +523,43 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                 ['Resultado de caixa', money(p.received - p.costs)],
               ]}
             />
+            {p.schedule.length > 0 && (
+              <>
+                <h2>Entrada e mensalidades</h2>
+                <div className="schedule">
+                  {p.schedule.map((x) => (
+                    <div key={x.id}>
+                      <b>{x.label}</b>
+                      <span>{x.date ? 'Vence em ' + date(x.date) : 'Data a definir'}</span>
+                      <span>
+                        {money(x.value)}
+                        {x.paid > 0 && x.open > 0 && <small>{money(x.paid)} recebidos</small>}
+                      </span>
+                      {!x.open ? (
+                        <span>Recebida</span>
+                      ) : closed ? (
+                        <button
+                          className="df-button"
+                          onClick={() =>
+                            open({
+                              ...blank('financeiro', p),
+                              name: x.label + ' · ' + p.name,
+                              value: x.open,
+                              status: 'Realizado',
+                              installment: x.id,
+                            })
+                          }
+                        >
+                          Registrar recebimento
+                        </button>
+                      ) : (
+                        <span>Cobrança após fechar</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
             <div className="mg-head">
               <h2>
                 Repasses{' '}
@@ -532,6 +600,7 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
               ['Despesas pagas', money(f.expenses)],
               ['Saldo realizado', money(f.income - f.expenses)],
               ['Repasses em aberto', money(f.due), money(f.overdue) + ' vencidos'],
+              ['Entradas e mensalidades', money(f.toCollect), 'A receber de contratos fechados'],
             ]}
           />
           <Stats
@@ -565,8 +634,9 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
             </table>
           </div>
           <small>
-            Saldo atual mais lançamentos previstos e repasses em aberto. Vencidos entram no primeiro mês.
-            Mensalidades só entram no fluxo quando lançadas. Propostas e rascunhos ficam fora.
+            Saldo atual mais entradas, mensalidades, repasses em aberto e lançamentos previstos. Valores
+            vencidos entram no primeiro mês. O saldo das unidades entra quando a venda é registrada. Propostas
+            e rascunhos ficam fora.
           </small>
           {f.booked.some((x) => x.deal?.deposit) && (
             <>
@@ -576,7 +646,9 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                   .filter((x) => x.deal?.deposit)
                   .map((x) => (
                     <button key={x.id} onClick={() => panel(x.id)}>
-                      <b>{x.name}</b>
+                      <span>
+                        <b>{x.name}</b>
+                      </span>
                       <span>Recebido</span>
                       <b>{money(x.deal!.deposit!)}</b>
                       <ChevronRight size={15} />
@@ -611,7 +683,7 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
               [
                 'Saldo dos contratos',
                 money(f.remaining),
-                money(f.due) + ' em repasses · ' + money(f.overdue) + ' vencidos',
+                money(f.toCollect) + ' em entradas e mensalidades · ' + money(f.due) + ' em repasses',
               ],
             ]}
           />
@@ -627,22 +699,21 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
           )}
           <div className="mg-list">
             {filtered.map((x) => {
-              const cover = realProjects.find((s) => s.slug === x.id)?.cover;
+              const page = items.find((i) => i.id === x.id)?.site;
               const alerts = [...x.risks, ...x.issues];
               return (
                 <button key={x.id} onClick={() => panel(x.id)}>
                   <span className="mg-name">
-                    {cover && <img src={cover} alt="" />}
+                    <span className="mg-cover">
+                      <Cover deal={x.deal} site={page} />
+                    </span>
                     <span>
                       <b>{x.name}</b>
                       <small>
                         {x.deal?.client ||
+                          page?.client ||
                           x.op?.name ||
-                          (publication.visible?.includes(x.id)
-                            ? 'Na vitrine'
-                            : publication.visible
-                              ? 'Fora da vitrine'
-                              : 'Projeto')}
+                          'Cliente a definir'}
                       </small>
                     </span>
                   </span>
@@ -658,7 +729,7 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
                   <b>
                     {!x.amount && x.deal?.fee
                       ? money(x.deal.fee) + ' por venda'
-                      : range(x.amount, x.deal?.high)}
+                      : range(x.amount, x.terms.high)}
                     <small>
                       {x.units && x.stock.size
                         ? x.sold + ' de ' + x.units + ' vendidas'
@@ -676,13 +747,14 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
               {home ? 'Gerenciar contratos' : 'Abrir acompanhamentos e repasses'} ↗
             </button>
             <button onClick={() => go('orcamentos')}>Orçamentos ↗</button>
+            <button onClick={() => go('propostas')}>Propostas ↗</button>
           </div>
         </>
       )}
 
       {edit && (
         <Dialog
-          title={deal ? 'Contrato' : 'Lançamento'}
+          title="Lançamento"
           onClose={() => {
             if (!saving) {
               setEdit(undefined);
@@ -693,20 +765,14 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
           <form className="brief-form mg-form" onSubmit={submit}>
             <label>
               Projeto
-              {deal && linked ? (
-                <input name="project" readOnly value={key(edit)} />
-              ) : (
-                <select name="project" defaultValue={edit.project}>
-                  <option value="">{deal ? 'Projeto independente' : 'Geral'}</option>
-                  {projects
-                    .filter((x) => !deal || !x.deal)
-                    .map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {x.name}
-                      </option>
-                    ))}
-                </select>
-              )}
+              <select name="project" defaultValue={edit.project}>
+                <option value="">Geral</option>
+                {projects.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               Nome
@@ -720,76 +786,41 @@ export default function Management({ page, doc, go, entries, save, saving }: Pro
               <label>
                 Situação
                 <select name="status" defaultValue={edit.status}>
-                  {(deal ? stages : ['Previsto', 'Realizado', 'Rascunho', 'Cancelado']).map((s) => (
+                  {['Previsto', 'Realizado', 'Rascunho', 'Cancelado'].map((s) => (
                     <option key={s}>{s}</option>
                   ))}
                 </select>
               </label>
               <label>
-                {deal ? 'Prazo' : 'Data prevista ou efetiva'}
-                <input type="date" name="date" defaultValue={edit.date} required={!deal} />
+                Data prevista ou efetiva
+                <input type="date" name="date" defaultValue={edit.date} required />
               </label>
             </div>
             <div className="form-columns">
               <label>
-                {deal ? 'Valor global (R$)' : 'Valor (R$)'}
+                Valor (R$)
                 <input
                   name="value"
                   type="number"
-                  min={deal ? 0 : 0.01}
+                  min={0.01}
                   step=".01"
                   required
-                  defaultValue={deal ? edit.value : edit.value || undefined}
-                  placeholder={deal ? '0 se indefinido' : ''}
+                  defaultValue={edit.value || undefined}
                 />
               </label>
-              {deal ? (
-                <label>
-                  Teto da proposta (R$)
-                  <input type="number" name="high" min="0" step=".01" defaultValue={edit.high || ''} />
-                </label>
-              ) : (
-                <label>
-                  Tipo
-                  <select name="direction" defaultValue={edit.direction}>
-                    <option>Entrada</option>
-                    <option>Saída</option>
-                  </select>
-                </label>
-              )}
+              <label>
+                Tipo
+                <select name="direction" defaultValue={edit.direction}>
+                  <option>Entrada</option>
+                  <option>Saída</option>
+                </select>
+              </label>
             </div>
-            {deal ? (
-              <>
-                <div className="form-columns">
-                  <label>
-                    Unidades
-                    <input name="units" type="number" min="0" max="10000" defaultValue={edit.units || ''} />
-                  </label>
-                  <label>
-                    Por venda (R$)
-                    <input name="fee" type="number" min="0" step=".01" defaultValue={edit.fee || ''} />
-                  </label>
-                </div>
-                <label>
-                  Entrada já recebida (R$)
-                  <input type="number" name="deposit" min="0" step=".01" defaultValue={edit.deposit || ''} />
-                </label>
-                <small>
-                  A entrada soma ao caixa. Se já foi lançada no financeiro ou nos repasses, deixe este campo
-                  vazio.
-                </small>
-                <label>
-                  Mensalidade recorrente (R$)
-                  <input type="number" name="monthly" min="0" step=".01" defaultValue={edit.monthly || ''} />
-                </label>
-                <small>
-                  Informe o valor global separadamente. Somente mensalidades de contratos fechados contam para
-                  o MRR. Para valor global desconhecido, informe 0.
-                </small>
-              </>
-            ) : (
-              <small>Repasses já entram automaticamente. Evite lançar o mesmo recebimento aqui.</small>
-            )}
+            <small>
+              {edit.installment
+                ? 'Este recebimento quita a parcela do contrato e já abate do saldo.'
+                : 'Repasses, entradas e mensalidades do contrato já aparecem sozinhos. Evite lançar o mesmo valor aqui.'}
+            </small>
             <label>
               Observações
               <textarea name="note" maxLength={1500} defaultValue={edit.note} />
