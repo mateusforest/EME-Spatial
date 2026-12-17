@@ -2,7 +2,9 @@
 // Cada ponto tem um panorama pronto por hora do sol (verão e inverno, das 6h às 18h) e, no apartamento, um com a luz
 // interna acesa e outro apagada. O apartamento existe nos dois finais (01 e 02, espelhados) e a sacada em cada andar.
 // Todos os panoramas olham para o mesmo norte (centro = mar), então trocar de luz ou andar mantém a direção do olhar.
-// O desenho é do motor.js: cubo de seis faces, mar que se mexe e caminhada até o ponto vizinho.
+// O desenho é do motor.js: cubo de seis faces, mar que se mexe e a ida até o ponto vizinho (filme, ou virar e fundir).
+// Campos do manifesto além do básico: ponto.usa {hora: hora da imagem}, ponto.som (ambiente sonoro), grupo.curto, grupo.estilo,
+// sol.por {estação: horários} quando verão e inverno têm horários diferentes. Horário é número (8) ou texto ('1530' = 15h30).
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -11,7 +13,11 @@
 
   const estado = $('#estado'), erro = $('#erro'), horasEl = $('#horas'), luzBtn = $('#luz'), mapa = $('#mapa'), folha = $('#ambientes');
   const estacoesEl = $('#estacoes'), horaIn = $('#hora'), horaTxt = $('#hora-texto'), finaisEl = $('#finais'), andarSel = $('#andar');
-  const horaDe = (est, h) => est + String(h).padStart(2, '0');
+  const sufixo = h => (typeof h === 'number' ? String(h).padStart(2, '0') : h);
+  const horariosDe = est => ((sol.por && sol.por[est]) || sol.horarios).map(sufixo);
+  const textoHora = h => +h.slice(0, 2) + 'h' + (h.length > 2 ? h.slice(2) : '');
+  const emMin = h => +h.slice(0, 2) * 60 + +(h.slice(2) || 0);
+  const maisPerto = (lista, h) => lista.reduce((a, b) => (Math.abs(emMin(b) - emMin(h)) < Math.abs(emMin(a) - emMin(h)) ? b : a));
   const base = n => dados.pontos[n].base || n;            // a sacada de outro andar responde pela sacada do 10º
   const grupoDe = n => dados.grupos.find(x => x.id === dados.pontos[n].grupo);
   let dados, sol, motor, tam = 'm', horaPadrao;
@@ -19,12 +25,16 @@
   let pref = { hora: 'amanhecer', luz: 'on' };
   let atual = null, indo = null;          // { ponto, hora, luz }
   let ocupado = false, pendente = null, relogio = 0, ficha = 0, primeira = true, dicaNoAr = false;
-  const vistos = new Set(), cones = [];
+  const vistos = new Set(), cones = [], passos = [];      // passos: pontos visitados e para onde se olhava, para o botão de voltar
 
+  const dizer = (t, ms) => { avisar(t); dicaNoAr = true; clearTimeout(relogioDica); relogioDica = setTimeout(() => { if (dicaNoAr) calar(); }, ms); };
+  let relogioDica = 0;
   const avisar = t => { estado.textContent = t; estado.classList.remove('some'); };
   const calar = () => { estado.classList.add('some'); dicaNoAr = false; };
-  const idCena = (p, h, l) => p + '|' + h + '|' + l;
-  const faces = (p, h, l, t) => [0, 1, 2, 3, 4, 5].map(f => './img/' + t + '/' + p + '__' + h + '__' + l + '__' + f + '.webp?v=' + dados.v);
+  // na garagem o sol não entra: uma imagem de dia serve a todas as horas de sol e uma de noite às noturnas (campo usa)
+  const imagemDe = (p, h) => (dados.pontos[p].usa && dados.pontos[p].usa[h]) || h;
+  const idCena = (p, h, l) => p + '|' + imagemDe(p, h) + '|' + l;
+  const faces = (p, h, l, t) => [0, 1, 2, 3, 4, 5].map(f => './img/' + t + '/' + p + '__' + imagemDe(p, h) + '__' + l + '__' + f + '.webp?v=' + dados.v);
   const arquivo = (p, h, l) => faces(p, h, l, 'm')[5];       // a face do mar identifica o panorama na fila de espera
   const hfovInicial = () => (innerWidth < innerHeight ? 72 : 98);
 
@@ -41,17 +51,34 @@
     return o[(i + 1) % o.length];
   }
 
+  // ponto de passagem (meio), dos manifestos antigos: a visita não para nele, vai direto ao ponto seguinte
+  const adiante = (de, por) => { const m = dados.pontos[por].meio && dados.pontos[por].marcas.find(x => x.para !== de && dados.pontos[x.para]); return m ? m.para : null; };
+  function destino(de, para) {
+    for (let k = 0, n; k < 9 && (n = adiante(de, para)); k++) { de = para; para = n; }
+    return para;
+  }
+
+  // caminhada filmada de um ponto ao outro; só serve se as duas vistas e o filme forem da mesma hora (a luz não pode mudar no caminho)
+  function filmeDe(de, para, hora) {
+    const h = imagemDe(de, hora), n = de + '__' + para + '__' + h;
+    if (atual && atual.luz === 'off') return null;       // os filmes do apartamento são com a luz acesa
+    return !reduz && h === imagemDe(para, hora) && dados.filmes && dados.filmes.includes(n) ? './img/anda/' + n + '.mp4?v=' + dados.v : null;
+  }
+
+  // nome curto: dentro do grupo "Garagem", "Garagem, térreo" vira "Térreo"
+  function curto(n) {
+    const p = dados.pontos[n], g = grupoDe(n).nome + ', ', t = p.nome.startsWith(g) && (!atual || grupoDe(atual.ponto) === grupoDe(n) || folha.open) ? p.nome.slice(g.length) : p.nome;
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
   // ---------------------------------------------------------------- panorama
-  function marca(m) {
-    const nome = dados.pontos[m.para].nome;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'marca' + (m.lado ? ' ' + m.lado : '');
-    b.setAttribute('aria-label', 'Ir para ' + nome);
-    const s = document.createElement('span');
-    s.textContent = nome;
+  function marca(m, para) {
+    const b = document.createElement('button'), s = document.createElement('span');
+    b.type = 'button'; b.className = 'marca';
+    b.setAttribute('aria-label', 'Ir para ' + dados.pontos[para].nome);
+    s.textContent = curto(para);
     b.append(s);
-    b.addEventListener('click', () => mostrar(m.para, { andando: true }));
+    b.addEventListener('click', () => mostrar(para, { andando: true, rumo: m.yaw }));
     return b;
   }
 
@@ -60,75 +87,183 @@
     camada.textContent = ''; marcasNoAr = [];
     for (const m of dados.pontos[ponto].marcas || []) {
       if (!dados.pontos[m.para]) continue;
-      const d = document.createElement('div');
-      d.className = 'ponto'; d.hidden = true; d.append(marca(m)); camada.append(d);
-      marcasNoAr.push({ d, m });
+      const para = destino(ponto, m.para), A = dados.pontos[ponto].pos, B = dados.pontos[m.para].pos, C = dados.pontos[para].pos;
+      let pitch = m.pitch;        // pulando um ponto de passagem, a marca fica no chão do destino
+      if (A && B && C && B !== C) pitch = Math.atan(Math.tan(pitch * Math.PI / 180) * Math.hypot(B[0] - A[0], B[1] - A[1]) / Math.hypot(C[0] - A[0], C[1] - A[1])) * 180 / Math.PI;
+      const d = document.createElement('div'), b = marca(m, para);
+      d.className = 'ponto'; d.append(b); camada.append(d);
+      const nome = b.firstChild;
+      marcasNoAr.push({ d, nome, m: { yaw: m.yaw, pitch, para }, w: nome.offsetWidth, h: nome.offsetHeight, lado: 0 });
+      d.hidden = true;
+    }
+    marcasNoAr.sort((a, b) => a.m.pitch - b.m.pitch);      // a mais perto primeiro: em aperto, o nome dela tem preferência
+  }
+
+  // faixa livre da tela, entre o topo e a doca: marca nenhuma fica embaixo dos controles
+  let livre = { topo: 0, base: 1e4 };
+  function medirLivre() {
+    const a = $('#acoes').getBoundingClientRect(), t = $('.titulo').getBoundingClientRect(), l = $('#lugar').getBoundingClientRect(), s = $('#sol').getBoundingClientRect();
+    livre = { topo: Math.max(t.bottom, innerWidth < 768 ? 0 : l.bottom) + 6, base: a.height ? (s.height && $('#sol').classList.contains('aberto') ? s.top : a.top) - 6 : innerHeight };
+  }
+
+  const R = 28, JEITOS = [(w, h) => [0, R + 6 + h / 2], (w, h) => [0, -R - 6 - h / 2], w => [R + 8 + w / 2, 0], w => [-R - 8 - w / 2, 0]];      // nome embaixo, em cima, à direita, à esquerda
+  function porMarcas() {
+    if (!motor) return;
+    const some = motor.andando, W = innerWidth, caixas = [], postas = [];
+    let esq = null, dir = null;
+    const bate = (x, y, w, h) => x - w / 2 < 8 || x + w / 2 > W - 8 || y - h / 2 < livre.topo || y + h / 2 > livre.base || caixas.some(c => Math.abs(c[0] - x) < (c[2] + w) / 2 + 2 && Math.abs(c[1] - y) < (c[3] + h) / 2 + 2);
+    for (const q of marcasNoAr) {
+      const p = some ? null : motor.projetar(q.m.yaw, q.m.pitch), dentro = p && p.x > R + 6 && p.x < W - R - 6;
+      q.d.hidden = !dentro;
+      if (!dentro) {        // fora da vista: a seta da borda mostra o caminho mais perto de cada lado
+        const g = ((q.m.yaw - motor.yaw) % 360 + 540) % 360 - 180;
+        if (!some && g < 0 && (!esq || g > esq.g)) esq = { g, m: q.m };
+        if (!some && g >= 0 && (!dir || g < dir.g)) dir = { g, m: q.m };
+        continue;
+      }
+      q.x = p.x; q.y = p.y;
+    }
+    seta(setaEsq, esq); seta(setaDir, dir);
+    for (const el of [setaEsq, setaDir]) if (!el.hidden) caixas.push(el.caixa);      // as setas da borda também ocupam lugar
+    for (const q of marcasNoAr) {
+      if (q.d.hidden) continue;
+      const p = q;
+      let y = Math.min(Math.max(p.y, livre.topo + R), livre.base - R);
+      for (const c of caixas) if (Math.abs(c[0] - p.x) < c[2] / 2 + R && Math.abs(c[1] - y) < c[3] / 2 + R) y = c[1] + c[3] / 2 + R + 4;
+      for (const c of postas) if (Math.abs(c[0] - p.x) < 2 * R && Math.abs(c[1] - y) < 2 * R) y = c[1] - 2 * R - 4;      // duas marcas na mesma direção: a de trás sobe
+      q.y = y; postas.push([p.x, y]);
+      q.d.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    }
+    for (const [x, y] of postas) caixas.push([x, y, 2 * R, 2 * R]);
+    for (const q of marcasNoAr) {
+      if (q.d.hidden) continue;
+      let achou = null;
+      for (const k of [q.lado, 0, 1, 2, 3]) {
+        let [dx, dy] = JEITOS[k](q.w, q.h);
+        if (k < 2) dx = Math.min(Math.max(q.x, 8 + q.w / 2), W - 8 - q.w / 2) - q.x;      // perto da borda o nome desliza para dentro da tela
+        if (!bate(q.x + dx, q.y + dy, q.w, q.h)) { achou = [dx, dy]; q.lado = k; break; }
+      }
+      q.nome.style.visibility = achou ? '' : 'hidden';
+      if (achou) { caixas.push([q.x + achou[0], q.y + achou[1], q.w, q.h]); q.nome.style.transform = 'translate(calc(-50% + ' + achou[0].toFixed(1) + 'px), calc(-50% + ' + achou[1].toFixed(1) + 'px))'; }
     }
   }
 
-  function porMarcas() {
-    if (!motor) return;
-    const some = motor.andando;
-    for (const { d, m } of marcasNoAr) {
-      const p = some ? null : motor.projetar(m.yaw, m.pitch);
-      d.hidden = !p;
-      if (p) d.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)';
-    }
+  const setaEsq = $('#virar-esq'), setaDir = $('#virar-dir');
+  function seta(el, q) {
+    const para = q ? q.m.para : '';
+    if (el.dataset.para === para && el.hidden === !q) return;
+    el.dataset.para = para; el.hidden = !q;
+    if (!q) return;
+    el.alvo = q.m; $('span', el).textContent = curto(para);
+    el.setAttribute('aria-label', 'Virar para ' + dados.pontos[para].nome); el.title = 'Virar para ' + dados.pontos[para].nome;
+    const r = el.getBoundingClientRect(); el.caixa = [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height];
   }
 
   function cena(a) {
     const p = dados.pontos[a.ponto], b = dados.pontos[base(a.ponto)];
     return {
       id: idCena(a.ponto, a.hora, a.luz), ponto: a.ponto, faces: faces(a.ponto, a.hora, a.luz, 'm'), facesG: tam === 'g' && p.g ? faces(a.ponto, a.hora, a.luz, 'g') : null,
-      prof: p.prof ? './img/apoio/' + a.ponto + '__prof.png?v=' + dados.v : null, mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null,
+      mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null,
       pos: p.pos || b.pos || null, altura: p.pos ? p.pos[2] - dados.mar_z : 10,
     };
   }
 
+  // ir andando até um ambiente que não é vizinho: passa pelos pontos do meio, um trecho de cada vez, e na chegada vira para a melhor vista
+  let rota = [], guiado = false;
+  function caminho(de, para, max) {
+    const vindo = { [de]: null }; let borda = [de];
+    for (let k = 0; k < max && borda.length; k++) {
+      const nova = [];
+      for (const n of borda) for (const m of dados.pontos[n].marcas || []) {
+        if (m.para in vindo || !dados.pontos[m.para]) continue;
+        vindo[m.para] = n; nova.push(m.para);
+        if (m.para === para) { const c = []; for (let x = para; x !== de; x = vindo[x]) c.unshift(x); return c; }
+      }
+      borda = nova;
+    }
+    return null;
+  }
+  function levar(para, max) {
+    const c = atual && !ocupado && !reduz ? caminho(atual.ponto, para, max) : null;
+    if (!c) { mostrar(para); return; }
+    let de = atual.ponto;
+    for (const n of c) {
+      const r = resolver(n, pref.hora, pref.luz), u = filmeDe(de, n, atual.hora);
+      if (r) for (const f of faces(r.ponto, r.hora, r.luz, 'm')) new Image().src = f;
+      if (u) motor.guardarFilme(u);
+      de = n;
+    }
+    rota = c; passo();
+  }
+  function passo() {
+    const n = rota.shift(), m = dados.pontos[atual.ponto].marcas.find(x => x.para === n);
+    mostrar(n, { andando: true, rumo: m.yaw, guiado: true });
+  }
+
   function mostrar(ponto, o = {}) {
     if (!dados || !motor) return;
+    if (!o.guiado) { rota = []; guiado = false; }
     const alvo = resolver(ponto, pref.hora, pref.luz);
     if (!alvo) return;
     if (ocupado) { pendente = [ponto, o]; return; }
     if (atual && alvo.ponto === atual.ponto && alvo.hora === atual.hora && alvo.luz === atual.luz) return;
-    const p = dados.pontos[alvo.ponto];
-    const mesmo = !!atual && atual.ponto === alvo.ponto;
-    let pitch = p.pitch, yaw = p.yaw, hfov = hfovInicial();
-    if (atual) {
-      hfov = motor.hfov;
-      if (mesmo || o.manter) { pitch = motor.pitch; yaw = motor.yaw; }
-      else if (o.espelhar) { pitch = motor.pitch; yaw = -motor.yaw; }      // o outro final é o espelho deste
-      else if (o.andando) { yaw = motor.yaw; pitch = -4; }
-    }
-    ocupado = true; indo = alvo; erro.hidden = true;
+    const p = dados.pontos[alvo.ponto], mesmo = !!atual && atual.ponto === alvo.ponto, de = atual;
+    if (mesmo && idCena(alvo.ponto, alvo.hora, alvo.luz) === idCena(atual.ponto, atual.hora, atual.luz)) { atual = alvo; atualizar(); return; }      // outra hora com a mesma imagem
+    let olhar = () => [p.yaw, p.pitch, atual ? motor.hfov : hfovInicial()];
+    if (mesmo || o.manter) olhar = null;
+    else if (o.olhar) olhar = () => o.olhar;
+    else if (o.espelhar) olhar = () => [-motor.yaw, motor.pitch, motor.hfov];      // o outro final é o espelho deste
+    else if (o.andando) olhar = () => [motor.yaw, -4, motor.hfov];
+    ocupado = true; indo = alvo; erro.hidden = true; guiado = !!o.guiado;
     clearTimeout(relogio);
     relogio = setTimeout(() => avisar(!mesmo ? 'Carregando a vista…' : alvo.hora !== atual.hora ? 'Movendo o sol…' : 'Trocando a luz…'), primeira ? 0 : 300);
-    if (!mesmo) { camada.textContent = ''; marcasNoAr = []; }
-    // a mensagem de espera vale só para o carregamento: quando a caminhada começa, ela sai
-    motor.ir(cena(alvo), { olhar: [yaw, pitch, hfov], andar: !!o.andando, aoComecar: () => { clearTimeout(relogio); if (!dicaNoAr) calar(); } }).then(ok => { if (ok) carregou(); }, falhar);
+    if (!mesmo) { camada.textContent = ''; marcasNoAr = []; seta(setaEsq, null); seta(setaDir, null); }
+    // a mensagem de espera vale só para o carregamento: quando a troca começa, ela sai
+    const aoComecar = () => {
+      clearTimeout(relogio); if (!dicaNoAr) calar();
+      if (mesmo) return;
+      if (o.voltando) passos.pop(); else if (de) { passos.push({ ponto: de.ponto, olhar: [motor.yaw, motor.pitch, motor.hfov] }); if (passos.length > 40) passos.shift(); }
+      ambientar(alvo.ponto);
+    };
+    motor.ir(cena(alvo), { olhar, andar: !!o.andando, rumo: o.rumo, filme: o.andando && atual ? filmeDe(atual.ponto, alvo.ponto, alvo.hora) : null, aoComecar }).then(ok => { if (ok) carregou(); }, falhar);
   }
 
   function carregou() {
     clearTimeout(relogio);
     calar();
-    const mudou = !atual || atual.ponto !== indo.ponto;
+    const mudou = !atual || atual.ponto !== indo.ponto, antes = atual;
     ocupado = false; atual = indo;
     if (mudou) montarMarcas(atual.ponto);
-    porMarcas();
     if (!pendente) pref.hora = atual.hora;      // se a hora pedida não existia aqui, os controles seguem a que apareceu
     vistos.add(arquivo(atual.ponto, atual.hora, atual.luz));
     atualizar();
+    const g = grupoDe(atual.ponto), g0 = antes && grupoDe(antes.ponto);
+    if (g.estilo && g0 && g0.final && g0.final !== g.final) dizer('Final ' + g.final + ' · ' + g.estilo, 2500);      // trocou de apartamento: diz a decoração
     if (primeira) {
       primeira = false;
       $('#acoes').hidden = false;
-      avisar('Arraste para olhar ao redor'); dicaNoAr = true;
-      setTimeout(() => { if (dicaNoAr) calar(); }, 5000);
+      dizer('Arraste para olhar. Toque no chão para andar.', 5000);
     }
+    medirLivre(); porMarcas();
     precarregar();
     if (pendente) { const [p, o] = pendente; pendente = null; mostrar(p, o); }
+    else if (rota.length) passo();
+    else if (guiado) { guiado = false; const p = dados.pontos[atual.ponto]; requestAnimationFrame(() => motor.virar(p.yaw, p.pitch)); }
   }
 
-  function tocou() { if (dicaNoAr) calar(); }
+  // andar sem mirar na marca: tocar no chão, ou W A S D, leva ao ponto vizinho que estiver naquela direção
+  function caminhar(yaw, abertura) {
+    if (!atual || ocupado) return false;
+    let alvo = null, menor = abertura;
+    for (const { m } of marcasNoAr) {
+      const d = Math.abs(((m.yaw - yaw) % 360 + 540) % 360 - 180);
+      if (d < menor) { menor = d; alvo = m; }
+    }
+    if (alvo) mostrar(alvo.para, { andando: true, rumo: alvo.yaw });
+    return !!alvo;
+  }
+
+  function tocou() { rota = []; guiado = false; if (dicaNoAr) calar(); abrirSol(false); }
 
   function falhar() {
     clearTimeout(relogio);
@@ -152,16 +287,17 @@
     };
     const p = dados.pontos[a.ponto];
     if (sol) {       // a barra do sol anda de parada em parada: as duas vizinhas e a mesma hora na outra estação
-      const hs = sol.horarios, i = hs.indexOf(+a.hora.slice(1));
-      for (const k of [i + 1, i - 1]) if (hs[k] !== undefined) por(a.ponto, horaDe(a.hora[0], hs[k]), a.luz);
-      for (const e of sol.estacoes) if (e.id !== a.hora[0]) por(a.ponto, e.id + a.hora.slice(1), a.luz);
+      const hs = horariosDe(a.hora[0]), i = hs.indexOf(a.hora.slice(1));
+      for (const k of [i + 1, i - 1]) if (hs[k] !== undefined) por(a.ponto, a.hora[0] + hs[k], a.luz);
+      for (const e of sol.estacoes) if (e.id !== a.hora[0]) por(a.ponto, e.id + maisPerto(horariosDe(e.id), a.hora.slice(1)), a.luz);
     } else for (const h of dados.horas) if (h !== a.hora) por(a.ponto, h, a.luz);
     por(a.ponto, a.hora, a.luz === 'on' ? 'off' : 'on');
     const andares = dados.pontos[base(a.ponto)].andares;
     if (andares) for (const k of [p.andar + 1, p.andar - 1]) if (andares[k]) por(andares[k], a.hora, a.luz);
     por(seguinte(a.ponto), a.hora, a.luz);
     if (p.par) por(p.par, a.hora, a.luz);
-    for (const m of p.marcas || []) por(m.para, a.hora, a.luz);
+    for (const m of p.marcas || []) if (dados.pontos[m.para]) { const u = filmeDe(a.ponto, destino(a.ponto, m.para), a.hora); if (u) motor.guardarFilme(u); }
+    for (const m of p.marcas || []) if (dados.pontos[m.para]) por(destino(a.ponto, m.para), a.hora, a.luz);
     (function prox() {
       if (minha !== ficha || !fila.length) return;
       const im = new Image();
@@ -175,7 +311,7 @@
     const p = dados.pontos[atual.ponto], g = grupoDe(atual.ponto), b = base(atual.ponto);
     const lugarTxt = g.final ? (p.andar || dados.andar || 10) + 'º andar · Final ' + g.final : '';
     $('#grupo').textContent = g.final ? g.nome + ' · ' + lugarTxt : g.sub ? g.nome + ' · ' + g.sub : g.nome;
-    $('#nome').textContent = p.nome;
+    $('#nome').textContent = innerWidth < 768 ? p.nome : curto(atual.ponto);       // no celular não há a linha do grupo em cima do nome
     document.title = p.nome + (lugarTxt ? ' · ' + lugarTxt : '') + ' · Visita 360° · Residencial Atlântico';
     const padrao = atual.hora === horaPadrao && atual.luz === 'on';
     history.replaceState(null, '', '#' + atual.ponto + (padrao ? '' : '/' + atual.hora + '/' + atual.luz));
@@ -186,11 +322,12 @@
     luzBtn.hidden = !p.horas[atual.hora].includes('off');
     luzBtn.setAttribute('aria-checked', String(atual.luz === 'on'));
     if (sol) {
-      const est = atual.hora[0], h = +atual.hora.slice(1), e = sol.estacoes.find(x => x.id === est);
+      const est = atual.hora[0], h = atual.hora.slice(1), e = sol.estacoes.find(x => x.id === est), hs = horariosDe(est);
       for (const bt of estacoesEl.children) bt.setAttribute('aria-pressed', String(bt.dataset.estacao === est));
-      horaIn.value = sol.horarios.indexOf(h);
-      horaTxt.textContent = h + 'h';
-      horaIn.setAttribute('aria-valuetext', h + ' horas, ' + e.nome.toLowerCase() + ', ' + e.data);
+      horaIn.max = hs.length - 1; horaIn.value = hs.indexOf(h);
+      horaTxt.textContent = $('#sol-resumo').textContent = textoHora(h);
+      $('#abrir-sol').setAttribute('aria-label', 'Ajustar sol e luz: ' + textoHora(h) + ', ' + e.nome.toLowerCase());
+      horaIn.setAttribute('aria-valuetext', textoHora(h) + ', ' + e.nome.toLowerCase() + ', ' + e.data);
     }
     // onde estou: o lado do apartamento e, na sacada, o andar
     const andares = dados.pontos[b].andares;
@@ -205,19 +342,27 @@
       andarSel.value = atual.ponto;
     }
     $('#lugar').hidden = !p.par && !andares;
-    const sg = seguinte(atual.ponto), gs = grupoDe(sg);
-    $('#proximo-texto').textContent = 'Seguir para ' + dados.pontos[sg].nome + (gs.final && gs.final !== g.final ? ' · Final ' + gs.final : '');
+    const sg = seguinte(atual.ponto), gs = grupoDe(sg), aonde = dados.pontos[sg].nome + (gs.final && gs.final !== g.final ? ' · Final ' + gs.final : '');
+    $('#proximo-texto').textContent = innerWidth < 1280 ? 'Seguir' : 'Ir para ' + aonde;      // na tela estreita só o verbo; o destino fica no nome acessível
+    $('#proximo').setAttribute('aria-label', innerWidth < 1280 ? 'Seguir para ' + aonde : 'Ir para ' + aonde); $('#proximo').title = 'Ir para ' + aonde;
+    const ant = passos.length ? dados.pontos[passos[passos.length - 1].ponto].nome : '', av = $('#anterior');
+    av.disabled = !ant; av.title = ant ? 'Voltar para ' + ant : 'Voltar ao ponto anterior'; av.setAttribute('aria-label', av.title);
+    for (const bt of $('#grupos').children) bt.setAttribute('aria-current', String(areaDe(g) === bt.dataset.area));
     for (const bt of document.querySelectorAll('[data-ponto]')) {
       bt.setAttribute('aria-current', String(bt.dataset.ponto === b));
       if (bt.dataset.planta) bt.hidden = dados.pontos[bt.dataset.ponto].grupo !== p.grupo;     // na planta, só os pontos deste final
     }
-    mapa.hidden = !p.planta;
+    mapa.hidden = !p.planta; medirLivre();
     espelho = g.final === '02'; ultimoYaw = null;
     if (g.final) $('#mapa-titulo').textContent = 'Planta · Final ' + g.final;
     for (const pl of document.querySelectorAll('.planta')) {
       pl.classList.toggle('espelho', espelho);
       const im = $('img', pl);
-      if (im && g.final) im.alt = 'Planta do apartamento Final ' + g.final + ' com os pontos da visita';
+      if (im && g.final) {
+        im.alt = 'Planta do apartamento Final ' + g.final + ' com os pontos da visita';
+        const src = './planta' + (espelho && dados.planta.f2 ? '_f2' : '') + '.webp?v=' + dados.v;      // cada final com a sua decoração
+        if (im.getAttribute('src') !== src) im.src = src;
+      }
     }
     for (const c of cones) {
       c.hidden = !p.planta;
@@ -249,36 +394,152 @@
       b.type = 'button'; b.dataset.ponto = nome; b.dataset.planta = '1'; b.title = p.nome;
       b.style.left = p.planta[0] * 100 + '%'; b.style.top = p.planta[1] * 100 + '%';
       b.setAttribute('aria-label', 'Ir para ' + p.nome);
-      b.addEventListener('click', () => { if (folha.open) folha.close(); mostrar(nome); });
+      b.addEventListener('click', () => { if (folha.open) folha.close(); levar(nome, 3); });
       el.append(b);
     }
   }
 
-  function montarLista() {
-    const lista = $('#lista');
-    for (const g of dados.grupos) {
-      const nomes = dados.ordem.filter(n => dados.pontos[n].grupo === g.id);
-      if (!nomes.length) continue;
-      const h = document.createElement('h3');
-      h.textContent = g.final ? g.nome + ' · Final ' + g.final : g.nome;
-      lista.append(h);
-      if (g.sub) { const s = document.createElement('p'); s.className = 'sub'; s.textContent = g.final ? g.sub.split(' · ')[0] : g.sub; lista.append(s); }
-      const ul = document.createElement('ul');
-      for (const n of nomes) {
-        const li = document.createElement('li'), b = document.createElement('button');
-        b.type = 'button'; b.dataset.ponto = n; b.textContent = dados.pontos[n].nome;
-        b.addEventListener('click', () => { folha.close(); mostrar(n); });
-        li.append(b); ul.append(li);
-      }
-      lista.append(ul);
+  // ---------------------------------------------------------------- folha de ambientes: uma área por vez, para ela ficar baixa
+  const areaDe = g => g.curto || g.nome;            // os dois finais são a mesma área (Apartamento)
+  let vista = { area: '', final: '01' };
+  const areas = () => [...new Set(dados.grupos.filter(g => dados.ordem.some(n => dados.pontos[n].grupo === g.id)).map(areaDe))];
+
+  function listar() {
+    const lista = $('#lista'), gs = dados.grupos.filter(g => areaDe(g) === vista.area), g = gs.find(x => x.final === vista.final) || gs[0];
+    lista.textContent = '';
+    for (const b of $('#abas').children) b.setAttribute('aria-pressed', String(b.dataset.area === vista.area));
+    if (gs.length > 1) {        // Final 01 e Final 02, cada um com a sua decoração
+      const f = document.createElement('div');
+      f.className = 'finais escolha'; f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Apartamento e decoração');
+      for (const x of gs) { const b = botaoFinal(x); b.setAttribute('aria-pressed', String(x === g)); b.addEventListener('click', () => { vista.final = x.final; listar(); $('.escolha [data-final="' + x.final + '"]').focus(); }); f.append(b); }
+      lista.append(f);
     }
-    // a planta vem depois da lista: quem abre a folha quer primeiro os nomes dos ambientes
-    if (Object.values(dados.pontos).some(p => p.planta)) {
-      const bloco = document.createElement('div'), h = document.createElement('h3'), sub = document.createElement('p'), pl = document.createElement('div');
-      bloco.className = 'folha-planta'; pl.className = 'planta'; sub.className = 'sub';
-      h.textContent = 'Planta do apartamento'; sub.textContent = 'Toque em um ponto para ir até ele.';
-      bloco.append(h, sub, pl); lista.append(bloco); montarPlanta(pl);
+    const ul = document.createElement('ul');
+    for (const n of dados.ordem.filter(k => dados.pontos[k].grupo === g.id)) {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.dataset.ponto = n; b.textContent = curto(n);
+      b.setAttribute('aria-current', String(!!atual && n === base(atual.ponto)));
+      b.addEventListener('click', () => { folha.close(); mostrar(n); });
+      li.append(b); ul.append(li);
     }
+    lista.append(ul);
+    const temPlanta = dados.ordem.some(n => dados.pontos[n].grupo === g.id && dados.pontos[n].planta), pl = $('#planta-folha');
+    $('#folha-planta').hidden = !temPlanta;
+    pl.classList.toggle('espelho', g.final === '02');
+    for (const b of pl.querySelectorAll('[data-ponto]')) b.hidden = dados.pontos[b.dataset.ponto].grupo !== g.id;
+  }
+
+  function abrirFolha(area) {
+    const g = atual && grupoDe(atual.ponto);
+    vista = { area: area || (g ? areaDe(g) : areas()[0]), final: (g && g.final) || vista.final };
+    abrirSol(false); listar();
+    if (!folha.open) folha.showModal();
+    $('.folha-corpo').scrollTop = 0;
+  }
+
+  function botaoFinal(g) {
+    const b = document.createElement('button'), t = document.createElement('span'), pal = document.createElement('span');
+    b.type = 'button'; b.dataset.final = g.final; pal.className = 'pal'; pal.textContent = 'Final '; t.append(pal, g.final); b.append(t);
+    if (g.estilo) { const e = document.createElement('small'); e.textContent = g.estilo; b.append(e); }
+    b.setAttribute('aria-label', 'Final ' + g.final + (g.estilo ? ', decoração ' + g.estilo.toLowerCase() : ''));
+    return b;
+  }
+
+  // nas telas menores o sol e a luz ficam num painel acima da doca, fechado até a pessoa pedir
+  function abrirSol(sim) {
+    const b = $('#abrir-sol');
+    if ((b.getAttribute('aria-expanded') === 'true') === sim) return;
+    b.setAttribute('aria-expanded', String(sim)); $('#sol').classList.toggle('aberto', sim); medirLivre(); porMarcas();
+  }
+
+  // ---------------------------------------------------------------- som do ambiente
+  // laços com 0,25 s repetidos nas duas pontas: a volta é dada no meio dessa folga e a emenda não aparece em navegador nenhum
+  const LACOS = { mar: 24, rua: 22.99394, dentro: 19.064, garagem: 19.10884 }, FOLGA = 0.125;
+  const MISTURAS = {
+    interior: { dentro: 0.32 }, sacada: { mar: 0.5, rua: 0.1 }, piscina: { mar: 0.5 }, praia: { mar: 1 }, calcadao: { mar: 0.6, rua: 0.45, buzina: 0.5 },
+    entrada: { rua: 0.55, mar: 0.22, buzina: 0.6 }, portao: { garagem: 0.35, rua: 0.4, buzina: 0.45 }, garagem: { garagem: 0.6 }, aerea: { mar: 0.4, rua: 0.12 },
+  };
+  function somDe(n) {
+    const p = dados.pontos[n], b = base(n).replace(/_f2$/, '');
+    if (p.som && MISTURAS[p.som]) return MISTURAS[p.som];
+    if (n === 'garagem_frente') return MISTURAS.portao;
+    if (/^garagem/.test(n)) return MISTURAS.garagem;
+    if (/^(piscina|deck|prainha|churrasqueira)/.test(b)) return MISTURAS.piscina;
+    return MISTURAS[b.split('_')[0]] || MISTURAS.interior;
+  }
+  const somBtn = $('#som'), guardado = () => { try { return localStorage.getItem('atlantico-som') === '1'; } catch (e) { return false; } };
+  let quer = guardado(), ac = null, mestre = null, relogioBuzina = 0, mistura = {};
+  const nos = {};
+
+  async function trazer(nome) {
+    const r = await fetch('./som/' + nome + '.mp3?v=' + dados.v);
+    if (!r.ok) throw new Error(nome);
+    const dado = await r.arrayBuffer();
+    return new Promise((ok, erro) => ac.decodeAudioData(dado, ok, erro));
+  }
+  const volume = (g, v, s) => { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, s); };
+
+  function ambientar(ponto) {
+    if (!ac || !quer) return;
+    mistura = somDe(ponto);
+    for (const nome of Object.keys(LACOS)) {
+      const v = mistura[nome] || 0;
+      if (!nos[nome] && v) {
+        const no = nos[nome] = { g: ac.createGain() };
+        no.g.gain.value = 0; no.g.connect(mestre);
+        trazer(nome).then(buf => {
+          const f = ac.createBufferSource();
+          f.buffer = buf; f.loop = true; f.loopStart = FOLGA; f.loopEnd = FOLGA + LACOS[nome]; f.connect(no.g); f.start(0, FOLGA + Math.random() * LACOS[nome]);
+          volume(no.g, mistura[nome] || 0, 0.5);
+        }).catch(() => { delete nos[nome]; if (quer) { desligar(false); dizer('O som não carregou. Ligue de novo para tentar.', 4000); } });
+      } else if (nos[nome]) volume(nos[nome].g, v, 0.5);
+    }
+    clearTimeout(relogioBuzina);
+    if (mistura.buzina) relogioBuzina = setTimeout(buzinar, 9000 + Math.random() * 16000);
+  }
+
+  let buzina = null;
+  async function buzinar() {       // longe, de vez em quando, cada vez de um lado
+    const v = mistura.buzina;
+    if (!ac || !quer || !v || document.hidden) return;
+    try { buzina = buzina || await trazer('buzina'); } catch (e) { return; }
+    const f = ac.createBufferSource(), g = ac.createGain();
+    f.buffer = buzina; f.playbackRate.value = 0.92 + Math.random() * 0.14; g.gain.value = v * 0.16; f.connect(g);
+    if (ac.createStereoPanner) { const l = ac.createStereoPanner(); l.pan.value = Math.random() * 1.4 - 0.7; g.connect(l); l.connect(mestre); } else g.connect(mestre);
+    f.start();
+    relogioBuzina = setTimeout(buzinar, 30000 + Math.random() * 45000);
+  }
+
+  function pintarSom() {
+    const t = quer ? 'Desligar o som do ambiente' : 'Ligar o som do ambiente';
+    somBtn.setAttribute('aria-pressed', String(quer)); somBtn.setAttribute('aria-label', t); somBtn.title = t;
+  }
+  const lembrar = v => { try { localStorage.setItem('atlantico-som', v ? '1' : '0'); } catch (e) { /* sem armazenamento: vale só para esta visita */ } };
+  function ligar() {        // só depois de um toque: o navegador não deixa tocar antes
+    quer = true; pintarSom();
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { quer = false; somBtn.hidden = true; return; }
+      ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0; mestre.connect(ac.destination);
+    }
+    ac.resume(); volume(mestre, 1, 0.3);
+    if (atual) ambientar(atual.ponto);
+  }
+  function desligar(guarda = true) {
+    quer = false; pintarSom(); if (guarda) lembrar(false);
+    clearTimeout(relogioBuzina);
+    if (ac) { volume(mestre, 0, 0.1); setTimeout(() => { if (!quer) ac.suspend(); }, 600); }
+  }
+  function ligarSom() {
+    pintarSom();
+    somBtn.addEventListener('click', () => { if (quer && ac) desligar(); else { lembrar(true); ligar(); } });
+    const primeiro = ev => {        // quem deixou ligado na última visita ouve de novo no primeiro toque
+      if (ev.target.closest && ev.target.closest('#som')) return;
+      for (const t of ['pointerup', 'keydown']) removeEventListener(t, primeiro, true);
+      if (quer && !ac) ligar();
+    };
+    for (const t of ['pointerup', 'keydown']) addEventListener(t, primeiro, true);
+    document.addEventListener('visibilitychange', () => { if (!ac || !quer) return; if (document.hidden) ac.suspend(); else ac.resume(); });
   }
 
   function ligarControles() {
@@ -287,22 +548,20 @@
         const b = document.createElement('button');
         b.type = 'button'; b.dataset.estacao = e.id; b.textContent = e.nome; b.title = e.nome + ' · ' + e.data;
         b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => { pref.hora = e.id + pref.hora.slice(1); if (atual) mostrar(atual.ponto); });
+        b.addEventListener('click', () => { pref.hora = e.id + maisPerto(horariosDe(e.id), pref.hora.slice(1)); if (atual) mostrar(atual.ponto); });
         estacoesEl.append(b);
       }
       estacoesEl.hidden = sol.estacoes.length < 2;
-      horaIn.max = sol.horarios.length - 1;
       horaIn.addEventListener('input', () => {
-        const h = sol.horarios[+horaIn.value];
-        horaTxt.textContent = h + 'h';
-        pref.hora = horaDe(pref.hora[0], h);
+        const h = horariosDe(pref.hora[0])[+horaIn.value];
+        horaTxt.textContent = textoHora(h);
+        pref.hora = pref.hora[0] + h;
         if (atual) mostrar(atual.ponto);
       });
-      $('#hora-campo').hidden = false;
+      $('#hora-campo').hidden = dados.horas.length < 2;      // com uma hora só não há o que mover
     }
     for (const f of dados.grupos.filter(g => g.final)) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.dataset.final = f.final; b.textContent = 'Final ' + f.final;
+      const b = botaoFinal(f);
       b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => { const p = atual && dados.pontos[atual.ponto]; if (p && p.par && grupoDe(atual.ponto).final !== f.final) mostrar(p.par, { espelhar: true }); });
       finaisEl.append(b);
@@ -317,25 +576,42 @@
     }
     horasEl.hidden = !!sol || dados.horas.length < 2;   // com uma hora só não há o que escolher
     luzBtn.addEventListener('click', () => { if (!atual) return; pref.luz = atual.luz === 'on' ? 'off' : 'on'; mostrar(atual.ponto); });
-    $('#proximo').addEventListener('click', () => { if (atual) mostrar(seguinte(atual.ponto)); });
-    $('#abrir-ambientes').addEventListener('click', () => folha.showModal());
+    $('#proximo').addEventListener('click', () => { if (atual) levar(seguinte(atual.ponto), 4); });
+    $('#anterior').addEventListener('click', () => { const a = passos[passos.length - 1]; if (a && !ocupado) mostrar(a.ponto, { voltando: true, olhar: a.olhar }); });
+    for (const el of [setaEsq, setaDir]) el.addEventListener('click', () => { if (el.alvo) motor.virar(el.alvo.yaw, Math.max(el.alvo.pitch * 0.5, -12)); });
+    const as = areas();
+    for (const a of as) for (const pai of ['#abas', '#grupos']) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.area = a; b.textContent = a;
+      b.addEventListener('click', () => { if (folha.open) { vista.area = a; listar(); } else abrirFolha(a); });
+      $(pai).append(b);
+    }
+    $('#abas').hidden = $('#grupos').hidden = as.length < 2;
+    $('#abrir-sol').hidden = dados.horas.length < 2 && !Object.values(dados.pontos).some(p => Object.values(p.horas).some(l => l.includes('off')));
+    $('#abrir-sol').addEventListener('click', () => abrirSol($('#abrir-sol').getAttribute('aria-expanded') !== 'true'));
+    $('#abrir-ambientes').addEventListener('click', () => abrirFolha());
+    ligarSom();
+    addEventListener('resize', () => { setaEsq.dataset.para = setaDir.dataset.para = '?'; if (atual) { atualizar(); porMarcas(); } });
     $('#fechar-ambientes').addEventListener('click', () => folha.close());
     folha.addEventListener('click', ev => { if (ev.target === folha) folha.close(); });
     $('#tentar').addEventListener('click', () => {
       if (indo) history.replaceState(null, '', '#' + indo.ponto + '/' + indo.hora + '/' + indo.luz);
       location.reload();
     });
-    const tc = $('#tela-cheia'), raiz = document.documentElement;
+    const tcs = document.querySelectorAll('[data-tela-cheia]'), raiz = document.documentElement;
     if (raiz.requestFullscreen && document.fullscreenEnabled) {
-      tc.hidden = false;
-      tc.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else raiz.requestFullscreen().catch(() => {}); });
+      for (const tc of tcs) { tc.hidden = false; tc.addEventListener('click', () => { folha.close(); if (document.fullscreenElement) document.exitFullscreen(); else raiz.requestFullscreen().catch(() => {}); }); }
       document.addEventListener('fullscreenchange', () => {
-        const on = !!document.fullscreenElement;
-        tc.setAttribute('aria-pressed', String(on));
-        tc.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Ver em tela cheia');
-        tc.title = on ? 'Sair da tela cheia' : 'Ver em tela cheia';
+        const on = !!document.fullscreenElement, t = on ? 'Sair da tela cheia' : 'Ver em tela cheia';
+        for (const tc of tcs) { tc.setAttribute('aria-pressed', String(on)); if (tc.classList.contains('redondo')) { tc.setAttribute('aria-label', t); tc.title = t; } else tc.textContent = t; }
       });
     }
+    addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') abrirSol(false);
+      const g = { w: 0, d: 90, s: 180, a: -90 }[ev.key.toLowerCase()];
+      if (g === undefined || ev.ctrlKey || ev.metaKey || ev.altKey || folha.open || /^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)) return;
+      caminhar(motor.yaw + g, 50);
+    });
     addEventListener('hashchange', () => { const d = lerEndereco(); if (d) mostrar(d.ponto); });
   }
 
@@ -349,7 +625,7 @@
 
   function iniciar(d) {
     dados = d;
-    try { motor = criarMotor($('#pano'), { aoDesenhar: porMarcas, aoTocar: tocou, aoErro: falhar }); } catch (e) { motor = null; }
+    try { motor = criarMotor($('#pano'), { aoDesenhar: porMarcas, aoTocar: tocou, aoApontar: (yaw, pitch) => { if (pitch < 2) caminhar(yaw, 35); }, aoErro: falhar }); } catch (e) { motor = null; }
     if (!motor) { falhar(); return; }
     const tx = motor.maxTex, tela = Math.max(screen.width, screen.height) * (devicePixelRatio || 1);
     const pouca = navigator.deviceMemory && navigator.deviceMemory < 4;
@@ -358,14 +634,14 @@
     horaPadrao = pref.hora = sol ? sol.padrao : dados.horas[0];
     ligarControles();
     montarPlanta($('[data-planta]', mapa));
-    montarLista();
+    if (Object.values(dados.pontos).some(p => p.planta)) montarPlanta($('#planta-folha'));
     requestAnimationFrame(girarCones);
     const d0 = lerEndereco();
     mostrar(d0 ? d0.ponto : dados.ordem[0]);
   }
 
   // para conferência: leitura do estado e direção do olhar
-  window.visita360 = { estado: () => ({ atual, indo, ocupado, tam, ...(motor ? motor.estado() : {}) }), olhar: (y, p, h) => motor && motor.olhar(y, p, h), fixar: k => motor && motor.fixar(k) };
+  window.visita360 = { estado: () => ({ atual, indo, ocupado, tam, passos: passos.length, som: { quer, ativo: !!ac && ac.state === 'running', volumes: Object.fromEntries(Object.entries(nos).map(([k, n]) => [k, +n.g.gain.value.toFixed(3)])) }, ...(motor ? motor.estado() : {}) }), olhar: (y, p, h) => motor && motor.olhar(y, p, h), fixar: k => motor && motor.fixar(k) };
 
   fetch('./pontos.json', { cache: 'no-cache' })
     .then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))

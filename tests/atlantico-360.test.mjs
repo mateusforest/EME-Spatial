@@ -5,7 +5,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const raiz = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'visitar', 'residencial-atlantico', '360');
+// PASTA_360 aponta o teste para outra pasta (a entrega, antes de publicar)
+const raiz = process.env.PASTA_360 || join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'visitar', 'residencial-atlantico', '360');
 const dados = JSON.parse(readFileSync(join(raiz, 'pontos.json'), 'utf8'));
 const html = readFileSync(join(raiz, 'index.html'), 'utf8');
 const nomes = Object.keys(dados.pontos);
@@ -19,7 +20,8 @@ test('todo panorama do manifesto existe em disco: seis faces no tamanho médio e
         for (const tam of Object.keys(dados.tamanhos)) {
           if (tam === 'g' && !p.g) continue;
           for (let f = 0; f < 6; f++) {
-            const arq = join(raiz, 'img', tam, `${nome}__${hora}__${luz}__${f}.webp`);
+            // usa: hora que mostra a imagem de outra (18h de inverno ja e noite; na garagem o sol nao entra)
+            const arq = join(raiz, 'img', tam, `${nome}__${p.usa?.[hora] || hora}__${luz}__${f}.webp`);
             if (!existsSync(arq) || statSync(arq).size < 500) faltando.push(`${tam}/${nome}__${hora}__${luz}__${f}`);
           }
         }
@@ -91,7 +93,9 @@ test('os dois finais se espelham e a sacada sobe e desce de andar', { skip: !dad
       assert.notEqual(q.grupo, p.grupo, nome);
       assert.equal(q.andar, p.andar, nome);
     }
-    if (p.base) { assert.ok(dados.pontos[p.base].andares[p.andar] === nome, nome); assert.deepEqual(p.marcas, [], nome); }
+    const b = p.base && dados.pontos[p.base];
+    if (b && b.andares) { assert.ok(b.andares[p.andar] === nome, nome); assert.deepEqual(p.marcas, [], nome); }
+    else if (p.base) assert.ok(b && p.marcas.length >= 1, `${nome}: ponto de passagem sem saida`);
     if (p.andares) for (const [a, n] of Object.entries(p.andares)) assert.ok(dados.pontos[n] && (n === nome || dados.pontos[n].andar === Number(a)), `${nome}: ${a}`);
   }
   for (const g of dados.grupos.filter(x => x.final)) assert.ok(nomes.some(n => dados.pontos[n].grupo === g.id), g.id);
@@ -109,4 +113,11 @@ test('a página carrega seus arquivos, não é indexada e avisa que a perspectiv
   assert.match(html, /role="switch"/);
   assert.match(html, /<input type="range" id="hora"/);
   assert.match(html, /id="andar"/);
+});
+
+test('filmes do caminho, planta do Final 02 e sons: o que a visita chama existe em disco', () => {
+  for (const f of dados.filmes || []) assert.ok(existsSync(join(raiz, 'img', 'anda', f + '.mp4')) && statSync(join(raiz, 'img', 'anda', f + '.mp4')).size > 20000, f);
+  if (dados.planta?.f2) assert.ok(existsSync(join(raiz, 'planta_f2.webp')));
+  const js = readFileSync(join(raiz, 'passeio.js'), 'utf8');
+  if (js.includes("'./som/'")) for (const s of ['mar', 'rua', 'dentro', 'garagem', 'buzina']) assert.ok(existsSync(join(raiz, 'som', s + '.mp3')), s);
 });
