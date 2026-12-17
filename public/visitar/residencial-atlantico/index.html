@@ -24,7 +24,7 @@ footer{position:absolute;bottom:42px;right:var(--edge);gap:28px}.info,.control{g
 .floor-copy h2{font-size:clamp(44px,4.65vw,96px)}
 .floor-actions{align-self:start}
 .drawing{grid-area:1/2/3/3;align-self:center;display:grid;justify-items:center;gap:26px;container-type:inline-size}
-.model{position:relative;width:min(42%,32svh);min-width:34%}
+.model{position:relative;width:min(42%,30svh);min-width:34%}
 .model img{display:block;width:100%;height:auto;filter:drop-shadow(6px 12px 12px #42270820)}
 .model .pin{position:absolute;transform:translateY(-50%);height:44px;font-size:clamp(12px,2.65cqw,17px);white-space:nowrap;font-weight:500;gap:0}
 .pin.left{right:calc(100% - var(--x));flex-direction:row-reverse}
@@ -44,7 +44,7 @@ body:has(dialog[open]){overflow:hidden}
 .zoom-bar button:last-child{margin-left:auto}
 .zoom-bar button:disabled{opacity:.35}
 .sheet{height:calc(100% - 62px);overflow:auto;overscroll-behavior:contain}
-.sheet img{display:block;margin:auto;width:calc(min(100%, (94svh - 72px) * .38474) * var(--zoom,1));aspect-ratio:691/1796}
+.sheet img{display:block;margin:auto;width:calc(min(100%, (94svh - 72px) * .35802) * var(--zoom,1));aspect-ratio:1407/3930}
 @media(max-width:980px) and (min-width:761px){.rest .floor{padding-inline:5vw;column-gap:3%;grid-template-columns:44% 53%}.rest dl{font-size:13px}.floor-copy h2{font-size:4.8vw}}
 @media(max-width:760px){
 
@@ -387,17 +387,17 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
 <dl><dt>Área privativa</dt><dd>A partir de 156,52 m²</dd><dt>Suítes</dt><dd>3</dd><dt>Vagas cobertas</dt><dd>2 e depósito privativo</dd></dl></div>
 <div class="drawing">
 <div class="model">
-<img src="/assets/residencial-atlantico/planta-luz-natural.webp" loading="lazy" width="691" height="1796" alt="Planta mobiliada do Final 01, com a sacada voltada para o mar na parte superior">
-<a href="/visitar/residencial-atlantico/360/#sacada" class="pin left" style="--x:26%;--stem:10.14cqw;top:7%" aria-label="Ver Sacada em 360°"><span>Sacada</span></a>
-<a href="/visitar/residencial-atlantico/360/#living" class="pin right" style="--x:83%;--stem:6.63cqw;top:13%" aria-label="Ver Living em 360°"><span>Living</span></a>
-<a href="/visitar/residencial-atlantico/360/#cozinha" class="pin left" style="--x:26%;--stem:10.14cqw;top:32%" aria-label="Ver Cozinha em 360°"><span>Cozinha</span></a>
-<a href="/visitar/residencial-atlantico/360/#suite1" class="pin right" style="--x:35%;--stem:25.35cqw;top:62%" aria-label="Ver Suíte master em 360°"><span>Suíte master</span></a>
-<a href="/visitar/residencial-atlantico/360/#suite2" class="pin left" style="--x:30%;--stem:11.700000000000001cqw;top:75%" aria-label="Ver Suíte 2 em 360°"><span>Suíte 2</span></a>
-<a href="/visitar/residencial-atlantico/360/#suite3" class="pin right" style="--x:85%;--stem:5.8500000000000005cqw;top:84%" aria-label="Ver Suíte 3 em 360°"><span>Suíte 3</span></a>
+<img src="/assets/residencial-atlantico/planta-final-01.webp" data-full="/assets/residencial-atlantico/planta-final-01-g.webp" loading="lazy" width="760" height="2123" alt="Planta mobiliada do Final 01, com a sacada voltada para o mar na parte superior">
+<a href="/visitar/residencial-atlantico/360/#sacada" class="pin left" style="--x:37.3%;--stem:14.55cqw;top:7.8%" aria-label="Ver Sacada em 360°"><span>Sacada</span></a>
+<a href="/visitar/residencial-atlantico/360/#living" class="pin right" style="--x:71.7%;--stem:11.04cqw;top:14.5%" aria-label="Ver Living em 360°"><span>Living</span></a>
+<a href="/visitar/residencial-atlantico/360/#cozinha" class="pin left" style="--x:37.0%;--stem:14.43cqw;top:36.5%" aria-label="Ver Cozinha em 360°"><span>Cozinha</span></a>
+<a href="/visitar/residencial-atlantico/360/#suite1" class="pin right" style="--x:47.2%;--stem:20.59cqw;top:59.7%" aria-label="Ver Suíte master em 360°"><span>Suíte master</span></a>
+<a href="/visitar/residencial-atlantico/360/#suite2" class="pin left" style="--x:46.6%;--stem:18.17cqw;top:75.5%" aria-label="Ver Suíte 2 em 360°"><span>Suíte 2</span></a>
+<a href="/visitar/residencial-atlantico/360/#suite3" class="pin right" style="--x:67.7%;--stem:12.6cqw;top:79.8%" aria-label="Ver Suíte 3 em 360°"><span>Suíte 3</span></a>
 </div>
 <button class="enlarge" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg>Ampliar planta</button>
 </div>
-<div class="floor-actions"><a href="/visitar/residencial-atlantico/3d/#planta" class="primary plan-cta">Explorar a planta em 3D <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none"><path d="M3 17L17 3M4 3H17V16"/></svg></a>
+<div class="floor-actions"><a href="/visitar/residencial-atlantico/360/#living" class="primary plan-cta">Explorar o apartamento em 3D <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none"><path d="M3 17L17 3M4 3H17V16"/></svg></a>
 <details><summary>Acabamentos e conforto</summary><p>Persianas automatizadas, fechadura digital e churrasqueira a carvão na sacada.</p></details>
 <details><summary>Coberturas duplex</summary><p>269,11 m² de área privativa, com terraço e piscina de frente para o mar.</p></details></div>
 </section>
@@ -651,7 +651,7 @@ function zoom(value){
  minus.disabled=scale===1;plus.disabled=scale===4;
 }
 document.querySelector('.enlarge').onclick=()=>{
- sheet.firstChild.src=document.querySelector('.model img').src;
+ sheet.firstChild.src=document.querySelector('.model img').dataset.full;
  dlg.showModal();zoom(1);sheet.scrollTo(0,0);
 };
 minus.onclick=()=>zoom(scale-1);plus.onclick=()=>zoom(scale+1);
