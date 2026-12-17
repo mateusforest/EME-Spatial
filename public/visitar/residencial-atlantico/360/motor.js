@@ -78,8 +78,28 @@
 
   // rede de celular falha às vezes: tenta mais uma vez antes de desistir
   const baixar = url => baixarUma(url).catch(() => new Promise(r => setTimeout(r, 700)).then(() => baixarUma(url)));
+  // Rede. As vistas vão por uma conexão e os filmes por outra (no navegador, credentials separa as duas): um filme pesado nunca fica na frente da vista que a pessoa pediu.
+  // O endereço já leva a versão (?v=), então o que está guardado vale sem perguntar de novo ao servidor.
+  const pedir = (url, o) => fetch(url, o).then(r => (r.ok ? r.blob() : Promise.reject(new Error(url))));
+  const PACIENCIA = 3000, ESPERA_FILME = 2500;
+  // se a vista não chegar em PACIENCIA ms (ou falhar), pede de novo pelo outro caminho e fica com a que chegar primeiro
+  function buscarVista(url) {
+    return new Promise((ok, erro) => {
+      const a = new AbortController(), b = new AbortController();
+      let abertos = 1, reforcado = false, fim = false;
+      const certo = outro => v => { if (fim) return; fim = true; clearTimeout(t); outro.abort(); ok(v); };
+      const falhou = e => { abertos--; if (fim) return; if (!reforcado) reforcar(); else if (!abertos) { fim = true; erro(e); } };
+      const reforcar = () => {
+        if (fim || reforcado) return;
+        reforcado = true; clearTimeout(t); abertos++;
+        pedir(url, { signal: b.signal, credentials: 'omit', cache: 'no-store', priority: 'high' }).then(certo(a), falhou);
+      };
+      const t = setTimeout(reforcar, PACIENCIA);
+      pedir(url, { signal: a.signal, cache: 'force-cache', priority: 'high' }).then(certo(b), falhou);
+    });
+  }
   function baixarUma(url) {
-    if (self.createImageBitmap) return fetch(url).then(r => (r.ok ? r.blob() : Promise.reject(new Error(url)))).then(b => createImageBitmap(b));
+    if (self.createImageBitmap) return buscarVista(url).then(b => createImageBitmap(b));
     return new Promise((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => erro(new Error(url)); im.src = url; });
   }
 
@@ -214,8 +234,27 @@
     // filmes baixados inteiros e guardados (poucos MB cada); a caminhada só começa com o filme pronto para tocar
     const filmes = new Map();
     function buscarFilme(url) {
-      if (!filmes.has(url)) filmes.set(url, fetch(url).then(r => (r.ok ? r.blob() : Promise.reject(new Error(url)))).then(b => URL.createObjectURL(b)).catch(e => { filmes.delete(url); throw e; }));
-      return filmes.get(url);
+      let f = filmes.get(url);
+      if (!f) {
+        f = { pronto: false, parar: new AbortController() };
+        f.p = pedir(url, { signal: f.parar.signal, credentials: 'omit', cache: 'force-cache', priority: 'low' }).then(b => { f.pronto = true; return URL.createObjectURL(b); });
+        f.p.catch(() => { if (filmes.get(url) === f) filmes.delete(url); });
+        filmes.set(url, f);
+      }
+      return f.p;
+    }
+    // os filmes que podem servir a seguir, na ordem: baixa um de cada vez e larga os que saíram da lista
+    let querer = [];
+    function guardarFilmes(urls) {
+      querer = urls.slice();
+      for (const [u, f] of filmes) if (!f.pronto && !urls.includes(u)) { filmes.delete(u); f.parar.abort(); }
+      seguirFilmes();
+    }
+    function seguirFilmes() {
+      for (const f of filmes.values()) if (!f.pronto) return;
+      let u;
+      while ((u = querer.shift()) && filmes.has(u));
+      if (u) buscarFilme(u).then(seguirFilmes, seguirFilmes);
     }
     async function abrirFilme(url) {
       const v = document.createElement('video');
@@ -325,15 +364,16 @@
 
     // ---------------------------------------------------------------- trocar de panorama
     // cena: { id, ponto, faces: [6 urls], facesG: [6 urls] | null, mar: url | null, pos: [x, y, z] (mundo), altura: metros acima do mar }
-    // o: { olhar: () => [yaw, pitch, hfov] (lido na hora da troca; sem ele a direção não muda), andar: bool, rumo: yaw da marca, filme: url }. Resolve quando a nova vista está inteira na tela.
+    // o: { olhar: () => [yaw, pitch, hfov] (lido na hora da troca; sem ele a direção não muda), andar: bool, rumo: yaw da marca, filme: url, depois: [filmes dos próximos passos] }. Resolve quando a nova vista está inteira na tela.
     async function ir(cena, o = {}) {
       const minha = ++senha, vivo = () => minha === senha;
       const rodar = o.filme && !reduz && atual ? abrirFilme(o.filme).catch(() => null) : null;
+      if (atual && atual.cena.ponto !== cena.ponto) guardarFilmes([...(o.filme ? [o.filme] : []), ...(o.depois || [])]);      // a vez é deste passo: os outros filmes saem da frente
       const [cubo, aux] = await Promise.all([enviarCubo(cena.faces, true, vivo, false), auxiliares(cena)]);
       if (!cubo) return false;
       if (!vivo()) { gl.deleteTexture(cubo); return false; }
       while (trans) { await quadro(); if (!vivo()) { gl.deleteTexture(cubo); return false; } }
-      const filme = await rodar;
+      const filme = rodar && await Promise.race([rodar, new Promise(r => setTimeout(r, ESPERA_FILME, null))]);      // a vista já chegou: o filme tem pouco tempo, senão vira e funde
       if (!vivo()) { gl.deleteTexture(cubo); return false; }
       const para = { cena, cubo, aux }, de = atual;
       let modo = 'fundir', delta = null, dur = reduz ? 1 : 300, vira = 0, giro = 0;
@@ -422,7 +462,7 @@
 
     return {
       ir, projetar, virar, maxTex,
-      guardarFilme(url) { buscarFilme(url).catch(() => {}); },
+      guardarFilmes,
       fixar(k) { fixo = k; sujo = true; },          // para conferência: congela a troca de vista num ponto do caminho (0 a 1); null solta
       olhar(y, p, h) { yaw = volta(y); pitch = limitar(p, -85, 85); if (h) hfov = limitar(h, 55, 110); vel = [0, 0]; sujo = true; },
       get yaw() { return yaw; }, get pitch() { return pitch; }, get hfov() { return hfov; },

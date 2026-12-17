@@ -169,7 +169,7 @@
   }
 
   // ir andando até um ambiente que não é vizinho: passa pelos pontos do meio, um trecho de cada vez, e na chegada vira para a melhor vista
-  let rota = [], guiado = false;
+  let rota = [], guiado = false, depois = [];      // depois: filmes dos passos que ainda faltam na rota
   function caminho(de, para, max) {
     const vindo = { [de]: null }; let borda = [de];
     for (let k = 0; k < max && borda.length; k++) {
@@ -187,10 +187,11 @@
     const c = atual && !ocupado && !reduz ? caminho(atual.ponto, para, max) : null;
     if (!c) { mostrar(para); return; }
     let de = atual.ponto;
+    depois = [];
     for (const n of c) {
       const r = resolver(n, pref.hora, pref.luz), u = filmeDe(de, n, atual.hora);
-      if (r) for (const f of faces(r.ponto, r.hora, r.luz, 'm')) new Image().src = f;
-      if (u) motor.guardarFilme(u);
+      if (r && n !== c[0]) for (const f of faces(r.ponto, r.hora, r.luz, 'm')) adiantar(f);
+      if (u && n !== c[0]) depois.push(u);
       de = n;
     }
     rota = c; passo();
@@ -202,7 +203,7 @@
 
   function mostrar(ponto, o = {}) {
     if (!dados || !motor) return;
-    if (!o.guiado) { rota = []; guiado = false; }
+    if (!o.guiado) { rota = []; depois = []; guiado = false; }
     const alvo = resolver(ponto, pref.hora, pref.luz);
     if (!alvo) return;
     if (ocupado) { pendente = [ponto, o]; return; }
@@ -214,7 +215,9 @@
     else if (o.olhar) olhar = () => o.olhar;
     else if (o.espelhar) olhar = () => [-motor.yaw, motor.pitch, motor.hfov];      // o outro final é o espelho deste
     else if (o.andando) olhar = () => [motor.yaw, -4, motor.hfov];
-    ocupado = true; indo = alvo; erro.hidden = true; guiado = !!o.guiado;
+    ocupado = true; indo = alvo; erro.hidden = true; guiado = !!o.guiado; ficha++;      // a fila de espera para: a vez é do que a pessoa pediu
+    const filme = o.andando && atual ? filmeDe(atual.ponto, alvo.ponto, alvo.hora) : null;
+    depois = depois.filter(u => u !== filme);
     clearTimeout(relogio);
     relogio = setTimeout(() => avisar(!mesmo ? 'Carregando a vista…' : alvo.hora !== atual.hora ? 'Movendo o sol…' : 'Trocando a luz…'), primeira ? 0 : 300);
     if (!mesmo) { camada.textContent = ''; marcasNoAr = []; seta(setaEsq, null); seta(setaDir, null); }
@@ -225,7 +228,7 @@
       if (o.voltando) passos.pop(); else if (de) { passos.push({ ponto: de.ponto, olhar: [motor.yaw, motor.pitch, motor.hfov] }); if (passos.length > 40) passos.shift(); }
       ambientar(alvo.ponto);
     };
-    motor.ir(cena(alvo), { olhar, andar: !!o.andando, rumo: o.rumo, filme: o.andando && atual ? filmeDe(atual.ponto, alvo.ponto, alvo.hora) : null, aoComecar }).then(ok => { if (ok) carregou(); }, falhar);
+    motor.ir(cena(alvo), { olhar, andar: !!o.andando, rumo: o.rumo, filme, depois, aoComecar }).then(ok => { if (ok) carregou(); }, falhar);
   }
 
   function carregou() {
@@ -276,33 +279,38 @@
   }
 
   // Deixa em cache o que a pessoa tende a pedir em seguida: a outra luz, o próximo ambiente, as outras horas e os vizinhos.
+  const adiantar = (u, feito) => { const im = new Image(); im.fetchPriority = 'low'; im.onload = im.onerror = feito || null; im.src = u; };
   function precarregar() {
     if (navigator.connection && navigator.connection.saveData) return;
-    const minha = ++ficha, a = atual, fila = [];
+    const minha = ++ficha, a = atual, fila = [], naFila = new Set();
     const por = (pt, h, l) => {
       const r = resolver(pt, h, l);
       if (!r) return;
       const u = arquivo(r.ponto, r.hora, r.luz);
-      if (!vistos.has(u)) { vistos.add(u); fila.push(...faces(r.ponto, r.hora, r.luz, 'm')); }
+      if (!vistos.has(u) && !naFila.has(u)) { naFila.add(u); fila.push(...faces(r.ponto, r.hora, r.luz, 'm')); }
     };
-    const p = dados.pontos[a.ponto];
+    // primeiro para onde dá para andar; depois os filmes do caminho, em fila própria, e as outras luzes, horas e andares
+    const p = dados.pontos[a.ponto], perto = (p.marcas || []).filter(m => dados.pontos[m.para]).map(m => destino(a.ponto, m.para)), prox = seguinte(a.ponto);
+    perto.sort((x, y) => (y === prox) - (x === prox));
+    por(prox, a.hora, a.luz);
+    for (const n of perto) por(n, a.hora, a.luz);
+    const filmes = [...depois, ...perto.map(n => filmeDe(a.ponto, n, a.hora)).filter(Boolean)], vizinhos = fila.length;
+    if (p.par) por(p.par, a.hora, a.luz);
+    por(a.ponto, a.hora, a.luz === 'on' ? 'off' : 'on');
     if (sol) {       // a barra do sol anda de parada em parada: as duas vizinhas e a mesma hora na outra estação
       const hs = horariosDe(a.hora[0]), i = hs.indexOf(a.hora.slice(1));
       for (const k of [i + 1, i - 1]) if (hs[k] !== undefined) por(a.ponto, a.hora[0] + hs[k], a.luz);
       for (const e of sol.estacoes) if (e.id !== a.hora[0]) por(a.ponto, e.id + maisPerto(horariosDe(e.id), a.hora.slice(1)), a.luz);
     } else for (const h of dados.horas) if (h !== a.hora) por(a.ponto, h, a.luz);
-    por(a.ponto, a.hora, a.luz === 'on' ? 'off' : 'on');
     const andares = dados.pontos[base(a.ponto)].andares;
     if (andares) for (const k of [p.andar + 1, p.andar - 1]) if (andares[k]) por(andares[k], a.hora, a.luz);
-    por(seguinte(a.ponto), a.hora, a.luz);
-    if (p.par) por(p.par, a.hora, a.luz);
-    for (const m of p.marcas || []) if (dados.pontos[m.para]) { const u = filmeDe(a.ponto, destino(a.ponto, m.para), a.hora); if (u) motor.guardarFilme(u); }
-    for (const m of p.marcas || []) if (dados.pontos[m.para]) por(destino(a.ponto, m.para), a.hora, a.luz);
-    (function prox() {
-      if (minha !== ficha || !fila.length) return;
-      const im = new Image();
-      im.onload = im.onerror = prox;
-      im.src = fila.shift();
+    let n = 0;
+    (function prox1() {
+      if (minha !== ficha) return;
+      if (n === vizinhos) motor.guardarFilmes(filmes);
+      if (n >= fila.length) return;
+      const u = fila[n++];
+      adiantar(u, () => { if (naFila.has(u)) vistos.add(u); prox1(); });
     })();
   }
 
