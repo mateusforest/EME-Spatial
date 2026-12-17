@@ -15,21 +15,10 @@ footer{position:absolute;bottom:42px;right:var(--edge);gap:28px}.info,.control{g
 @media(max-width:760px),(max-aspect-ratio:4/5){header{padding:19px 6vw}header img{width:106px}header>a:last-child{font-size:12px;background:#faf8f1e8;border:0;padding:11px 15px;gap:6px}main{height:max(740px,100svh);background:#faf7f1}article{inset:45% 0 0;padding:0 0 64px}h1{font-size:min(21vw,125px)}p{margin:12px 0 28px;font-size:14px}.actions{gap:22px;font-size:13px}.primary{padding:15px 19px;gap:12px}footer{bottom:24px;left:6vw;right:6vw;justify-content:space-between}.control{gap:9px}.info i{width:35px}button{width:40px;height:40px}}
 
 .rest{color:#1a3542;background:#faf9f5}.rest section{padding:7vw 8vw}.rest h2{font:400 clamp(46px,5.25vw,110px)/1 C;letter-spacing:-.05em;margin:20px 0 0}.rest p{font:350 clamp(16px,1.2vw,24px)/1.65 G;max-width:34em;margin:25px 0;color:inherit}.rest small{font-size:11px;letter-spacing:.26em}.guide,.end,.bottom{display:flex;justify-content:space-between;align-items:center;gap:5vw}.rest .intro{padding-bottom:5vw}.intro p{width:41%;margin:0}.enlarge{background:#fffef8ef;border-radius:30px;color:#183747;border:none;padding:14px 22px;font-size:14px}.rest .line{width:fit-content;border-bottom:1px solid;padding:8px 0;gap:24px;font-weight:500}dl{display:grid;grid-template-columns:auto auto;margin:36px 0 22px}dt,dd,summary{padding:16px 0;border-bottom:1px solid #18374726}dd{text-align:right;margin:0;font-weight:500}details:first-of-type{margin-top:26px}summary{cursor:pointer;list-style:none}summary:after{content:'+';float:right}details[open] summary:after{content:'−'}
-.guide>div:first-child{width:40%}.guide>div+div{width:50%}.guide img{width:100%;display:block}.end .primary{white-space:nowrap}.end h2{margin:0;font-size:4.2vw}.bottom{border-top:1px solid #18374722;padding:30px 5vw;font-size:12px}.bottom a{white-space:nowrap}
+.end .primary{white-space:nowrap}.end h2{margin:0;font-size:4.2vw}.bottom{border-top:1px solid #18374722;padding:30px 5vw;font-size:12px}.bottom a{white-space:nowrap}
 
-@media(max-width:760px){.rest section{padding:56px 6vw}.guide,.end,.bottom{flex-direction:column;align-items:stretch;gap:28px}.rest .intro{padding-bottom:26px}.rest p{margin:16px 0}.guide>div:first-child,.guide>div+div{width:100%}.intro p{margin:0}.rest small{font-size:10px;line-height:1.7}.rest h2{font-size:clamp(39px,11vw,60px)}.end{text-align:center;align-items:center}.bottom{gap:16px;line-height:1.65}.rest dl{font-size:13px}}
+@media(max-width:760px){.rest section{padding:56px 6vw}.guide,.end,.bottom{flex-direction:column;align-items:stretch;gap:28px}.rest .intro{padding-bottom:26px}.rest p{margin:16px 0}.intro p{margin:0}.rest small{font-size:10px;line-height:1.7}.rest h2{font-size:clamp(39px,11vw,60px)}.end{text-align:center;align-items:center}.bottom{gap:16px;line-height:1.65}.rest dl{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-.rest .guide{background:#faf9f5}
-.guide .portrait{display:block;position:relative;overflow:hidden}
-.guide .portrait:focus-visible{outline:3px solid currentColor;outline-offset:5px}
-.guide .portrait svg{position:absolute;bottom:5%;left:5%;width:clamp(46px,4vw,68px);height:auto;color:#193440;transition:transform .25s}
-.guide .portrait:is(:hover,:focus-visible) svg{transform:scale(1.08)}
-.rest .guide p{max-width:28em;text-wrap:pretty}
-.rest .guide h2{font-size:clamp(36px,5vw,102px);text-wrap:balance}
-@media(max-width:760px){.rest .guide h2{font-size:clamp(35px,10.4vw,60px);margin-top:10px}.guide .portrait img{object-position:50% 20%}}
-@media(prefers-reduced-motion:reduce){.guide .portrait svg{transition:none}}
-.guide img{object-fit:cover;aspect-ratio:1/1}@media(max-width:760px){.rest .guide{gap:22px;padding-top:36px}.guide img{aspect-ratio:1.25;object-position:50% 35%}}
-
 .rest .floor{display:grid;grid-template-columns:43% 51%;column-gap:6%;grid-template-rows:auto auto;align-content:center;padding-block:5vw}
 .floor-copy{align-self:end}
 .floor-copy h2{font-size:clamp(44px,4.65vw,96px)}
@@ -175,22 +164,6 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
 .room-index{font-variant-numeric:tabular-nums;letter-spacing:.05em;font-size:13px;margin-right:14px}
 .room-nav button,.room-top button{border:1px solid #19384355;width:46px;height:46px;transition:background-color .2s,color .2s}
 .room-nav [data-step="-1"] svg{transform:rotate(180deg)}
-.room-photos{display:grid;grid-template-columns:1.77778fr 1fr;gap:1.35vw}
-.room-photos.balanced{grid-template-columns:1fr 1fr}
-.rest .room-photo{display:block;width:100%;height:auto;min-width:0;border:0;border-radius:0;padding:0;text-align:left;cursor:zoom-in;overflow:hidden}
-.room-photo img{display:block;width:100%;height:calc((84vw - 1.35vw) * .36);object-fit:cover;object-position:50% 50%}
-.room-photo span{display:flex;align-items:center;justify-content:space-between;padding-top:16px;font-size:clamp(15px,1.13vw,22px);letter-spacing:-.012em}
-.room-photo[hidden]{display:none}
-.room-photo:focus-visible{outline:2px solid #193843;outline-offset:4px}
-.room-photo:hover{opacity:1}
-@media(hover:hover){
- .room-nav button:hover,.room-top button:hover{background:#193843;color:#fff;opacity:1}
- .room-photo:hover span{color:#406678}
-}
-@media(prefers-reduced-motion:no-preference){
- .room-photo img,.room-full img{animation:show-photo .35s ease-out}
- @keyframes show-photo{from{opacity:.45}to{opacity:1}}
-}
 #room-view{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;background:#0d1c23;color:#fffdf8;padding:0 max(3vw,18px);overscroll-behavior:contain}
 #room-view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .room-top,.room-bottom{min-height:76px;padding:10px 0;gap:10px}
@@ -201,27 +174,120 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
 .room-full{min-height:0;display:grid;place-items:center;overflow:hidden}
 .room-full img{display:block;object-fit:contain;width:100%;height:100%;min-height:0;max-width:100%}
 .room-tour{gap:12px;border-bottom:1px solid #fff9;padding:7px 0}
+#iara-film{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0 max(4vw,16px);color:#fffdf8;background:#0d2028}
+#iara-film[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#iara-film .room-top{font:400 clamp(27px,2.6vw,52px) C;letter-spacing:-.025em}
+#iara-film button{border-color:#ffffff60}
+#iara-film video{width:100%;height:100%;object-fit:contain;display:block;min-height:0}
+#iara-film video::cue{font-family:G,sans-serif;font-size:75%;background:#071820bd}
+.film-options{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px 0 max(18px,env(safe-area-inset-bottom))}
+.film-options button,.enter-tour{width:auto;min-height:44px;padding:10px 20px;border-radius:30px;font-size:14px;font-weight:500}
+.film-options button[aria-pressed=true],.enter-tour{color:#153741;background:#faf8f0}
+.enter-tour[hidden]{display:none}
+@media(max-width:640px){.film-options{gap:6px}.film-options button{padding:9px 13px;font-size:13px}.enter-tour{justify-content:center;color:white;background:transparent;width:100%;text-decoration:underline;text-underline-offset:6px}}
+@media(max-height:480px){.film-options{padding:6px 0}.film-options button,.enter-tour{min-height:34px;height:34px;font-size:12px;padding:4px 10px}#iara-film .room-top{font-size:23px}#iara-film .room-top button{width:36px;height:36px}}
+@media(max-aspect-ratio:4/5) and (min-height:481px){
+ #iara-film{width:100%;margin:auto;height:fit-content;max-height:100dvh;padding:0}
+ #iara-film[open]{grid-template-rows:auto auto auto}
+ #iara-film .room-top{padding:12px 5vw}
+ #iara-film video{height:auto;aspect-ratio:16/9;max-height:calc(100dvh - 200px)}
+ #iara-film:has([data-film]:not(:first-child)[aria-pressed=true]) video{aspect-ratio:4/3}
+ #iara-film::backdrop{background:#07151dec}
+}
+/* Acabamentos e paisagem */
+.rest h2 i{font-weight:400;font-style:italic}
+.rest section[id="local"]{background:linear-gradient(115deg,#f4f1eb,#edeae2)}
+.growth{position:relative;overflow:hidden}
+.rest small{display:flex;align-items:center;padding:0;gap:14px;letter-spacing:.235em;font-weight:500;color:#386069}
+.rest small:before{content:"";width:32px;height:1px;background:#ae875b}
+.shoreline{position:absolute;right:8vw;top:clamp(30px,3.05vw,70px);width:30vw;color:#ad8960;opacity:.8;mask-image:linear-gradient(90deg,transparent,#000 52%,#000 75%,transparent)}
+.figures>div{position:relative;border-color:#b19a7b77}
+.figures>div:before{content:"";position:absolute;left:0;top:-1px;height:1px;width:36px;background:#a57e4f}
+.figures strong{color:#1b4951}
+.figures i{color:#36535b;margin-right:.15em}
+.local-note summary{font-weight:500}
+.local-note summary:after{color:#916937}
+.rest .guide{position:relative;isolation:isolate;overflow:hidden;padding:clamp(25px,2.5vw,65px) 10vw;display:grid;grid-template-columns:55% 45%;gap:0;background:linear-gradient(100deg,#fbfaf6 25%,transparent 76%),linear-gradient(179deg,#f8f6f0 0%,#ece6da 78%,#f4f0e7 93%,#ede9e1)}
+.guide:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(114deg,transparent 52%,#fff9 58%,transparent 75%,#fff5 85%,transparent 90%);filter:blur(10px)}
+.rest .guide h2{font-size:clamp(45px,5.35vw,110px);margin:18px 0}
+.guide i{color:#376269}
+.rest .guide p{max-width:26em;margin:22px 0 30px;text-wrap:pretty}
+#go-iara{width:fit-content;font-weight:500;font-size:clamp(14px,1.05vw,19px)}
+.figure-iara{position:relative;width:fit-content;justify-self:center;isolation:isolate}
+.figure-iara img{display:block;height:clamp(412px,39vw,790px);width:auto;max-width:100%;object-fit:contain}
+.figure-iara:before,.figure-iara:after{content:"";position:absolute;z-index:-1;bottom:-1%;left:28%;width:75%;height:9%;transform:rotate(-8deg);background:radial-gradient(ellipse,#684e35aa,transparent 66%);filter:blur(6px)}
+.figure-iara:before{opacity:.62;left:30%;width:66%}
+.figure-iara:after{bottom:0;left:35%;height:2.5%;width:20%;filter:blur(2px);background:radial-gradient(ellipse,#2a2018b0,transparent 70%)}
+.primary svg{transition:transform .35s}
+.primary:hover svg{transform:translateX(4px)}
+.rest .floor{color:#fffdf5;background:linear-gradient(90deg,#102e38 0%,#102e38f5 28%,#102f3cbd 49%,#082d3990 72%,#082e3980),url('/visitar/residencial-atlantico/galeria/mar.webp') center/cover #133843}
+.floor small{color:#f2e1c2}
+.floor small:before{background:#e4c495}
+.floor dt,.floor dd,.floor summary{border-color:#f9f4ed45}
+.floor .plan-cta{background:#1b4554;border:1px solid #c5d9dca6;box-shadow:0 8px 30px #07191e30}
+.floor .plan-cta:is(:hover,:focus-visible){background:#285867}
+.rest .enlarge{border-color:#ffffff75;background:#0d303ab8;color:#fff}
+.model img{filter:drop-shadow(6px 16px 22px #06171fa6)}
+.model .pin{color:#fff;text-shadow:0 2px 4px #062128,0 0 12px #062128}
+.pin:after{background:#fff9}
+.pin:before{background:#1b4951;box-shadow:0 0 0 5px #ffffff66,0 2px 6px #0005}
+#plan-dialog{color:#143441}
+.rest section[id="ambientes"]{padding-inline:0;background:#f8f6f0}
+.room-heading{padding-inline:8vw}
+.room-photos{position:relative;overflow:hidden;isolation:isolate;height:clamp(330px,min(42vw,64svh),880px);touch-action:pan-y pinch-zoom;mask-image:linear-gradient(to right,transparent,#000 13%,#000 87%,transparent)}
+.room-photo{position:absolute;left:50%;top:50%;height:100%;border:0;padding:0;border-radius:0;overflow:hidden;transform:translate(calc(-50% + var(--shift)), -50%) scale(var(--scale));filter:blur(var(--blur));box-shadow:0 7px 26px #142d3826;background:#e4e1d8;transition:transform .64s cubic-bezier(.22,.68,.18,1),opacity .52s,filter .55s,height .5s;opacity:0}
+.room-photo img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.room-photo[aria-current=true]{cursor:zoom-in}
+.room-photo[aria-current=true] img{object-fit:contain;background:#f8f6f0}
+.room-photo:focus-visible{outline:2px solid white;outline-offset:-6px}
+.room-caption{display:flex;gap:24px;align-items:center;justify-content:center;margin-top:14px}
+#photo-name{font:400 clamp(26px,2.1vw,48px) C;letter-spacing:-.03em}
+.room-caption button{border:0;padding:0;gap:8px;width:auto;font-size:13px}
+.room-caption button:before{content:"";height:18px;width:1px;background:#ad9167;margin-right:14px}
+.room-nav button:is(:hover,:focus-visible){background:#193843;color:white;opacity:1}
+#room-view .room-nav button:hover{background:#ffffff20}
+.room-full{touch-action:pan-y pinch-zoom}
+.rest .end{background:#efebe2}
 @media(max-width:1050px){
- .rest section[id="ambientes"]{padding-inline:6vw}
- .room-photo img{height:31.2vw}
+ .room-heading{padding-inline:6vw}
  .room-nav button,.room-top button{width:42px;height:42px}
+ .rest .guide{padding-inline:7vw}
+ .figure-iara img{height:43vw}
+ .rest .guide p{font-size:15px}
 }
 @media(max-width:760px){
- .rest section[id="ambientes"]{position:relative;padding:38px 6vw 26px}
- .room-heading{margin-bottom:20px}
- .rest .room-heading h2{font-size:clamp(36px,10vw,56px);margin-top:8px}
- .room-photos,.room-photos.balanced{display:block}
- .room-photo img{height:67vw}
- .room-photo span{height:54px;padding:0 0 0 1px;justify-content:flex-start;gap:10px;width:max-content;max-width:56%;font-size:15px}
- .room-photo span svg{width:14px}
- .room-heading .room-nav{position:absolute;right:6vw;bottom:32px;z-index:1}
- .room-nav{gap:7px}
- .room-index{margin-right:4px;font-size:12px}
+ .rest small{gap:10px;letter-spacing:.18em}
+ .rest small:before{width:23px}
+ .shoreline{top:22px;width:24vw;right:4vw}
+ .rest .growth h2{font-size:clamp(27px,8vw,46px)}
+ .rest .guide{display:grid;grid-template-columns:56% 44%;padding:36px 4vw 28px 6vw;align-items:center}
+ .rest .guide h2{font-size:clamp(34px,7.85vw,56px);line-height:.99;margin:13px 0}
+ .guide h2 i{display:block;font-size:1.25em}
+ .rest .guide p{font-size:clamp(13px,3vw,16px);line-height:1.55;margin:14px 0 20px}
+ .figure-iara{width:136%;max-width:none;align-self:end;margin-left:-7%}
+ .figure-iara img{height:auto;width:100%}
+ #go-iara{font-size:13px;padding:13px 17px;gap:10px}
+ #go-iara svg{width:17px}
+ .rest .floor{background:linear-gradient(#102e38 2%,#102e38f2 21%,#08293488 46%,#09283480 67%,#102e38 90%),url('/visitar/residencial-atlantico/galeria/mar.webp') 45% center/cover #133843}
+ .rest section[id="ambientes"]{padding:44px 0 28px;position:relative}
+ .rest .room-heading h2{font-size:clamp(34px,9.7vw,56px);margin-top:10px}
+ .room-photos{height:min(90vw,56svh);min-height:260px}
+ .room-photo{max-height:100%}
+ .room-photo[aria-current=true] img{object-fit:cover}
+ .room-heading .room-nav{position:absolute;bottom:28px;left:50%;transform:translateX(-50%)}
+ .room-nav{gap:8px}
+ .room-index{font-size:12px;margin-right:6px}
+ .room-caption{margin:10px 0 56px;gap:14px}
+ .room-caption button{font-size:12px}
+ .room-caption button:before{margin-right:6px}
  .room-tour{font-size:13px;gap:8px}
- .room-full img{object-fit:contain}
  .room-top,.room-bottom{min-height:66px}
+
+
 }
-@media(max-width:360px){.room-photo span{font-size:13px}.room-nav{gap:5px}.room-nav button{width:38px;height:38px}.room-index{font-size:11px}}
+@media(max-width:370px){#go-iara{font-size:12px;padding:11px 12px;gap:6px}.room-nav button{height:37px;width:37px}.room-index{font-size:11px}.room-nav{gap:5px}.rest .guide small{font-size:9px}.rest .guide h2{font-size:30px}}
+@media(max-height:500px) and (orientation:landscape){}
+@media(prefers-reduced-motion:reduce){.room-photo,.primary svg{transition:none}}
 @media(max-height:500px) and (orientation:landscape){
  .room-top,.room-bottom{min-height:44px;padding:4px 0}
  #room-view button{width:36px;height:36px}
@@ -240,7 +306,7 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
 @media(max-width:360px){header{gap:7px;padding-inline:4vw}header img{width:94px}header>a:last-child{padding-inline:10px}}
 </style></head><body><header><a href="#inicio"><img alt="Sonego" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWxuczppbmtzY2FwZT0iaHR0cDovL3d3dy5pbmtzY2FwZS5vcmcvbmFtZXNwYWNlcy9pbmtzY2FwZSIgdmVyc2lvbj0iMS4xIiB3aWR0aD0iNjYwLjc5MTYiIGhlaWdodD0iMjE2LjQ2MDczIiB2aWV3Qm94PSIwIDAgNjYwLjc5MTYgMjE2LjQ2MDczIj48c3R5bGU+cGF0aDpub3QoW2ZpbGxdKXtmaWxsOiNmZmZ9PC9zdHlsZT4NCjxkZWZzPg0KPGNsaXBQYXRoIGlkPSJjbGlwXzEiPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBkPSJNMTA2Ljc1NDkgMTk5Ljk4ODI4SDc2Ny41NDY1VjQxNi40NDlIMTA2Ljc1NDlaIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiLz4NCjwvY2xpcFBhdGg+DQo8L2RlZnM+DQo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcF8xKSI+DQo8ZyBpbmtzY2FwZTpncm91cG1vZGU9ImxheWVyIiBpbmtzY2FwZTpsYWJlbD0iQ2FtYWRhIDEiPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBkPSJNMjUzLjU0MTUgMzcyLjkyMTQgMTgxLjM1NTggNDE0LjQ0OSAxODEuMjg5OCA0MTAuMTk2MiAxODEuMjIzNCA0MTQuNDQ5IDEwOS4wMzc4IDM3Mi45MjE0IDEwOC43NTQ5IDMzMC4zMjU4IDE4MS4yODk4IDM3Mi4wNTM4IDI1My44MjQ0IDMzMC4zMjU4WiIgZmlsbC1ydWxlPSJldmVub2RkIi8+DQo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwtMTA2Ljc1NDksNDE2LjQ0OSkiIHN0cm9rZS13aWR0aD0iLjU2NjkiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMjIuOTI1NTg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMzFmMjAiIGQ9Ik0yNTMuNTQxNSAzNzIuOTIxNCAxODEuMzU1OCA0MTQuNDQ5IDE4MS4yODk4IDQxMC4xOTYyIDE4MS4yMjM0IDQxNC40NDkgMTA5LjAzNzggMzcyLjkyMTQgMTA4Ljc1NDkgMzMwLjMyNTggMTgxLjI4OTggMzcyLjA1MzggMjUzLjgyNDQgMzMwLjMyNThaIi8+DQo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwtMTA2Ljc1NDksNDE2LjQ0OSkiIGQ9Ik0yNTMuNTQxNSAyODcuMzYzMyAxODEuMzU1OCAzMjguODkwOSAxNDYuMjk5MiAzMDguMTg3MiAyNTMuODI0NCAyNDQuNzY3NFoiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBzdHJva2Utd2lkdGg9Ii41NjY5IiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLW1pdGVybGltaXQ9IjIyLjkyNTU4NSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjMxZjIwIiBkPSJNMjUzLjU0MTUgMjg3LjM2MzMgMTgxLjM1NTggMzI4Ljg5MDkgMTQ2LjI5OTIgMzA4LjE4NzIgMjUzLjgyNDQgMjQ0Ljc2NzRaIi8+DQo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwtMTA2Ljc1NDksNDE2LjQ0OSkiIGQ9Ik0yNTMuNTQxNSAyNDMuNTE1OSAxODEuMzU1OCAyMDEuOTg4MyAxODEuMjg5OCAyMDYuMjQxMiAxODEuMjIzNCAyMDEuOTg4MyAxMDkuMDM3OCAyNDMuNTE1OSAxMDguNzU0OSAyODYuMTExNiAxODEuMjg5OCAyNDQuMzgzMyAyNTMuODI0NCAyODYuMTExNloiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBzdHJva2Utd2lkdGg9Ii41NjY5IiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLW1pdGVybGltaXQ9IjIyLjkyNTU4NSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjMxZjIwIiBkPSJNMjUzLjU0MTUgMjQzLjUxNTkgMTgxLjM1NTggMjAxLjk4ODMgMTgxLjI4OTggMjA2LjI0MTIgMTgxLjIyMzQgMjAxLjk4ODMgMTA5LjAzNzggMjQzLjUxNTkgMTA4Ljc1NDkgMjg2LjExMTYgMTgxLjI4OTggMjQ0LjM4MzMgMjUzLjgyNDQgMjg2LjExMTZaIi8+DQo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwtMTA2Ljc1NDksNDE2LjQ0OSkiIGQ9Ik0zMTIuMTIgMzM5LjYzMzRDMzAwLjc0MiAzNDIuMTA2OSAyOTYuNDEzMiAzNDMuMzQzNiAyOTYuNDEzMiAzNDguNDE0MiAyOTYuNDEzMiAzNTMuOTc5NSAzMDAuODY1NiAzNTguNDMxOSAzMTEuMzc3OSAzNTguNDMxOSAzMjIuMDE0IDM1OC40MzE5IDMyNi4zNDI2IDM1NC4xMDM0IDMyOC4xOTc4IDM0OC4wNDMySDM0Ni4xMzA2QzM0NC4xNTE4IDM2Mi4zODkzIDMzNC41MDUyIDM3NC44ODA1IDMxMS4yNTQzIDM3NC44ODA1IDI5NC44MDU3IDM3NC44ODA1IDI3OC42MDQzIDM2NS44NTI0IDI3OC42MDQzIDM0Ny42NzIxIDI3OC42MDQzIDMzMC42MDUgMjkyLjQ1NTggMzI1LjUzNDQgMzA3LjkxNTEgMzIyLjMxODggMzIzLjEyNzIgMzE4Ljk3OTYgMzI5LjE4NzEgMzE4LjExMzkgMzI5LjE4NzEgMzExLjY4MjkgMzI5LjE4NzEgMzA1LjQ5OTEgMzIzLjk5MjkgMzAxLjc4ODkgMzEzLjk3NTMgMzAxLjc4ODkgMzAxLjczMTMgMzAxLjc4ODkgMjk2LjUzNzEgMzA2LjExNzQgMjk0LjE4NzIgMzE0LjY1MTFIMjc2LjM3OEMyNzguMzU2OCAyOTkuNjg2NCAyODguNzQ1NSAyODUuMzQgMzE0LjA5ODkgMjg1LjM0IDMyOC42OTI1IDI4NS4zNCAzNDYuOTk2MyAyOTIuMjY1OSAzNDYuOTk2MyAzMTIuNDI0NyAzNDYuOTk2MyAzMjkuNjE1NyAzMzUuMjQ3MyAzMzQuNjg2MyAzMTIuMTIgMzM5LjYzMzRaTTM5Mi40OTEgMzc0Ljg4MDVDMzY3LjAxNCAzNzQuODgwNSAzNDcuNDczNCAzNTUuNTg3MyAzNDcuNDczNCAzMzAuMTEwNCAzNDcuNDczNCAzMDQuNjMzNCAzNjcuMDE0IDI4NS4zNCAzOTIuNDkxIDI4NS4zNCA0MTcuOTY3OSAyODUuMzQgNDM3LjYzMjIgMzA0LjYzMzQgNDM3LjYzMjIgMzMwLjExMDQgNDM3LjYzMjIgMzU1LjU4NzMgNDE3Ljk2NzkgMzc0Ljg4MDUgMzkyLjQ5MSAzNzQuODgwNVpNMzkyLjQ5MSAzNTguMDYwOEM0MDguMDczOSAzNTguMDYwOCA0MTkuNjk5MyAzNDYuMzExOCA0MTkuNjk5MyAzMzAuMTEwNCA0MTkuNjk5MyAzMTMuOTA4OSA0MDguMDczOSAzMDIuMTU5OSAzOTIuNDkxIDMwMi4xNTk5IDM3Ni45MDc4IDMwMi4xNTk5IDM2NS4yODI0IDMxMy45MDg5IDM2NS4yODI0IDMzMC4xMTA0IDM2NS4yODI0IDM0Ni4zMTE4IDM3Ni45MDc4IDM1OC4wNjA4IDM5Mi40OTEgMzU4LjA2MDhaTTQ5OC41ODY0IDM3My4zOTY1VjMzNy4xNTk4TDUwMC4xOTM5IDMxMi43OTU4IDQ2Mi40NzMzIDM3My4zOTY1SDQ0Mi4xOTA2VjI4Ni44MjQySDQ1OS44NzYyVjMyMy4wNjA5TDQ1OC4yNjg0IDM0Ny40MjQ5IDQ5NS44NjU0IDI4Ni44MjQySDUxNi4yNzE3VjM3My4zOTY1Wk01ODIuNzkxIDM1Ni41NzY5VjM3My4zOTY1SDUyNC42NjRWMjg2LjgyNDJINTgyLjc5MVYzMDMuNjQzOEg1NDIuMzQ5NFYzMjIuMzE4OEg1NzkuNDUxN1YzMzkuMTM4N0g1NDIuMzQ5NFYzNTYuNTc2OVpNNjIzLjMzODYgMzMzLjgyMDZWMzE4Ljk3OTZINjUyLjQwMTlDNjQ5LjQzMzggMzA3Ljg0ODggNjM5LjY2MzYgMzAxLjY2NTMgNjI3Ljc5MDcgMzAxLjY2NTMgNjEwLjg0NzQgMzAxLjY2NTMgNjAxLjIwMDYgMzE0LjAzMjUgNjAxLjIwMDYgMzI5LjczOTMgNjAxLjIwMDYgMzQ2LjQzNTQgNjEyLjA4NDIgMzU4LjA2MDggNjI4LjAzODEgMzU4LjA2MDggNjM4LjY3NCAzNTguMDYwOCA2NDYuOTYwMyAzNTIuOTkwMiA2NTEuMDQxNiAzNDQuNzA0SDY2OS45NjRDNjY0Ljg5MzEgMzYyLjUxMzIgNjQ4LjgxNTUgMzc0Ljg4MDUgNjI4LjE2MTcgMzc0Ljg4MDUgNjAyLjMxMzcgMzc0Ljg4MDUgNTgzLjM5MTYgMzU1LjgzNDggNTgzLjM5MTYgMzI5Ljk4NjggNTgzLjM5MTYgMzA0LjAxNDkgNjAyLjMxMzcgMjg1LjM0IDYyNi40MzAzIDI4NS4zNCA2NDEuMDIzOSAyODUuMzQgNjUxLjY2MDEgMjkyLjE0MjMgNjU1LjYxNzUgMzAxLjQxNzhWMjg2LjgyNDJINjcwLjcwNThWMzMzLjgyMDZaTTcyMC40MDU0IDM3NC44ODA1QzY5NC45Mjg0IDM3NC44ODA1IDY3NS4zODc4IDM1NS41ODczIDY3NS4zODc4IDMzMC4xMTA0IDY3NS4zODc4IDMwNC42MzM0IDY5NC45Mjg0IDI4NS4zNCA3MjAuNDA1NCAyODUuMzQgNzQ1Ljg4MjMgMjg1LjM0IDc2NS41NDY1IDMwNC42MzM0IDc2NS41NDY1IDMzMC4xMTA0IDc2NS41NDY1IDM1NS41ODczIDc0NS44ODIzIDM3NC44ODA1IDcyMC40MDU0IDM3NC44ODA1Wk03MjAuNDA1NCAzNTguMDYwOEM3MzUuOTg4MyAzNTguMDYwOCA3NDcuNjEzNyAzNDYuMzExOCA3NDcuNjEzNyAzMzAuMTEwNCA3NDcuNjEzNyAzMTMuOTA4OSA3MzUuOTg4MyAzMDIuMTU5OSA3MjAuNDA1NCAzMDIuMTU5OSA3MDQuODIyMiAzMDIuMTU5OSA2OTMuMTk2NyAzMTMuOTA4OSA2OTMuMTk2NyAzMzAuMTEwNCA2OTMuMTk2NyAzNDYuMzExOCA3MDQuODIyMiAzNTguMDYwOCA3MjAuNDA1NCAzNTguMDYwOCIgZmlsbD0iI2ZmZmZmZiIvPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBkPSJNMjkxLjk0ODcgMjU3LjczMzZWMjU5LjY5MjFIMjgwLjk0MDlWMjQyLjMzNzhIMjkxLjk0ODdWMjQ0LjI5NjNIMjgyLjk5ODhWMjUwLjI3MTFIMjkxLjM1MzdWMjUyLjIyOTlIMjgyLjk5ODhWMjU3LjczMzZaTTMyNS43OTUyIDI1OS42OTIxIDMyMC4yOTE0IDI1MS40MTE1IDMxNC43ODc3IDI1OS42OTIxSDMxMi4yNTg5VjI0Mi4zMzc4SDMxNC4zMTY2VjI1Ny4wMzk0TDMyMC4xOTIyIDI0OC4xNjM5SDMyMC4zOTA2TDMyNi4yNjYzIDI1Ny4wMzk0VjI0Mi4zMzc4SDMyOC4zMjRWMjU5LjY5MjFaTTM1Ni44MTU4IDI1OS42OTIxSDM0OS44NDkxVjI0Mi4zMzc4SDM1MS45MDcxVjI0OC40ODYySDM1Ni44MTU4QzM2MC42NTg1IDI0OC40ODYyIDM2Mi44MTU0IDI1MC45NDA3IDM2Mi44MTU0IDI1NC4xMzg3IDM2Mi44MTU0IDI1Ny4zMzY4IDM2MC42NTg1IDI1OS42OTIxIDM1Ni44MTU4IDI1OS42OTIxWk0zNTYuNzQxMyAyNTAuNDQ0NkgzNTEuOTA3MVYyNTcuNzMzNkgzNTYuNzQxM0MzNTkuNDkzMiAyNTcuNzMzNiAzNjAuNzMyOCAyNTYuMDk3MiAzNjAuNzMyOCAyNTQuMTEzOCAzNjAuNzMyOCAyNTIuMTMwNyAzNTkuNDkzMiAyNTAuNDQ0NiAzNTYuNzQxMyAyNTAuNDQ0NlpNMzk0LjQ1NTcgMjQyLjMzNzhIMzk3LjAwOTFMMzkxLjQ1NTggMjQ5LjEwNjFDMzk0LjYwNDUgMjQ5LjQ3NzcgMzk2LjMzOTkgMjUxLjQ2MTEgMzk2LjMzOTkgMjU0LjMzNzIgMzk2LjMzOTkgMjU3LjQ2MDkgMzk0LjMwNjkgMjU5LjY5MjEgMzkwLjQ2NDIgMjU5LjY5MjFIMzgzLjU5NjdWMjQyLjMzNzhIMzg1LjY1NDdWMjQ5LjA1NjVIMzg5LjAyNjJaTTM4NS42NTQ3IDI1Ny43MzM2SDM5MC4yNjU4QzM5Mi45OTMgMjU3LjczMzYgMzk0LjI1NzMgMjU2LjI3MSAzOTQuMjU3MyAyNTQuMzM3MiAzOTQuMjU3MyAyNTIuMzc4NCAzOTMuMDE3NyAyNTAuODkxMSAzOTAuMjY1OCAyNTAuODkxMUgzODUuNjU0N1pNNDI4LjIwMzMgMjU3LjczMzZWMjU5LjY5MjFINDE3LjE5NTVWMjQyLjMzNzhINDI4LjIwMzNWMjQ0LjI5NjNINDE5LjI1MzRWMjUwLjI3MTFINDI3LjYwODNWMjUyLjIyOTlINDE5LjI1MzRWMjU3LjczMzZaTTQ1OS42NDUyIDI1Ny43MzM2VjI1OS42OTIxSDQ0OC42Mzc0VjI0Mi4zMzc4SDQ1OS42NDUyVjI0NC4yOTYzSDQ1MC42OTUzVjI1MC4yNzExSDQ1OS4wNTAyVjI1Mi4yMjk5SDQ1MC42OTUzVjI1Ny43MzM2Wk00OTIuMTAzNiAyNTkuNjkyMVYyNTIuNDI4TDQ5Mi4yNzcgMjQ1LjA4OTcgNDgyLjQ4NDIgMjU5LjY5MjFINDc5Ljk1NTRWMjQyLjMzNzhINDgyLjAxMzFWMjQ5LjYwMTlMNDgxLjgxNDkgMjU2Ljk0MDIgNDkxLjYwNzUgMjQyLjMzNzhINDk0LjE2MTJWMjU5LjY5MjFaTTUyMS40MTI5IDI1OS42OTIxSDUxNS41MzczVjI0Mi4zMzc4SDUyMS40MTI5QzUyNi40NDU5IDI0Mi4zMzc4IDUzMC4zMTM0IDI0NS45ODIzIDUzMC4zMTM0IDI1MS4wMTUgNTMwLjMxMzQgMjU2LjA3MjUgNTI2LjQ3MDUgMjU5LjY5MjEgNTIxLjQxMjkgMjU5LjY5MjFaTTUyMS40Mzc5IDI0NC4yOTYzSDUxNy41OTUyVjI1Ny43MzM2SDUyMS40Mzc5QzUyNS4zMDU1IDI1Ny43MzM2IDUyOC4yNTU1IDI1NC45NTY4IDUyOC4yNTU1IDI1MS4wMTUgNTI4LjIzMDggMjQ3LjA3MzEgNTI1LjMwNTUgMjQ0LjI5NjMgNTIxLjQzNzkgMjQ0LjI5NjNaTTU1MS4wNjk5IDI0Mi4zMzc4SDU1My4xMjc4VjI1OS42OTIxSDU1MS4wNjk5Wk01ODguMDY1MSAyNTkuNjkyMSA1ODIuNTYxNCAyNTEuNDExNSA1NzcuMDU3NiAyNTkuNjkyMUg1NzQuNTI4OFYyNDIuMzM3OEg1NzYuNTg2NVYyNTcuMDM5NEw1ODIuNDYyMSAyNDguMTYzOUg1ODIuNjYwNkw1ODguNTM2MiAyNTcuMDM5NFYyNDIuMzM3OEg1OTAuNTkzOVYyNTkuNjkyMVpNNjIzLjEyNjggMjU3LjczMzZWMjU5LjY5MjFINjEyLjExOTFWMjQyLjMzNzhINjIzLjEyNjhWMjQ0LjI5NjNINjE0LjE3N1YyNTAuMjcxMUg2MjIuNTMxOFYyNTIuMjI5OUg2MTQuMTc3VjI1Ny43MzM2Wk02NTUuNTg1MiAyNTkuNjkyMVYyNTIuNDI4TDY1NS43NTg3IDI0NS4wODk3IDY0NS45NjU5IDI1OS42OTIxSDY0My40MzcxVjI0Mi4zMzc4SDY0NS40OTQ3VjI0OS42MDE5TDY0NS4yOTY2IDI1Ni45NDAyIDY1NS4wODkyIDI0Mi4zMzc4SDY1Ny42NDI5VjI1OS42OTIxWk02OTAuOTQ0IDI1OS42OTIxSDY3Ny42ODA0VjI1Ny43MzM2SDY4My4yNTg1VjI0Mi4zMzc4SDY4NS4zNDExVjI1Ny43MzM2SDY5MC45NDRaTTcxOC43NjYxIDI1OS45NjQ4QzcxMy43MDg1IDI1OS45NjQ4IDcwOS43OTE2IDI1Ni4xMjIxIDcwOS43OTE2IDI1MS4wMTUgNzA5Ljc5MTYgMjQ1LjkwNzggNzEzLjcwODUgMjQyLjA2NTEgNzE4Ljc0MTQgMjQyLjA2NTEgNzIzLjc5OSAyNDIuMDY1MSA3MjcuNjkxMiAyNDUuOTA3OCA3MjcuNjkxMiAyNTEuMDE1IDcyNy42OTEyIDI1Ni4xMjIxIDcyMy43OTkgMjU5Ljk2NDggNzE4Ljc2NjEgMjU5Ljk2NDhaTTcxOC43NDE0IDI1OC4wMDYzQzcyMi42MDg3IDI1OC4wMDYzIDcyNS42MDg2IDI1NS4wMzE0IDcyNS42MDg2IDI1MS4wMTUgNzI1LjYwODYgMjQ2Ljk5ODYgNzIyLjYwODcgMjQ0LjAyMzYgNzE4Ljc0MTQgMjQ0LjAyMzYgNzE0Ljg3MzggMjQ0LjAyMzYgNzExLjg3MzkgMjQ3LjAyMzUgNzExLjg3MzkgMjUxLjAxNSA3MTEuODczOSAyNTUuMDA2NCA3MTQuODczOCAyNTguMDA2MyA3MTguNzQxNCAyNTguMDA2M1pNNzU0LjQ5NjggMjUyLjE1NTNDNzUxLjAwMTEgMjUyLjk0ODggNzQ5LjkxMDMgMjUzLjQ5NDEgNzQ5LjkxMDMgMjU0LjkzMjIgNzQ5LjkxMDMgMjU2Ljg2NiA3NTEuNTQ2OCAyNTguMDMxIDc1NC4xMDAyIDI1OC4wMzEgNzU2LjYyOSAyNTguMDMxIDc1OC4xMTYzIDI1Ny4wMTQ1IDc1OC43NjA5IDI1NS4zNTM0SDc2MC44NDM2Qzc2MC4yMjM5IDI1Ny45NTY3IDc1OC4xNDEzIDI1OS45NjQ4IDc1NC4wNzUzIDI1OS45NjQ4IDc1MC43Mjg0IDI1OS45NjQ4IDc0Ny44NTI3IDI1OC4xNzk4IDc0Ny44NTI3IDI1NC45MzIyIDc0Ny44NTI3IDI1MS44NTggNzUwLjM1NjUgMjUwLjk2NTQgNzU0LjAyNiAyNTAuMTQ3MyA3NTcuMzk3NSAyNDkuNDAzNSA3NTkuMDA5IDI0OS4wMDY5IDc1OS4wMDkgMjQ3LjA5NzggNzU5LjAwOSAyNDUuMTE0NiA3NTcuMzcyOCAyNDMuOTk4OSA3NTQuNjk1MiAyNDMuOTk4OSA3NTEuNjcwNiAyNDMuOTk4OSA3NTAuMDM0MiAyNDUuMjM4NSA3NDkuNDY0MiAyNDcuNTQ0Mkg3NDcuMzgxNUM3NDcuOTI2OSAyNDQuNDk0NyA3NTAuMTMzNCAyNDIuMDY1MSA3NTQuNzQ0OCAyNDIuMDY1MSA3NTguMDE3NCAyNDIuMDY1MSA3NjEuMDkxNiAyNDMuNjI3IDc2MS4wOTE2IDI0Ny4xNzIzIDc2MS4wOTE2IDI1MC40NDQ2IDc1OC42MzcxIDI1MS4yMzggNzU0LjQ5NjggMjUyLjE1NTMiIGZpbGw9IiNmZmZmZmYiLz4NCjwvZz4NCjwvZz4NCjwvc3ZnPg0K"></a><button id="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="site-nav" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="M2 7H18M2 13H18"/></svg></button><nav id="site-nav" aria-label="Navegação"><a href="#local">O Rincão</a><a href="/visitar/residencial-atlantico/360/#aerea">Visita 3D</a><a href="#apartamento">Planta</a><a href="#ambientes">Ambientes</a></nav><a href="https://wa.me/554891590915?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Atl%C3%A2ntico%20e%20gostaria%20de%20agendar%20uma%20apresenta%C3%A7%C3%A3o.">Agendar visita <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></a></header>
 <main id="inicio"><article><svg class="wave" viewBox="0 0 80 20" fill="none" stroke="currentColor"><path d="M1 8Q11 0 21 8T41 8T61 8T79 8 M1 14Q11 6 21 14T41 14T61 14T79 14"/></svg>
-<small>RESIDENCIAL</small><h1>Atlântico</h1><p>Frente ao mar <em>·</em> <a href="#local">Balneário Rincão, SC</a></p><div class="actions"><a class="primary" href="https://www.emespatial.com/visitar/residencial-atlantico/360/#aerea">Entrar no 3D <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></a><a href="https://www.emespatial.com/visitar/visita-residencial-atlantico/"><span class="play"><svg viewBox="0 0 14 14" width="13" fill="currentColor"><path d="M4 2L12 7L4 12Z"/></svg></span>Visita guiada</a></div>
+<small>RESIDENCIAL</small><h1>Atlântico</h1><p>Frente ao mar <em>·</em> <a href="#local">Balneário Rincão, SC</a></p><div class="actions"><a class="primary" href="https://www.emespatial.com/visitar/residencial-atlantico/360/#aerea">Entrar no 3D <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></a><a href="#iara"><span class="play"><svg viewBox="0 0 14 14" width="13" fill="currentColor"><path d="M4 2L12 7L4 12Z"/></svg></span>Visita com a Iara</a></div>
 <footer><div class="info" aria-live="polite"><span id="num">01 / 02</span><i></i><span id="label">Living</span></div><div class="control"><button aria-label="Imagem anterior"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></button><button aria-label="Próxima imagem"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></button></div></footer></article>
 <figure id="hero-images"><picture><source media="(max-width: 760px) and (min-height:541px), (max-aspect-ratio: 1/1), (max-width:599px)" srcset="/visitar/residencial-atlantico/living-mar-m.webp"><img fetchpriority="high" alt="Living do Atlântico com vista para o mar" src="/visitar/residencial-atlantico/living-mar.webp" width="1672" height="941"></picture><picture><source media="(max-width: 760px) and (min-height:541px), (max-aspect-ratio: 1/1), (max-width:599px)" srcset="/visitar/residencial-atlantico/fachada-azul-m.webp"><img fetchpriority="low" alt="Detalhe das sacadas e da fachada do Atlântico" src="/visitar/residencial-atlantico/fachada-azul.webp" width="1672" height="941"></picture></figure></main>
 <script>
@@ -286,7 +352,7 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
 <div class="rest"><section id="local" aria-labelledby="rincao-title">
  <div class="growth" id="crescimento">
   <small>DESENVOLVIMENTO LOCAL</small>
-  <h2 id="rincao-title">O Rincão além do verão.</h2>
+  <h2 id="rincao-title">O Rincão <i>além do verão.</i></h2><svg class="shoreline" viewBox="0 0 410 74" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M235 43a31 31 0 1 1 60 0"/><path transform="translate(0 0)" d="M0 48 Q90 28 155 42 T295 40 T410 43"/><path transform="translate(0 4)" d="M0 48 Q90 29.4 155 42 T295 40 T410 41.2"/><path transform="translate(0 8)" d="M0 48 Q90 30.8 155 42 T295 40 T410 39.4"/><path transform="translate(0 12)" d="M0 48 Q90 32.2 155 42 T295 40 T410 37.6"/><path transform="translate(0 16)" d="M0 48 Q90 33.6 155 42 T295 40 T410 35.8"/><path transform="translate(0 20)" d="M0 48 Q90 35 155 42 T295 40 T410 34"/></svg>
   <div class="figures">
    <div><strong>+13,6%</strong><p>de crescimento populacional estimado de 2022 a 2026.</p></div>
    <div><strong><i>Até</i> R$ 50 milhões</strong><p>de investimento previsto pelo Grupo Koch para o novo Komprão.</p></div>
@@ -306,10 +372,15 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
  </div>
 </section>
 
-<section class="guide" id="sofia">
-<div id="apresentacao"><a class="portrait" href="https://www.emespatial.com/visitar/visita-residencial-atlantico/" aria-label="Começar a visita guiada com a Sofia"><img loading="lazy" alt="Sofia, guia virtual da Sonego, na entrada do Atlântico" src="/visitar/visita-residencial-atlantico/media/sofia-entrada.webp"><svg aria-hidden="true" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#faf8f1" fill-opacity=".95"/><path fill="currentColor" d="M25 20.5 41 30 25 39.5Z"/></svg></a></div>
-<div><small>VISITA GUIADA</small><h2>Oi, eu sou a Sofia.</h2><p>Sou a guia virtual do Atlântico. Vem comigo do calçadão até a sacada do apartamento. No caminho, pode me perguntar sobre cada ambiente.</p><a class="line" href="https://www.emespatial.com/visitar/visita-residencial-atlantico/">Começar a visita<svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none"><path d="M3 17L17 3M4 3H17V16"/></svg></a></div></section>
-
+<section class="guide" id="iara" aria-labelledby="guide-title">
+ <div class="intro-iara" id="apresentacao">
+  <small>VISITA GUIADA</small>
+  <h2 id="guide-title">Oi, eu sou a <i>Iara.</i></h2>
+  <p>Sou a guia virtual do Atlântico. São dois apartamentos por andar. Vou te mostrar a vista de cada um e você escolhe por onde começar.</p>
+  <a class="primary" href="/atlantico/#yara" id="go-iara" aria-haspopup="dialog">Começar a visita <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+ </div>
+ <div class="figure-iara" id="visita"><img src="/visitar/residencial-atlantico/galeria/iara.webp" loading="lazy" width="1024" height="1536" alt="Iara, guia virtual da Sonego"></div>
+</section>
 <section class="floor" id="apartamento" aria-labelledby="floor-title">
 <div class="floor-copy"><small>O APARTAMENTO · FINAL 01</small><h2 id="floor-title">A planta em 3D.</h2>
 <p>O living se abre para a sacada com churrasqueira e vista para o mar. Selecione um ambiente na planta para visitá-lo em 360°.</p>
@@ -331,124 +402,244 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
 <details><summary>Coberturas duplex</summary><p>269,11 m² de área privativa, com terraço e piscina de frente para o mar.</p></details></div>
 </section>
 <dialog id="plan-dialog" aria-label="Planta ampliada do Final 01"><div class="zoom-bar"><button aria-label="Reduzir" disabled>−</button><button aria-label="Aumentar">+</button><button aria-label="Fechar planta" autofocus>×</button></div><div class="sheet" tabindex="0"><img alt="Planta completa do Final 01"></div></dialog>
-<section id="ambientes" aria-labelledby="rooms-heading">
- <div class="room-heading" id="lazer">
-  <div><small>AMBIENTES E LAZER</small><h2 id="rooms-heading">Da sala à piscina.</h2></div>
-  <div class="room-nav"><span aria-live="polite" aria-atomic="true" class="room-index"></span><button type="button" aria-label="Página anterior" data-step="-1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button><button type="button" aria-label="Próxima página" data-step="1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
- </div>
+<section id="ambientes" aria-labelledby="rooms-heading" aria-roledescription="carrossel">
+ <div class="room-heading" id="lazer"><div><small>AMBIENTES E LAZER</small><h2 id="rooms-heading">Da sala <i>à piscina.</i></h2></div><div class="room-nav"><span aria-live="polite" aria-atomic="true" class="room-index"></span><button type="button" aria-label="Foto anterior" data-step="-1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button><button type="button" aria-label="Próxima foto" data-step="1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div></div>
  <div class="room-photos">
-  <button type="button" class="room-photo" data-tour="living" aria-label="Ampliar foto · Living" aria-haspopup="dialog" >
-   <img src="/assets/residencial-atlantico/living.webp" loading="lazy" decoding="async" alt="Living integrado com vista para o mar ao entardecer">
-   <span>Living<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></span>
+  <button class="room-photo" type="button" data-tour="piscina" data-title="Piscina frente ao mar" aria-label="Piscina frente ao mar">
+   <img loading="lazy" decoding="async" src="/visitar/residencial-atlantico/galeria/terraco.webp" alt="Deck com espreguiçadeiras junto à piscina e vista para a orla.">
   </button>
-  <button type="button" class="room-photo" data-tour="piscina" aria-label="Ampliar foto · Piscina" aria-haspopup="dialog" >
-   <img src="/assets/residencial-atlantico/piscina.webp" loading="lazy" decoding="async" alt="Piscina com deck e vista para a praia">
-   <span>Piscina<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></span>
+  <button class="room-photo" type="button" data-tour="living" data-title="Sala de estar" aria-label="Sala de estar" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/visitar/residencial-atlantico/galeria/sala-mar.webp" alt="Sofá verde de frente para as ondas na sala iluminada pelo sol.">
   </button>
-  <button type="button" class="room-photo" data-tour="jantar" aria-label="Ampliar foto · Sala de jantar" aria-haspopup="dialog" hidden>
-   <img src="/assets/residencial-atlantico/jantar.webp" loading="lazy" decoding="async" alt="Mesa de jantar junto à cozinha integrada">
-   <span>Sala de jantar<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></span>
+  <button class="room-photo" type="button" data-tour="aerea" data-title="Varandas" aria-label="Varandas" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/visitar/residencial-atlantico/fachada-azul-m.webp" alt="Detalhes das varandas de vidro na fachada do Atlântico.">
   </button>
-  <button type="button" class="room-photo" data-tour="cozinha" aria-label="Ampliar foto · Cozinha" aria-haspopup="dialog" hidden>
-   <img src="/assets/residencial-atlantico/cozinha.webp" loading="lazy" decoding="async" alt="Bancada da cozinha voltada para o living">
-   <span>Cozinha<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></span>
+  <button class="room-photo" type="button" data-tour="entrada" data-title="Entrada" aria-label="Entrada" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/visitar/residencial-atlantico/galeria/entrada.webp" alt="Entrada de vidro entre colunas azuis e jardim.">
   </button>
-  <button type="button" class="room-photo" data-tour="academia" aria-label="Ampliar foto · Academia" aria-haspopup="dialog" hidden>
-   <img src="/assets/residencial-atlantico/academia.webp" loading="lazy" decoding="async" alt="Academia envidraçada com vista externa">
-   <span>Academia<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></span>
+  <button class="room-photo" type="button" data-tour="lobby" data-title="Hall de entrada" aria-label="Hall de entrada" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/assets/residencial-atlantico/hall.webp" alt="Hall com pé-direito duplo e iluminação suspensa.">
   </button>
-  <button type="button" class="room-photo" data-tour="lobby" aria-label="Ampliar foto · Hall de entrada" aria-haspopup="dialog" hidden>
-   <img src="/assets/residencial-atlantico/hall.webp" loading="lazy" decoding="async" alt="Hall de entrada com pé-direito duplo">
-   <span>Hall de entrada<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></span>
+  <button class="room-photo" type="button" data-tour="living" data-title="Living integrado" aria-label="Living integrado" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/assets/residencial-atlantico/living.webp" alt="Living com lareira e sala de jantar ao entardecer.">
+  </button>
+  <button class="room-photo" type="button" data-tour="jantar" data-title="Sala de jantar" aria-label="Sala de jantar" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/assets/residencial-atlantico/jantar.webp" alt="Sala de jantar ao lado da cozinha.">
+  </button>
+  <button class="room-photo" type="button" data-tour="cozinha" data-title="Cozinha" aria-label="Cozinha" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/assets/residencial-atlantico/cozinha.webp" alt="Bancada da cozinha voltada para o living.">
+  </button>
+  <button class="room-photo" type="button" data-tour="living" data-title="Vista do living" aria-label="Vista do living" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/visitar/residencial-atlantico/living-mar-m.webp" alt="O mar visto do sofá, através das janelas do living.">
+  </button>
+  <button class="room-photo" type="button" data-tour="academia" data-title="Academia" aria-label="Academia" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/assets/residencial-atlantico/academia.webp" alt="Academia envidraçada e equipada.">
+  </button>
+  <button class="room-photo" type="button" data-tour="piscina" data-title="Piscina vista de cima" aria-label="Piscina vista de cima" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/visitar/residencial-atlantico/galeria/piscina-aerea.webp" alt="Vista superior da piscina e do terraço.">
+  </button>
+  <button class="room-photo" type="button" data-tour="deck" data-title="Fim de tarde no deck" aria-label="Fim de tarde no deck" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/assets/residencial-atlantico/piscina.webp" alt="Mesa sob o guarda-sol ao entardecer.">
+  </button>
+  <button class="room-photo" type="button" data-tour="calcadao" data-title="Fachada" aria-label="Fachada" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/visitar/residencial-atlantico/galeria/fachada.webp" alt="Fachada vista da rua, com as varandas e a entrada.">
+  </button>
+  <button class="room-photo" type="button" data-tour="deck" data-title="Solário" aria-label="Solário" tabindex="-1">
+   <img loading="lazy" decoding="async" src="/visitar/residencial-atlantico/galeria/deck.webp" alt="Espreguiçadeiras sob as palmeiras junto ao mar.">
   </button>
  </div>
+ <div class="room-caption"><span id="photo-name" aria-live="polite"></span><button type="button" aria-haspopup="dialog"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg>Ampliar</button></div>
 </section>
 <dialog id="room-view" aria-labelledby="current-room">
  <div class="room-top"><span id="current-room"></span><button type="button" autofocus aria-label="Fechar imagem"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
  <div class="room-full"><img alt=""></div>
  <div class="room-bottom"><a class="room-tour">Ver em 360° <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 17L17 3M4 3H17V16"/></svg></a><div class="room-nav"><span aria-live="polite" aria-atomic="true" class="room-index"></span><button type="button" aria-label="Foto anterior" data-step="-1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button><button type="button" aria-label="Próxima foto" data-step="1"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div></div>
 </dialog>
+<dialog id="iara-film" aria-labelledby="film-title">
+ <div class="room-top"><span id="film-title">Visita com a Iara</span><button type="button" autofocus aria-label="Fechar visita"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+ <video controls playsinline preload="none"></video>
+ <div class="film-options">
+  <button data-film>Início</button><button data-film>Final 01</button><button data-film>Final 02</button>
+  <a class="enter-tour" hidden></a>
+ </div>
+</dialog>
 <section class="end" id="contato"><h2>Vamos agendar uma visita?</h2><a class="primary" href="https://wa.me/554891590915?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Atl%C3%A2ntico%20e%20gostaria%20de%20agendar%20uma%20apresenta%C3%A7%C3%A3o.">Conversar pelo WhatsApp <span>↗︎</span></a></section>
 <div class="bottom"><a href="#inicio">Residencial Atlântico ↑</a><span>Imagens e planta ilustrativas. Consulte a Sonego para confirmar medidas e disponibilidade.</span><a href="https://www.emespatial.com/">EME Spatial</a></div>
 </div>
 <script>
 {
- const section = document.getElementById('ambientes');
- const rail = section.querySelector('.room-photos');
- const slides = Array.from(rail.querySelectorAll('.room-photo'));
- const viewer = document.getElementById('room-view');
- const full = viewer.querySelector('.room-full img');
- const narrow = matchMedia('(max-width: 760px)');
- const size = () => narrow.matches ? 1 : 2;
- let selected = 0;
- const format = n => String(n).padStart(2, '0');
- function updateIndex(parent, page, count) {
-   parent.querySelector('.room-index').textContent = format(page + 1) + ' / ' + format(count);
+ const film=document.querySelector('#iara-film');
+ const player=film.querySelector('video');
+ const start=document.querySelector('#go-iara');
+ const selector=film.querySelectorAll('[data-film]');
+ const enter=film.querySelector('.enter-tour');
+ const chapters=[
+    {file:'escolha', cover:'cafe', name:'As duas plantas', cues:[
+      [0.38,2.25,'Senta aqui comigo.'],
+      [2.6,5.16,'São dois apartamentos por andar.'],
+      [5.38,8.63,'Olhando pro mar, o final 01 fica à esquerda.'],
+      [8.65,10.63,'E o final 02, à direita.'],
+      [10.75,13.25,'Qual você quer conhecer primeiro?']
+    ]},
+    {file:'final-01',cover:'sala',name:'Final 01',room:'living',cues:[
+      [0,1.4,'Final 01.'],[1.47,3.57,'Olha o espaço desse living.'],
+      [3.7,5.79,'E o café? É ali fora.'],[5.95,8,'Guardei esse lugar pra você.'],
+      [8.18,10.86,'Agora me diz, com essa vista,'],
+      [10.9,13.57,'quem é que vai ter pressa de terminar o café?']
+    ]},
+    {file:'final-02',cover:'sala2',name:'Final 02',room:'living_f2',cues:[
+      [0,1.3,'Final 02.'],[1.43,4,'Aqui, a sala fica à esquerda.'],
+      [4.23,7.95,'E olha só, da cozinha você já vê o mar.'],
+      [8,10.91,'É só passar pela mesa e você chega na sacada.'],
+      [10.94,12.15,'Com churrasqueira.'],[12.28,14.7,'Acho que a gente chegou bem na hora!']
+    ]}
+  ];
+ const captions=player.addTextTrack('captions','Português','pt-BR');
+ captions.mode='showing';
+ let active=0;
+ function play(index){
+   active=index;
+   const chapter=chapters[index];
+   selector.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+   enter.hidden=!chapter.room;
+   if(chapter.room){
+     enter.href='/visitar/residencial-atlantico/360/#'+chapter.room+'/v08/on';
+     enter.textContent='Entrar no 3D do final 0'+index+' ↗';
+   }
+   player.pause();
+   player.poster='/atlantico/'+chapter.cover+'.webp';
+   player.src='/atlantico/'+chapter.file+'.mp4';
+   player.setAttribute('aria-label',chapter.name+' com a Iara');
+   for(const cue of Array.from(captions.cues||[]))captions.removeCue(cue);
+   if(window.VTTCue)chapter.cues.forEach(parts=>captions.addCue(new VTTCue(...parts)));
+   player.play().catch(()=>{ /* Os controles nativos continuam disponíveis. */ });
  }
- function renderPage() {
-   const page = Math.floor(selected / size());
-   rail.classList.toggle('balanced', !narrow.matches && page === 1);
-   slides.forEach((slide,i)=>slide.hidden = Math.floor(i / size()) !== page);
-   updateIndex(section,page,Math.ceil(slides.length / size()));
- }
- function renderFull() {
-   const slide=slides[selected], image=slide.querySelector('img');
-   full.src=image.src;
-   full.alt=image.alt;
-   viewer.querySelector('#current-room').textContent=slide.querySelector('span').textContent;
-   viewer.querySelector('.room-tour').href='/visitar/residencial-atlantico/360/#'+slide.dataset.tour;
-   updateIndex(viewer,selected,slides.length);
- }
- function step(direction) {
-   const stride=viewer.open ? 1 : size();
-   selected=(selected+direction*stride+slides.length)%slides.length;
-   if(viewer.open)renderFull();
-   else renderPage();
- }
- function bindGallery(root,stage) {
-   root.querySelectorAll('[data-step]').forEach(button=>{
-     button.addEventListener('click',()=>step(Number(button.dataset.step)));
+ start.onclick=event=>{
+   if(!film.showModal||event.ctrlKey||event.metaKey||event.shiftKey)return;
+   event.preventDefault();
+   film.showModal();
+   play(0);
+ };
+ selector.forEach((b,index)=>b.onclick=()=>play(index));
+ film.querySelector('.room-top button').onclick=()=>film.close();
+ film.onclose=()=>{player.pause();player.removeAttribute('src');player.load()};
+ player.onended=()=>{if(!active)selector[1].focus({preventScroll:true});else enter.focus({preventScroll:true})};
+}
+{
+ const gallery=document.querySelector('#ambientes');
+ const rail=gallery.querySelector('.room-photos');
+ const photos=Array.from(rail.children);
+ const viewer=document.querySelector('#room-view');
+ const image=viewer.querySelector('.room-full img');
+ const counter=(root,index,n)=>root.querySelector('.room-index').textContent=[index+1,n].map(v=>String(v).padStart(2,'0')).join('  /  ');
+ let active=0;
+ function layout(){
+   const w=rail.clientWidth,h=rail.clientHeight;
+   const ratioOf=photo=>{
+      const img=photo.firstElementChild;
+      const ratio=img.naturalWidth?img.naturalWidth/img.naturalHeight:img.src.includes('/assets/')?1.65:.8;
+      return ratio;
+   };
+   const widthOf=photo=>Math.min(w*(w<761 ? .72 : .6),h*ratioOf(photo));
+   const center=widthOf(photos[active]);
+   const rowHeight=w<761?h:Math.min(h,center/ratioOf(photos[active]));
+   photos.forEach((photo,i)=>{
+     let d=i-active;
+     if(Math.abs(d)>photos.length/2)d-=Math.sign(d)*photos.length;
+     const depth=Math.abs(d);
+     const width=widthOf(photo);
+     const scale=[1,.82,.64,.48,.36][depth]||.28;
+     const edge=(w-center)/2;
+     const offset=depth?center/2+edge*([0,.42,.72,.92,1.15][depth]||1.3)-width*scale/2:0;
+     photo.style.width=width+'px';
+     photo.style.height=rowHeight+'px';
+     photo.style.setProperty('--shift',Math.sign(d)*offset+'px');
+     photo.style.setProperty('--scale',scale);
+     photo.style.setProperty('--blur',([0,2,4,6,7][depth]??8)+'px');
+     photo.style.zIndex=10-depth;
+     photo.style.opacity=[1,.88,.6,.42,0][depth]||0;
+     photo.style.pointerEvents=depth>3?'none':'auto';
+     photo.tabIndex=depth?-1:0;
+     photo.setAttribute('aria-current',String(!depth));
+     photo.setAttribute('aria-label',(depth?'Destacar ':'Ampliar ')+photo.dataset.title);
    });
-   root.addEventListener('keydown',event=>{
-     if(event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key))return;
-     event.preventDefault();
-     event.stopPropagation();
-     const focusedPhoto=event.target.closest('.room-photo');
-     step(event.key==='ArrowRight'?1:-1);
-     if(focusedPhoto)rail.querySelector('.room-photo:not([hidden])').focus({preventScroll:true});
+ }
+ function update(){
+   layout();
+   counter(gallery,active,photos.length);
+   document.querySelector('#photo-name').textContent=photos[active].dataset.title;
+ }
+ function display(){
+   const photo=photos[active];
+   image.src=photo.firstElementChild.src;
+   image.alt=photo.firstElementChild.alt;
+   viewer.querySelector('#current-room').textContent=photo.dataset.title;
+   viewer.querySelector('.room-tour').href='/visitar/residencial-atlantico/360/#'+photo.dataset.tour;
+   counter(viewer,active,photos.length);
+ }
+ function openPhoto(){
+   display();
+   viewer.showModal();
+ }
+ function move(n){
+   active=(active+n+photos.length)%photos.length;
+   if(viewer.open)display();
+   else update();
+ }
+ function controls(root,stage){
+   root.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>move(Number(button.dataset.step)));
+   root.addEventListener('keydown',e=>{
+     if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+     e.preventDefault();
+     move(e.key==='ArrowRight'?1:-1);
+     if(e.target.closest('.room-photo'))photos[active].focus({preventScroll:true});
    });
    let start=null;
-   stage.addEventListener('touchstart',event=>{
-     start=event.touches.length===1?event.touches[0]:null;
-   },{passive:true});
+   stage.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
    stage.addEventListener('touchcancel',()=>{start=null},{passive:true});
-   stage.addEventListener('touchend',event=>{
+   stage.addEventListener('touchend',e=>{
      if(!start)return;
-     const end=event.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+     const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
      start=null;
-     if(Math.abs(dx)>45 && Math.abs(dx)>1.6*Math.abs(dy)){
-       if(event.cancelable)event.preventDefault();
-       step(dx<0?1:-1);
+     if(Math.abs(dx)>38&&Math.abs(dx)>1.5*Math.abs(dy)){
+       if(e.cancelable)e.preventDefault();
+       move(dx<0?1:-1);
+     }else if(stage===rail && e.cancelable && Math.hypot(dx,dy)<9){
+       const photo=e.target.closest('.room-photo');
+       if(photo){e.preventDefault();photo.click()}
      }
    },{passive:false});
  }
- slides.forEach((slide,i)=>slide.addEventListener('click',()=>{
-   selected=i;
-   renderFull();
-   viewer.showModal();
- }));
+ photos.forEach((photo,i)=>{
+    photo.firstElementChild.addEventListener('load',layout);
+    photo.onclick=()=>{
+       if(i===active)return openPhoto();
+       active=i;
+       update();
+    };
+ });
+ gallery.querySelector('.room-caption button').onclick=()=>openPhoto();
  viewer.querySelector('.room-top button').onclick=()=>viewer.close();
- viewer.addEventListener('click',event=>{
-   if(event.target===viewer || event.target===full.parentElement)viewer.close();
- });
+ viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===image.parentElement)viewer.close()});
  viewer.addEventListener('close',()=>{
-   renderPage();
-   slides[selected].focus({preventScroll:true});
+   update();photos[active].focus({preventScroll:true});
  });
- bindGallery(section,rail);
- bindGallery(viewer,full.parentElement);
- narrow.addEventListener('change',renderPage);
- renderPage();
+ controls(gallery,rail);
+ controls(viewer,image.parentElement);
+ // A tap immediately after a swipe need not synthesize a click on touch screens.
+ let tap=null;
+ viewer.addEventListener('touchstart',e=>{
+   tap=e.touches.length===1 && e.target.closest('button') ? e.touches[0] : null;
+ },{passive:true});
+ viewer.addEventListener('touchend',e=>{
+   const start=tap, end=e.changedTouches[0];
+   tap=null;
+   if(!start||!e.cancelable||Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>=9)return;
+   e.preventDefault();
+   e.target.closest('button').click();
+ },{passive:false});
+ new ResizeObserver(layout).observe(rail);
+ update();
 }
 const dlg=document.getElementById('plan-dialog');
 const sheet=dlg.querySelector('.sheet'),[minus,plus,closeMap]=dlg.querySelectorAll('.zoom-bar button');
