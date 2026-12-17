@@ -86,6 +86,8 @@
     }
   ],
   "rewrites": [
+    {"source": "/atlantico", "destination": "/atlantico/index.html"},
+    {"source": "/atlantico/", "destination": "/atlantico/index.html"},
     {"source": "/sennatower", "destination": "/sennatower/index.html"},
     {"source": "/sennatower/", "destination": "/sennatower/index.html"},
     {"source": "/atlantico-ion/v1/assets/:asset/endpoint", "destination": "/api/atlantico-entorno?asset=:asset"},

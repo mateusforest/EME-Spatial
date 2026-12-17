@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visite o Residencial Atlântico · Sonego</title>
+<meta name="description" content="Conheça os dois apartamentos com a Yara ou explore o Residencial Atlântico em 3D, de frente para o mar em Balneário Rincão, SC.">
+<meta name="theme-color" content="#102f39">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Residencial Atlântico · Entre no apartamento">
+<meta property="og:description" content="Escolha a visita com a Yara ou entre direto no 3D.">
+<meta property="og:image" content="https://www.emespatial.com/atlantico/orla.webp">
+<meta property="og:url" content="https://www.emespatial.com/atlantico">
+<link rel="icon" href="/atlantico/simbolo.webp">
+<link rel="preload" href="/atlantico/atlantico.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/atlantico/visita.css">
+<script src="/atlantico/visita.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="play" viewBox="0 0 20 20"><path d="M5 3.4q0-1.4 1.3-.65L17 9.2q1.25.8 0 1.6L6.3 17.25Q5 18 5 16.6Z" fill="currentColor"/></symbol>
+</svg>
+<main id="home">
+ <picture class="ocean">
+  <source media="(max-width:650px) and (orientation:portrait)" srcset="/atlantico/orla-m.webp">
+  <img src="/atlantico/orla.webp" alt="" fetchpriority="high">
+ </picture>
+ <div class="shell">
+  <header>
+   <h1><span>Residencial</span>Atlântico</h1>
+   <p>Balneário Rincão <i></i> SC</p>
+  </header>
+  <nav aria-label="Escolha sua visita">
+   <a class="option guided" id="begin" href="/atlantico/escolha.mp4" aria-haspopup="dialog">
+    <span class="photo"><img src="/atlantico/yara.webp" alt=""><span class="badge"><svg><use href="#play"/></svg></span></span>
+    <span><strong>Visita com a Yara</strong><small>Conheça as duas plantas</small></span>
+    <svg class="next"><use href="#arrow"/></svg>
+   </a>
+   <a class="option free" href="https://www.emespatial.com/visitar/residencial-atlantico/360/#living/v08/on">
+    <span class="photo"><img src="/atlantico/sala.webp" alt=""><span class="badge angle">360°</span></span>
+    <span><strong>Entrar no 3D</strong><small>Explore no seu ritmo</small></span>
+    <svg class="next"><use href="#arrow"/></svg>
+   </a>
+  </nav>
+  <footer><img alt="Sonego" src="/atlantico/sonego.svg"><i></i><span class="spatial"><img alt="" src="/atlantico/simbolo.webp"><img alt="Spatial" src="/atlantico/spatial.webp"></span></footer>
+ </div>
+</main>
+<dialog id="guide" aria-labelledby="title">
+ <div class="inner">
+  <div class="bar"><button type="button" class="back" aria-label="Voltar ao início" autofocus><svg><use href="#arrow"/></svg></button>
+  <div class="host"><img src="/atlantico/yara.webp" alt=""><div><h2 id="title">Visita com a Yara</h2><p>Residencial Atlântico</p></div></div><span></span></div>
+  <div class="stage">
+   <div class="player">
+    <video controls playsinline preload="none" poster="/atlantico/cafe.webp" aria-label="Apresentação das plantas pela Yara"></video>
+    <button type="button" id="retry" hidden>Reproduzir vídeo</button>
+   </div>
+   <p id="subtitle"></p>
+  </div>
+  <section id="choices" aria-label="Escolha a planta">
+   <h3>Qual você quer conhecer?</h3>
+   <div class="units">
+    <button type="button" data-final="1"><img alt="" src="/atlantico/sala.webp"><span>Final 01<small>À esquerda</small></span><svg><use href="#play"/></svg></button>
+    <button type="button" data-final="2"><img alt="" src="/atlantico/sala2.webp"><span>Final 02<small>À direita</small></span><svg><use href="#play"/></svg></button>
+   </div>
+  </section>
+  <section id="explore" hidden>
+   <a id="room" class="action">Entrar no 3D<svg><use href="#arrow"/></svg></a>
+   <div><button id="alternate" type="button"></button><button id="plans" type="button">Rever plantas</button></div>
+  </section>
+  <p class="note">Yara é uma guia virtual. Imagens ilustrativas.</p>
+ </div>
+</dialog>
+</body>
+</html>
