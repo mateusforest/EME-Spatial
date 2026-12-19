@@ -3,7 +3,7 @@
 // interna acesa e outro apagada. O apartamento existe nos dois finais (01 e 02, espelhados) e a sacada em cada andar.
 // Todos os panoramas olham para o mesmo norte (centro = mar), então trocar de luz ou andar mantém a direção do olhar.
 // O desenho é do motor.js: cubo de seis faces, mar que se mexe e a ida até o ponto vizinho (filme, ou virar e fundir).
-// Campos do manifesto além do básico: ponto.usa {hora: hora da imagem}, ponto.som (ambiente sonoro), grupo.curto, grupo.estilo,
+// Campos do manifesto além do básico: ponto.usa {hora: hora da imagem}, grupo.curto, grupo.estilo,
 // sol.por {estação: horários} quando verão e inverno têm horários diferentes. Horário é número (8) ou texto ('1530' = 15h30).
 (() => {
   'use strict';
@@ -22,7 +22,7 @@
   const grupoDe = n => dados.grupos.find(x => x.id === dados.pontos[n].grupo);
   let dados, sol, motor, tam = 'm', horaPadrao;
   const camada = $('#marcas'); let marcasNoAr = [];
-  let pref = { hora: 'amanhecer', luz: 'on' };
+  let pref = { hora: 'amanhecer', luz: 'on', andar: 0 };      // andar: o escolhido para a vista da sacada (0 = o do apartamento decorado)
   let atual = null, indo = null;          // { ponto, hora, luz }
   let ocupado = false, pendente = null, relogio = 0, ficha = 0, primeira = true, dicaNoAr = false;
   const vistos = new Set(), cones = [], passos = [];      // passos: pontos visitados e para onde se olhava, para o botão de voltar
@@ -201,8 +201,14 @@
     mostrar(n, { andando: true, rumo: m.yaw, guiado: true });
   }
 
+  // a vista da sacada existe em cada andar; o apartamento decorado, só num. Quem escolhe um andar e entra volta a ele ao sair para a sacada
+  const noAndar = n => { const a = dados.pontos[n] && dados.pontos[n].andares; return a && pref.andar && a[pref.andar] ? a[pref.andar] : n; };
+  const andarDe = n => dados.pontos[n].andar || 0;
+
   function mostrar(ponto, o = {}) {
     if (!dados || !motor) return;
+    if (dados.pontos[ponto] && dados.pontos[ponto].base) pref.andar = andarDe(ponto);
+    ponto = noAndar(ponto);
     if (!o.guiado) { rota = []; depois = []; guiado = false; }
     const alvo = resolver(ponto, pref.hora, pref.luz);
     if (!alvo) return;
@@ -226,7 +232,6 @@
       clearTimeout(relogio); if (!dicaNoAr) calar();
       if (mesmo) return;
       if (o.voltando) passos.pop(); else if (de) { passos.push({ ponto: de.ponto, olhar: [motor.yaw, motor.pitch, motor.hfov] }); if (passos.length > 40) passos.shift(); }
-      ambientar(alvo.ponto);
     };
     motor.ir(cena(alvo), { olhar, andar: !!o.andando, rumo: o.rumo, filme, depois, aoComecar }).then(ok => { if (ok) carregou(); }, falhar);
   }
@@ -242,6 +247,7 @@
     atualizar();
     const g = grupoDe(atual.ponto), g0 = antes && grupoDe(antes.ponto);
     if (g.estilo && g0 && g0.final && g0.final !== g.final) dizer('Final ' + g.final + ' · ' + g.estilo, 2500);      // trocou de apartamento: diz a decoração
+    else if (antes && dados.pontos[antes.ponto].base && !dados.pontos[atual.ponto].base && g.final) dizer('Apartamento decorado, no ' + (dados.andar || 10) + 'º andar. A vista de cada andar fica na sacada.', 6000);
     if (primeira) {
       primeira = false;
       $('#acoes').hidden = false;
@@ -460,96 +466,6 @@
     b.setAttribute('aria-expanded', String(sim)); $('#sol').classList.toggle('aberto', sim); medirLivre(); porMarcas();
   }
 
-  // ---------------------------------------------------------------- som do ambiente
-  // laços com 0,25 s repetidos nas duas pontas: a volta é dada no meio dessa folga e a emenda não aparece em navegador nenhum
-  const LACOS = { mar: 24, rua: 22.99394, dentro: 19.064, garagem: 19.10884 }, FOLGA = 0.125;
-  const MISTURAS = {
-    interior: { dentro: 0.32 }, sacada: { mar: 0.5, rua: 0.1 }, piscina: { mar: 0.5 }, praia: { mar: 1 }, calcadao: { mar: 0.6, rua: 0.45, buzina: 0.5 },
-    entrada: { rua: 0.55, mar: 0.22, buzina: 0.6 }, portao: { garagem: 0.35, rua: 0.4, buzina: 0.45 }, garagem: { garagem: 0.6 }, aerea: { mar: 0.4, rua: 0.12 },
-  };
-  function somDe(n) {
-    const p = dados.pontos[n], b = base(n).replace(/_f2$/, '');
-    if (p.som && MISTURAS[p.som]) return MISTURAS[p.som];
-    if (n === 'garagem_frente') return MISTURAS.portao;
-    if (/^garagem/.test(n)) return MISTURAS.garagem;
-    if (/^(piscina|deck|prainha|churrasqueira)/.test(b)) return MISTURAS.piscina;
-    return MISTURAS[b.split('_')[0]] || MISTURAS.interior;
-  }
-  const somBtn = $('#som'), guardado = () => { try { return localStorage.getItem('atlantico-som') === '1'; } catch (e) { return false; } };
-  let quer = guardado(), ac = null, mestre = null, relogioBuzina = 0, mistura = {};
-  const nos = {};
-
-  async function trazer(nome) {
-    const r = await fetch('./som/' + nome + '.mp3?v=' + dados.v);
-    if (!r.ok) throw new Error(nome);
-    const dado = await r.arrayBuffer();
-    return new Promise((ok, erro) => ac.decodeAudioData(dado, ok, erro));
-  }
-  const volume = (g, v, s) => { const t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, s); };
-
-  function ambientar(ponto) {
-    if (!ac || !quer) return;
-    mistura = somDe(ponto);
-    for (const nome of Object.keys(LACOS)) {
-      const v = mistura[nome] || 0;
-      if (!nos[nome] && v) {
-        const no = nos[nome] = { g: ac.createGain() };
-        no.g.gain.value = 0; no.g.connect(mestre);
-        trazer(nome).then(buf => {
-          const f = ac.createBufferSource();
-          f.buffer = buf; f.loop = true; f.loopStart = FOLGA; f.loopEnd = FOLGA + LACOS[nome]; f.connect(no.g); f.start(0, FOLGA + Math.random() * LACOS[nome]);
-          volume(no.g, mistura[nome] || 0, 0.5);
-        }).catch(() => { delete nos[nome]; if (quer) { desligar(false); dizer('O som não carregou. Ligue de novo para tentar.', 4000); } });
-      } else if (nos[nome]) volume(nos[nome].g, v, 0.5);
-    }
-    clearTimeout(relogioBuzina);
-    if (mistura.buzina) relogioBuzina = setTimeout(buzinar, 9000 + Math.random() * 16000);
-  }
-
-  let buzina = null;
-  async function buzinar() {       // longe, de vez em quando, cada vez de um lado
-    const v = mistura.buzina;
-    if (!ac || !quer || !v || document.hidden) return;
-    try { buzina = buzina || await trazer('buzina'); } catch (e) { return; }
-    const f = ac.createBufferSource(), g = ac.createGain();
-    f.buffer = buzina; f.playbackRate.value = 0.92 + Math.random() * 0.14; g.gain.value = v * 0.16; f.connect(g);
-    if (ac.createStereoPanner) { const l = ac.createStereoPanner(); l.pan.value = Math.random() * 1.4 - 0.7; g.connect(l); l.connect(mestre); } else g.connect(mestre);
-    f.start();
-    relogioBuzina = setTimeout(buzinar, 30000 + Math.random() * 45000);
-  }
-
-  function pintarSom() {
-    const t = quer ? 'Desligar o som do ambiente' : 'Ligar o som do ambiente';
-    somBtn.setAttribute('aria-pressed', String(quer)); somBtn.setAttribute('aria-label', t); somBtn.title = t;
-  }
-  const lembrar = v => { try { localStorage.setItem('atlantico-som', v ? '1' : '0'); } catch (e) { /* sem armazenamento: vale só para esta visita */ } };
-  function ligar() {        // só depois de um toque: o navegador não deixa tocar antes
-    quer = true; pintarSom();
-    if (!ac) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) { quer = false; somBtn.hidden = true; return; }
-      ac = new AC(); mestre = ac.createGain(); mestre.gain.value = 0; mestre.connect(ac.destination);
-    }
-    ac.resume(); volume(mestre, 1, 0.3);
-    if (atual) ambientar(atual.ponto);
-  }
-  function desligar(guarda = true) {
-    quer = false; pintarSom(); if (guarda) lembrar(false);
-    clearTimeout(relogioBuzina);
-    if (ac) { volume(mestre, 0, 0.1); setTimeout(() => { if (!quer) ac.suspend(); }, 600); }
-  }
-  function ligarSom() {
-    pintarSom();
-    somBtn.addEventListener('click', () => { if (quer && ac) desligar(); else { lembrar(true); ligar(); } });
-    const primeiro = ev => {        // quem deixou ligado na última visita ouve de novo no primeiro toque
-      if (ev.target.closest && ev.target.closest('#som')) return;
-      for (const t of ['pointerup', 'keydown']) removeEventListener(t, primeiro, true);
-      if (quer && !ac) ligar();
-    };
-    for (const t of ['pointerup', 'keydown']) addEventListener(t, primeiro, true);
-    document.addEventListener('visibilitychange', () => { if (!ac || !quer) return; if (document.hidden) ac.suspend(); else ac.resume(); });
-  }
-
   function ligarControles() {
     if (sol) {
       for (const e of sol.estacoes) {
@@ -574,7 +490,7 @@
       b.addEventListener('click', () => { const p = atual && dados.pontos[atual.ponto]; if (p && p.par && grupoDe(atual.ponto).final !== f.final) mostrar(p.par, { espelhar: true }); });
       finaisEl.append(b);
     }
-    andarSel.addEventListener('change', () => { if (dados.pontos[andarSel.value]) mostrar(andarSel.value, { manter: true }); });
+    andarSel.addEventListener('change', () => { if (dados.pontos[andarSel.value]) { pref.andar = andarDe(andarSel.value); mostrar(andarSel.value, { manter: true }); } });
     for (const h of sol ? [] : dados.horas) {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.hora = h; b.textContent = NOME_HORA[h] || h;
@@ -598,7 +514,6 @@
     $('#abrir-sol').hidden = dados.horas.length < 2 && !Object.values(dados.pontos).some(p => Object.values(p.horas).some(l => l.includes('off')));
     $('#abrir-sol').addEventListener('click', () => abrirSol($('#abrir-sol').getAttribute('aria-expanded') !== 'true'));
     $('#abrir-ambientes').addEventListener('click', () => abrirFolha());
-    ligarSom();
     addEventListener('resize', () => { setaEsq.dataset.para = setaDir.dataset.para = '?'; if (atual) { atualizar(); porMarcas(); } });
     $('#fechar-ambientes').addEventListener('click', () => folha.close());
     folha.addEventListener('click', ev => { if (ev.target === folha) folha.close(); });
@@ -649,7 +564,7 @@
   }
 
   // para conferência: leitura do estado e direção do olhar
-  window.visita360 = { estado: () => ({ atual, indo, ocupado, tam, passos: passos.length, som: { quer, ativo: !!ac && ac.state === 'running', volumes: Object.fromEntries(Object.entries(nos).map(([k, n]) => [k, +n.g.gain.value.toFixed(3)])) }, ...(motor ? motor.estado() : {}) }), olhar: (y, p, h) => motor && motor.olhar(y, p, h), fixar: k => motor && motor.fixar(k) };
+  window.visita360 = { estado: () => ({ atual, indo, ocupado, tam, passos: passos.length, ...(motor ? motor.estado() : {}) }), olhar: (y, p, h) => motor && motor.olhar(y, p, h), fixar: k => motor && motor.fixar(k) };
 
   fetch('./pontos.json', { cache: 'no-cache' })
     .then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))

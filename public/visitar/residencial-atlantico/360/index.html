@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b161d">
+<meta name="theme-color" content="#102e38">
 <title>Visita 360° · Residencial Atlântico</title>
 <meta name="description" content="Caminhe pelo apartamento, pelo lazer e pela orla do Residencial Atlântico em 360°, com o mar em movimento e o sol da manhã.">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./passeio.css?v=18">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./passeio.css?v=20">
 </head>
 <body>
 <main id="palco">
@@ -29,7 +29,7 @@
   <span class="quebra" aria-hidden="true"></span>
   <div class="lugar" id="lugar" hidden>
     <div class="finais" id="finais" role="group" aria-label="Apartamento e decoração" hidden></div>
-    <label class="andar" id="andar-campo" hidden><span>Andar</span><select id="andar"></select></label>
+    <label class="andar" id="andar-campo" hidden><span>Vista do andar</span><select id="andar"></select></label>
   </div>
 </header>
 
@@ -53,7 +53,6 @@
       <div class="finais" id="horas" role="group" aria-label="Luz do sol" hidden></div>
       <button type="button" class="chip luz" id="luz" role="switch" aria-checked="true" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg><span>Luz interna</span><span class="chave" aria-hidden="true"></span></button>
     </div>
-    <button type="button" class="icone redondo" id="som" aria-pressed="false" aria-label="Ligar o som do ambiente" title="Ligar o som do ambiente"><svg class="i mudo" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><svg class="i ligado" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></button>
     <button type="button" class="icone destaque" id="proximo"><span id="proximo-texto">Seguir</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
   </div>
   <p class="aviso"><span class="curto">Perspectiva ilustrativa</span><span class="longo">Perspectiva ilustrativa. Mobiliário, acabamentos, lazer e paisagem são sugestões e podem mudar. Sol calculado para o endereço e a data.</span></p>
@@ -92,7 +91,7 @@
 </div>
 <noscript><p class="dica">A visita 360° precisa de JavaScript. <a href="../">Voltar ao Residencial Atlântico</a></p></noscript>
 
-<script src="./motor.js?v=19" defer></script>
-<script src="./passeio.js?v=19" defer></script>
+<script src="./motor.js?v=20" defer></script>
+<script src="./passeio.js?v=20" defer></script>
 </body>
 </html>

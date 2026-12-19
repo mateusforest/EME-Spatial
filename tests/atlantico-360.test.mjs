@@ -94,8 +94,10 @@ test('os dois finais se espelham e a sacada sobe e desce de andar', { skip: !dad
       assert.equal(q.andar, p.andar, nome);
     }
     const b = p.base && dados.pontos[p.base];
-    if (b && b.andares) { assert.ok(b.andares[p.andar] === nome, nome); assert.deepEqual(p.marcas, [], nome); }
+    if (b && b.andares) { assert.ok(b.andares[p.andar] === nome, nome); assert.deepEqual(p.marcas, b.marcas, nome); }      // de qualquer andar se entra no apartamento decorado pelo piso
     else if (p.base) assert.ok(b && p.marcas.length >= 1, `${nome}: ponto de passagem sem saida`);
+    if (p.andares) assert.ok(!p.andares['1'], `${nome}: o 1º pavimento é o do lazer, os apartamentos começam no 2º`);
+    if (p.andares) assert.deepEqual(Object.keys(p.andares).map(Number).sort((x, y) => x - y), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], `${nome}: são 11 andares de apartamento tipo, do 2º ao 12º`);
     if (p.andares) for (const [a, n] of Object.entries(p.andares)) assert.ok(dados.pontos[n] && (n === nome || dados.pontos[n].andar === Number(a)), `${nome}: ${a}`);
   }
   for (const g of dados.grupos.filter(x => x.final)) assert.ok(nomes.some(n => dados.pontos[n].grupo === g.id), g.id);

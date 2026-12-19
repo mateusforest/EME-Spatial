@@ -1,5 +1,5 @@
 {
- "v": "12170635",
+ "v": "12190115",
  "tamanhos": {
   "m": 1024,
   "g": 2048
@@ -471,7 +471,6 @@
    "par": "sacada_f2",
    "andares": {
     "10": "sacada",
-    "1": "sacada_a01",
     "2": "sacada_a02",
     "3": "sacada_a03",
     "4": "sacada_a04",
@@ -480,7 +479,8 @@
     "7": "sacada_a07",
     "8": "sacada_a08",
     "9": "sacada_a09",
-    "11": "sacada_a11"
+    "11": "sacada_a11",
+    "12": "sacada_a12"
    },
    "andar": 10
   },
@@ -1504,7 +1504,6 @@
    "par": "sacada",
    "andares": {
     "10": "sacada_f2",
-    "1": "sacada_f2_a01",
     "2": "sacada_f2_a02",
     "3": "sacada_f2_a03",
     "4": "sacada_f2_a04",
@@ -1513,7 +1512,8 @@
     "7": "sacada_f2_a07",
     "8": "sacada_f2_a08",
     "9": "sacada_f2_a09",
-    "11": "sacada_f2_a11"
+    "11": "sacada_f2_a11",
+    "12": "sacada_f2_a12"
    },
    "andar": 10
   },
@@ -3822,75 +3822,6 @@
    },
    "base": "garagem2"
   },
-  "sacada_a01": {
-   "nome": "Sacada",
-   "grupo": "apto",
-   "yaw": 0,
-   "pitch": -3,
-   "horas": {
-    "v06": [
-     "on"
-    ],
-    "v08": [
-     "on"
-    ],
-    "v10": [
-     "on"
-    ],
-    "v12": [
-     "on"
-    ],
-    "v14": [
-     "on"
-    ],
-    "v16": [
-     "on"
-    ],
-    "v18": [
-     "on"
-    ],
-    "i06": [
-     "on"
-    ],
-    "i08": [
-     "on"
-    ],
-    "i10": [
-     "on"
-    ],
-    "i12": [
-     "on"
-    ],
-    "i14": [
-     "on"
-    ],
-    "i16": [
-     "on"
-    ],
-    "i18": [
-     "on"
-    ]
-   },
-   "marcas": [],
-   "pos": [
-    -8.56,
-    -0.073,
-    5.5
-   ],
-   "mar": true,
-   "prof": true,
-   "g": true,
-   "usa": {
-    "i18": "i06"
-   },
-   "planta": [
-    0.4006,
-    0.0714
-   ],
-   "base": "sacada",
-   "andar": 1,
-   "par": "sacada_f2_a01"
-  },
   "sacada_a02": {
    "nome": "Sacada",
    "grupo": "apto",
@@ -3940,7 +3871,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4009,7 +3951,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4078,7 +4031,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4147,7 +4111,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4216,7 +4191,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4285,7 +4271,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4354,7 +4351,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4423,7 +4431,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4492,7 +4511,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     -8.56,
     -0.073,
@@ -4512,9 +4542,9 @@
    "andar": 11,
    "par": "sacada_f2_a11"
   },
-  "sacada_f2_a01": {
+  "sacada_a12": {
    "nome": "Sacada",
-   "grupo": "apto2",
+   "grupo": "apto",
    "yaw": 0,
    "pitch": -3,
    "horas": {
@@ -4561,11 +4591,22 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living",
+     "yaw": 159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar",
+     "yaw": -171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
-    2.076,
+    -8.56,
     -0.073,
-    5.5
+    39.16
    ],
    "mar": true,
    "prof": true,
@@ -4577,9 +4618,9 @@
     0.4006,
     0.0714
    ],
-   "base": "sacada_f2",
-   "andar": 1,
-   "par": "sacada_a01"
+   "base": "sacada",
+   "andar": 12,
+   "par": "sacada_f2_a12"
   },
   "sacada_f2_a02": {
    "nome": "Sacada",
@@ -4630,7 +4671,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -4699,7 +4751,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -4768,7 +4831,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -4837,7 +4911,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -4906,7 +4991,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -4975,7 +5071,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -5044,7 +5151,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -5113,7 +5231,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -5182,7 +5311,18 @@
      "on"
     ]
    },
-   "marcas": [],
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
    "pos": [
     2.076,
     -0.073,
@@ -5201,6 +5341,86 @@
    "base": "sacada_f2",
    "andar": 11,
    "par": "sacada_a11"
+  },
+  "sacada_f2_a12": {
+   "nome": "Sacada",
+   "grupo": "apto2",
+   "yaw": 0,
+   "pitch": -3,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "living_f2",
+     "yaw": -159.3,
+     "pitch": -30.0
+    },
+    {
+     "para": "jantar_f2",
+     "yaw": 171.5,
+     "pitch": -30.0
+    }
+   ],
+   "pos": [
+    2.076,
+    -0.073,
+    39.16
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "i18": "i06"
+   },
+   "planta": [
+    0.4006,
+    0.0714
+   ],
+   "base": "sacada_f2",
+   "andar": 12,
+   "par": "sacada_a12"
   }
  },
  "formato": "cubo",
