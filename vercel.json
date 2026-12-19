@@ -86,6 +86,8 @@
     }
   ],
   "rewrites": [
+    {"source": "/ia", "destination": "/ia/index.html"},
+    {"source": "/ia/", "destination": "/ia/index.html"},
     {"source": "/atlantico", "destination": "/atlantico/index.html"},
     {"source": "/atlantico/", "destination": "/atlantico/index.html"},
     {"source": "/sennatower", "destination": "/sennatower/index.html"},

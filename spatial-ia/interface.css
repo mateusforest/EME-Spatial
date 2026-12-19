@@ -1,0 +1,704 @@
+/* Spatial IA */
+body:has(.publicSite) {
+  background: #fafbf9;
+  color: #112a21;
+}
+.publicSite {
+  max-width: 1810px;
+  padding: 0 clamp(20px, 4.5vw, 90px);
+  --green: #123f31;
+  --line: #dbe2dc;
+  --muted: #596a61;
+}
+.iaNav {
+  height: 82px;
+  border: 0;
+  gap: 20px;
+}
+.iaNav .brand em {
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  vertical-align: top;
+  display: inline-block;
+  margin-top: 1px;
+}
+.iaNav .brand img {
+  border-radius: 10px;
+}
+.iaNav nav {
+  gap: clamp(24px, 3vw, 55px);
+}
+.iaNav .balanceBtn,
+.iaNav nav button {
+  color: #20372e;
+  font-weight: 500;
+}
+.myOrders,
+.seeCompare,
+.promptActions button,
+.promptActions label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.myOrders {
+  background: #123a2f;
+  color: white;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 13px 19px;
+}
+.myOrders:hover,
+.startIA:hover {
+  background: #235c47;
+}
+.mobileNav {
+  display: none;
+}
+.spot {
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(482px, 39vw, 690px);
+  border-radius: 23px;
+  color: white;
+  background: #27342c;
+  scroll-margin-top: 100px;
+  margin: 0 -1.55vw;
+}
+.spot:before,
+.panorama {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.spot:before {
+  content: '';
+  background:
+    linear-gradient(90deg, rgba(7, 22, 18, 0.8), rgba(16, 28, 25, 0.43) 36%, transparent 77%),
+    linear-gradient(0deg, #10191056, transparent 46%);
+}
+.panorama {
+  object-fit: cover;
+  z-index: -2;
+  animation: unveil 0.55s ease-out;
+}
+@keyframes unveil {
+  from {
+    opacity: 0.68;
+    transform: scale(1.012);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.stageContent {
+  width: min(53%, 715px);
+  padding: clamp(38px, 4.4vw, 87px) 0;
+  margin-left: clamp(32px, 5vw, 98px);
+}
+.stageContent h1 {
+  font-weight: 455;
+  font-size: clamp(64px, 6.05vw, 105px);
+  letter-spacing: -0.062em;
+  line-height: 0.99;
+  text-shadow: 0 2px 30px #031f1526;
+}
+.stageContent h1 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  font-size: 1.085em;
+}
+.stageContent > p {
+  color: #fff;
+  max-width: 410px;
+  text-wrap: balance;
+  font-size: clamp(15px, 1.21vw, 21px);
+  line-height: 1.48;
+  margin: 20px 0 28px;
+  font-weight: 395;
+  letter-spacing: -0.012em;
+}
+.composer {
+  max-width: 620px;
+  color: #16332a;
+  background: rgba(255, 255, 253, 0.966);
+  border: 1px solid #ffffffc9;
+  border-radius: 20px;
+  box-shadow: 0 9px 44px #091a171e;
+  padding: 16px 15px 13px;
+  transition: box-shadow 0.2s;
+}
+.composer:focus-within {
+  box-shadow:
+    0 0 0 4px #ffffff51,
+    0 8px 50px #0b221810;
+}
+.composer textarea {
+  resize: none;
+  background: transparent;
+  font-size: 16px;
+  padding: 3px 5px;
+  width: 100%;
+  min-height: 57px;
+  height: 57px;
+  display: block;
+  line-height: 1.45;
+  outline: none;
+  box-shadow: none;
+  border: none;
+  letter-spacing: -0.01em;
+}
+.composer textarea::placeholder {
+  color: #64736a;
+}
+.promptActions {
+  margin-top: 10px;
+  min-height: 40px;
+}
+.promptActions label,
+.previewRef,
+.startIA {
+  position: relative;
+  cursor: pointer;
+  border: 1px solid #dce3de;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  padding: 9px 13px;
+  color: #294439;
+  border-radius: 26px;
+  font-weight: 505;
+  white-space: nowrap;
+}
+.promptActions label:hover {
+  background: #e9efea;
+}
+.promptActions label:focus-within {
+  outline: 2px solid #368961;
+}
+.promptActions label :is(input, select) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+}
+.previewRef {
+  max-width: 33%;
+  padding: 4px 10px 4px 4px;
+}
+.previewRef span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.previewRef img {
+  object-fit: cover;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.smartSelect span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.smartSelect {
+  min-width: 0;
+}
+.startIA {
+  background: #143f31;
+  margin-left: auto;
+  color: white;
+  border: 0;
+  padding: 12px 19px;
+}
+.promptError {
+  background: #fff5e8;
+  color: #8d340d;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+.sceneTools {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: 29px;
+  right: 30px;
+  gap: 22px;
+}
+.sceneTools .row {
+  gap: 6px;
+}
+.sceneTools .row button {
+  border: 1px solid #ffffff75;
+  border-radius: 10px;
+  overflow: hidden;
+  width: 60px;
+  height: 44px;
+  opacity: 0.85;
+}
+.sceneTools .row button.current {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  margin: 0 5px;
+  opacity: 1;
+}
+.sceneTools img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.seeCompare {
+  background: #10201766;
+  border: 1px solid #ffffff75;
+  font-size: 13px;
+  padding: 11px 16px;
+  backdrop-filter: blur(16px);
+  border-radius: 40px;
+}
+.seeCompare:hover {
+  background: #122a21a8;
+}
+#solucoes {
+  padding: 44px 0 49px;
+  border: 0;
+}
+#solucoes > .between {
+  gap: 24px;
+}
+.publicSite .filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  margin: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.publicSite .filters button {
+  flex: none;
+  font-size: 13px;
+  color: #5e6a64;
+  font-weight: 465;
+  padding: 8px 14px;
+  border-radius: 24px;
+}
+.publicSite .filters button.active,
+.publicSite .filters button:hover {
+  color: #123c2d;
+  background: #e5ede7;
+}
+.rail > button > div {
+  border-radius: 15px;
+  aspect-ratio: 1.55;
+}
+.rail .priceTag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  color: white;
+  font-size: 11.5px;
+  padding: 6px 10px;
+  border-radius: 30px;
+  background: #0b231b9c;
+  backdrop-filter: blur(14px);
+}
+.rail > button > small {
+  font-size: 14px;
+}
+.rail > button > h3 {
+  letter-spacing: -0.03em;
+  font-weight: 570;
+}
+.caseIA {
+  position: relative;
+  border-radius: 20px;
+  min-height: 310px;
+  height: clamp(310px, 27vw, 475px);
+  display: flex;
+  align-items: end;
+  color: white;
+  padding: clamp(28px, 4vw, 72px);
+  background:
+    linear-gradient(56deg, #061a18da, transparent 85%),
+    url(/visitar/residencial-atlantico/galeria/sala-mar.webp) center 55% / cover;
+  margin-bottom: 44px;
+}
+.caseIA h2 {
+  font-size: clamp(35px, 3.5vw, 64px);
+  font-weight: 480;
+  letter-spacing: -0.045em;
+  margin-top: 14px;
+}
+.caseIA p {
+  color: white;
+  margin-bottom: 23px;
+}
+#planos {
+  border: none;
+  padding-top: 16px;
+}
+.estimator {
+  margin: 18px 0 0;
+}
+.estimator p {
+  margin: 0;
+}
+.estimator select {
+  width: auto;
+  max-width: 100%;
+  border-radius: 24px;
+  padding: 10px 16px;
+}
+.prices .card {
+  background: white;
+  border-radius: 20px;
+}
+.prices .featured {
+  background: #e6efe8;
+  border-color: #cfdfd5;
+}
+.prices h3 {
+  font-weight: 540;
+  font-size: clamp(28px, 2.8vw, 48px);
+}
+.prices h3 small {
+  display: inline;
+  font-weight: 420;
+  letter-spacing: 0;
+}
+.prices p {
+  margin-bottom: 12px;
+}
+.yield {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin: 20px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.prices .btn {
+  margin-top: auto;
+}
+.inStudio .iaNav {
+  border-bottom: 1px solid var(--line);
+}
+.inStudio .iaForm .card {
+  min-width: 0;
+}
+.inStudio .iaForm .upload {
+  background: white;
+}
+.inStudio .levels button.on {
+  background: #183f33;
+  color: #fff;
+}
+.inStudio .levels button.on small {
+  color: #f1f8f5;
+}
+.orderBottom {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.orderBottom b {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.navList,
+.myJob {
+  display: grid;
+  gap: 12px;
+}
+.navList button {
+  text-align: left;
+  font-size: 18px;
+  padding: 13px;
+}
+.myJob {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.myJob details {
+  font-size: 13px;
+  cursor: pointer;
+}
+.myJob p,
+.jobDetail {
+  white-space: pre-wrap;
+}
+.refill {
+  width: 100%;
+  justify-content: space-between;
+}
+.refine {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+@media (min-width: 861px) {
+  .iaPre {
+    position: sticky;
+    top: 18px;
+  }
+}
+@media (max-width: 1140px) {
+  .stageContent {
+    width: 60%;
+  }
+  .sceneTools {
+    flex-direction: column-reverse;
+    align-items: end;
+    gap: 16px;
+  }
+  .iaNav nav {
+    gap: 18px;
+  }
+  .publicSite .filters {
+    gap: 0;
+  }
+  .publicSite .filters button {
+    padding: 8px 11px;
+  }
+}
+@media (max-width: 940px) {
+  .iaNav nav {
+    display: none;
+  }
+  .mobileNav {
+    display: inline-grid;
+    place-items: center;
+    padding: 9px;
+  }
+  .publicSite .filters {
+    order: 3;
+    flex-basis: 100%;
+  }
+  #solucoes > .between {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .spot {
+    min-height: 500px;
+  }
+  .stageContent {
+    width: 65%;
+  }
+  .promptActions label {
+    padding: 9px 11px;
+  }
+  .addRef span {
+    display: none;
+  }
+  .iaForm .levels button {
+    flex-basis: 26%;
+  }
+}
+@media (max-width: 740px) {
+  .iaNav {
+    gap: 9px;
+    height: 70px;
+  }
+  .iaNav .brand {
+    font-size: 23px;
+    gap: 6px;
+  }
+  .iaNav .brand img {
+    height: 32px;
+    width: 32px;
+    display: block;
+  }
+  .iaNav .balanceBtn {
+    gap: 4px;
+    margin-right: 0;
+  }
+  .iaNav .row {
+    gap: 6px;
+  }
+  .myOrders {
+    font-size: 0;
+    padding: 10px;
+    gap: 0;
+  }
+  .iaNav .brand em {
+    font-size: 12px;
+  }
+  .spot {
+    min-height: 535px;
+    align-items: end;
+    border-radius: 18px;
+    margin: 0 -7px;
+  }
+  .spot:before {
+    background: linear-gradient(0deg, #081e18cc, #0b1f187d 55%, #101d1620);
+  }
+  .stageContent {
+    margin: 0;
+    width: 100%;
+    padding: 115px 18px 24px;
+  }
+  .stageContent h1 {
+    font-size: clamp(52px, 10.5vw, 70px);
+  }
+  .stageContent > p {
+    font-size: 15px;
+    max-width: 325px;
+    margin: 17px 0 24px;
+    text-wrap: pretty;
+  }
+  .sceneTools {
+    inset: 18px 18px auto;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sceneTools .row button {
+    width: 36px;
+    height: 29px;
+    border-radius: 6px;
+  }
+  .seeCompare {
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+  .composer {
+    padding: 11px;
+    border-radius: 16px;
+  }
+  .composer textarea {
+    height: 71px;
+    min-height: 60px;
+  }
+  .composer .row {
+    gap: 6px;
+  }
+  .promptActions label {
+    font-size: 12px;
+    padding: 9px;
+    gap: 4px;
+  }
+  .smartSelect > svg:first-child,
+  .previewRef span {
+    display: none;
+  }
+  .promptActions button.previewRef {
+    padding: 3px 6px 3px 3px;
+    gap: 3px;
+  }
+  .startIA {
+    font-size: 12px;
+    padding: 11px 13px;
+  }
+  #solucoes {
+    padding: 30px 0;
+  }
+  .caseIA .btn {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .caseIA .row {
+    gap: 7px;
+  }
+  .caseIA h2 {
+    line-height: 1.02;
+  }
+  .rail > button {
+    flex-basis: 73%;
+  }
+  .caseIA {
+    margin-bottom: 21px;
+  }
+  .iaForm .upload {
+    padding: 14px;
+  }
+  .inStudio .iaTool {
+    padding-top: 18px;
+  }
+  .inStudio .heading {
+    margin-bottom: 14px;
+  }
+  .inStudio .iaTool .heading .row {
+    display: none;
+  }
+  .inStudio .iaPre > .between {
+    margin-bottom: 12px;
+  }
+  .inStudio .iaForm {
+    gap: 16px;
+  }
+  .estimator select {
+    width: 100%;
+  }
+}
+@media (max-width: 415px) {
+  .iaNav .balanceBtn span,
+  .startIA svg {
+    display: none;
+  }
+  .stageContent {
+    padding: 90px 12px 14px;
+  }
+  .stageContent h1,
+  .stageContent > p {
+    padding-inline: 5px;
+  }
+  .sceneTools {
+    gap: 8px;
+    inset: 17px 12px auto;
+  }
+  .seeCompare {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .stageContent h1 {
+    font-size: clamp(43px, 13vw, 54px);
+  }
+  .spot {
+    min-height: 490px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panorama {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.promptActions label span {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.navList button:hover {
+  background: var(--wash);
+}
+.publicSite .card .btn {
+  justify-content: center;
+}
+.send3D {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  z-index: 2;
+  background: #fffc;
+}
+@media (max-width: 680px) {
+  .send3D {
+    top: 52px !important;
+    min-height: 34px !important;
+    padding: 7px 12px !important;
+  }
+}
