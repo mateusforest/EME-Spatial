@@ -1,246 +1,132 @@
-body:has(.landingIA) {
-  background: #00190f;
+body:has(.publicSite) {
+  background: #faf6ef;
+}
+.publicSite {
+  --paper: #faf6ef;
+  --ink: #0a382b;
+  --green: #0b402f;
+  --muted: #646c60;
+  --line: #dedbd0;
+  --serif: 'Times New Roman', serif;
+  color: var(--ink);
+  background: var(--paper);
 }
 .publicSite.landingIA {
   max-width: none;
   padding: 0;
 }
 .emerald {
-  --cream: #fff0d4;
-  color: var(--cream);
-  background: #00190f;
-  letter-spacing: -0.035em;
-  font-size: clamp(14px, 1.36vw, 23px);
+  font-size: clamp(14px, 1.14vw, 19px);
   line-height: 1.25;
+  letter-spacing: -0.025em;
 }
-.emerald :is(button, a) {
-  letter-spacing: inherit;
-  padding: 0;
+.emerald :is(button, a),
+.publicSite .signIA {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 1em;
+  gap: 0.8em;
   color: inherit;
-}
-.emerald :is(button, a):focus-visible {
-  outline: 3px solid #bcffca;
-  outline-offset: 3px;
+  letter-spacing: inherit;
+  padding: 0;
 }
 .emerald svg {
-  width: 1.25em;
-  height: 1.25em;
-  stroke-width: 1.45;
-  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 1.6;
+}
+.publicSite :is(button, a):focus-visible {
+  outline: 2px solid #669680;
+  outline-offset: 3px;
 }
 .emerald :is(h1, h2),
-.publicSite .emerald :is(#solucoes, #planos) h2 {
-  font:
-    400 5.25vw/1 'Times New Roman',
-    serif;
-  letter-spacing: -0.053em;
+.publicSite .emerald :is(#solucoes, #planos) h2,
+.publicSite dialog h2,
+.publicSite .iaTool .heading h1,
+.publicSite .labGrid :is(.labBlank, .card) h2 {
+  font: 400 clamp(34px, 4.15vw, 82px)/1.05 var(--serif);
   color: inherit;
+  letter-spacing: -0.05em;
   margin: 0;
 }
-.emerald em {
+.publicSite em {
   font-style: italic;
 }
-.atrium,
-.featureIA,
-.endIA {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding-inline: 6%;
-}
-.atrium {
-  height: clamp(570px, 57vw, 1050px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-bottom: 3.5vw;
-}
-.vistaIA {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 90%;
-  object-fit: cover;
-  object-position: 70% center;
-  z-index: -2;
-  mask-image: linear-gradient(transparent, #000 9%, #000 86%, transparent);
-}
-.atrium:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, #00130a9e, transparent 62%),
-    linear-gradient(#00130b55, transparent 34%, transparent 79%, #00190f99);
-}
 .topIA,
-.pagesIA,
-.toolsTitleIA,
-.endIA section,
-.emerald footer,
 .topIA nav,
-.groupsIA {
+.toolsTitleIA,
+.groupsIA,
+.endIA section,
+.emerald footer {
   display: flex;
   align-items: center;
 }
-.topIA,
-.toolsTitleIA,
-.endIA section {
-  justify-content: space-between;
-}
 .topIA {
-  height: clamp(72px, 7.3vw, 130px);
-  border-bottom: 1px solid #fff0d473;
+  height: clamp(68px, 6.1vw, 105px);
+  gap: 4.6vw;
+  padding: 0 4.7%;
+  border-bottom: 1px solid #123a2612;
 }
-.emerald .signIA {
-  font-size: clamp(30px, 3.55vw, 68px);
-  letter-spacing: -0.075em;
+.topIA nav {
+  flex: none;
+  gap: 3.4vw;
+  padding: 0;
+  margin-left: auto;
+}
+.publicSite .signIA {
+  font-size: clamp(27px, 2.6vw, 48px);
   font-weight: 650;
-  gap: 0.08em;
+  letter-spacing: -0.075em;
+  gap: 0.14em;
   line-height: 1;
 }
 .signIA sup {
-  font-size: 0.46em;
+  font-size: 0.43em;
   letter-spacing: -0.04em;
   align-self: flex-start;
-  margin-top: 0.22em;
-}
-.topIA nav {
-  gap: 5vw;
-  flex: 0;
-  padding: 0;
+  margin-top: 0.19em;
 }
 .emerald .outlineIA,
-.pagesIA button {
-  border: 1px solid #f8ecbc80;
-  border-radius: 99px;
-  padding: 0.75em 1.5em;
-  font-size: 0.95em;
-  gap: 0.7em;
+.emerald .startEmerald,
+.emerald .moreIA {
+  border: 1px solid #193a2a60;
+  border-radius: 60px;
+  padding: 0.63em 1.18em;
 }
 .emerald .smallIA {
   display: none;
 }
+.emerald .startEmerald,
+.emerald .outlineIA:hover,
+.emerald .moreIA:hover {
+  background: var(--green);
+  color: var(--paper);
+}
+.emerald .startEmerald {
+  padding: 0.78em 1.6em;
+  margin-top: 2.3em;
+}
+.emerald .startEmerald:hover {
+  background: #175741;
+}
 .topIA nav button:hover,
 .emerald footer button:hover {
-  color: #fff;
   text-decoration: underline;
   text-underline-offset: 0.4em;
 }
-.kickerIA {
-  font-size: clamp(10px, 1vw, 18px);
-  letter-spacing: 0.29em;
-  text-transform: uppercase;
-  font-weight: 550;
-}
-.emeraldCopy {
-  margin-left: 1%;
-  text-shadow: 0 2px 24px #0006;
-}
-.emerald h1 {
-  font-size: clamp(72px, 8.8vw, 164px);
-  line-height: 0.92;
-  margin: 0.25em 0 0.28em;
-}
-.emerald p {
-  font-size: clamp(17px, 1.93vw, 36px);
-  letter-spacing: -0.043em;
-  color: inherit;
-  margin: 0;
-}
-.emerald .startEmerald,
-.emerald .outlineIA:hover,
-.pagesIA button:hover {
-  color: #00190f;
-  background: var(--cream);
-  border-radius: 99px;
-}
-.emerald .startEmerald {
-  margin-top: 1.8em;
-  padding: 0.8em 1.55em;
-  font-size: 1.1em;
-  font-weight: 500;
-}
-.emerald .compareIA {
-  margin-left: 1em;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-.pagesIA {
-  gap: 1.4vw;
-  padding-left: 2%;
-}
-.pagesIA i {
-  height: 1px;
-  background: #fff0d48a;
-  width: 10vw;
-}
-.pagesIA button {
-  width: clamp(36px, 3.75vw, 70px);
-  aspect-ratio: 1;
-  padding: 0;
-}
-.pagesIA button:first-of-type {
-  margin-left: auto;
-}
-.emerald #solucoes {
-  padding: clamp(36px, 4vw, 80px) 6% clamp(54px, 6vw, 110px);
-}
-.toolsTitleIA {
-  margin: 0 0 clamp(26px, 2.7vw, 52px);
-}
-.publicSite .emerald #solucoes h2 {
-  font-size: clamp(36px, 4.35vw, 76px);
-}
-.groupsIA {
-  gap: clamp(16px, 2.45vw, 46px);
-  font-size: clamp(13px, 1.08vw, 17px);
-  letter-spacing: -0.015em;
-}
-.groupsIA button {
-  min-height: 42px;
-  color: #c2cbbd;
-  font-weight: 380;
+.galleryIA {
   position: relative;
+  display: flex;
+  align-items: center;
+  aspect-ratio: 866/471;
 }
-.groupsIA button::after {
-  content: '';
+.vistaIA {
   position: absolute;
-  inset: auto 0 4px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transition: transform 0.22s ease;
-}
-.groupsIA button:is(:hover, [aria-pressed='true']) {
-  color: var(--cream);
-}
-.groupsIA button:is(:hover, [aria-pressed='true'])::after {
-  transform: scaleX(1);
-}
-.gridIA {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(32px, 3.2vw, 64px) clamp(18px, 2.2vw, 46px);
-  align-items: start;
-}
-.gridIA button {
-  display: block;
-  text-align: left;
-  min-width: 0;
-}
-.coverIA {
-  position: relative;
-  aspect-ratio: 266/124;
+  inset: 0 40% 0 0;
   overflow: hidden;
-  border-radius: clamp(7px, 0.7vw, 13px);
+  mask-image: linear-gradient(90deg, black 72%, transparent 100%);
 }
-.coverIA img:not(.cropIA) {
+.vistaIA img:not(.cropIA) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -250,97 +136,447 @@ body:has(.landingIA) {
   max-width: none;
   display: block;
 }
-.gridIA strong,
-.gridIA small {
+.vistaIA .cropIA {
+  width: 166.667%;
+  height: 385.775%;
+  top: -13.16%;
+  left: 0;
+}
+.emeraldCopy {
+  margin-left: 60%;
+  position: relative;
+}
+.kickerIA {
+  font-size: clamp(9px, 0.87vw, 16px);
+  letter-spacing: 0.29em;
+  text-transform: uppercase;
+  font-weight: 550;
+}
+.emerald h1 {
+  font-size: 4.9vw;
+  margin: 0.5em 0 0.36em;
+}
+.emerald p {
+  font-size: clamp(16px, 1.58vw, 28px);
+  color: #656b60;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.pagesIA {
+  position: absolute;
+  bottom: 5%;
+  left: 4.7%;
+  display: flex;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.galleryIA:hover .pagesIA,
+.pagesIA:focus-within {
+  opacity: 1;
+}
+.pagesIA :is(i, span) {
+  display: none;
+}
+.pagesIA button {
+  width: 38px;
+  aspect-ratio: 1;
+  background: #fffaf0dc;
+  border-radius: 50%;
+}
+.emerald .compareIA {
+  margin-left: 1em;
+  text-decoration: underline;
+}
+.emerald #solucoes {
+  padding: 7.25vw 4.7% 5vw;
+}
+.toolsTitleIA,
+.endIA section {
+  justify-content: space-between;
+}
+.toolsTitleIA {
+  margin-bottom: 5.5vw;
+}
+.groupsIA {
+  gap: 0.56vw;
+}
+.groupsIA button {
+  padding: 0.52em 1em;
+  border: 1px solid transparent;
+  border-radius: 50px;
+}
+.groupsIA button:is(:hover, [aria-pressed='true']) {
+  border-color: #0d3d2e66;
+}
+.gridIA {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.9vw 1.8vw;
+  align-items: start;
+}
+.gridIA button {
+  display: block;
+  text-align: left;
+  min-width: 0;
+}
+.coverIA {
+  position: relative;
+  aspect-ratio: 247/148;
+  overflow: hidden;
+  border-radius: clamp(8px, 0.85vw, 16px);
+}
+.coverIA img:not(.cropIA) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gridIA strong {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-weight: 400;
-  padding: 0 2px;
-}
-.gridIA strong {
-  margin: 0.7em 0 0.25em;
-  font-size: clamp(17px, 1.48vw, 26px);
-  font-weight: 390;
-  letter-spacing: -0.033em;
+  font: 400 clamp(19px, 1.94vw, 38px)/1.15 var(--serif);
+  letter-spacing: -0.04em;
+  margin: 0.41em 0.12em 0.12em;
 }
 .gridIA svg {
-  width: 0.85em;
-  height: 0.85em;
-  opacity: 0.78;
-  stroke-width: 1.35;
-  transition: transform 0.2s;
+  width: 0.87em;
+  height: 0.87em;
+  transition: transform 0.18s;
 }
 .gridIA button:hover svg {
-  transform: translate(2px, -3px);
+  transform: translate(2px, -2px);
 }
 .gridIA small {
-  font-size: clamp(13px, 1vw, 17px);
-  letter-spacing: -0.01em;
-  line-height: 1.45;
-  font-weight: 350;
-  color: #b8c5b5;
+  display: block;
+  color: #676b61;
+  letter-spacing: -0.015em;
+  font-size: clamp(13px, 1.06vw, 19px);
+  padding: 0 3px;
+}
+.emerald .moreIA {
+  display: flex;
+  margin: 3.2vw auto -1vw;
+  font-size: 0.95em;
 }
 .featureIA {
-  padding-block: 6.5vw;
-  background: #07160c;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 7.7vw 6.6%;
+  background: #193829;
+  color: #fff9ed;
+  min-height: 35.5vw;
 }
-.featureIA > div,
-.poolIA {
+.featureIA > div {
   position: absolute;
-  inset: 0 0 0 28%;
+  inset: 0 0 0 29%;
   overflow: hidden;
   z-index: -1;
-  mask-image: linear-gradient(90deg, transparent, black 17%);
+  mask-image: linear-gradient(90deg, transparent, black 18%);
 }
 .featureIA h2 {
-  margin: 0.4em 0 0.55em;
+  margin: 0.55em 0 0.76em;
+  font-size: 4.55vw;
 }
 .featureIA a {
   border-bottom: 1px solid;
-  padding-bottom: 0.5em;
-  font-size: 1.1em;
+  padding-bottom: 0.44em;
+  font-size: 1.15em;
 }
-.poolIA {
-  inset: 0 0 0 14%;
-  mask-image: linear-gradient(90deg, transparent, #000 27%, #0009);
+.endIA {
+  padding-inline: 4.7%;
+  display: flex;
+  flex-direction: column;
 }
 .endIA #planos {
-  padding: 5vw 0 4.5vw;
+  padding: 6vw 0 0;
+  order: 0;
 }
 .publicSite .emerald #planos h2 {
-  font-size: 4.95vw;
-  margin-bottom: 0.18em;
+  font-size: 3.9vw;
+  margin-bottom: 0.21em;
 }
-.endIA .outlineIA {
-  font-size: 1.05em;
+.poolIA,
+.plansEmerald:after {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 786/126;
+  order: 1;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) brightness(1.04) contrast(1.08);
+  opacity: 0.78;
+  mask-image: linear-gradient(transparent, black 12%, black 86%, transparent);
 }
 .emerald footer {
-  border-top: 1px solid #fff0d480;
-  padding: 3.3vw 0;
-  gap: 7vw;
+  order: 2;
+  gap: 4vw;
+  padding: 2.85vw 0;
   color: inherit;
+  border-top: 1px solid var(--line);
   font-size: inherit;
   font-weight: 400;
+  margin-top: 2vw;
 }
 .emerald footer .signIA {
   margin-right: auto;
-  font-size: clamp(24px, 3.1vw, 58px);
 }
-.landingIA dialog .composer {
+.publicSite dialog {
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(20px, 2.4vw, 42px);
+  border-radius: 22px;
+  max-height: 92dvh;
+}
+.publicSite dialog::backdrop {
+  background: #17150b5c;
+  backdrop-filter: none;
+}
+.publicSite dialog h2 {
+  font-size: clamp(28px, 2.65vw, 46px);
+}
+.publicSite dialog.large:has(.composer) {
+  width: min(92vw, 940px);
+}
+.publicSite dialog .composer {
+  padding: 0;
+  border: none;
+  background: none;
   max-width: none;
+  box-shadow: none;
 }
-@media (max-width: 1050px) {
-  .atrium {
-    height: 70vw;
-    min-height: 530px;
-  }
-  .vistaIA {
-    height: 89%;
-    object-position: 74% center;
-  }
+.publicSite .composer textarea {
+  width: 100%;
+  min-height: 142px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 17px;
+  font-size: 16px;
+  line-height: 1.45;
+  background: transparent;
+}
+.publicSite .composer {
+  position: relative;
+  isolation: isolate;
+}
+.publicSite .composer:before,
+.labStage:has(.labBlank):after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  aspect-ratio: 925/230;
+  background: url('/ia/croqui.webp') 10.14% 85.96%/171.46% 431.3% no-repeat;
+  mask-image: linear-gradient(transparent 22%, #000 36%, #000 94%, transparent);
+  mix-blend-mode: multiply;
+  filter: grayscale(1) brightness(1.04) contrast(1.08);
+}
+.publicSite .composer:before {
+  right: 1%;
+  top: 2px;
+  height: 137px;
+  max-width: 94%;
+  opacity: 0.75;
+  z-index: -1;
+}
+.publicSite .composer:has(textarea:not(:placeholder-shown)):before {
+  opacity: 0.13;
+}
+.publicSite .composer textarea:focus {
+  border-color: #628474;
+}
+.publicSite .composer .promptActions {
+  margin: 14px 0;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.publicSite .promptActions :is(label, button) {
+  border-radius: 40px;
+  min-height: 43px;
+}
+.publicSite .promptActions label {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.publicSite .promptActions .startIA,
+.publicSite .btn.primary,
+.inStudio .myOrders {
+  background: var(--green);
+  color: white;
+}
+.publicSite dialog.large:has(.plansEmerald) {
+  width: min(92vw, 1200px);
+}
+.plansEmerald {
+  margin-top: 12px;
+}
+.publicSite .plansEmerald h2 {
+  font-size: clamp(24px, 2.1vw, 38px);
+}
+.plansEmerald .tabs {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.publicSite .plansEmerald .tabs button,
+.publicSite .labMenu button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 14px 16px;
+  color: var(--ink);
+  border-bottom: 2px solid transparent;
+  box-shadow: none;
+}
+.publicSite .plansEmerald .tabs button.sel,
+.publicSite .labMenu button[aria-pressed='true'] {
+  font-weight: 600;
+  border-bottom-color: var(--green);
+}
+.plansEmerald .estimator {
+  gap: 14px;
+  margin: 22px 0;
+}
+.plansEmerald .estimator select,
+.publicSite .labControls select {
+  background-color: transparent;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: inherit;
+}
+.publicSite .plansEmerald .prices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.publicSite .plansEmerald .card {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: clamp(16px, 2.1vw, 36px);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.publicSite .plansEmerald .card.featured {
+  background: #e9ebe0;
+  border-color: transparent;
+}
+.publicSite .plansEmerald .card :is(p, small, .yield, .eyebrow) {
+  color: #51594e;
+}
+.publicSite .plansEmerald .card h3 {
+  font: 400 clamp(34px, 3.5vw, 60px)/1.1 var(--serif);
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.publicSite .plansEmerald .card h3 small {
+  font:
+    400 14px Geist,
+    sans-serif;
+  letter-spacing: 0;
+}
+.publicSite .plansEmerald .yield {
+  line-height: 1.55;
+  border-color: var(--line);
+}
+.plansEmerald .card .btn {
+  border-radius: 30px;
+}
+.plansEmerald:after {
+  content: '';
+  display: block;
+  margin: 10px 0 -2%;
+  height: clamp(50px, 7vw, 105px);
+  width: 100%;
+  background: url('/ia/marfim.webp') center 94.37%/110.18% 1442% no-repeat;
+}
+.inStudio .iaNav {
+  border-bottom: 1px solid var(--line);
+}
+.inStudio .iaTool .heading h1 {
+  font-size: clamp(36px, 3.5vw, 58px);
+}
+.inStudio .labNote {
+  background: transparent;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 550;
+}
+.inStudio .labMenu {
+  border-bottom: 1px solid var(--line);
+  gap: 1vw;
+}
+.inStudio .labGrid:has(.labControls) {
+  gap: 2.3vw;
+  margin: 2vw 0 2.5vw;
+  grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr);
+}
+.inStudio .labGrid > .card:has(.labControls) {
+  background: none;
+  border-radius: 0;
+  border: none;
+  border-left: 1px solid var(--line);
+  padding: 4px 0 4px 2.3vw;
+  box-shadow: none;
+}
+.inStudio .labGrid :is(.labBlank, .card) h2 {
+  font-size: clamp(26px, 2.35vw, 40px);
+}
+.inStudio .labStage:has(.labBlank) {
+  background: #efeee4;
+  overflow: hidden;
+  border: none;
+  border-radius: 11px;
+  min-height: clamp(445px, 34vw, 670px);
+}
+.inStudio .labStage .labBlank {
+  border: 0;
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  padding: 0 0 5vw;
+  gap: 16px;
+}
+.labStage:has(.labBlank):after {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0.85;
+}
+.inStudio .labBlank .btn {
+  background: transparent;
+  border: 1px solid #9ca594;
+  border-radius: 18px;
+}
+.inStudio .labControls .btn {
+  border-radius: 40px;
+}
+.inStudio .labControls .labTabs button:not([aria-pressed='true']) {
+  background: none;
+}
+.inStudio footer {
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 950px) {
   .groupsIA {
     font-size: 13px;
+  }
+  .groupsIA button {
+    padding: 0.6em 0.69em;
+  }
+  .inStudio .labGrid:has(.labControls) {
+    grid-template-columns: 1fr;
+  }
+  .inStudio .labGrid > .card:has(.labControls) {
+    border: none;
+    padding: 14px 0;
+  }
+  .inStudio .labStage {
+    position: relative;
+    top: auto;
+  }
+  .publicSite .plansEmerald .prices {
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 760px) {
@@ -353,109 +589,158 @@ body:has(.landingIA) {
   }
   .topIA .outlineIA {
     margin-left: auto;
-    margin-right: 15px;
     font-size: 12px;
-    padding: 0.7em 1em;
   }
-  .atrium {
-    height: clamp(650px, 143vw, 780px);
-    padding-bottom: 20px;
+  .galleryIA {
+    display: block;
+    aspect-ratio: auto;
   }
   .vistaIA {
-    height: 55%;
-    object-position: 81% center;
-    mask-image: linear-gradient(transparent, black 11%, black 84%, transparent);
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 520/471;
+    mask-image: linear-gradient(black 78%, transparent), linear-gradient(90deg, black 78%, transparent);
+    mask-composite: intersect;
   }
   .emeraldCopy {
-    position: absolute;
-    top: 100px;
-    left: 5%;
-    margin: 0;
+    margin: -2vw 5% 0;
+    text-align: center;
   }
   .emerald h1 {
-    font-size: clamp(60px, 13vw, 78px);
-    margin: 0.24em 0;
+    font-size: clamp(37px, 10vw, 68px);
+    margin: 0.35em 0;
   }
   .emerald .startEmerald {
-    margin-top: 1.2em;
-    font-size: 14px;
-  }
-  .kickerIA {
-    font-size: 9px;
-    letter-spacing: 0.24em;
+    margin-top: 1.4em;
   }
   .pagesIA {
-    gap: 13px;
-  }
-  .pagesIA i {
-    width: 68px;
+    top: 8px;
+    bottom: auto;
+    opacity: 1;
   }
   .emerald #solucoes {
-    padding: 24px 5% 36px;
+    padding: 54px 5% 40px;
   }
   .toolsTitleIA {
     display: block;
-    margin: 0 0 20px;
-  }
-  .publicSite .emerald #solucoes h2,
-  .featureIA h2,
-  .publicSite .emerald #planos h2 {
-    font-size: clamp(36px, 8.6vw, 48px);
+    margin-bottom: 20px;
   }
   .groupsIA {
     flex-wrap: wrap;
-    gap: 0 3.5vw;
-    margin-top: 10px;
+    gap: 2px;
+    margin-top: 18px;
     font-size: 12px;
+    justify-content: space-between;
+  }
+  .groupsIA button {
+    padding: 0.72em 0.46em;
   }
   .gridIA {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px 18px;
+    gap: 28px 16px;
+  }
+  .emerald .moreIA {
+    margin: 28px auto 0;
   }
   .featureIA {
-    padding-block: 52px;
+    padding-block: 54px;
   }
   .featureIA > div {
-    left: 0;
-    mask-image: linear-gradient(90deg, #0003, #000 95%);
+    left: auto;
+    width: 520px;
+    mask-image: linear-gradient(90deg, #0002, #000 100%);
   }
-  .featureIA .cropIA {
-    object-fit: fill;
+  .featureIA h2,
+  .publicSite .emerald #planos h2 {
+    font-size: 36px;
   }
   .endIA #planos {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 36px 0;
-    gap: 22px;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-top: 34px;
   }
-  .endIA footer {
-    padding: 26px 0;
-    gap: 4vw;
+  .poolIA {
+    margin: 22px 0;
+  }
+  .emerald footer {
+    padding: 24px 0;
     font-size: 12px;
   }
   .emerald footer button {
-    gap: 0.3em;
+    gap: 0.35em;
   }
-  .poolIA {
-    left: 0;
-    opacity: 0.65;
+  .publicSite dialog {
+    padding: 18px;
+  }
+  .publicSite .composer .promptActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .publicSite .composer .startIA {
+    width: 100%;
+  }
+  .publicSite .labMenu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .publicSite .labMenu button {
+    padding: 12px 2px;
+    font-size: 12px;
+  }
+  .inStudio .labStage:has(.labBlank) {
+    min-height: 355px;
   }
 }
 @media (max-width: 530px) {
   .gridIA {
     grid-template-columns: 1fr;
   }
-  .gridIA strong {
-    font-size: 19px;
+  .emerald .compareIA {
+    display: block;
+    margin: 1em auto;
   }
-  .gridIA small {
-    font-size: 14px;
-  }
-  .featureIA > div {
-    left: auto;
-    width: 480px;
+  .inStudio .labNote {
+    padding: 0;
   }
 }
-.coverIA img[src*='apresentador-campanha'] {
-  object-position: 50% 10%;
+
+.publicSite:has(dialog[open]) .emerald {
+  filter: blur(2px);
+}
+.publicSite .labMenu button[aria-pressed='true'] {
+  background: transparent;
+  color: var(--green);
+  border-bottom: 3px solid var(--green);
+}
+.publicSite .labGrid .labControls .btn.primary:disabled {
+  background: #afb49f;
+  color: white;
+  opacity: 1;
+}
+.publicSite .labStage:has(.labBlank):after,
+.publicSite .composer:before {
+  filter: none;
+}
+.publicSite .composer:before {
+  mask-image:
+    linear-gradient(transparent 23%, #000 42%, #000 95%, transparent),
+    linear-gradient(90deg, transparent, #000 20%);
+  mask-composite: intersect;
+}
+.publicSite .plansEmerald .card .btn:not(.primary) {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .publicSite .composer:before {
+    height: auto;
+    width: 93%;
+    top: auto;
+    bottom: 124px;
+  }
+  .publicSite .composer .addRef span {
+    display: inline;
+  }
 }

@@ -121,6 +121,7 @@ function IA() {
     [busy, Busy] = useState(false),
     [fileName, Name] = useState(''),
     [sample, Sample] = useState(3),
+    [expanded, Expand] = useState(false),
     [filter, Filter] = useState('Todas')
   const input = useRef()
   const monthly = tab === 'Assinaturas'
@@ -229,22 +230,16 @@ function IA() {
       className="cropIA"
       loading="lazy"
       alt=""
-      src="/ia/colecao.webp"
+      src="/ia/marfim.webp"
       style={{
-        width: 88700 / w + '%',
-        height: 177400 / h + '%',
+        width: 86600 / w + '%',
+        height: 181700 / h + '%',
         left: (-100 * x) / w + '%',
         top: (-100 * y) / h + '%',
       }}
     />
   )
-  const covers = {
-    0: [32, 765],
-    1: [312, 765],
-    4: [591, 765],
-    2: [32, 990],
-    5: [591, 990],
-  }
+  const covers = { 0: [42, 686], 1: [311, 686], 4: [576, 686], 2: [42, 911], 3: [311, 911], 5: [576, 911] }
   const logo = (
     <button className="signIA" onClick={() => jump('inicio')}>
       spatial<sup>IA</sup>
@@ -263,13 +258,6 @@ function IA() {
       {choice < 0 ? (
         <main className="emerald">
           <section id="inicio" className="atrium">
-            <img
-              className="vistaIA"
-              key={scene}
-              fetchPriority="high"
-              src={scene ? asset(scenes[scene][0]) : '/ia/esmeralda.webp'}
-              alt={scenes[scene][1]}
-            />
             <header className="topIA">
               {logo}
               <nav>
@@ -284,53 +272,71 @@ function IA() {
                 <Menu />
               </button>
             </header>
-            <div className="emeraldCopy">
-              <span className="kickerIA">Estúdio de arquitetura com IA</span>
-              <h1>
-                Imagine o<br />
-                <em>espaço.</em>
-              </h1>
-              <p>Da primeira ideia ao render final.</p>
-              <button className="startEmerald" onClick={() => show('create')}>
-                Começar a criar <ArrowUpRight />
-              </button>
-              {scene > 0 && (
-                <button className="compareIA" onClick={() => show('compare')}>
-                  Antes e depois
+            <div className="galleryIA">
+              <div className="vistaIA">
+                {scene ? (
+                  <img src={asset(scenes[scene][0])} alt={scenes[scene][1]} />
+                ) : (
+                  <img
+                    className="cropIA"
+                    fetchPriority="high"
+                    src="/ia/marfim.webp"
+                    alt="Escultura do S em uma galeria verde"
+                  />
+                )}
+              </div>
+              <div className="emeraldCopy">
+                <span className="kickerIA">Estúdio de arquitetura com IA</span>
+                <h1>
+                  Imagine o <em>espaço.</em>
+                </h1>
+                <p>Da primeira ideia ao render final.</p>
+                <button className="startEmerald" onClick={() => show('create')}>
+                  Começar a criar <ArrowUpRight />
                 </button>
-              )}
-            </div>
-            <div className="pagesIA">
-              <span aria-live="polite">0{scene + 1}</span>
-              <i />
-              03
-              <button aria-label="Cena anterior" onClick={() => Scene((scene + 2) % 3)}>
-                <ArrowLeft />
-              </button>
-              <button aria-label="Próxima cena" onClick={() => Scene((scene + 1) % 3)}>
-                <ArrowRight />
-              </button>
+                {scene > 0 && (
+                  <button className="compareIA" onClick={() => show('compare')}>
+                    Antes e depois
+                  </button>
+                )}
+              </div>
+              <div className="pagesIA">
+                <span aria-live="polite">0{scene + 1}</span>
+                <i />
+                03
+                <button aria-label="Cena anterior" onClick={() => Scene((scene + 2) % 3)}>
+                  <ArrowLeft />
+                </button>
+                <button aria-label="Próxima cena" onClick={() => Scene((scene + 1) % 3)}>
+                  <ArrowRight />
+                </button>
+              </div>
             </div>
           </section>
           <section id="solucoes">
             <div className="toolsTitleIA">
-              <h2>
-                Ferram<em>entas.</em>
-              </h2>
+              <h2>Ferramentas</h2>
               <div className="groupsIA">
                 {Object.keys(filters).map((f) => (
-                  <button key={f} aria-pressed={filter === f} onClick={() => Filter(f)}>
+                  <button
+                    key={f}
+                    aria-pressed={filter === f}
+                    onClick={() => {
+                      Filter(f)
+                      Expand(true)
+                    }}
+                  >
                     {f}
                   </button>
                 ))}
               </div>
             </div>
             <div className="gridIA">
-              {filters[filter].map((i) => (
+              {filters[filter].slice(0, filter === 'Todas' && !expanded ? 6 : 9).map((i) => (
                 <button key={i} onClick={() => start(i)}>
                   <div className="coverIA">
                     {covers[i] ? (
-                      crop(...covers[i], 266, 124)
+                      crop(...covers[i], 247, 148)
                     ) : (
                       <img loading="lazy" alt="" src={asset(catalog[i][1])} />
                     )}
@@ -357,9 +363,14 @@ function IA() {
                 </button>
               ))}
             </div>
+            {filter === 'Todas' && !expanded && (
+              <button className="moreIA" onClick={() => Expand(true)}>
+                Mais ferramentas <ChevronDown />
+              </button>
+            )}
           </section>
           <section id="projetos" className="featureIA">
-            <div>{crop(277, 1193, 609, 336)}</div>
+            <div>{crop(252, 1175, 614, 307)}</div>
             <span className="kickerIA">Projeto em destaque</span>
             <h2>
               <em>
@@ -373,7 +384,7 @@ function IA() {
             </a>
           </section>
           <div className="endIA">
-            <div className="poolIA">{crop(362, 1533, 328, 149)}</div>
+            <div className="poolIA">{crop(40, 1596, 786, 126)}</div>
             <section id="planos">
               <div>
                 <h2>Créditos e planos</h2>
@@ -397,13 +408,7 @@ function IA() {
       ) : (
         <>
           <header className="iaNav">
-            <button className="brand" onClick={() => jump('inicio')}>
-              <img src={asset('spatial-selo')} alt="" />
-              <span>
-                <b>spatial</b>
-                <em>IA</em>
-              </span>
-            </button>
+            {logo}
             <nav>{navigation}</nav>
             <div className="row">
               <button className="balanceBtn" title="Ver saldo de teste" onClick={() => show('saldo')}>
@@ -429,7 +434,18 @@ function IA() {
             <button className="text" onClick={() => jump('solucoes')}>
               <ArrowLeft size={16} /> Ferramentas
             </button>
-            <Head title={catalog[choice][0]} desc={catalog[choice][2]}>
+            <Head
+              title={
+                choice === 0 ? (
+                  <>
+                    Render <em>realista</em>
+                  </>
+                ) : (
+                  catalog[choice][0]
+                )
+              }
+              desc={catalog[choice][2]}
+            >
               <span className="labNote">Grátis neste dispositivo</span>
             </Head>
             <Suspense fallback={<p>Carregando estúdio…</p>}>
@@ -457,7 +473,15 @@ function IA() {
         </>
       )}
       {popup === 'create' && (
-        <Modal large title="O que você quer criar?" close={() => H('')}>
+        <Modal
+          large
+          title={
+            <>
+              O que você quer <em>criar?</em>
+            </>
+          }
+          close={() => H('')}
+        >
           <div
             className="composer"
             onDragOver={(e) => e.preventDefault()}
@@ -523,23 +547,38 @@ function IA() {
             </div>
           </div>
           {err && <div className="promptError">{err}</div>}
-          <button className="text" onClick={() => jump('solucoes')}>
-            Ver todas as ferramentas <ArrowRight size={16} />
+          <button
+            className="text"
+            onClick={() => {
+              Filter('Todas')
+              Expand(true)
+              jump('solucoes')
+            }}
+          >
+            Ver todas as ferramentas <ArrowUpRight size={16} />
           </button>
         </Modal>
       )}
       {popup === 'plans' && (
-        <Modal large title="Créditos e planos" close={() => H('')}>
+        <Modal
+          large
+          title={
+            <>
+              Créditos e <em>planos</em>
+            </>
+          }
+          close={() => H('')}
+        >
           <button className="text" onClick={() => show('saldo')}>
             Consultar saldo e extrato <ArrowUpRight size={16} />
           </button>
           <section className="plansEmerald">
             <div className="between wrap">
-              <h2>Planos de IA · simulação</h2>
+              <h2>Planos de IA · Simulação</h2>
               <Tabs values={['Pacotes', 'Assinaturas']} value={tab} onChange={A} />
             </div>
             <div className="between wrap estimator">
-              <p>As ferramentas locais são grátis. Simule o custo da geração em nuvem, ainda indisponível.</p>
+              <p>Ferramentas locais gratuitas. Geração em nuvem ainda indisponível.</p>
               <select
                 aria-label="Calcular quantas criações"
                 value={sample}
@@ -571,9 +610,11 @@ function IA() {
                           {Math.floor(c / sampleCosts[sample][1])} × {sampleCosts[sample][0]}
                         </strong>
                         <br />
-                        {sampleCosts[sample][1]} cr. por {sample < 5 ? 'imagem' : 'vídeo'} ·{' '}
-                        {brl((v * sampleCosts[sample][1]) / c)} por unidade · saldo de{' '}
-                        {c % sampleCosts[sample][1]} cr.
+                        {sampleCosts[sample][1]} cr. por {sample < 5 ? 'imagem' : 'vídeo'}
+                        <br />
+                        {brl((v * sampleCosts[sample][1]) / c)} por unidade
+                        <br />
+                        Saldo de {c % sampleCosts[sample][1]} cr.
                       </>
                     )}
                   </div>
