@@ -154,7 +154,6 @@ body:has(.landingIA) {
   margin: 0;
 }
 .emerald .startEmerald,
-.groupsIA [aria-pressed='true'],
 .emerald .outlineIA:hover,
 .pagesIA button:hover {
   color: #00190f;
@@ -190,25 +189,45 @@ body:has(.landingIA) {
   margin-left: auto;
 }
 .emerald #solucoes {
-  padding: 2vw 3.5% 4vw;
+  padding: clamp(36px, 4vw, 80px) 6% clamp(54px, 6vw, 110px);
 }
 .toolsTitleIA {
-  margin: 0 2% 3vw;
+  margin: 0 0 clamp(26px, 2.7vw, 52px);
+}
+.publicSite .emerald #solucoes h2 {
+  font-size: clamp(36px, 4.35vw, 76px);
 }
 .groupsIA {
-  gap: 0.5vw;
+  gap: clamp(16px, 2.45vw, 46px);
+  font-size: clamp(13px, 1.08vw, 17px);
+  letter-spacing: -0.015em;
 }
 .groupsIA button {
-  padding: 0.5em 1.1em;
-  border-radius: 99px;
+  min-height: 42px;
+  color: #c2cbbd;
+  font-weight: 380;
+  position: relative;
 }
-.groupsIA button:hover:not([aria-pressed='true']) {
-  background: #ffffff1a;
+.groupsIA button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.22s ease;
+}
+.groupsIA button:is(:hover, [aria-pressed='true']) {
+  color: var(--cream);
+}
+.groupsIA button:is(:hover, [aria-pressed='true'])::after {
+  transform: scaleX(1);
 }
 .gridIA {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.6vw 1.2vw;
+  gap: clamp(32px, 3.2vw, 64px) clamp(18px, 2.2vw, 46px);
+  align-items: start;
 }
 .gridIA button {
   display: block;
@@ -217,9 +236,9 @@ body:has(.landingIA) {
 }
 .coverIA {
   position: relative;
-  aspect-ratio: 266/158;
+  aspect-ratio: 266/124;
   overflow: hidden;
-  border-radius: clamp(9px, 1vw, 20px);
+  border-radius: clamp(7px, 0.7vw, 13px);
 }
 .coverIA img:not(.cropIA) {
   width: 100%;
@@ -231,46 +250,36 @@ body:has(.landingIA) {
   max-width: none;
   display: block;
 }
-.coverIA span {
-  position: absolute;
-  inset: 3% auto auto 2%;
-  background: #1c1b0f;
-  color: #fff3d7;
-  padding: 0.48em 1.1em;
-  border-radius: 5em;
-  font-size: 1em;
-  min-width: 23%;
-  text-align: center;
-}
-.coverIA:has(.cropIA) span {
-  min-width: 31%;
-  min-height: 17%;
-  display: grid;
-  place-items: center;
-}
 .gridIA strong,
 .gridIA small {
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-weight: 400;
-  padding: 0 1.7%;
+  padding: 0 2px;
 }
 .gridIA strong {
-  margin: 0.35em 0 0.12em;
-  font-size: clamp(18px, 2.05vw, 40px);
-  letter-spacing: -0.05em;
+  margin: 0.7em 0 0.25em;
+  font-size: clamp(17px, 1.48vw, 26px);
+  font-weight: 390;
+  letter-spacing: -0.033em;
 }
 .gridIA svg {
-  width: 0.96em;
+  width: 0.85em;
+  height: 0.85em;
+  opacity: 0.78;
+  stroke-width: 1.35;
   transition: transform 0.2s;
 }
 .gridIA button:hover svg {
   transform: translate(2px, -3px);
 }
 .gridIA small {
-  font-size: clamp(13px, 1.25vw, 23px);
-  color: #d3d4b8;
+  font-size: clamp(13px, 1vw, 17px);
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+  font-weight: 350;
+  color: #b8c5b5;
 }
 .featureIA {
   padding-block: 6.5vw;
@@ -332,9 +341,6 @@ body:has(.landingIA) {
   }
   .groupsIA {
     font-size: 13px;
-  }
-  .groupsIA button {
-    padding: 0.5em 0.9em;
   }
 }
 @media (max-width: 760px) {
@@ -398,19 +404,13 @@ body:has(.landingIA) {
   }
   .groupsIA {
     flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 18px;
+    gap: 0 3.5vw;
+    margin-top: 10px;
     font-size: 12px;
-  }
-  .groupsIA button {
-    padding: 0.65em 0.66em;
   }
   .gridIA {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 12px;
-  }
-  .coverIA span {
-    font-size: 2vw;
+    gap: 30px 18px;
   }
   .featureIA {
     padding-block: 52px;
@@ -446,19 +446,16 @@ body:has(.landingIA) {
     grid-template-columns: 1fr;
   }
   .gridIA strong {
-    font-size: 22px;
+    font-size: 19px;
   }
   .gridIA small {
     font-size: 14px;
-  }
-  .coverIA span {
-    font-size: 4vw;
   }
   .featureIA > div {
     left: auto;
     width: 480px;
   }
-  .groupsIA button {
-    padding-inline: 0.47em;
-  }
+}
+.coverIA img[src*='apresentador-campanha'] {
+  object-position: 50% 10%;
 }

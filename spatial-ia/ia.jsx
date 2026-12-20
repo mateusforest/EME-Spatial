@@ -239,12 +239,11 @@ function IA() {
     />
   )
   const covers = {
-    0: [32, 731],
-    1: [312, 731],
-    4: [591, 731],
-    2: [32, 956],
-    3: [312, 956],
-    5: [591, 956],
+    0: [32, 765],
+    1: [312, 765],
+    4: [591, 765],
+    2: [32, 990],
+    5: [591, 990],
   }
   const logo = (
     <button className="signIA" onClick={() => jump('inicio')}>
@@ -331,11 +330,10 @@ function IA() {
                 <button key={i} onClick={() => start(i)}>
                   <div className="coverIA">
                     {covers[i] ? (
-                      crop(...covers[i], 266, 158)
+                      crop(...covers[i], 266, 124)
                     ) : (
                       <img loading="lazy" alt="" src={asset(catalog[i][1])} />
                     )}
-                    <span>Grátis</span>
                   </div>
                   <strong>
                     {catalog[i][0]}
