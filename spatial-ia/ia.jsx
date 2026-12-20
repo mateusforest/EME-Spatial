@@ -67,7 +67,11 @@ function Compare({ outside = false }) {
   return (
     <div className="compare" style={{ '--pct': pct + '%' }}>
       <img alt="Proposta renderizada" src={asset(outside ? 'casa' : 'sala')} />
-      <img className="before" alt="Referência inicial" src={asset(outside ? 'fachada-base' : 'sala-modelo')} />
+      <img
+        className="before"
+        alt="Referência inicial"
+        src={asset(outside ? 'fachada-base' : 'sala-modelo')}
+      />
       <div className="divider">
         <span>
           <ChevronsLeftRight size={21} />
@@ -97,9 +101,9 @@ const go = (i) => {
 const brl = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const blank = { text: '', src: '' }
 const scenes = [
-  ['casa', 'Fachada'],
+  ['esmeralda', 'Spatial IA'],
   ['sala', 'Interior'],
-  ['sala-mar', 'Vista para o mar'],
+  ['fachada', 'Fachada'],
 ]
 function IA() {
   const parse = () => (/^#criar-[0-8]$/.test(location.hash) ? +location.hash.slice(-1) : -1)
@@ -118,8 +122,7 @@ function IA() {
     [fileName, Name] = useState(''),
     [sample, Sample] = useState(3),
     [filter, Filter] = useState('Todas')
-  const rail = useRef(),
-    input = useRef()
+  const input = useRef()
   const monthly = tab === 'Assinaturas'
   const next = mode === -1 ? interpret(draft.text).which : mode
   const refresh = () =>
@@ -134,6 +137,7 @@ function IA() {
     const onChange = () => {
       C(parse())
       H('')
+      if (location.hash === '#planos') H('plans')
       if (location.hash === '#pedidos') H('pedidos')
       if (parse() >= 0 || !location.hash) scrollTo(0, 0)
       else requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
@@ -157,6 +161,7 @@ function IA() {
   }, [popup])
   const jump = (section) => {
     H('')
+    if (section === 'planos') return show('plans')
     location.hash = section
     requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }))
   }
@@ -165,12 +170,11 @@ function IA() {
     H(key)
   }
   const start = (i) => {
+    H('')
     E('')
     if (i !== draft.which) Draft({ text: draft.text, src: draft.src, which: i })
     go(i)
   }
-  const move = (step) =>
-    rail.current.scrollBy({ left: step * (rail.current.firstChild.offsetWidth + 18), behavior: 'smooth' })
   const attach = (f) => {
     if (!f) return
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type) || f.size > 12582912)
@@ -208,7 +212,7 @@ function IA() {
     }
   }
   const filters = {
-    Todas: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+    Todas: [0, 1, 4, 2, 3, 5, 6, 7, 8],
     Imagens: [0, 1, 7],
     Vídeos: [2, 3],
     'Plantas e 3D': [4, 5, 6],
@@ -219,6 +223,34 @@ function IA() {
     ['Vídeo Magi 2 · 5 s', clips[0][3]],
     ['Vídeo Seedance 2.5 · 5 s', clips[1][3]],
   ]
+
+  const crop = (x, y, w, h) => (
+    <img
+      className="cropIA"
+      loading="lazy"
+      alt=""
+      src="/ia/colecao.webp"
+      style={{
+        width: 88700 / w + '%',
+        height: 177400 / h + '%',
+        left: (-100 * x) / w + '%',
+        top: (-100 * y) / h + '%',
+      }}
+    />
+  )
+  const covers = {
+    0: [32, 731],
+    1: [312, 731],
+    4: [591, 731],
+    2: [32, 956],
+    3: [312, 956],
+    5: [591, 956],
+  }
+  const logo = (
+    <button className="signIA" onClick={() => jump('inicio')}>
+      spatial<sup>IA</sup>
+    </button>
+  )
   const navigation = (
     <>
       <button onClick={() => jump('solucoes')}>Ferramentas</button>
@@ -229,215 +261,281 @@ function IA() {
   )
   return (
     <div className={'publicSite ' + (choice < 0 ? 'landingIA' : 'inStudio')}>
-      <header className="iaNav">
-        <button className="brand" onClick={() => jump('inicio')}>
-          <img src={asset('spatial-selo')} alt="" />
-          <span>
-            <b>spatial</b>
-            <em>IA</em>
-          </span>
-        </button>
-        <nav>{navigation}</nav>
-        <div className="row">
-          <button className="balanceBtn" title="Ver saldo de teste" onClick={() => show('saldo')}>
-            <Coins size={16} />
-            {account?.balance ?? '—'} <span>cr. de teste</span>
-          </button>
-          <button className="myOrders" onClick={() => jump('solucoes')}>
-            <Layers size={16} />
-            Estúdio
-          </button>
-          <button aria-label="Menu" className="mobileNav" onClick={() => show('nav')}>
-            <Menu size={22} />
-          </button>
-        </div>
-      </header>
-      {msg && (
-        <div className="row error" role="alert">
-          {msg}
-          <button onClick={refresh}>Tentar novamente</button>
-        </div>
-      )}
       {choice < 0 ? (
-        <>
-          <section id="inicio" className="spot">
+        <main className="emerald">
+          <section id="inicio" className="atrium">
             <img
+              className="vistaIA"
               key={scene}
               fetchPriority="high"
-              className="panorama"
+              src={scene ? asset(scenes[scene][0]) : '/ia/esmeralda.webp'}
               alt={scenes[scene][1]}
-              src={asset(scenes[scene][0])}
             />
-            <div className="stageContent">
+            <header className="topIA">
+              {logo}
+              <nav>
+                <button onClick={() => jump('solucoes')}>Criar</button>
+                <button onClick={() => jump('projetos')}>Inspiração</button>
+                <button onClick={() => show('plans')}>Planos</button>
+              </nav>
+              <button className="outlineIA" onClick={() => show('pedidos')}>
+                Meus projetos <ArrowUpRight />
+              </button>
+              <button className="smallIA" aria-label="Menu" onClick={() => show('nav')}>
+                <Menu />
+              </button>
+            </header>
+            <div className="emeraldCopy">
+              <span className="kickerIA">Estúdio de arquitetura com IA</span>
               <h1>
-                Seu projeto,
-                <br />
-                <em>em cena.</em>
+                Imagine o<br />
+                <em>espaço.</em>
               </h1>
-              <p>Edite suas imagens, desenhe plantas e explore seu projeto em 3D.</p>
-              <div
-                className="composer"
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  attach(e.dataTransfer.files[0])
-                }}
-              >
-                <textarea
-                  rows="2"
-                  ref={input}
-                  aria-label="Descreva o que quer criar"
-                  placeholder="Ex. Iluminar uma fachada ao pôr do sol ou criar uma planta 3D de 9 × 8 m…"
-                  maxLength={2800}
-                  value={draft.text}
-                  onChange={(e) => Draft({ text: e.target.value, src: draft.src })}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                      e.preventDefault()
-                      start(next)
-                    }
-                  }}
-                />
-                <div className="row promptActions">
-                  {draft.src ? (
-                    <button
-                      className="previewRef"
-                      title="Remover referência"
-                      onClick={() => Draft({ ...draft, src: '' })}
-                    >
-                      <img src={draft.src} alt="Referência" />
-                      <span>{fileName || 'Referência'}</span>
-                      <X size={15} />
-                    </button>
-                  ) : (
-                    <label title="Anexar imagem de referência" className="addRef">
-                      <ImagePlus size={17} />
-                      <span>Referência</span>
-                      <input
-                        aria-label="Adicionar imagem"
-                        type="file"
-                        accept=".png,.jpg,.jpeg,.webp"
-                        onChange={(e) => attach(e.target.files[0])}
-                      />
-                    </label>
-                  )}
-                  <label className="smartSelect">
-                    <WandSparkles size={15} />
-                    <span>{mode === -1 && !draft.text ? 'Automático' : catalog[next][0]}</span>
-                    <ChevronDown size={14} />
-                    <select
-                      aria-label="Escolher ferramenta"
-                      value={mode}
-                      onChange={(e) => Mode(+e.target.value)}
-                    >
-                      <option value={-1}>Automático</option>
-                      {catalog.map(([n], i) => (
-                        <option key={n} value={i}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button className="startIA" onClick={() => start(next)}>
-                    Continuar <ArrowRight size={17} />
-                  </button>
-                </div>
-              </div>
-              {err && <div className="promptError">{err}</div>}
-            </div>
-            <div className="sceneTools">
-              {scene !== 2 && (
-                <button className="seeCompare" onClick={() => show('compare')}>
-                  <ChevronsLeftRight size={16} />
+              <p>Da primeira ideia ao render final.</p>
+              <button className="startEmerald" onClick={() => show('create')}>
+                Começar a criar <ArrowUpRight />
+              </button>
+              {scene > 0 && (
+                <button className="compareIA" onClick={() => show('compare')}>
                   Antes e depois
                 </button>
               )}
-              <div className="row">
-                {scenes.map(([pic, n], i) => (
-                  <button
-                    aria-label={n}
-                    key={pic}
-                    className={i === scene ? 'current' : ''}
-                    onClick={() => Scene(i)}
-                  >
-                    <img src={asset(pic)} alt="" />
-                  </button>
-                ))}
-              </div>
+            </div>
+            <div className="pagesIA">
+              <span aria-live="polite">0{scene + 1}</span>
+              <i />
+              03
+              <button aria-label="Cena anterior" onClick={() => Scene((scene + 2) % 3)}>
+                <ArrowLeft />
+              </button>
+              <button aria-label="Próxima cena" onClick={() => Scene((scene + 1) % 3)}>
+                <ArrowRight />
+              </button>
             </div>
           </section>
           <section id="solucoes">
-            <div className="between">
-              <h2>Ferramentas</h2>
-              <div className="filters">
-                {Object.keys(filters).map((n) => (
-                  <button
-                    key={n}
-                    className={filter === n ? 'active' : ''}
-                    onClick={() => {
-                      Filter(n)
-                      rail.current.scrollLeft = 0
-                    }}
-                  >
-                    {n}
+            <div className="toolsTitleIA">
+              <h2>
+                Ferram<em>entas.</em>
+              </h2>
+              <div className="groupsIA">
+                {Object.keys(filters).map((f) => (
+                  <button key={f} aria-pressed={filter === f} onClick={() => Filter(f)}>
+                    {f}
                   </button>
                 ))}
               </div>
-              <div className="row">
-                <button aria-label="Voltar ferramentas" onClick={() => move(-1)}>
-                  <ChevronLeft size={17} />
-                </button>
-                <button aria-label="Ver mais ferramentas" onClick={() => move(1)}>
-                  <ChevronRight size={17} />
-                </button>
-              </div>
             </div>
-            <div className="rail" ref={rail}>
-              {filters[filter].map((i) => {
-                const [n, pic, desc] = catalog[i]
-                return (
-                  <button key={n} onClick={() => start(i)}>
-                    <div>
-                      <img loading="lazy" decoding="async" src={asset(pic)} alt="" />
-                      {[2, 3].includes(i) && (
-                        <span className="play">
-                          <Play size={17} fill="currentColor" />
-                        </span>
-                      )}
-                      <span className="priceTag">Grátis · local</span>
-                    </div>
-                    <h3>
-                      {n}
-                      <ArrowUpRight size={17} />
-                    </h3>
-                    <small>{desc}</small>
-                  </button>
-                )
-              })}
+            <div className="gridIA">
+              {filters[filter].map((i) => (
+                <button key={i} onClick={() => start(i)}>
+                  <div className="coverIA">
+                    {covers[i] ? (
+                      crop(...covers[i], 266, 158)
+                    ) : (
+                      <img loading="lazy" alt="" src={asset(catalog[i][1])} />
+                    )}
+                    <span>Grátis</span>
+                  </div>
+                  <strong>
+                    {catalog[i][0]}
+                    <ArrowUpRight />
+                  </strong>
+                  <small>
+                    {
+                      [
+                        'Realce a luz e a profundidade.',
+                        'Teste a iluminação do ambiente.',
+                        'Crie movimentos de câmera.',
+                        'Combine sua gravação com o projeto.',
+                        'Desenhe ou importe sua planta.',
+                        'Visualize volumes e proporções.',
+                        'Explore o espaço em primeira pessoa.',
+                        'Adicione textos e sua marca.',
+                        'Monte sua vitrine digital.',
+                      ][i]
+                    }
+                  </small>
+                </button>
+              ))}
             </div>
           </section>
-          <section id="projetos" className="caseIA">
-            <div>
-              <div className="eyebrow">Projeto em destaque</div>
-              <h2>Residencial Atlântico</h2>
-              <p>Explore o apartamento à beira-mar em Balneário Rincão, SC.</p>
-              <div className="row wrap">
-                <a
-                  className="btn white"
-                  href="https://www.emespatial.com/visitar/residencial-atlantico/"
-                  rel="noreferrer"
-                  target="_blank"
+          <section id="projetos" className="featureIA">
+            <div>{crop(277, 1193, 609, 336)}</div>
+            <span className="kickerIA">Projeto em destaque</span>
+            <h2>
+              <em>
+                Residencial
+                <br />
+                Atlântico
+              </em>
+            </h2>
+            <a href="/visitar/residencial-atlantico/">
+              Explorar projeto <ArrowUpRight />
+            </a>
+          </section>
+          <div className="endIA">
+            <div className="poolIA">{crop(362, 1533, 328, 149)}</div>
+            <section id="planos">
+              <div>
+                <h2>Créditos e planos</h2>
+                <p>Escolha como criar.</p>
+              </div>
+              <button className="outlineIA" onClick={() => show('plans')}>
+                Ver planos <ArrowUpRight />
+              </button>
+            </section>
+            <footer>
+              {logo}
+              <button onClick={() => show('brief')}>
+                Sob medida <ArrowUpRight />
+              </button>
+              <button onClick={() => show('brief')}>
+                Contato <ArrowUpRight />
+              </button>
+            </footer>
+          </div>
+        </main>
+      ) : (
+        <>
+          <header className="iaNav">
+            <button className="brand" onClick={() => jump('inicio')}>
+              <img src={asset('spatial-selo')} alt="" />
+              <span>
+                <b>spatial</b>
+                <em>IA</em>
+              </span>
+            </button>
+            <nav>{navigation}</nav>
+            <div className="row">
+              <button className="balanceBtn" title="Ver saldo de teste" onClick={() => show('saldo')}>
+                <Coins size={16} />
+                {account?.balance ?? '—'} <span>cr. de teste</span>
+              </button>
+              <button className="myOrders" onClick={() => jump('solucoes')}>
+                <Layers size={16} />
+                Estúdio
+              </button>
+              <button aria-label="Menu" className="mobileNav" onClick={() => show('nav')}>
+                <Menu size={22} />
+              </button>
+            </div>
+          </header>
+          {msg && (
+            <div className="row error" role="alert">
+              {msg}
+              <button onClick={refresh}>Tentar novamente</button>
+            </div>
+          )}
+          <div className="iaTool">
+            <button className="text" onClick={() => jump('solucoes')}>
+              <ArrowLeft size={16} /> Ferramentas
+            </button>
+            <Head title={catalog[choice][0]} desc={catalog[choice][2]}>
+              <span className="labNote">Grátis neste dispositivo</span>
+            </Head>
+            <Suspense fallback={<p>Carregando estúdio…</p>}>
+              <Lab
+                cloud={account?.cloud}
+                capture={(src) => {
+                  Draft({ text: draft.text, src, which: 1 })
+                  Name('Vista 3D')
+                  go(1)
+                }}
+                key={choice}
+                which={choice}
+                draft={draft}
+              />
+            </Suspense>
+          </div>
+          <footer className="between wrap">
+            <span>EME Spatial · Prévia pública</span>
+            <a href="https://www.emespatial.com/#projetos" target="_blank" rel="noreferrer">
+              Portfólio ↗
+            </a>
+            <button onClick={() => show('saldo')}>Extrato de créditos</button>
+            <button onClick={() => show('brief')}>Contato ↗</button>
+          </footer>
+        </>
+      )}
+      {popup === 'create' && (
+        <Modal large title="O que você quer criar?" close={() => H('')}>
+          <div
+            className="composer"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault()
+              attach(e.dataTransfer.files[0])
+            }}
+          >
+            <textarea
+              rows="2"
+              ref={input}
+              aria-label="Descreva o que quer criar"
+              placeholder="Ex. Iluminar uma fachada ao pôr do sol ou criar uma planta 3D de 9 × 8 m…"
+              maxLength={2800}
+              value={draft.text}
+              onChange={(e) => Draft({ text: e.target.value, src: draft.src })}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  start(next)
+                }
+              }}
+            />
+            <div className="row promptActions">
+              {draft.src ? (
+                <button
+                  className="previewRef"
+                  title="Remover referência"
+                  onClick={() => Draft({ ...draft, src: '' })}
                 >
-                  Conhecer o projeto <ArrowUpRight size={16} />
-                </a>
-                <button className="btn glass" onClick={() => start(6)}>
-                  <Box size={16} />
-                  Criar meu 3D
+                  <img src={draft.src} alt="Referência" />
+                  <span>{fileName || 'Referência'}</span>
+                  <X size={15} />
                 </button>
-              </div>
+              ) : (
+                <label title="Anexar imagem de referência" className="addRef">
+                  <ImagePlus size={17} />
+                  <span>Referência</span>
+                  <input
+                    aria-label="Adicionar imagem"
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp"
+                    onChange={(e) => attach(e.target.files[0])}
+                  />
+                </label>
+              )}
+              <label className="smartSelect">
+                <WandSparkles size={15} />
+                <span>{mode === -1 && !draft.text ? 'Automático' : catalog[next][0]}</span>
+                <ChevronDown size={14} />
+                <select aria-label="Escolher ferramenta" value={mode} onChange={(e) => Mode(+e.target.value)}>
+                  <option value={-1}>Automático</option>
+                  {catalog.map(([n], i) => (
+                    <option key={n} value={i}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="startIA" onClick={() => start(next)}>
+                Continuar <ArrowRight size={17} />
+              </button>
             </div>
-          </section>
-          <section id="planos">
+          </div>
+          {err && <div className="promptError">{err}</div>}
+          <button className="text" onClick={() => jump('solucoes')}>
+            Ver todas as ferramentas <ArrowRight size={16} />
+          </button>
+        </Modal>
+      )}
+      {popup === 'plans' && (
+        <Modal large title="Créditos e planos" close={() => H('')}>
+          <button className="text" onClick={() => show('saldo')}>
+            Consultar saldo e extrato <ArrowUpRight size={16} />
+          </button>
+          <section className="plansEmerald">
             <div className="between wrap">
               <h2>Planos de IA · simulação</h2>
               <Tabs values={['Pacotes', 'Assinaturas']} value={tab} onChange={A} />
@@ -485,7 +583,14 @@ function IA() {
                     icon={null}
                     kind={i === 1 ? 'primary' : ''}
                     onClick={() => {
-                      D({ offer: (monthly ? 'm' : 'p') + i, nonce: crypto.randomUUID(), name, v, c, monthly })
+                      D({
+                        offer: (monthly ? 'm' : 'p') + i,
+                        nonce: crypto.randomUUID(),
+                        name,
+                        v,
+                        c,
+                        monthly,
+                      })
                       show('comprar')
                     }}
                   >
@@ -495,47 +600,8 @@ function IA() {
               ))}
             </div>
           </section>
-          <section className="custom">
-            <div>
-              <h2>Um projeto sob medida?</h2>
-              <p>Peça uma proposta para seu empreendimento.</p>
-            </div>
-            <Btn kind="white" icon={MessageCircle} onClick={() => show('brief')}>
-              Falar com a Spatial
-            </Btn>
-          </section>
-        </>
-      ) : (
-        <div className="iaTool">
-          <button className="text" onClick={() => jump('solucoes')}>
-            <ArrowLeft size={16} /> Ferramentas
-          </button>
-          <Head title={catalog[choice][0]} desc={catalog[choice][2]}>
-            <span className="labNote">Grátis neste dispositivo</span>
-          </Head>
-          <Suspense fallback={<p>Carregando estúdio…</p>}>
-            <Lab
-              cloud={account?.cloud}
-              capture={(src) => {
-                Draft({ text: draft.text, src, which: 1 })
-                Name('Vista 3D')
-                go(1)
-              }}
-              key={choice}
-              which={choice}
-              draft={draft}
-            />
-          </Suspense>
-        </div>
+        </Modal>
       )}
-      <footer className="between wrap">
-        <span>EME Spatial · Prévia pública</span>
-        <a href="https://www.emespatial.com/#projetos" target="_blank" rel="noreferrer">
-          Portfólio ↗
-        </a>
-        <button onClick={() => show('saldo')}>Extrato de créditos</button>
-        <button onClick={() => show('brief')}>Contato ↗</button>
-      </footer>
       {popup === 'brief' && (
         <Modal title="Projeto personalizado" close={() => H('')}>
           <Field label="O que você quer produzir?" type="textarea" value={brief} onChange={T} />
@@ -566,9 +632,9 @@ function IA() {
       )}
       {popup === 'compare' && (
         <Modal large title={scenes[scene][1]} close={() => H('')}>
-          <Compare outside={scene === 0} />
+          <Compare outside={scene === 2} />
           <p>Arraste a divisória para comparar o estudo e a proposta.</p>
-          <Btn icon={ArrowRight} kind="primary" onClick={() => start(scene)}>
+          <Btn icon={ArrowRight} kind="primary" onClick={() => start(scene === 2 ? 0 : 1)}>
             Começar meu projeto
           </Btn>
         </Modal>
@@ -610,8 +676,8 @@ function IA() {
       {popup === 'saldo' && (
         <Modal title={(account?.balance ?? '—') + ' créditos disponíveis'} close={() => H('')}>
           <p>
-            Saldo de teste deste navegador. A produção local não consome créditos. Baixe seus arquivos antes de
-            sair.
+            Saldo de teste deste navegador. A produção local não consome créditos. Baixe seus arquivos antes
+            de sair.
           </p>
           {account?.history.map((r, i) => (
             <div key={i} className="between line">
@@ -636,7 +702,9 @@ function IA() {
         </Modal>
       )}
       {popup === 'pedidos' && (
-        <Modal title="Meus pedidos" close={() => H('')}>
+        <Modal title="Meus projetos" close={() => H('')}>
+          {msg && <button onClick={refresh}>{msg} Tentar novamente</button>}
+          <Btn onClick={() => show('saldo')}>Saldo e extrato</Btn>
           {!account?.orders.length && (
             <p>Nenhum pedido anterior. As novas criações locais são baixadas diretamente no editor.</p>
           )}
