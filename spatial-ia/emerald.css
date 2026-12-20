@@ -744,3 +744,100 @@ body:has(.publicSite) {
     display: inline;
   }
 }
+.vistaIA .sculptureIA {
+  object-position: 90% 50%;
+}
+.featureIA > div img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inStudio .labStage {
+  background: #efeee4;
+  border: 0;
+  border-radius: 12px;
+  min-width: 0;
+}
+.inStudio .labStage [hidden] {
+  display: none !important;
+}
+.designPreview:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+}
+.designPreview iframe {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.designPreview .postCanvas {
+  max-width: 100%;
+  max-height: 64svh;
+  object-fit: contain;
+}
+.inStudio .labStage .emptyDesign {
+  position: relative;
+  z-index: 2;
+  background: var(--paper);
+  border-radius: 24px;
+  padding: 10px 20px;
+}
+.inStudio .labMenu button {
+  font-size: clamp(13px, 1vw, 16px);
+}
+.inStudio
+  .labControls
+  :is(input:not([type='range'], [type='file'], [type='color'], [type='checkbox']), textarea, select),
+.inStudio .labPick {
+  border: 1px solid #cdcfc3;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+}
+.inStudio .labPick:hover {
+  background: #ffffff66;
+}
+.inStudio .labControls > .btn,
+.inStudio .labControls .labPick {
+  min-height: 43px;
+}
+.inStudio .labControls .labTabs button {
+  border-radius: 30px;
+}
+.inStudio .labControls .labTabs button[aria-pressed='true'] {
+  background: var(--green);
+}
+.inStudio .labControls small {
+  line-height: 1.5;
+  color: #536356;
+}
+.inStudio .labControls small.error {
+  color: #962f20;
+}
+.inStudio .labStage:has(.viewer) {
+  padding: 10px;
+}
+.inStudio .labGrid > * {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .publicSite .labMenu:has(> button:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .publicSite .labMenu:has(> button:nth-child(3):last-child) svg {
+    display: none;
+  }
+  .inStudio .labStage {
+    padding: 12px;
+  }
+  .inStudio .labControls .labPick {
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+  }
+  .inStudio .labStage .labBlank {
+    padding-bottom: 50px;
+  }
+}

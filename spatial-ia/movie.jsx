@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pick, Strip, Save, Choices, bitmap, cover } from './media'
+import { ToolMenu, PhotoStart, Pick, Strip, Save, Choices, bitmap, cover } from './media'
 import { Btn, Card, Field } from './common'
 import { Play } from 'lucide-react'
 export default function Movie({ draft, presenter }) {
@@ -21,8 +21,8 @@ export default function Movie({ draft, presenter }) {
     track = useRef(),
     cancel = useRef(),
     frames = useRef([])
-  const w = fmt ? 1280 : 720,
-    h = fmt ? 720 : 1280
+  const w = fmt ? 1920 : 1080,
+    h = fmt ? 1080 : 1920
   useEffect(
     () => () => {
       cancel.current?.()
@@ -49,7 +49,7 @@ export default function Movie({ draft, presenter }) {
     g.fillStyle = '#193b32'
     g.fillRect(0, 0, w, h)
     if (im) {
-      let step = (t * arr.length) % 1
+      let step = t === 1 ? 1 : (t * arr.length) % 1
       cover(g, im, w, h, 1 + (motion === 0 ? step : motion === 1 ? 1 - step : 0) * 0.12)
     }
     const grad = g.createLinearGradient(0, 0, 0, h)
@@ -58,7 +58,7 @@ export default function Movie({ draft, presenter }) {
     g.fillStyle = grad
     g.fillRect(0, 0, w, h)
     if (presenter && m?.readyState >= 2) {
-      const d = (720 * scale) / 100,
+      const d = (1080 * scale) / 100,
         x = pos === 0 ? 40 : w - d - 40,
         y = h - d - 44
       g.save()
@@ -73,8 +73,8 @@ export default function Movie({ draft, presenter }) {
       g.restore()
     }
     g.fillStyle = '#fff'
-    g.font = '500 43px Georgia'
-    g.fillText(title || (!im ? 'Adicione suas fotos' : ''), 40, 85, w - 80)
+    g.font = '500 64px Georgia'
+    g.fillText(title || (!im ? 'Adicione suas fotos' : ''), 60, 122, w - 120)
   }
   useEffect(() => {
     let live = true
@@ -119,6 +119,9 @@ export default function Movie({ draft, presenter }) {
     try {
       if (!window.MediaRecorder || !ref.current.captureStream)
         throw Error('Use um navegador com gravação de vídeo, como Chrome ou Edge.')
+      frames.current = await Promise.all(pics.map(bitmap))
+      if (stop) return
+      draw(0, true)
       stream = ref.current.captureStream(30)
       if (media) {
         m = document.createElement(presenter ? 'video' : 'audio')
@@ -139,8 +142,13 @@ export default function Movie({ draft, presenter }) {
       if (!isFinite(duration) || duration <= 0) throw Error('Confira a duração da mídia.')
       let parts = []
       recorder = new MediaRecorder(stream, {
-        mimeType: MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm',
-        videoBitsPerSecond: 5500000,
+        mimeType:
+          [
+            media ? 'video/mp4;codecs=avc1.420028,mp4a.40.2' : 'video/mp4;codecs=avc1.420028',
+            'video/mp4',
+            'video/webm',
+          ].find((t) => MediaRecorder.isTypeSupported(t)) || 'video/webm',
+        videoBitsPerSecond: 12000000,
       })
       recorder.ondataavailable = (e) => {
         if (e.data.size) parts.push(e.data)
@@ -175,134 +183,147 @@ export default function Movie({ draft, presenter }) {
     }
   }
   return (
-    <div className="labGrid">
-      <div className="labStage">
-        <canvas ref={ref} width={w} height={h} hidden={!!url} />
-        {url && (
-          <>
-            <video src={url} controls playsInline />
-            <div className="row wrap">
-              <Btn
-                icon={null}
-                onClick={() => {
-                  U('')
-                  draw(0, true)
-                }}
-              >
-                Editar
-              </Btn>
-              <Save
-                href={url}
-                name={'Spatial.' + (MediaRecorder.isTypeSupported('video/mp4') ? 'mp4' : 'webm')}
-              >
-                Baixar vídeo
-              </Save>
-            </div>
-          </>
-        )}
-        {busy ? (
-          <Btn icon={null} onClick={() => cancel.current?.()}>
-            Cancelar · {progress}%
-          </Btn>
-        ) : (
-          <Strip
-            pics={pics}
-            index={index}
-            set={I}
-            remove={(j) => {
-              P(pics.filter((_, k) => k !== j))
-              I(0)
-            }}
-          />
-        )}
-      </div>
-      <Card title={presenter ? 'Apresentação em vídeo' : 'Filme de fotos'}>
-        <fieldset className="labControls" disabled={busy}>
-          <small>
-            {presenter
-              ? 'Use uma gravação sua falando. A cena mantém sua voz e mostra o apresentador sobre as fotos. Até 2 minutos.'
-              : 'Movimento de câmera e áudio opcional no navegador, sem gastar créditos.'}
-          </small>
-          <Pick
-            many
-            onFiles={(a) => {
-              P(a)
-              I(0)
-            }}
-          >
-            Escolher sequência de fotos
-          </Pick>
-          <Pick
-            raw
-            accept={presenter ? 'video/mp4,video/webm' : 'audio/*'}
-            onFiles={(f) => {
-              M(URL.createObjectURL(f))
-              N(f.name)
-            }}
-          >
-            {presenter ? 'Adicionar vídeo do apresentador' : 'Adicionar trilha ou narração'}
-          </Pick>
-          {media && (
-            <>
-              <small>{name}</small>
-              {presenter ? (
-                <video
-                  ref={track}
-                  src={media}
-                  muted
-                  playsInline
-                  controls
-                  style={{ maxHeight: 145, width: '100%' }}
-                  onLoadedData={() => draw(0, true)}
-                  onSeeked={() => draw(0, true)}
-                  onError={() => E('Vídeo incompatível. Use MP4 ou WebM.')}
-                />
-              ) : (
-                <audio controls src={media} style={{ width: '100%' }} />
-              )}
-              <Btn icon={null} onClick={() => M('')}>
-                Remover arquivo
-              </Btn>
-            </>
-          )}
-          <Field label="Título na tela" maxLength={80} value={title} onChange={T} />
-          <Choices items={['Vertical', 'Horizontal']} value={fmt} set={F} />
-          <Field
-            label="Movimento"
-            options={['Aproximar', 'Afastar', 'Fixo'].map((s, i) => [i, s])}
-            value={motion}
-            onChange={(v) => K(+v)}
-          />
-          {presenter ? (
-            <>
-              <Choices items={['À esquerda', 'À direita']} value={pos} set={A} />
-              <Field
-                label="Tamanho do apresentador"
-                type="range"
-                min={18}
-                max={70}
-                value={scale}
-                onChange={Z}
-              />
-            </>
-          ) : (
-            <Field
-              label="Duração por foto"
-              value={time}
-              onChange={(v) => D(+v)}
-              options={[2, 3, 5, 8].map((n) => [n, n + ' segundos'])}
+    <>
+      <ToolMenu items={['Vertical', 'Horizontal']} value={fmt} set={F} disabled={busy} />
+      <div className="labGrid">
+        <div className="labStage">
+          {!pics.length && (
+            <PhotoStart
+              title="Comece pelas fotos"
+              many
+              onFiles={(a) => {
+                P(a)
+                I(0)
+              }}
             />
           )}
-          <small>
-            Deixe esta aba visível durante a gravação. A geração de avatares e cenas por IA na nuvem ainda não
-            está ativa.
-          </small>
-          <Btn kind="primary" icon={Play} disabled={!pics.length || (presenter && !media)} onClick={record}>
-            {busy ? 'Gravando…' : 'Gerar vídeo'}
-          </Btn>
-        </fieldset>
-        {err && <p className="error">{err}</p>}
-      </Card>
-    </div>
+          <canvas ref={ref} width={w} height={h} hidden={!!url || !pics.length} />
+          {url && (
+            <>
+              <video src={url} controls playsInline />
+              <div className="row wrap">
+                <Btn
+                  icon={null}
+                  onClick={() => {
+                    U('')
+                    draw(0, true)
+                  }}
+                >
+                  Editar
+                </Btn>
+                <Save
+                  href={url}
+                  name={'Spatial.' + (MediaRecorder.isTypeSupported('video/mp4') ? 'mp4' : 'webm')}
+                >
+                  Baixar vídeo
+                </Save>
+              </div>
+            </>
+          )}
+          {busy ? (
+            <Btn icon={null} onClick={() => cancel.current?.()}>
+              Cancelar · {progress}%
+            </Btn>
+          ) : (
+            <Strip
+              pics={pics}
+              index={index}
+              set={I}
+              remove={(j) => {
+                P(pics.filter((_, k) => k !== j))
+                I(0)
+              }}
+            />
+          )}
+        </div>
+        <Card title={presenter ? 'Apresentação em vídeo' : 'Filme de fotos'}>
+          <fieldset className="labControls" disabled={busy}>
+            <small>
+              {presenter
+                ? 'Use uma gravação sua falando. A cena mantém sua voz e mostra o apresentador sobre as fotos. Até 2 minutos.'
+                : 'Movimento de câmera e áudio opcional no navegador, sem gastar créditos.'}
+            </small>
+            <Pick
+              many
+              onFiles={(a) => {
+                P(a)
+                I(0)
+              }}
+            >
+              Escolher sequência de fotos
+            </Pick>
+            <Pick
+              raw
+              accept={presenter ? 'video/mp4,video/webm' : 'audio/*'}
+              onFiles={(f) => {
+                M(URL.createObjectURL(f))
+                N(f.name)
+              }}
+            >
+              {presenter ? 'Adicionar vídeo do apresentador' : 'Adicionar trilha ou narração'}
+            </Pick>
+            {media && (
+              <>
+                <small>{name}</small>
+                {presenter ? (
+                  <video
+                    ref={track}
+                    src={media}
+                    muted
+                    playsInline
+                    controls
+                    style={{ maxHeight: 145, width: '100%' }}
+                    onLoadedData={() => draw(0, true)}
+                    onSeeked={() => draw(0, true)}
+                    onError={() => E('Vídeo incompatível. Use MP4 ou WebM.')}
+                  />
+                ) : (
+                  <audio controls src={media} style={{ width: '100%' }} />
+                )}
+                <Btn icon={null} onClick={() => M('')}>
+                  Remover arquivo
+                </Btn>
+              </>
+            )}
+            <Field label="Título na tela" maxLength={80} value={title} onChange={T} />
+
+            <Field
+              label="Movimento"
+              options={['Aproximar', 'Afastar', 'Fixo'].map((s, i) => [i, s])}
+              value={motion}
+              onChange={(v) => K(+v)}
+            />
+            {presenter ? (
+              <>
+                <Choices items={['À esquerda', 'À direita']} value={pos} set={A} />
+                <Field
+                  label="Tamanho do apresentador"
+                  type="range"
+                  min={18}
+                  max={70}
+                  value={scale}
+                  onChange={Z}
+                />
+              </>
+            ) : (
+              <Field
+                label="Duração por foto"
+                value={time}
+                onChange={(v) => D(+v)}
+                options={[2, 3, 5, 8].map((n) => [n, n + ' segundos'])}
+              />
+            )}
+            <small>
+              Deixe esta aba visível durante a gravação. A geração de avatares e cenas por IA na nuvem ainda
+              não está ativa.
+            </small>
+            <Btn kind="primary" icon={Play} disabled={!pics.length || (presenter && !media)} onClick={record}>
+              {busy ? 'Gravando…' : 'Gerar vídeo'}
+            </Btn>
+          </fieldset>
+          {err && <p className="error">{err}</p>}
+        </Card>
+      </div>
+    </>
   )
 }

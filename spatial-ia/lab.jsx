@@ -60,9 +60,10 @@ export default function Lab({ which, draft, capture, cloud }) {
             pics.length,
         )
         const im = await bitmap(pics[j]),
-          k = Math.min(1, (ia === 2 ? 1536 : 2048) / Math.max(im.width, im.height)),
+          k = Math.min(1, (ia === 2 ? 1536 : 4096) / Math.max(im.width, im.height)),
           c = surface(Math.max(1, Math.round(im.width * k)), Math.max(1, Math.round(im.height * k))),
           ctx = c.getContext('2d')
+        ctx.imageSmoothingQuality = 'high'
         if (ia === 2) {
           ctx.drawImage(im, 0, 0, c.width, c.height)
           const res = await api('/studio/render', 'POST', {
@@ -77,22 +78,39 @@ export default function Lab({ which, draft, capture, cloud }) {
           return
         }
         const d = ia ? await depth(im) : null
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(0, 0, c.width, c.height)
         ctx.drawImage(im, 0, 0, c.width, c.height)
         const pixels = ctx.getImageData(0, 0, c.width, c.height),
           p = pixels.data
         const warm = { 'Fim de tarde': 1, Amanhecer: 0.47, Noturna: -0.72 }[light] || 0,
           f = force / 100
+        const shadows = d && new Float32Array(d.out.length)
+        if (d)
+          for (let b = 0; b < d.h; b++)
+            for (let a = 0; a < d.w; a++) {
+              const n = b * d.w + a
+              const dx = d.out[n + (a < d.w - 1 ? 1 : 0)] - d.out[n - (a ? 1 : 0)],
+                dy = d.out[n + (b < d.h - 1 ? d.w : 0)] - d.out[n - (b ? d.w : 0)]
+              shadows[n] =
+                0.31 * Math.tanh((dx * (warm > 0 ? -1 : 1) + dy * 0.6) / 17) + 0.12 * (d.out[n] / 255 - 0.5)
+            }
         for (let y = 0, i = 0; y < c.height; y++)
           for (let x = 0; x < c.width; x++, i += 4) {
             let shade = 0
             if (d) {
-              const a = Math.floor((x * d.w) / c.width),
-                b = Math.floor((y * d.h) / c.height),
-                n = b * d.w + a
-              const dx = d.out[n + (a < d.w - 1 ? 1 : 0)] - d.out[n - (a ? 1 : 0)],
-                dy = d.out[n + (b < d.h - 1 ? d.w : 0)] - d.out[n - (b ? d.w : 0)]
+              const u = (x * (d.w - 1)) / Math.max(c.width - 1, 1),
+                v = (y * (d.h - 1)) / Math.max(c.height - 1, 1),
+                a = Math.floor(u),
+                b = Math.floor(v),
+                n = b * d.w + a,
+                right = n + (a < d.w - 1 ? 1 : 0),
+                row = b < d.h - 1 ? d.w : 0,
+                fx = u - a,
+                fy = v - b
               shade =
-                0.31 * Math.tanh((dx * (warm > 0 ? -1 : 1) + dy * 0.6) / 17) + 0.12 * (d.out[n] / 255 - 0.5)
+                (1 - fy) * (shadows[n] * (1 - fx) + shadows[right] * fx) +
+                fy * (shadows[n + row] * (1 - fx) + shadows[right + row] * fx)
             }
             const lum = p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114
             const gain =
@@ -114,7 +132,7 @@ export default function Lab({ which, draft, capture, cloud }) {
             }
           }
         ctx.putImageData(pixels, 0, 0)
-        out.push(c.toDataURL('image/jpeg', 0.94))
+        out.push(c.toDataURL('image/jpeg', 0.98))
         O([...out])
         I(j)
       }
@@ -176,6 +194,7 @@ export default function Lab({ which, draft, capture, cloud }) {
         <Floor
           key={mode}
           which={mode === 2 ? 4 : 6}
+          initialMode={mode === 3 ? 3 : undefined}
           draft={{ ...draft, src: pics[index] || draft.src }}
           onCapture={(src) => {
             load([src])
@@ -269,8 +288,8 @@ export default function Lab({ which, draft, capture, cloud }) {
                     onChange={Pass}
                   />
                   <small>
-                    Envio à OpenAI por convite. Baixe o resultado antes de sair. Os créditos de teste não pagam
-                    a geração.
+                    Envio à OpenAI por convite. Baixe o resultado antes de sair. Os créditos de teste não
+                    pagam a geração.
                   </small>
                 </>
               ) : (

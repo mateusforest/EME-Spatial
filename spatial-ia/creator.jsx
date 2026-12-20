@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Card, Btn, Field, download } from './common'
-import { Pick, Choices, bitmap, cover, blob, Strip } from './media'
+import { ToolMenu, PhotoStart, Pick, Choices, bitmap, cover, blob, Strip } from './media'
 import { Download, Move, Smartphone, Monitor } from 'lucide-react'
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
 const themes = [
@@ -77,6 +77,7 @@ export default function Creator({ landing, draft }) {
     url: '',
     cta: 'Agendar visita',
   })
+  const [showEmpty, ShowEmpty] = useState(false)
   const [pics, P] = useState(draft.src ? [draft.src] : []),
     [logo, L] = useState(''),
     [style, M] = useState(0),
@@ -90,6 +91,39 @@ export default function Creator({ landing, draft }) {
   const ref = useRef(),
     drag = useRef(),
     bounds = useRef([])
+  const [exporting, SetExporting] = useState(false)
+  async function exportSite() {
+    SetExporting(true)
+    E('')
+    try {
+      // Re-encode only the public copy so the page does not embed camera metadata.
+      const clean = async (src, mark = false) => {
+        const im = await bitmap(src),
+          canvas = document.createElement('canvas'),
+          k = Math.min(1, (mark ? 1600 : 4096) / Math.max(im.width, im.height))
+        canvas.width = Math.max(1, Math.round(im.width * k))
+        canvas.height = Math.max(1, Math.round(im.height * k))
+        const ctx = canvas.getContext('2d')
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(im, 0, 0, canvas.width, canvas.height)
+        const result = canvas.toDataURL(mark ? 'image/png' : 'image/webp', 0.96)
+        if (result === 'data:,') throw Error('Imagem muito grande para este dispositivo.')
+        canvas.width = canvas.height = 1
+        return result
+      }
+      const gallery = []
+      for (const pic of pics) gallery.push(await clean(pic))
+      download(
+        html(v, gallery, logo ? await clean(logo, true) : '', style),
+        'Meu-projeto.html',
+        'text/html;charset=utf-8',
+      )
+    } catch (e) {
+      E(e.message)
+    } finally {
+      SetExporting(false)
+    }
+  }
   const page = landing ? html(v, pics, logo, style) : '',
     a = items[i],
     h = [1350, 1920, 1080][fmt]
@@ -206,156 +240,188 @@ export default function Creator({ landing, draft }) {
     )
   }
   return (
-    <div className="labGrid">
-      <div className="labStage">
-        {landing ? (
-          <>
-            <div className="row">
-              <Btn icon={mobile ? Monitor : Smartphone} onClick={() => D(!mobile)}>
-                {mobile ? 'Computador' : 'Celular'}
-              </Btn>
-            </div>
-            <iframe
-              title="Página ao vivo"
-              style={{ maxWidth: mobile ? 390 : '100%' }}
-              sandbox=""
-              srcDoc={page}
+    <>
+      <ToolMenu
+        items={themes.map((x) => x[0])}
+        value={style}
+        set={(m) => {
+          M(m)
+          A(preset(m))
+        }}
+      />
+      <div className="labGrid">
+        <div className="labStage">
+          {!pics.length && !showEmpty && (
+            <PhotoStart
+              title={landing ? 'Comece pela capa' : 'Comece com uma foto'}
+              many={landing}
+              onFiles={(a) => P(landing ? a : [a])}
             />
-          </>
-        ) : (
-          <>
-            <canvas
-              className="postCanvas"
-              ref={ref}
-              onPointerDown={down}
-              onPointerMove={move}
-              onPointerUp={() => (drag.current = null)}
-              onPointerCancel={() => (drag.current = null)}
-            />
-            <small>
-              <Move size={14} /> Arraste o texto e o logo na arte para posicionar.
-            </small>
-          </>
-        )}
-      </div>
-      <Card title={landing ? 'Página do imóvel' : 'Editar arte'}>
-        <div className="labControls">
-          <Choices
-            items={themes.map((x) => x[0])}
-            value={style}
-            set={(m) => {
-              M(m)
-              A(preset(m))
-            }}
-          />
-          <Pick many={landing} onFiles={(a) => P(landing ? a : [a])}>
-            {landing ? 'Capa e galeria · até 10 fotos' : 'Escolher foto'}
-          </Pick>
-          {landing && (
-            <>
-              <small>A primeira foto vira capa. Toque em outra para destacá-la.</small>
-              <Strip
-                pics={pics}
-                index={0}
-                set={(k) => P([pics[k], ...pics.filter((_, j) => j !== k)])}
-                remove={(k) => P(pics.filter((_, j) => j !== k))}
-              />
-            </>
           )}
-          <div className="row wrap">
-            <Pick
-              onFiles={(l) => {
-                L(l)
-                I(3)
-              }}
-            >
-              Anexar logo
-            </Pick>
-            {logo && (
-              <Btn icon={null} onClick={() => L('')}>
-                Remover logo
-              </Btn>
+          <div className="designPreview" hidden={!pics.length && !showEmpty}>
+            {landing ? (
+              <>
+                <div className="row">
+                  <Btn icon={mobile ? Monitor : Smartphone} onClick={() => D(!mobile)}>
+                    {mobile ? 'Computador' : 'Celular'}
+                  </Btn>
+                </div>
+                <iframe
+                  title="Página ao vivo"
+                  style={{ maxWidth: mobile ? 390 : '100%' }}
+                  sandbox=""
+                  srcDoc={page}
+                />
+              </>
+            ) : (
+              <>
+                <canvas
+                  className="postCanvas"
+                  ref={ref}
+                  onPointerDown={down}
+                  onPointerMove={move}
+                  onPointerUp={() => (drag.current = null)}
+                  onPointerCancel={() => (drag.current = null)}
+                />
+                <small>
+                  <Move size={14} /> Arraste o texto e o logo na arte para posicionar.
+                </small>
+              </>
             )}
           </div>
-          {landing ? (
-            <>
-              {field('brand', 'Marca')}
-              {field('title', 'Nome do projeto')}
-              {field('place', 'Localização')}
-              {field('sub', 'Chamada')}
-              {field('section', 'Título da seção')}
-              {field('text', 'Descrição', 'textarea')}
-              {field('features', 'Diferenciais separados por |')}
-              {field('cta', 'Texto do botão')}
-              {field('url', 'Link ou WhatsApp com DDI e DDD')}
-              {v.url && !page.includes('<a href=') && (
-                <small className="error">Use https:// ou um telefone com DDI.</small>
-              )}
-              <Btn
-                icon={Download}
-                kind="primary"
-                disabled={!!v.url && !page.includes('<a href=')}
-                onClick={() => download(page, 'Meu-projeto.html', 'text/html;charset=utf-8')}
-              >
-                Baixar site em HTML
-              </Btn>
-              <small>As fotos ficam incorporadas. A publicação em um domínio é separada.</small>
-            </>
-          ) : (
-            <>
-              <Choices items={['Feed 4:5', 'Story 9:16', 'Quadrado']} value={fmt} set={F} />
-              <Field label="Escurecer fundo" type="range" value={shade} onChange={S} />
-              <Choices items={labels} value={i} set={I} />
-              {i < 3 ? (
-                <>
-                  {field(['title', 'text', 'brand'][i], labels[i], i === 1 ? 'textarea' : 'text')}
-                  <div className="labPair">
-                    <Field
-                      label="Fonte"
-                      value={a.font}
-                      options={['Georgia', 'Arial', 'Verdana', 'Courier New', 'Trebuchet MS', 'Impact']}
-                      onChange={(font) => change({ font })}
-                    />
-                    <Field label="Cor" type="color" value={a.color} onChange={(color) => change({ color })} />
-                  </div>
-                  <Choices items={['Normal', 'Negrito']} value={+a.bold} set={(j) => change({ bold: !!j })} />
-                </>
-              ) : (
-                !logo && <small>Anexe sua marca acima.</small>
-              )}
-              <Field
-                type="range"
-                label={'Tamanho · ' + a.size + ' px'}
-                min={14}
-                max={i === 3 ? 800 : 175}
-                value={a.size}
-                onChange={(size) => change({ size: +size })}
-              />
-              <div className="labPair">
-                {['x', 'y'].map((key, j) => (
-                  <Field
-                    key={key}
-                    type="range"
-                    label={j ? 'Vertical' : 'Horizontal'}
-                    max={95}
-                    value={a[key]}
-                    onChange={(v) => change({ [key]: +v })}
-                  />
-                ))}
-              </div>
-              {err && <small className="error">{err}</small>}
-              <Btn
-                kind="primary"
-                icon={Download}
-                disabled={!ready || !!err}
-                onClick={async () => download(await blob(ref.current), 'Spatial-Instagram.png')}
-              >
-                Baixar arte · 1080 × {h}
-              </Btn>
-            </>
+          {!pics.length && (
+            <button className="text emptyDesign" onClick={() => ShowEmpty(!showEmpty)}>
+              {showEmpty ? 'Ocultar prévia' : 'Criar sem foto'}
+            </button>
           )}
         </div>
-      </Card>
-    </div>
+        <Card title={landing ? 'Página do imóvel' : 'Editar arte'}>
+          <div className="labControls">
+            <Pick many={landing} onFiles={(a) => P(landing ? a : [a])}>
+              {landing ? 'Capa e galeria · até 10 fotos' : 'Escolher foto'}
+            </Pick>
+            {landing && (
+              <>
+                <small>A primeira foto vira capa. Toque em outra para destacá-la.</small>
+                <Strip
+                  pics={pics}
+                  index={0}
+                  set={(k) => P([pics[k], ...pics.filter((_, j) => j !== k)])}
+                  remove={(k) => P(pics.filter((_, j) => j !== k))}
+                />
+              </>
+            )}
+            <div className="row wrap">
+              <Pick
+                onFiles={(l) => {
+                  L(l)
+                  I(3)
+                }}
+              >
+                Anexar logo
+              </Pick>
+              {logo && (
+                <Btn icon={null} onClick={() => L('')}>
+                  Remover logo
+                </Btn>
+              )}
+            </div>
+            {landing ? (
+              <>
+                {field('brand', 'Marca')}
+                {field('title', 'Nome do projeto')}
+                {field('place', 'Localização')}
+                {field('sub', 'Chamada')}
+                {field('section', 'Título da seção')}
+                {field('text', 'Descrição', 'textarea')}
+                {field('features', 'Diferenciais separados por |')}
+                {field('cta', 'Texto do botão')}
+                {field('url', 'Link ou WhatsApp com DDI e DDD')}
+                {v.url && !page.includes('<a href=') && (
+                  <small className="error">Use https:// ou um telefone com DDI.</small>
+                )}
+                <Btn
+                  icon={Download}
+                  kind="primary"
+                  disabled={
+                    exporting || (!pics.length && !showEmpty) || (!!v.url && !page.includes('<a href='))
+                  }
+                  onClick={exportSite}
+                >
+                  {exporting ? 'Preparando site…' : 'Baixar site em HTML'}
+                </Btn>
+                {err && (
+                  <small role="alert" className="error">
+                    {err}
+                  </small>
+                )}
+                <small>As fotos ficam incorporadas. A publicação em um domínio é separada.</small>
+              </>
+            ) : (
+              <>
+                <Choices items={['Feed 4:5', 'Story 9:16', 'Quadrado']} value={fmt} set={F} />
+                <Field label="Escurecer fundo" type="range" value={shade} onChange={S} />
+                <Choices items={labels} value={i} set={I} />
+                {i < 3 ? (
+                  <>
+                    {field(['title', 'text', 'brand'][i], labels[i], i === 1 ? 'textarea' : 'text')}
+                    <div className="labPair">
+                      <Field
+                        label="Fonte"
+                        value={a.font}
+                        options={['Georgia', 'Arial', 'Verdana', 'Courier New', 'Trebuchet MS', 'Impact']}
+                        onChange={(font) => change({ font })}
+                      />
+                      <Field
+                        label="Cor"
+                        type="color"
+                        value={a.color}
+                        onChange={(color) => change({ color })}
+                      />
+                    </div>
+                    <Choices
+                      items={['Normal', 'Negrito']}
+                      value={+a.bold}
+                      set={(j) => change({ bold: !!j })}
+                    />
+                  </>
+                ) : (
+                  !logo && <small>Anexe sua marca acima.</small>
+                )}
+                <Field
+                  type="range"
+                  label={'Tamanho · ' + a.size + ' px'}
+                  min={14}
+                  max={i === 3 ? 800 : 175}
+                  value={a.size}
+                  onChange={(size) => change({ size: +size })}
+                />
+                <div className="labPair">
+                  {['x', 'y'].map((key, j) => (
+                    <Field
+                      key={key}
+                      type="range"
+                      label={j ? 'Vertical' : 'Horizontal'}
+                      max={95}
+                      value={a[key]}
+                      onChange={(v) => change({ [key]: +v })}
+                    />
+                  ))}
+                </div>
+                {err && <small className="error">{err}</small>}
+                <Btn
+                  kind="primary"
+                  icon={Download}
+                  disabled={(!pics.length && !showEmpty) || !ready || !!err}
+                  onClick={async () => download(await blob(ref.current), 'Spatial-Instagram.png')}
+                >
+                  Baixar arte · 1080 × {h}
+                </Btn>
+              </>
+            )}
+          </div>
+        </Card>
+      </div>
+    </>
   )
 }

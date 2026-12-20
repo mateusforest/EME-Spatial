@@ -35,7 +35,7 @@ export default function Viewer({ src, onCapture, front }) {
     async function init() {
       set('Carregando o modelo…')
       renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+      renderer.setPixelRatio(Math.min(Math.max(1.5, window.devicePixelRatio), 2))
       renderer.toneMapping = T.ACESFilmicToneMapping
       renderer.toneMappingExposure = level
       el.appendChild(renderer.domElement)
@@ -145,6 +145,19 @@ export default function Viewer({ src, onCapture, front }) {
           .multiplyScalar((radius * (front ? 3.25 : top ? 2.95 : 3.1)) / Math.min(camera.aspect, 1))
         orbit.update()
       }
+      const snapshot = (send) => {
+        const size = renderer.getSize(new T.Vector2()),
+          ratio = renderer.getPixelRatio()
+        try {
+          renderer.setPixelRatio(2560 / Math.max(size.x, size.y))
+          renderer.render(scene, camera)
+          if (send) onCapture(renderer.domElement.toDataURL('image/png'))
+          else renderer.domElement.toBlob((blob) => blob && download(blob, 'Spatial-3D.png'))
+        } finally {
+          renderer.setPixelRatio(ratio)
+          renderer.render(scene, camera)
+        }
+      }
       controls.current = {
         reset,
         clip: (v) => {
@@ -159,11 +172,8 @@ export default function Viewer({ src, onCapture, front }) {
           grid.visible = !grid.visible
           invalidate()
         },
-        send: () => {
-          renderer.render(scene, camera)
-          onCapture(renderer.domElement.toDataURL('image/jpeg', 0.92))
-        },
-        capture: () => renderer.domElement.toBlob((blob) => blob && download(blob, 'Spatial-3D.png')),
+        send: () => snapshot(true),
+        capture: () => snapshot(false),
       }
       invalidate = () => {
         if (disposed || raf) return

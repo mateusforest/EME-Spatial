@@ -46,19 +46,20 @@ import { Btn, Card, Head, Modal, Field, download, Tabs, api, Preview } from './c
 const catalog = [
   ['Render realista', 'pavilhao', 'Luz e profundidade em fotos, plantas ou modelos.'],
   ['Interiores', 'sala', 'Ajuste a iluminação de um ambiente ou de um lote.'],
-  ['Vídeo do imóvel', 'mar', 'Monte uma sequência de fotos com trilha e movimento.'],
-  ['Apresentador digital', 'apresentador-campanha', 'Combine seu vídeo com as fotos do projeto.'],
+  ['Vídeo do imóvel', 'piscina-aerea', 'Monte uma sequência de fotos com trilha e movimento.'],
+  ['Apresentador digital', 'guia', 'Combine seu vídeo com as fotos do projeto.'],
   ['Planta 2D', 'planta-01', 'Desenhe ou importe a base da planta.'],
-  ['Planta 3D', 'planta-corte', 'Gere um estudo volumétrico em GLB.'],
-  ['3D imersivo', 'sala-modelo', 'Crie a partir de uma foto, planta ou arquivo GLB.'],
+  ['Planta 3D', 'planta-final-01-g', 'Gere um estudo volumétrico em GLB.'],
+  ['3D imersivo', 'sala-mar', 'Crie a partir de uma foto, planta ou arquivo GLB.'],
   ['Post para Instagram', 'deck', 'Crie uma imagem pronta para o feed.'],
   ['Landing page', 'living-mar', 'Monte sua vitrine com galeria e contato.'],
 ]
 const asset = (n) => {
   if (n === 'spatial-selo') return '/assets/marcas/spatial-selo.webp'
-  if (['planta-01', 'planta-corte', 'sofia-visita'].includes(n))
+  if (['planta-01', 'planta-final-01-g', 'planta-corte', 'sofia-visita'].includes(n))
     return '/assets/residencial-atlantico/' + n + '.webp'
-  if (['sala-mar', 'mar', 'deck'].includes(n)) return '/visitar/residencial-atlantico/galeria/' + n + '.webp'
+  if (['sala-mar', 'piscina-aerea', 'mar', 'deck'].includes(n))
+    return '/visitar/residencial-atlantico/galeria/' + n + '.webp'
   if (n === 'living-mar') return '/visitar/residencial-atlantico/living-mar.webp'
   return '/spatial-home/assets/' + (n === 'casa' ? 'fachada' : n) + '.webp'
 }
@@ -239,7 +240,6 @@ function IA() {
       }}
     />
   )
-  const covers = { 0: [42, 686], 1: [311, 686], 4: [576, 686], 2: [42, 911], 3: [311, 911], 5: [576, 911] }
   const logo = (
     <button className="signIA" onClick={() => jump('inicio')}>
       spatial<sup>IA</sup>
@@ -278,9 +278,9 @@ function IA() {
                   <img src={asset(scenes[scene][0])} alt={scenes[scene][1]} />
                 ) : (
                   <img
-                    className="cropIA"
+                    className="sculptureIA"
                     fetchPriority="high"
-                    src="/ia/marfim.webp"
+                    src="/ia/esmeralda.webp"
                     alt="Escultura do S em uma galeria verde"
                   />
                 )}
@@ -335,11 +335,7 @@ function IA() {
               {filters[filter].slice(0, filter === 'Todas' && !expanded ? 6 : 9).map((i) => (
                 <button key={i} onClick={() => start(i)}>
                   <div className="coverIA">
-                    {covers[i] ? (
-                      crop(...covers[i], 247, 148)
-                    ) : (
-                      <img loading="lazy" alt="" src={asset(catalog[i][1])} />
-                    )}
+                    <img loading="lazy" alt="" src={asset(catalog[i][1])} />
                   </div>
                   <strong>
                     {catalog[i][0]}
@@ -370,7 +366,9 @@ function IA() {
             )}
           </section>
           <section id="projetos" className="featureIA">
-            <div>{crop(252, 1175, 614, 307)}</div>
+            <div>
+              <img src={asset('living-mar')} loading="lazy" alt="" />
+            </div>
             <span className="kickerIA">Projeto em destaque</span>
             <h2>
               <em>
@@ -436,13 +434,11 @@ function IA() {
             </button>
             <Head
               title={
-                choice === 0 ? (
-                  <>
-                    Render <em>realista</em>
-                  </>
-                ) : (
-                  catalog[choice][0]
-                )
+                <>
+                  {' '}
+                  {catalog[choice][0].split(' ').slice(0, -1).join(' ')}{' '}
+                  <em>{catalog[choice][0].split(' ').at(-1)}</em>
+                </>
               }
               desc={catalog[choice][2]}
             >
