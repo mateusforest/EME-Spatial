@@ -88,7 +88,7 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
  main{height:max(660px,100svh)}
  #hero-images img{object-position:50% 50%}
  #hero-images picture{height:86%}
- #hero-images picture:first-child img{object-position:6% 50%}
+ #hero-images .living img{object-position:6% 50%}
  main:before{background:linear-gradient(180deg,#120c001f,transparent 18%,transparent 42%,#faf7ef33 50%,#faf7efcc 61%,#faf7efeb 73%,#faf7f1 86%)}
  article{inset:51% 0 0;padding:0 0 60px}
  article h1{font-size:min(21.5vw,13svh,145px)}
@@ -304,40 +304,93 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
  #site-nav a+a{border-top:1px solid #17364126}
 }
 @media(max-width:360px){header{gap:7px;padding-inline:4vw}header img{width:94px}header>a:last-child{padding-inline:10px}}
-.rest .diff{padding:clamp(56px,6vw,124px) 8vw clamp(60px,6.4vw,132px);background:#f2efe9;text-align:center}
-.rest .diff small{justify-content:center}
-.rest .diff small:before{content:none}
-.rest .diff h2{font-size:clamp(38px,3.7vw,88px);margin:12px 0 0;letter-spacing:-.04em}
-.rest .diff .lead{font-size:clamp(16px,1.15vw,23px);line-height:1.55;margin:clamp(14px,1.2vw,26px) auto 0;max-width:30em;text-wrap:balance}
-.diff ul{list-style:none;margin:clamp(46px,4.6vw,100px) 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(40px,3.8vw,82px) 2vw}
-.diff li{display:flex;flex-direction:column;align-items:center}
-.diff li svg{width:clamp(34px,2.5vw,50px);height:auto;fill:none;stroke:#1b4951;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
-.diff li span{margin-top:clamp(14px,1.2vw,24px);max-width:16em;font:350 clamp(12px,.84vw,15px)/1.7 G;letter-spacing:.17em;color:#33505a;text-transform:uppercase;text-wrap:balance}
-.diff .more{display:none;width:auto;height:48px;margin:34px auto 0;padding:0 22px;border:1px solid #1b495166;border-radius:999px;gap:10px;font:500 15px G;color:#1b4951}
-.diff .more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.diff .more[aria-expanded=true] svg{transform:rotate(180deg)}
-.diff .more:focus-visible{outline:2px solid #1b4951;outline-offset:3px}
-.end h2{line-height:1.1}
+ .end h2{line-height:1.1}
 .end h2 i{display:block}
 @media(max-width:1150px),(max-aspect-ratio:1/1){#site-nav a{min-height:48px}}
 .rest small,.rest .guide small{font-size:12px}
 .rest section:not(.floor) small{color:#1b4951}
-@media(max-width:760px),(max-aspect-ratio:1/1){
- .rest .diff{padding:52px 6vw 58px}
- .rest .diff h2{font-size:clamp(30px,8vw,44px)}
- .rest .diff .lead{font-size:16px;margin-top:12px}
- .diff ul{grid-template-columns:repeat(2,1fr);gap:34px 18px;margin-top:38px}
- .diff li svg{width:32px}
- .diff li span{font-size:12px;line-height:1.6;margin-top:12px;letter-spacing:.15em}
+/* Abertura */
+#hero-images .pool{background:#f9f5eb}
+#hero-images .pool img{width:89%;object-position:90% 60%;mask-image:linear-gradient(90deg,#000 39%,#000e 51%,#0004 75%,transparent 98%)}
+@media(min-width:761px) and (min-aspect-ratio:1001/1000){
+ main:has(.pool[aria-hidden=false]):after{background:radial-gradient(ellipse 27% 25% at 7% 0%,#09263066,transparent),linear-gradient(180deg,#fff9edcf,transparent 23%) right top / 68% 100% no-repeat;mask-image:linear-gradient(90deg,black 10%,transparent 31%,black 48%)}
 }
-@media(min-width:620px) and (max-width:1150px){.diff ul{grid-template-columns:repeat(4,1fr);column-gap:2.6vw}}
-@media(max-width:360px){.diff ul{column-gap:12px}.diff li span{letter-spacing:.1em}}
-@media(max-width:619.98px){.diff li.mais{order:1}.diff:not(.open) li.mais{display:none}.diff .more{display:flex}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #hero-images .pool img{width:100%;height:84%;object-position:57% 70%;mask-image:linear-gradient(180deg,#000 66%,transparent)}
+ #hero-images .pool{background:#faf7ef}
+}
+/* Diferenciais */
+.rest .diff{padding:clamp(44px,4.4vw,88px) 8vw;background:#f8f6f0}
+.diff-intro{display:flex;align-items:center;justify-content:space-between;gap:3vw}
+.rest .diff h2,.rest .growth h2{font-size:clamp(38px,4.05vw,84px);letter-spacing:-.04em;margin:13px 0 0}
+.diff h2 i{color:#376269}
+.rest .diff-intro p{width:44%;font-size:clamp(14px,1.11vw,20px);line-height:1.58;margin:0;text-wrap:pretty;color:#39535a}
+.diff [role=tablist]:not([hidden]){display:flex;justify-content:center;gap:clamp(24px,4vw,86px);border-bottom:1px solid #17394229;margin-top:clamp(18px,1.8vw,42px)}
+.diff button{position:relative;width:auto;height:auto;border:0;border-radius:0;font:400 clamp(14px,1.05vw,18px)/1.2 G;color:#50666b;padding:16px 3px}
+.diff button:after{content:"";position:absolute;inset:auto 0 -1px;height:2px;transform:scaleX(0);background:#ae8656;transition:transform .25s}
+.diff button[aria-selected=true]{font-weight:550;color:#123842}
+.diff button[aria-selected=true]:after{transform:scaleX(1)}
+.diff :focus-visible{outline:2px solid #a68051;outline-offset:3px}
+.diff ul{margin:0;list-style:none;padding:clamp(26px,2.55vw,48px) 0 0;display:grid;grid-template-columns:repeat(6,1fr);row-gap:24px}
+.diff li{position:relative;text-align:center;padding:0 6px;color:#183d46;font:400 clamp(13px,.96vw,17px)/1.35 G}
+.diff li+li:before{content:"";position:absolute;top:15%;bottom:15%;left:0;border-left:1px solid #19384320}
+.diff li svg{display:block;margin:0 auto 10px;width:clamp(23px,1.73vw,31px);height:auto;stroke:#285761;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.25}
+.diff li b{font-weight:520}
+.diff li span{display:block;margin:3px auto 0;font-size:clamp(12px,.88vw,16px);color:#54696d;line-height:1.35;text-wrap:balance}
+@media(max-width:1100px){
+ .rest .diff{padding-inline:5vw}
+ .diff ul{grid-template-columns:repeat(3,1fr)}
+ .diff li:nth-child(4):before{display:none}
+}
+@media(max-width:760px){
+ .rest .diff{padding:36px 6vw}
+ .diff-intro{display:block}
+ .rest .diff h2,.rest .growth h2{font-size:clamp(31px,8.3vw,48px)}
+ .rest .diff-intro p{width:auto;margin-top:14px}
+ .diff [role=tablist]:not([hidden]){gap:0;justify-content:space-between;margin-top:12px}
+ .diff button{font-size:clamp(11px,3.35vw,14px);padding:15px 0}
+ .diff li{padding-inline:3px}
+}
+@media(max-width:539px){
+ .diff ul{grid-template-columns:repeat(2,1fr);padding-top:22px;row-gap:18px}
+ .diff li:nth-child(odd):before{display:none}
+ .diff li:nth-child(4):before{display:block}
+ .diff li svg{margin-bottom:7px;width:22px}
+ .diff li span{margin-top:1px}
+}
+/* Desenvolvimento local */
+.rest #local{color:#faf7ee;background:linear-gradient(105deg,#112f39 18%,#133841f9 57%,#153640d9),url('/visitar/residencial-atlantico/galeria/mar.webp') center/cover}
+.rest #local small,.growth h2 i,.figures i,.local-note summary:after{color:#efdab4}
+.growth small:before{background:#d4b884}
+.growth .shoreline{color:#e4c696;opacity:.9}
+.figures{gap:3.6vw;margin-top:clamp(27px,2.5vw,54px)}
+.figures>div{border-color:#f1e9d444;padding-block:clamp(18px,1.65vw,32px)}
+.figures>div:before{background:#e6c087}
+.figures h3{font:500 clamp(11px,.79vw,15px)/1.4 G;color:#e8d1ab;margin:0 0 10px;text-transform:uppercase;letter-spacing:.14em}
+.figures strong{font-size:clamp(34px,3.8vw,78px);color:#fffdf6}
+.rest .figures p,.rest .local-note p{color:#e0e9e8}
+.local-note{border-color:#faf4df40}
+.local-note summary{color:#efd7b1}
+.local-note b{color:#fff}
+@media(max-width:950px){.figures strong{font-size:3.55vw}.figures h3{font-size:10px}}
+@media(max-width:760px){
+ .growth .shoreline{width:23vw;top:15px}
+ .figures{margin-top:20px}
+ .figures>div{grid-template-columns:40% 1fr;gap:4px 4%;padding:16px 0}
+ .figures h3{grid-column:2;margin:0;letter-spacing:.1em}
+ .figures strong{grid-column:1;grid-row:1/3;font-size:clamp(31px,8vw,42px)}
+ .figures>div:nth-child(2) strong{font-size:clamp(18px,5.8vw,35px)}
+ .figures i{display:block;margin-bottom:3px}
+ .rest .local-note>p{line-height:1.56}
+}
+
+@media(prefers-reduced-motion:reduce){.diff button:after{transition:none}}
+@media(max-height:540px) and (orientation:landscape) and (min-width:600px) and (max-width:760px){#hero-images .pool img{width:89%;height:100%;object-position:90% 60%;mask-image:linear-gradient(90deg,#000 37%,transparent 89%)}}
 </style></head><body><header><a href="#inicio"><img alt="Sonego" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWxuczppbmtzY2FwZT0iaHR0cDovL3d3dy5pbmtzY2FwZS5vcmcvbmFtZXNwYWNlcy9pbmtzY2FwZSIgdmVyc2lvbj0iMS4xIiB3aWR0aD0iNjYwLjc5MTYiIGhlaWdodD0iMjE2LjQ2MDczIiB2aWV3Qm94PSIwIDAgNjYwLjc5MTYgMjE2LjQ2MDczIj48c3R5bGU+cGF0aDpub3QoW2ZpbGxdKXtmaWxsOiNmZmZ9PC9zdHlsZT4NCjxkZWZzPg0KPGNsaXBQYXRoIGlkPSJjbGlwXzEiPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBkPSJNMTA2Ljc1NDkgMTk5Ljk4ODI4SDc2Ny41NDY1VjQxNi40NDlIMTA2Ljc1NDlaIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiLz4NCjwvY2xpcFBhdGg+DQo8L2RlZnM+DQo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcF8xKSI+DQo8ZyBpbmtzY2FwZTpncm91cG1vZGU9ImxheWVyIiBpbmtzY2FwZTpsYWJlbD0iQ2FtYWRhIDEiPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBkPSJNMjUzLjU0MTUgMzcyLjkyMTQgMTgxLjM1NTggNDE0LjQ0OSAxODEuMjg5OCA0MTAuMTk2MiAxODEuMjIzNCA0MTQuNDQ5IDEwOS4wMzc4IDM3Mi45MjE0IDEwOC43NTQ5IDMzMC4zMjU4IDE4MS4yODk4IDM3Mi4wNTM4IDI1My44MjQ0IDMzMC4zMjU4WiIgZmlsbC1ydWxlPSJldmVub2RkIi8+DQo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwtMTA2Ljc1NDksNDE2LjQ0OSkiIHN0cm9rZS13aWR0aD0iLjU2NjkiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMjIuOTI1NTg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMzFmMjAiIGQ9Ik0yNTMuNTQxNSAzNzIuOTIxNCAxODEuMzU1OCA0MTQuNDQ5IDE4MS4yODk4IDQxMC4xOTYyIDE4MS4yMjM0IDQxNC40NDkgMTA5LjAzNzggMzcyLjkyMTQgMTA4Ljc1NDkgMzMwLjMyNTggMTgxLjI4OTggMzcyLjA1MzggMjUzLjgyNDQgMzMwLjMyNThaIi8+DQo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwtMTA2Ljc1NDksNDE2LjQ0OSkiIGQ9Ik0yNTMuNTQxNSAyODcuMzYzMyAxODEuMzU1OCAzMjguODkwOSAxNDYuMjk5MiAzMDguMTg3MiAyNTMuODI0NCAyNDQuNzY3NFoiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBzdHJva2Utd2lkdGg9Ii41NjY5IiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLW1pdGVybGltaXQ9IjIyLjkyNTU4NSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjMxZjIwIiBkPSJNMjUzLjU0MTUgMjg3LjM2MzMgMTgxLjM1NTggMzI4Ljg5MDkgMTQ2LjI5OTIgMzA4LjE4NzIgMjUzLjgyNDQgMjQ0Ljc2NzRaIi8+DQo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwtMTA2Ljc1NDksNDE2LjQ0OSkiIGQ9Ik0yNTMuNTQxNSAyNDMuNTE1OSAxODEuMzU1OCAyMDEuOTg4MyAxODEuMjg5OCAyMDYuMjQxMiAxODEuMjIzNCAyMDEuOTg4MyAxMDkuMDM3OCAyNDMuNTE1OSAxMDguNzU0OSAyODYuMTExNiAxODEuMjg5OCAyNDQuMzgzMyAyNTMuODI0NCAyODYuMTExNloiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBzdHJva2Utd2lkdGg9Ii41NjY5IiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLW1pdGVybGltaXQ9IjIyLjkyNTU4NSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjMxZjIwIiBkPSJNMjUzLjU0MTUgMjQzLjUxNTkgMTgxLjM1NTggMjAxLjk4ODMgMTgxLjI4OTggMjA2LjI0MTIgMTgxLjIyMzQgMjAxLjk4ODMgMTA5LjAzNzggMjQzLjUxNTkgMTA4Ljc1NDkgMjg2LjExMTYgMTgxLjI4OTggMjQ0LjM4MzMgMjUzLjgyNDQgMjg2LjExMTZaIi8+DQo8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwtMTA2Ljc1NDksNDE2LjQ0OSkiIGQ9Ik0zMTIuMTIgMzM5LjYzMzRDMzAwLjc0MiAzNDIuMTA2OSAyOTYuNDEzMiAzNDMuMzQzNiAyOTYuNDEzMiAzNDguNDE0MiAyOTYuNDEzMiAzNTMuOTc5NSAzMDAuODY1NiAzNTguNDMxOSAzMTEuMzc3OSAzNTguNDMxOSAzMjIuMDE0IDM1OC40MzE5IDMyNi4zNDI2IDM1NC4xMDM0IDMyOC4xOTc4IDM0OC4wNDMySDM0Ni4xMzA2QzM0NC4xNTE4IDM2Mi4zODkzIDMzNC41MDUyIDM3NC44ODA1IDMxMS4yNTQzIDM3NC44ODA1IDI5NC44MDU3IDM3NC44ODA1IDI3OC42MDQzIDM2NS44NTI0IDI3OC42MDQzIDM0Ny42NzIxIDI3OC42MDQzIDMzMC42MDUgMjkyLjQ1NTggMzI1LjUzNDQgMzA3LjkxNTEgMzIyLjMxODggMzIzLjEyNzIgMzE4Ljk3OTYgMzI5LjE4NzEgMzE4LjExMzkgMzI5LjE4NzEgMzExLjY4MjkgMzI5LjE4NzEgMzA1LjQ5OTEgMzIzLjk5MjkgMzAxLjc4ODkgMzEzLjk3NTMgMzAxLjc4ODkgMzAxLjczMTMgMzAxLjc4ODkgMjk2LjUzNzEgMzA2LjExNzQgMjk0LjE4NzIgMzE0LjY1MTFIMjc2LjM3OEMyNzguMzU2OCAyOTkuNjg2NCAyODguNzQ1NSAyODUuMzQgMzE0LjA5ODkgMjg1LjM0IDMyOC42OTI1IDI4NS4zNCAzNDYuOTk2MyAyOTIuMjY1OSAzNDYuOTk2MyAzMTIuNDI0NyAzNDYuOTk2MyAzMjkuNjE1NyAzMzUuMjQ3MyAzMzQuNjg2MyAzMTIuMTIgMzM5LjYzMzRaTTM5Mi40OTEgMzc0Ljg4MDVDMzY3LjAxNCAzNzQuODgwNSAzNDcuNDczNCAzNTUuNTg3MyAzNDcuNDczNCAzMzAuMTEwNCAzNDcuNDczNCAzMDQuNjMzNCAzNjcuMDE0IDI4NS4zNCAzOTIuNDkxIDI4NS4zNCA0MTcuOTY3OSAyODUuMzQgNDM3LjYzMjIgMzA0LjYzMzQgNDM3LjYzMjIgMzMwLjExMDQgNDM3LjYzMjIgMzU1LjU4NzMgNDE3Ljk2NzkgMzc0Ljg4MDUgMzkyLjQ5MSAzNzQuODgwNVpNMzkyLjQ5MSAzNTguMDYwOEM0MDguMDczOSAzNTguMDYwOCA0MTkuNjk5MyAzNDYuMzExOCA0MTkuNjk5MyAzMzAuMTEwNCA0MTkuNjk5MyAzMTMuOTA4OSA0MDguMDczOSAzMDIuMTU5OSAzOTIuNDkxIDMwMi4xNTk5IDM3Ni45MDc4IDMwMi4xNTk5IDM2NS4yODI0IDMxMy45MDg5IDM2NS4yODI0IDMzMC4xMTA0IDM2NS4yODI0IDM0Ni4zMTE4IDM3Ni45MDc4IDM1OC4wNjA4IDM5Mi40OTEgMzU4LjA2MDhaTTQ5OC41ODY0IDM3My4zOTY1VjMzNy4xNTk4TDUwMC4xOTM5IDMxMi43OTU4IDQ2Mi40NzMzIDM3My4zOTY1SDQ0Mi4xOTA2VjI4Ni44MjQySDQ1OS44NzYyVjMyMy4wNjA5TDQ1OC4yNjg0IDM0Ny40MjQ5IDQ5NS44NjU0IDI4Ni44MjQySDUxNi4yNzE3VjM3My4zOTY1Wk01ODIuNzkxIDM1Ni41NzY5VjM3My4zOTY1SDUyNC42NjRWMjg2LjgyNDJINTgyLjc5MVYzMDMuNjQzOEg1NDIuMzQ5NFYzMjIuMzE4OEg1NzkuNDUxN1YzMzkuMTM4N0g1NDIuMzQ5NFYzNTYuNTc2OVpNNjIzLjMzODYgMzMzLjgyMDZWMzE4Ljk3OTZINjUyLjQwMTlDNjQ5LjQzMzggMzA3Ljg0ODggNjM5LjY2MzYgMzAxLjY2NTMgNjI3Ljc5MDcgMzAxLjY2NTMgNjEwLjg0NzQgMzAxLjY2NTMgNjAxLjIwMDYgMzE0LjAzMjUgNjAxLjIwMDYgMzI5LjczOTMgNjAxLjIwMDYgMzQ2LjQzNTQgNjEyLjA4NDIgMzU4LjA2MDggNjI4LjAzODEgMzU4LjA2MDggNjM4LjY3NCAzNTguMDYwOCA2NDYuOTYwMyAzNTIuOTkwMiA2NTEuMDQxNiAzNDQuNzA0SDY2OS45NjRDNjY0Ljg5MzEgMzYyLjUxMzIgNjQ4LjgxNTUgMzc0Ljg4MDUgNjI4LjE2MTcgMzc0Ljg4MDUgNjAyLjMxMzcgMzc0Ljg4MDUgNTgzLjM5MTYgMzU1LjgzNDggNTgzLjM5MTYgMzI5Ljk4NjggNTgzLjM5MTYgMzA0LjAxNDkgNjAyLjMxMzcgMjg1LjM0IDYyNi40MzAzIDI4NS4zNCA2NDEuMDIzOSAyODUuMzQgNjUxLjY2MDEgMjkyLjE0MjMgNjU1LjYxNzUgMzAxLjQxNzhWMjg2LjgyNDJINjcwLjcwNThWMzMzLjgyMDZaTTcyMC40MDU0IDM3NC44ODA1QzY5NC45Mjg0IDM3NC44ODA1IDY3NS4zODc4IDM1NS41ODczIDY3NS4zODc4IDMzMC4xMTA0IDY3NS4zODc4IDMwNC42MzM0IDY5NC45Mjg0IDI4NS4zNCA3MjAuNDA1NCAyODUuMzQgNzQ1Ljg4MjMgMjg1LjM0IDc2NS41NDY1IDMwNC42MzM0IDc2NS41NDY1IDMzMC4xMTA0IDc2NS41NDY1IDM1NS41ODczIDc0NS44ODIzIDM3NC44ODA1IDcyMC40MDU0IDM3NC44ODA1Wk03MjAuNDA1NCAzNTguMDYwOEM3MzUuOTg4MyAzNTguMDYwOCA3NDcuNjEzNyAzNDYuMzExOCA3NDcuNjEzNyAzMzAuMTEwNCA3NDcuNjEzNyAzMTMuOTA4OSA3MzUuOTg4MyAzMDIuMTU5OSA3MjAuNDA1NCAzMDIuMTU5OSA3MDQuODIyMiAzMDIuMTU5OSA2OTMuMTk2NyAzMTMuOTA4OSA2OTMuMTk2NyAzMzAuMTEwNCA2OTMuMTk2NyAzNDYuMzExOCA3MDQuODIyMiAzNTguMDYwOCA3MjAuNDA1NCAzNTguMDYwOCIgZmlsbD0iI2ZmZmZmZiIvPg0KPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsLTEwNi43NTQ5LDQxNi40NDkpIiBkPSJNMjkxLjk0ODcgMjU3LjczMzZWMjU5LjY5MjFIMjgwLjk0MDlWMjQyLjMzNzhIMjkxLjk0ODdWMjQ0LjI5NjNIMjgyLjk5ODhWMjUwLjI3MTFIMjkxLjM1MzdWMjUyLjIyOTlIMjgyLjk5ODhWMjU3LjczMzZaTTMyNS43OTUyIDI1OS42OTIxIDMyMC4yOTE0IDI1MS40MTE1IDMxNC43ODc3IDI1OS42OTIxSDMxMi4yNTg5VjI0Mi4zMzc4SDMxNC4zMTY2VjI1Ny4wMzk0TDMyMC4xOTIyIDI0OC4xNjM5SDMyMC4zOTA2TDMyNi4yNjYzIDI1Ny4wMzk0VjI0Mi4zMzc4SDMyOC4zMjRWMjU5LjY5MjFaTTM1Ni44MTU4IDI1OS42OTIxSDM0OS44NDkxVjI0Mi4zMzc4SDM1MS45MDcxVjI0OC40ODYySDM1Ni44MTU4QzM2MC42NTg1IDI0OC40ODYyIDM2Mi44MTU0IDI1MC45NDA3IDM2Mi44MTU0IDI1NC4xMzg3IDM2Mi44MTU0IDI1Ny4zMzY4IDM2MC42NTg1IDI1OS42OTIxIDM1Ni44MTU4IDI1OS42OTIxWk0zNTYuNzQxMyAyNTAuNDQ0NkgzNTEuOTA3MVYyNTcuNzMzNkgzNTYuNzQxM0MzNTkuNDkzMiAyNTcuNzMzNiAzNjAuNzMyOCAyNTYuMDk3MiAzNjAuNzMyOCAyNTQuMTEzOCAzNjAuNzMyOCAyNTIuMTMwNyAzNTkuNDkzMiAyNTAuNDQ0NiAzNTYuNzQxMyAyNTAuNDQ0NlpNMzk0LjQ1NTcgMjQyLjMzNzhIMzk3LjAwOTFMMzkxLjQ1NTggMjQ5LjEwNjFDMzk0LjYwNDUgMjQ5LjQ3NzcgMzk2LjMzOTkgMjUxLjQ2MTEgMzk2LjMzOTkgMjU0LjMzNzIgMzk2LjMzOTkgMjU3LjQ2MDkgMzk0LjMwNjkgMjU5LjY5MjEgMzkwLjQ2NDIgMjU5LjY5MjFIMzgzLjU5NjdWMjQyLjMzNzhIMzg1LjY1NDdWMjQ5LjA1NjVIMzg5LjAyNjJaTTM4NS42NTQ3IDI1Ny43MzM2SDM5MC4yNjU4QzM5Mi45OTMgMjU3LjczMzYgMzk0LjI1NzMgMjU2LjI3MSAzOTQuMjU3MyAyNTQuMzM3MiAzOTQuMjU3MyAyNTIuMzc4NCAzOTMuMDE3NyAyNTAuODkxMSAzOTAuMjY1OCAyNTAuODkxMUgzODUuNjU0N1pNNDI4LjIwMzMgMjU3LjczMzZWMjU5LjY5MjFINDE3LjE5NTVWMjQyLjMzNzhINDI4LjIwMzNWMjQ0LjI5NjNINDE5LjI1MzRWMjUwLjI3MTFINDI3LjYwODNWMjUyLjIyOTlINDE5LjI1MzRWMjU3LjczMzZaTTQ1OS42NDUyIDI1Ny43MzM2VjI1OS42OTIxSDQ0OC42Mzc0VjI0Mi4zMzc4SDQ1OS42NDUyVjI0NC4yOTYzSDQ1MC42OTUzVjI1MC4yNzExSDQ1OS4wNTAyVjI1Mi4yMjk5SDQ1MC42OTUzVjI1Ny43MzM2Wk00OTIuMTAzNiAyNTkuNjkyMVYyNTIuNDI4TDQ5Mi4yNzcgMjQ1LjA4OTcgNDgyLjQ4NDIgMjU5LjY5MjFINDc5Ljk1NTRWMjQyLjMzNzhINDgyLjAxMzFWMjQ5LjYwMTlMNDgxLjgxNDkgMjU2Ljk0MDIgNDkxLjYwNzUgMjQyLjMzNzhINDk0LjE2MTJWMjU5LjY5MjFaTTUyMS40MTI5IDI1OS42OTIxSDUxNS41MzczVjI0Mi4zMzc4SDUyMS40MTI5QzUyNi40NDU5IDI0Mi4zMzc4IDUzMC4zMTM0IDI0NS45ODIzIDUzMC4zMTM0IDI1MS4wMTUgNTMwLjMxMzQgMjU2LjA3MjUgNTI2LjQ3MDUgMjU5LjY5MjEgNTIxLjQxMjkgMjU5LjY5MjFaTTUyMS40Mzc5IDI0NC4yOTYzSDUxNy41OTUyVjI1Ny43MzM2SDUyMS40Mzc5QzUyNS4zMDU1IDI1Ny43MzM2IDUyOC4yNTU1IDI1NC45NTY4IDUyOC4yNTU1IDI1MS4wMTUgNTI4LjIzMDggMjQ3LjA3MzEgNTI1LjMwNTUgMjQ0LjI5NjMgNTIxLjQzNzkgMjQ0LjI5NjNaTTU1MS4wNjk5IDI0Mi4zMzc4SDU1My4xMjc4VjI1OS42OTIxSDU1MS4wNjk5Wk01ODguMDY1MSAyNTkuNjkyMSA1ODIuNTYxNCAyNTEuNDExNSA1NzcuMDU3NiAyNTkuNjkyMUg1NzQuNTI4OFYyNDIuMzM3OEg1NzYuNTg2NVYyNTcuMDM5NEw1ODIuNDYyMSAyNDguMTYzOUg1ODIuNjYwNkw1ODguNTM2MiAyNTcuMDM5NFYyNDIuMzM3OEg1OTAuNTkzOVYyNTkuNjkyMVpNNjIzLjEyNjggMjU3LjczMzZWMjU5LjY5MjFINjEyLjExOTFWMjQyLjMzNzhINjIzLjEyNjhWMjQ0LjI5NjNINjE0LjE3N1YyNTAuMjcxMUg2MjIuNTMxOFYyNTIuMjI5OUg2MTQuMTc3VjI1Ny43MzM2Wk02NTUuNTg1MiAyNTkuNjkyMVYyNTIuNDI4TDY1NS43NTg3IDI0NS4wODk3IDY0NS45NjU5IDI1OS42OTIxSDY0My40MzcxVjI0Mi4zMzc4SDY0NS40OTQ3VjI0OS42MDE5TDY0NS4yOTY2IDI1Ni45NDAyIDY1NS4wODkyIDI0Mi4zMzc4SDY1Ny42NDI5VjI1OS42OTIxWk02OTAuOTQ0IDI1OS42OTIxSDY3Ny42ODA0VjI1Ny43MzM2SDY4My4yNTg1VjI0Mi4zMzc4SDY4NS4zNDExVjI1Ny43MzM2SDY5MC45NDRaTTcxOC43NjYxIDI1OS45NjQ4QzcxMy43MDg1IDI1OS45NjQ4IDcwOS43OTE2IDI1Ni4xMjIxIDcwOS43OTE2IDI1MS4wMTUgNzA5Ljc5MTYgMjQ1LjkwNzggNzEzLjcwODUgMjQyLjA2NTEgNzE4Ljc0MTQgMjQyLjA2NTEgNzIzLjc5OSAyNDIuMDY1MSA3MjcuNjkxMiAyNDUuOTA3OCA3MjcuNjkxMiAyNTEuMDE1IDcyNy42OTEyIDI1Ni4xMjIxIDcyMy43OTkgMjU5Ljk2NDggNzE4Ljc2NjEgMjU5Ljk2NDhaTTcxOC43NDE0IDI1OC4wMDYzQzcyMi42MDg3IDI1OC4wMDYzIDcyNS42MDg2IDI1NS4wMzE0IDcyNS42MDg2IDI1MS4wMTUgNzI1LjYwODYgMjQ2Ljk5ODYgNzIyLjYwODcgMjQ0LjAyMzYgNzE4Ljc0MTQgMjQ0LjAyMzYgNzE0Ljg3MzggMjQ0LjAyMzYgNzExLjg3MzkgMjQ3LjAyMzUgNzExLjg3MzkgMjUxLjAxNSA3MTEuODczOSAyNTUuMDA2NCA3MTQuODczOCAyNTguMDA2MyA3MTguNzQxNCAyNTguMDA2M1pNNzU0LjQ5NjggMjUyLjE1NTNDNzUxLjAwMTEgMjUyLjk0ODggNzQ5LjkxMDMgMjUzLjQ5NDEgNzQ5LjkxMDMgMjU0LjkzMjIgNzQ5LjkxMDMgMjU2Ljg2NiA3NTEuNTQ2OCAyNTguMDMxIDc1NC4xMDAyIDI1OC4wMzEgNzU2LjYyOSAyNTguMDMxIDc1OC4xMTYzIDI1Ny4wMTQ1IDc1OC43NjA5IDI1NS4zNTM0SDc2MC44NDM2Qzc2MC4yMjM5IDI1Ny45NTY3IDc1OC4xNDEzIDI1OS45NjQ4IDc1NC4wNzUzIDI1OS45NjQ4IDc1MC43Mjg0IDI1OS45NjQ4IDc0Ny44NTI3IDI1OC4xNzk4IDc0Ny44NTI3IDI1NC45MzIyIDc0Ny44NTI3IDI1MS44NTggNzUwLjM1NjUgMjUwLjk2NTQgNzU0LjAyNiAyNTAuMTQ3MyA3NTcuMzk3NSAyNDkuNDAzNSA3NTkuMDA5IDI0OS4wMDY5IDc1OS4wMDkgMjQ3LjA5NzggNzU5LjAwOSAyNDUuMTE0NiA3NTcuMzcyOCAyNDMuOTk4OSA3NTQuNjk1MiAyNDMuOTk4OSA3NTEuNjcwNiAyNDMuOTk4OSA3NTAuMDM0MiAyNDUuMjM4NSA3NDkuNDY0MiAyNDcuNTQ0Mkg3NDcuMzgxNUM3NDcuOTI2OSAyNDQuNDk0NyA3NTAuMTMzNCAyNDIuMDY1MSA3NTQuNzQ0OCAyNDIuMDY1MSA3NTguMDE3NCAyNDIuMDY1MSA3NjEuMDkxNiAyNDMuNjI3IDc2MS4wOTE2IDI0Ny4xNzIzIDc2MS4wOTE2IDI1MC40NDQ2IDc1OC42MzcxIDI1MS4yMzggNzU0LjQ5NjggMjUyLjE1NTMiIGZpbGw9IiNmZmZmZmYiLz4NCjwvZz4NCjwvZz4NCjwvc3ZnPg0K"></a><button id="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="site-nav" aria-expanded="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="M2 7H18M2 13H18"/></svg></button><nav id="site-nav" aria-label="Navegação"><a href="#ambientes">Ambientes</a><a href="#apartamento">Planta</a><a href="#diferenciais">Diferenciais</a><a href="#local">O Rincão</a><a href="/visitar/residencial-atlantico/360/#aerea">Visita 3D</a></nav><a href="https://wa.me/554891590915?text=Ol%C3%A1!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20do%20Residencial%20Atl%C3%A2ntico%20e%20gostaria%20de%20agendar%20uma%20apresenta%C3%A7%C3%A3o.">Agendar visita <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></a></header>
 <main id="inicio"><article><svg class="wave" viewBox="0 0 80 20" fill="none" stroke="currentColor"><path d="M1 8Q11 0 21 8T41 8T61 8T79 8 M1 14Q11 6 21 14T41 14T61 14T79 14"/></svg>
 <small>RESIDENCIAL</small><h1>Atlântico</h1><p>Frente ao mar <em>·</em> <a href="#local">Balneário Rincão, SC</a></p><div class="actions"><a class="primary" href="https://www.emespatial.com/visitar/residencial-atlantico/360/#aerea">Entrar no 3D <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></a><a href="#iara"><span class="play"><svg viewBox="0 0 14 14" width="13" fill="currentColor"><path d="M4 2L12 7L4 12Z"/></svg></span>Visita com a Iara</a></div>
-<footer><div class="info" aria-live="polite"><span id="num">01 / 02</span><i></i><span id="label">Living</span></div><div class="control"><button aria-label="Imagem anterior"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></button><button aria-label="Próxima imagem"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></button></div></footer></article>
-<figure id="hero-images"><picture><source media="(max-width: 760px) and (min-height:541px), (max-aspect-ratio: 1/1), (max-width:599px)" srcset="/visitar/residencial-atlantico/living-mar-m.webp"><img fetchpriority="high" alt="Living do Atlântico com vista para o mar" src="/visitar/residencial-atlantico/living-mar.webp" width="1672" height="941"></picture><picture><source media="(max-width: 760px) and (min-height:541px), (max-aspect-ratio: 1/1), (max-width:599px)" srcset="/visitar/residencial-atlantico/fachada-azul-m.webp"><img fetchpriority="low" alt="Detalhe das sacadas e da fachada do Atlântico" src="/visitar/residencial-atlantico/fachada-azul.webp" width="1672" height="941"></picture></figure></main>
+<footer><div class="info" aria-live="polite"><span id="num">01 / 03</span><i></i><span id="label">Piscina</span></div><div class="control"><button aria-label="Imagem anterior"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></button><button aria-label="Próxima imagem"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M3 12H21 M14 5l7 7-7 7"/></svg></button></div></footer></article>
+<figure id="hero-images"><picture class="pool"><img fetchpriority="high" alt="Piscina e deck do Atlântico de frente para o mar" src="/visitar/residencial-atlantico/deck-mar.webp" width="2048" height="1305"></picture><picture class="living"><source media="(max-width: 760px) and (min-height:541px), (max-aspect-ratio: 1/1), (max-width:599px)" srcset="/visitar/residencial-atlantico/living-mar-m.webp"><img fetchpriority="low" alt="Living do Atlântico com vista para o mar" src="/visitar/residencial-atlantico/living-mar.webp" width="1672" height="941"></picture><picture><source media="(max-width: 760px) and (min-height:541px), (max-aspect-ratio: 1/1), (max-width:599px)" srcset="/visitar/residencial-atlantico/fachada-azul-m.webp"><img fetchpriority="low" alt="Detalhe das sacadas e da fachada do Atlântico" src="/visitar/residencial-atlantico/fachada-azul.webp" width="1672" height="941"></picture></figure></main>
 <script>
 {
  const hero = document.getElementById('inicio');
@@ -353,12 +406,12 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
    if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){showMenu(false);toggle.focus()}
  });
  const slides=Array.from(hero.querySelectorAll('picture'));
- const names=['Living','Fachada'];
+ const names=['Piscina','Living','Fachada'];
  let active=0;
  function choose(index){
    active=(index+slides.length)%slides.length;
    slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',String(i!==active)));
-   hero.querySelector('#num').textContent='0'+(active+1)+' / 02';
+   hero.querySelector('#num').textContent='0'+(active+1)+' / '+String(slides.length).padStart(2,'0');
    hero.querySelector('#label').textContent=names[active];
  }
  choose(0);
@@ -453,38 +506,82 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
 </section>
 <dialog id="plan-dialog" aria-label="Planta ampliada do Final 01"><div class="zoom-bar"><button aria-label="Reduzir" disabled>−</button><button aria-label="Aumentar">+</button><button aria-label="Fechar planta" autofocus>×</button></div><div class="sheet" tabindex="0"><img alt="Planta completa do Final 01"></div></dialog>
 <section class="diff" id="diferenciais" aria-labelledby="diff-title">
- <small>DIFERENCIAIS</small>
- <h2 id="diff-title">Por que <i>o Atlântico.</i></h2>
- <p class="lead">Dois apartamentos por andar, todos de frente para o mar, com três suítes, 157,43&nbsp;m² privativos e duas vagas cobertas.</p>
- <ul id="diff-lista">
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5a2 2 0 0 0-2 2v11"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M7 13h10"/><path d="M7 9h10"/><path d="M9 5a2 2 0 0 0-2 2v11"/></svg><span>Piscina com vista para o mar</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg><span>Área gourmet na piscina</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg><span>Salão de festas mobiliado</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></svg><span>Academia equipada</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg><span>Hall de entrada mobiliado</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/></svg><span>Máquina de gelo condominial</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5"/><path d="M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16"/><path d="M2 21h13"/><path d="M3 7h11"/><path d="m9 11-2 3h3l-2 3"/></svg><span>Espera para carregador de carro</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg><span>Depósito privativo</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97"/><path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z"/><path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15"/><path d="M2 21v-4"/><path d="M7 9h.01"/></svg><span>Sistema de segurança</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg><span>Fachada em vidro</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg><span>Esquadrias em PVC</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z"/><path d="m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845"/></svg><span>Cobertura duplex</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M4 18v2"/><path d="M20 18v2"/><path d="M12 4v9"/></svg><span>Amplo living integrado</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg><span>Suítes com sacada</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3"/><path d="m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/><circle cx="12.5" cy="8.5" r="2.5"/></svg><span>Sacada com churrasqueira</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c1 3 2.5 3.5 3.5 4.5A5 5 0 0 1 17 10a5 5 0 1 1-10 0c0-.3 0-.6.1-.9a2 2 0 1 0 3.3-2C8 4.5 11 2 12 2Z"/><path d="m5 22 14-4"/><path d="m5 18 14 4"/></svg><span>Espera para lareira</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z"/><path d="M12 12v.01"/></svg><span>Espera para coifa</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 17.5a2.5 2.5 0 1 1-4 2.03V12"/><path d="M6 12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 8h12"/><path d="M6.6 15.572A2 2 0 1 0 10 17v-5"/></svg><span>Espera para split</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/></svg><span>Tubulação para água quente</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18"/><path d="M20 7H8"/><path d="M20 11H8"/><path d="M10 19h10"/><path d="M8 15h12"/><path d="M4 3v14"/><circle cx="4" cy="19" r="2"/></svg><span>Persianas automatizadas</span></li>
-  <li><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg><span>Fechadura digital</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg><span>Porcelanato retificado</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span>Rebaixo em gesso</span></li>
-  <li class="mais"><svg aria-hidden="true" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Nichos nos banheiros</span></li>
- </ul>
- <button type="button" class="more" aria-expanded="false" aria-controls="diff-lista"><span>Ver todos os 24</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+ <div class="diff-intro">
+  <div><small>DIFERENCIAIS</small><h2 id="diff-title">Por que <i>o Atlântico?</i></h2></div>
+  <p>Dois apartamentos por andar, ambos de frente para o mar. São 157,43&nbsp;m² privativos, três suítes e duas vagas cobertas.</p>
+ </div>
+ <div role="tablist" aria-label="Categorias de diferenciais" hidden>
+  <button type="button" role="tab" id="tab-0" aria-controls="grupo-0" aria-selected="true" tabindex="0">Lazer</button>
+  <button type="button" role="tab" id="tab-1" aria-controls="grupo-1" aria-selected="false" tabindex="-1">Apartamento</button>
+  <button type="button" role="tab" id="tab-2" aria-controls="grupo-2" aria-selected="false" tabindex="-1">Edifício</button>
+  <button type="button" role="tab" id="tab-3" aria-controls="grupo-3" aria-selected="false" tabindex="-1">Acabamentos</button>
+ </div>
+ <div role="tabpanel" id="grupo-0" aria-labelledby="tab-0" tabindex="0">
+  <ul>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5a2 2 0 0 0-2 2v11"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M7 13h10"/><path d="M7 9h10"/><path d="M9 5a2 2 0 0 0-2 2v11"/></svg><b>Piscina</b><span>com vista para o mar</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg><b>Área gourmet</b><span>junto à piscina</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg><b>Salão de festas</b><span>mobiliado</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></svg><b>Academia</b><span>equipada</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/></svg><b>Máquina de gelo</b><span>de uso comum</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg><b>Hall de entrada</b><span>mobiliado</span></li>
+  </ul>
+ </div>
+ <div role="tabpanel" id="grupo-1" aria-labelledby="tab-1" tabindex="0">
+  <ul>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M4 18v2"/><path d="M20 18v2"/><path d="M12 4v9"/></svg><b>Living</b><span>amplo e integrado</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg><b>Suítes</b><span>com sacada</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11h16a8.5 8.5 0 0 1-16 0ZM7 11l3-3m2 3 3-3m2 3 2-2M10 18l-2 4m6-4 2 4M9 2c-2 2 2 2 0 4m5-4c-2 2 2 2 0 4"/></svg><b>Sacada</b><span>com churrasqueira</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V4h18v17M2 21h20M2 4h20M12 19c-4 0-5-4-3-7 0 1 1 2 2 2 1-1 2-3 1-6 6 5 5 11 0 11Z"/></svg><b>Lareira</b><span>espera para instalação</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18"/><path d="M20 7H8"/><path d="M20 11H8"/><path d="M10 19h10"/><path d="M8 15h12"/><path d="M4 3v14"/><circle cx="4" cy="19" r="2"/></svg><b>Persianas</b><span>automatizadas</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg><b>Fechadura</b><span>digital</span></li>
+  </ul>
+ </div>
+ <div role="tabpanel" id="grupo-2" aria-labelledby="tab-2" tabindex="0">
+  <ul>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg><b>Fachada</b><span>em vidro</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg><b>Esquadrias</b><span>em PVC</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z"/><path d="m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845"/></svg><b>Cobertura</b><span>duplex</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg><b>Depósito</b><span>privativo</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21V4q0-1 1-1h10q1 0 1 1v17m-14 0h16M10 6 7 11h4l-3 5M15 10q3 0 3 3v3a2 2 0 0 0 4 0V9m-2-3v3h2V6"/></svg><b>Carro elétrico</b><span>espera para carregador</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16.75 12h3.632a1 1 0 0 1 .894 1.447l-2.034 4.069a1 1 0 0 1-1.708.134l-2.124-2.97"/><path d="M17.106 9.053a1 1 0 0 1 .447 1.341l-3.106 6.211a1 1 0 0 1-1.342.447L3.61 12.3a2.92 2.92 0 0 1-1.3-3.91L3.69 5.6a2.92 2.92 0 0 1 3.92-1.3z"/><path d="M2 19h3.76a2 2 0 0 0 1.8-1.1L9 15"/><path d="M2 21v-4"/><path d="M7 9h.01"/></svg><b>Segurança</b><span>sistema do condomínio</span></li>
+  </ul>
+ </div>
+ <div role="tabpanel" id="grupo-3" aria-labelledby="tab-3" tabindex="0">
+  <ul>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg><b>Porcelanato</b><span>retificado</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v3h-4v3H6V8H2ZM9 15l-2 3m5-3v4m3-4 2 3"/></svg><b>Rebaixo</b><span>em gesso</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 16h20M7 16v-5h3v5M8 9h1m6 7v-4h2v4"/></svg><b>Banheiros</b><span>com nichos</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/></svg><b>Tubulação</b><span>para água quente</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 2h6v7l6 6v3H3v-3l6-6V2ZM3 15h18M7 21h1m3 0h2m3 0h1"/></svg><b>Coifa</b><span>espera para instalação</span></li>
+   <li><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 17.5a2.5 2.5 0 1 1-4 2.03V12"/><path d="M6 12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 8h12"/><path d="M6.6 15.572A2 2 0 1 0 10 17v-5"/></svg><b>Ar split</b><span>espera para instalação</span></li>
+  </ul>
+ </div>
 </section>
-<script>(()=>{const s=document.getElementById('diferenciais'),b=s.querySelector('.more');b.addEventListener('click',()=>{const o=s.classList.toggle('open');b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'Ver menos':'Ver todos os 24';if(!o)b.scrollIntoView({block:'center'})})})()</script>
+<script>
+{
+ const list=document.querySelector('#diferenciais [role=tablist]');
+ const tabs=[...list.querySelectorAll('button')];
+ function activate(index){
+  tabs.forEach((tab,i)=>{
+   tab.setAttribute('aria-selected',String(i===index));
+   tab.tabIndex=i===index?0:-1;
+   document.getElementById(tab.getAttribute('aria-controls')).hidden=i!==index;
+  });
+ }
+ tabs.forEach((tab,i)=>{
+  tab.onclick=()=>activate(i);
+  tab.onkeydown=e=>{
+   const next={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+   if(next===undefined)return;
+   e.preventDefault();
+   activate(next);
+   tabs[next].focus();
+  };
+ });
+ activate(0);
+ list.hidden=false;
+}
+</script>
 <section class="guide" id="iara" aria-labelledby="guide-title">
  <div class="intro-iara" id="apresentacao">
   <small>VISITA GUIADA</small>
@@ -507,9 +604,9 @@ article p a:hover{text-decoration:underline;text-underline-offset:.28em}
   <small>DESENVOLVIMENTO LOCAL</small>
   <h2 id="rincao-title">O Rincão <i>além do verão.</i></h2><svg class="shoreline" viewBox="0 0 410 74" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M235 43a31 31 0 1 1 60 0"/><path transform="translate(0 0)" d="M0 48 Q90 28 155 42 T295 40 T410 43"/><path transform="translate(0 4)" d="M0 48 Q90 29.4 155 42 T295 40 T410 41.2"/><path transform="translate(0 8)" d="M0 48 Q90 30.8 155 42 T295 40 T410 39.4"/><path transform="translate(0 12)" d="M0 48 Q90 32.2 155 42 T295 40 T410 37.6"/><path transform="translate(0 16)" d="M0 48 Q90 33.6 155 42 T295 40 T410 35.8"/><path transform="translate(0 20)" d="M0 48 Q90 35 155 42 T295 40 T410 34"/></svg>
   <div class="figures">
-   <div><strong>+13,6%</strong><p>de crescimento populacional estimado de 2022 a 2026.</p></div>
-   <div><strong><i>Até</i> R$ 50 milhões</strong><p>de investimento previsto pelo Grupo Koch para o novo Komprão.</p></div>
-   <div><strong><i>Cerca de</i> 45</strong><p>projetos imobiliários em análise na prefeitura em novembro de 2026.</p></div>
+   <div><h3>População</h3><strong>+13,6%</strong><p>De 15.981 moradores em 2022 para uma estimativa de 18.155 em 2026.</p></div>
+   <div><h3>Investimento previsto</h3><strong><i>Até</i> R$ 50 milhões</strong><p>Do Grupo Koch para a nova unidade do Komprão em Balneário Rincão.</p></div>
+   <div><h3>Projetos imobiliários</h3><strong><i>Cerca de</i> 45</strong><p>Em análise na prefeitura em novembro de 2026.</p></div>
   </div>
   <div class="local-note"><p>A prefeitura contratou <b>13 passarelas acessíveis</b> com deques e mirantes para a orla.</p>
   <details class="sources">
