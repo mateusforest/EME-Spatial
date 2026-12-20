@@ -6,7 +6,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RotateCcw, Maximize, SunMedium, Camera, Grid2X2, Move3D, ScanLine } from 'lucide-react'
 import { IconBtn, download } from './common'
-export default function Viewer({ src, onCapture }) {
+export default function Viewer({ src, onCapture, front }) {
   const host = useRef(),
     stage = useRef(),
     controls = useRef({}),
@@ -104,6 +104,12 @@ export default function Viewer({ src, onCapture }) {
       camera.near = radius / 1500
       camera.far = radius * 80
       camera.updateProjectionMatrix()
+      if (front) {
+        orbit.minPolarAngle = 1
+        orbit.maxPolarAngle = 2.15
+        orbit.minAzimuthAngle = -0.65
+        orbit.maxAzimuthAngle = 0.65
+      }
       orbit.maxDistance = radius * 16
       orbit.minDistance = radius * 0.02
       if (src.startsWith('blob:')) {
@@ -132,9 +138,11 @@ export default function Viewer({ src, onCapture }) {
       const reset = (top = false) => {
         orbit.target.set(0, 0, 0)
         camera.position
-          .copy(top ? new T.Vector3(0, 1, 0.00001) : new T.Vector3(0.7, 1.35, 1))
+          .copy(
+            top ? new T.Vector3(0, 1, 0.00001) : front ? new T.Vector3(0, 0, 1) : new T.Vector3(0.7, 1.35, 1),
+          )
           .normalize()
-          .multiplyScalar((radius * (top ? 2.95 : 3.1)) / Math.min(camera.aspect, 1))
+          .multiplyScalar((radius * (front ? 3.25 : top ? 2.95 : 3.1)) / Math.min(camera.aspect, 1))
         orbit.update()
       }
       controls.current = {

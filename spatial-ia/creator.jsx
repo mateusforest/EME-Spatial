@@ -1,263 +1,361 @@
-import { useEffect, useState, useRef } from 'react'
-import { Download, Image, Film, Globe, Save, FileUp } from 'lucide-react'
-import { Card, Btn, Field, download, upload, Tabs } from './common'
-const esc = (s) =>
-  String(s || '').replace(
-    /[&<>"']/g,
-    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
-  )
-const pageHtml = (v, data) =>
-  `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(v.name)}</title><style>*{box-sizing:border-box}body{margin:0;background:#173c33;color:white;font:18px Arial,sans-serif}main{min-height:100svh;padding:7vw;display:flex;flex-direction:column;justify-content:space-between;position:relative;isolation:isolate;gap:3em}img,main:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}main:after{content:"";background:linear-gradient(70deg,#081915d6,transparent),linear-gradient(#091f193d,transparent);z-index:-1}h1{font:normal clamp(42px,7vw,115px)/1 Georgia,serif;letter-spacing:-.04em;max-width:14em;margin:0}p{max-width:40em;line-height:1.5;white-space:pre-wrap}a{display:inline-block;padding:1em 1.5em;background:#fff;color:#173c33;border-radius:40px;text-decoration:none;margin-top:1em}b{letter-spacing:.15em;text-transform:uppercase;font-size:14px}body{overflow-wrap:anywhere}</style><main><img alt="" src="${data}"><b>${esc(v.brand)}</b><section><h1>${esc(v.name)}</h1><p>${esc(v.copy)}</p>${/^https?:\/\//i.test(v.url) ? '<a rel="noreferrer" href="' + esc(v.url) + '">' + esc(v.action) + ' ↗</a>' : ''}</section></main></html>`
-export function Creator({ mode, images = [], project = {}, archive, charge }) {
-  const landing = mode === 'Landing page'
+import { useState, useRef, useEffect } from 'react'
+import { Card, Btn, Field, download } from './common'
+import { Pick, Choices, bitmap, cover, blob, Strip } from './media'
+import { Download, Move, Smartphone, Monitor } from 'lucide-react'
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const themes = [
+  ['Minimalista', '#eeebe4', '#192f28', 'Georgia'],
+  ['Clean', '#f8fafb', '#162237', 'Arial'],
+  ['Impactante', '#15211e', '#f6ebc8', 'Arial'],
+]
+function html(v, pics, logo, m) {
+  const [, bg, fg, font] = themes[m]
+  const url = /^https?:\/\//i.test(v.url)
+    ? v.url
+    : /^\+?[\d() -]{10,22}$/.test(v.url)
+      ? 'https://wa.me/' + v.url.replace(/\D/g, '')
+      : ''
+  const link = url
+    ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(v.cta) + ' ↗</a>'
+    : ''
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(v.title)}</title><style>
+ *{box-sizing:border-box}body{margin:0;background:${bg};color:${fg};font:16px/1.6 Arial;overflow-wrap:anywhere}nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px 6vw}nav img{max-width:150px;max-height:55px}b,small{font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:600}h1,h2{font:${m === 2 ? 800 : 400} clamp(38px,6.7vw,115px)/1 ${font};letter-spacing:-.055em;margin:.34em 0;text-transform:${m === 2 ? 'uppercase' : 'none'}}h2{font-size:clamp(26px,4vw,62px)}a{background:${fg};color:${bg};border-radius:${m === 2 ? 0 : 40}px;text-decoration:none;padding:13px 22px;display:inline-block;font-size:14px}
+ main{display:grid;align-items:center;position:relative;isolation:isolate;min-height:70svh;grid-template-columns:${m === 1 ? '46% 54%' : '1fr'};background:#102119;color:white}header{padding:7vw 6vw}main img{width:100%;height:100%;object-fit:cover;position:${m === 1 ? 'absolute' : 'absolute'};right:0;top:0;z-index:-1;${m === 1 ? 'width:54%' : 'opacity:.73;mask-image:linear-gradient(70deg,#0003,#000)'}}section{max-width:1250px;padding:6vw;margin:auto}p{white-space:pre-line;max-width:700px;font-size:clamp(16px,1.6vw,23px)}article{border-block:1px solid;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;padding:24px 0;margin-top:40px}figure{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin:0 6vw}figure img{width:100%;height:46vh;object-fit:cover}footer{padding-block:6vw} @media(max-width:600px){main{grid-template-columns:1fr;min-height:55svh}main img{width:100%;opacity:.48}section{padding-block:40px}nav a{font-size:12px;padding:10px}}
+ </style></head><body><nav>${logo ? '<img alt="' + esc(v.brand) + '" src="' + logo + '">' : '<b>' + esc(v.brand) + '</b>'}${link}</nav><main>${pics.length ? '<img alt="" src="' + pics[0] + '">' : ''}<header><small>${esc(v.place)}</small><h1>${esc(v.title)}</h1><p>${esc(v.sub)}</p></header></main><section><h2>${esc(v.section)}</h2><p>${esc(v.text)}</p>${
+   v.features
+     ? '<article>' +
+       v.features
+         .split('|')
+         .map((x) => '<b>' + esc(x) + '</b>')
+         .join('') +
+       '</article>'
+     : ''
+ }</section><figure>${pics
+   .slice(1)
+   .map((u) => '<img loading="lazy" alt="" src="' + u + '">')
+   .join('')}</figure><footer><b>${esc(v.brand)}</b>${link}</footer></body></html>`
+}
+const layouts = [
+  [
+    [7, 63, 82],
+    [7, 83, 32],
+    [7, 8, 28],
+    [73, 7, 180],
+  ],
+  [
+    [7, 12, 70],
+    [7, 30, 32],
+    [7, 89, 29],
+    [72, 82, 180],
+  ],
+  [
+    [6, 48, 100],
+    [6, 74, 40],
+    [6, 90, 28],
+    [6, 6, 230],
+  ],
+]
+const labels = ['Título', 'Texto', 'Assinatura', 'Logo']
+const preset = (m) =>
+  layouts[m].map(([x, y, size], i) => ({
+    x,
+    y,
+    size,
+    font: i === 0 ? themes[m][3] : 'Arial',
+    color: m === 2 ? '#f9efbf' : '#ffffff',
+    bold: m === 2 || i === 2,
+  }))
+export default function Creator({ landing, draft }) {
   const [v, V] = useState({
-    name: project.name || 'Vista para o mar',
-    copy: project.location || '',
-    brand: project.client || 'EME Spatial',
-    url: project.site || '',
-    action: 'Conhecer projeto',
-    src: project.cover || images[0]?.src || '/visitar/residencial-atlantico/galeria/sala-mar.webp',
-    format: mode === 'Vídeo vertical' ? 'Vídeo 9:16' : 'Feed 4:5',
-    shade: 60,
+    title: landing ? 'Seu empreendimento' : 'Seu título',
+    text: draft.text || 'Escreva aqui os detalhes do projeto.',
+    brand: 'Sua marca',
+    place: 'Cidade · Bairro',
+    sub: '',
+    section: 'O projeto',
+    features: '',
+    url: '',
+    cta: 'Agendar visita',
   })
-  const [busy, B] = useState(false),
-    [msg, M] = useState(''),
-    [ready, R] = useState(false)
+  const [pics, P] = useState(draft.src ? [draft.src] : []),
+    [logo, L] = useState(''),
+    [style, M] = useState(0),
+    [mobile, D] = useState(false),
+    [fmt, F] = useState(0),
+    [items, A] = useState(preset(0)),
+    [i, I] = useState(0),
+    [shade, S] = useState(68),
+    [ready, R] = useState(false),
+    [err, E] = useState('')
   const ref = useRef(),
-    source = useRef(),
-    local = useRef(''),
-    video = v.format.startsWith('Vídeo')
-  const set = (k, x) => V((prev) => ({ ...prev, [k]: x }))
-  const field = (k, label, type, props) => (
-    <Field label={label} value={v[k]} onChange={(x) => set(k, x)} type={type} {...props} />
-  )
-  useEffect(
-    () => () => {
-      if (local.current) URL.revokeObjectURL(local.current)
-    },
-    [],
-  )
-  function paint(im, progress = 1) {
-    const c = ref.current
-    if (!c) return
-    const w = (c.width = landing ? 1440 : 1080),
-      h = (c.height = landing ? 900 : v.format === 'Feed 4:5' ? 1350 : v.format === 'Quadrado' ? 1080 : 1920)
-    const ctx = c.getContext('2d'),
-      ratio = Math.max(w / im.width, h / im.height)
-    ctx.drawImage(
-      im,
-      (w - im.width * ratio) / 2,
-      (h - im.height * ratio) / 2,
-      im.width * ratio,
-      im.height * ratio,
+    drag = useRef(),
+    bounds = useRef([])
+  const page = landing ? html(v, pics, logo, style) : '',
+    a = items[i],
+    h = [1350, 1920, 1080][fmt]
+  function change(o, j = i) {
+    A((list) => list.map((item, k) => (k === j ? { ...item, ...o } : item)))
+  }
+  function field(k, label, type) {
+    return (
+      <Field
+        label={label}
+        value={v[k]}
+        type={type}
+        maxLength={landing ? 2400 : 220}
+        onChange={(s) => V({ ...v, [k]: s })}
+      />
     )
-    const g = ctx.createLinearGradient(0, 0, 0, h)
-    g.addColorStop(0, '#081f1b77')
-    g.addColorStop(0.32, '#081f1b03')
-    g.addColorStop(1, 'rgba(5,21,17,' + v.shade / 100 + ')')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = 'white'
-    ctx.font = '500 29px Geist, Arial'
-    ctx.fillText(v.brand.toUpperCase(), 75, 98, w - 150)
-    ctx.globalAlpha = Math.min(1, progress * 3)
-    function lines(str, fs) {
-      ctx.font = fs
-      const list = []
-      let s = ''
-      for (const word of str.split(/\s+/)) {
-        const next = s ? s + ' ' + word : word
-        if (ctx.measureText(next).width > w - 152 && s) {
-          list.push(s)
-          s = word
-        } else s = next
-      }
-      if (s) list.push(s)
-      return list
-    }
-    const caption = lines(v.copy, '34px Geist, Arial'),
-      title = lines(v.name, '88px Georgia')
-    let y =
-      h -
-      80 -
-      (landing && v.url ? 95 : 0) -
-      caption.length * 47 -
-      (title.length - 1) * 96 +
-      (1 - ctx.globalAlpha) * 55
-    for (const l of title) {
-      ctx.fillText(l, 75, y, w - 150)
-      y += 96
-    }
-    y -= 40
-    ctx.font = '34px Geist,Arial'
-    for (const l of caption) {
-      ctx.fillText(l, 75, y, w - 150)
-      y += 47
-    }
-    if (landing && v.url) {
-      ctx.font = '30px Geist,Arial'
-      ctx.fillText(v.action + ' ↗', 75, h - 60, w - 150)
-    }
-    if (video) {
-      ctx.globalAlpha = 1
-      ctx.fillRect(75, h - 37, (w - 150) * progress, 4)
-    }
   }
   useEffect(() => {
-    let live = true
-    const im = new window.Image()
+    if (landing) return
+    let stop = false
     R(false)
-    im.onload = async () => {
-      await document.fonts.ready
-      if (live) {
-        source.current = im
-        paint(im)
-        R(true)
-      }
-    }
-    im.onerror = () => live && M('Não foi possível ler a imagem.')
-    im.src = v.src
-    return () => {
-      live = false
-    }
-  }, [v])
-  const produce = async (save) => {
-    if (!ready || busy) return
-    B(true)
-    M('')
-    try {
-      if (!v.name.trim()) throw Error('Informe o título.')
-      if (landing && v.url && !/^https?:\/\/[^\s]+$/i.test(v.url))
-        throw Error('Use o endereço completo, começando por https://.')
-      const c = ref.current
-      let blob, ext
-      if (landing) {
-        const im = source.current,
-          a = document.createElement('canvas'),
-          scale = Math.min(1, 2400 / Math.max(im.width, im.height))
-        a.width = im.width * scale
-        a.height = im.height * scale
-        a.getContext('2d').drawImage(im, 0, 0, a.width, a.height)
-        blob = new Blob([pageHtml(v, a.toDataURL('image/jpeg', 0.94))], { type: 'text/html' })
-        ext = 'html'
-      } else if (video) {
-        if (!window.MediaRecorder || !c.captureStream)
-          throw Error('Gravação de vídeo indisponível neste navegador.')
-        const mime = ['video/mp4;codecs=avc1.42E033', 'video/webm;codecs=vp9', 'video/webm'].find((t) =>
-          MediaRecorder.isTypeSupported(t),
-        )
-        if (!mime) throw Error('Formato de vídeo indisponível.')
-        const stream = c.captureStream(25),
-          rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 }),
-          chunks = []
-        blob = await new Promise((resolve, reject) => {
-          rec.ondataavailable = (e) => chunks.push(e.data)
-          rec.onerror = reject
-          rec.onstop = () => resolve(new Blob(chunks, { type: mime }))
-          paint(source.current, 0)
-          rec.start()
-          const start = performance.now()
-          const t = setInterval(() => {
-            const f = (performance.now() - start) / 6000
-            paint(source.current, Math.min(1, f))
-            if (f >= 1) {
-              clearInterval(t)
-              rec.stop()
-              stream.getTracks().forEach((t) => t.stop())
+    Promise.all([pics[0] && bitmap(pics[0]), logo && bitmap(logo)])
+      .then(([bg, mark]) => {
+        if (stop) return
+        const c = ref.current,
+          g = c.getContext('2d')
+        c.width = 1080
+        c.height = h
+        g.fillStyle = '#274437'
+        g.fillRect(0, 0, 1080, h)
+        if (bg) cover(g, bg, 1080, h)
+        let grad = g.createLinearGradient(0, 0, 0, h)
+        for (let [t, k] of [
+          [0, style === 1 ? 1 : 0.52],
+          [0.38, style === 1 ? 0.7 : 0.05],
+          [1, 1],
+        ])
+          grad.addColorStop(t, 'rgba(6,18,16,' + (k * shade) / 100 + ')')
+        g.fillStyle = grad
+        g.fillRect(0, 0, 1080, h)
+        bounds.current = []
+        items.forEach(({ x, y, font, size, color, bold }, j) => {
+          let left = x * 10.8,
+            top = (y * h) / 100
+          if (j === 3) {
+            if (!mark) return
+            const width = Math.min(size, 1080 - left, ((h - top) * mark.width) / mark.height),
+              height = (width * mark.height) / mark.width
+            g.drawImage(mark, left, top, width, height)
+            bounds.current.push({ j, left, top, width, height })
+            return
+          }
+          g.fillStyle = color
+          g.font = (bold ? '700 ' : '400 ') + size + 'px ' + font
+          g.textBaseline = 'top'
+          let text = [v.title, v.text, v.brand][j]
+          if (!text) return
+          const lines = []
+          for (const par of text.split('\n')) {
+            let line = ''
+            for (const word of par.split(/\s+/)) {
+              let next = line ? line + ' ' + word : word
+              if (line && g.measureText(next).width > 950) {
+                lines.push(line)
+                line = word
+              } else line = next
             }
-          }, 40)
+            lines.push(line)
+          }
+          const height = lines.length * size * 1.14,
+            width = Math.min(950, Math.max(...lines.map((l) => g.measureText(l).width)))
+          top = Math.max(0, Math.min(top, h - height))
+          left = Math.min(left, 1070 - width)
+          lines.forEach((l, k) => g.fillText(l, left, top + size * 1.14 * k, 950))
+          bounds.current.push({ j, left, top, width, height })
         })
-        ext = mime.includes('mp4') ? 'mp4' : 'webm'
-      } else {
-        blob = await new Promise((r) => c.toBlob(r, 'image/png'))
-        ext = 'png'
-      }
-      if (!blob?.size) throw Error('Falha ao criar arquivo.')
-      const filename = 'Spatial-' + v.name.replace(/[^\p{Letter}\d_-]/gu, '-') + '.' + ext
-      if (save) {
-        const src = await upload(new File([blob], filename))
-        await archive({ src, filename, name: v.name, area: video ? 'Vídeos' : 'Instagram', note: v.copy })
-      } else {
-        if (charge) charge()
-        download(blob, filename)
-      }
-      M(save ? 'Salvo na biblioteca.' : 'Arquivo gerado.')
-    } catch (e) {
-      M(e.message)
-    } finally {
-      B(false)
+        E(bounds.current.some((b) => b.height > h) ? 'Reduza a fonte ou o texto para caber na arte.' : '')
+        R(true)
+      })
+      .catch(() => E('Não foi possível carregar a foto.'))
+    return () => {
+      stop = true
+    }
+  }, [items, v, style, pics, logo, h, shade])
+  function point(e) {
+    const b = ref.current.getBoundingClientRect()
+    return [((e.clientX - b.left) * 1080) / b.width, ((e.clientY - b.top) * h) / b.height]
+  }
+  function down(e) {
+    const [x, y] = point(e),
+      b = bounds.current
+        .slice()
+        .reverse()
+        .find(
+          (b) =>
+            x >= b.left - 10 && x <= b.left + b.width + 10 && y >= b.top - 10 && y <= b.top + b.height + 10,
+        )
+    if (b) {
+      I(b.j)
+      drag.current = { b, dx: x - b.left, dy: y - b.top }
+      ref.current.setPointerCapture(e.pointerId)
     }
   }
+  function move(e) {
+    if (!drag.current) return
+    const [x, y] = point(e),
+      { b, dx, dy } = drag.current
+    change(
+      {
+        x: Math.max(0, Math.min(x - dx, 1080 - b.width)) / 10.8,
+        y: (Math.max(0, Math.min(y - dy, h - b.height)) * 100) / h,
+      },
+      b.j,
+    )
+  }
   return (
-    <div className="creator">
-      <Card title={landing ? 'Conteúdo da página' : 'Composição'}>
-        <fieldset disabled={busy}>
-          {!landing && !charge && (
-            <Tabs
-              values={['Feed 4:5', 'Story 9:16', 'Quadrado', 'Vídeo 9:16']}
-              value={v.format}
-              onChange={(x) => set('format', x)}
+    <div className="labGrid">
+      <div className="labStage">
+        {landing ? (
+          <>
+            <div className="row">
+              <Btn icon={mobile ? Monitor : Smartphone} onClick={() => D(!mobile)}>
+                {mobile ? 'Computador' : 'Celular'}
+              </Btn>
+            </div>
+            <iframe
+              title="Página ao vivo"
+              style={{ maxWidth: mobile ? 390 : '100%' }}
+              sandbox=""
+              srcDoc={page}
             />
+          </>
+        ) : (
+          <>
+            <canvas
+              className="postCanvas"
+              ref={ref}
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={() => (drag.current = null)}
+              onPointerCancel={() => (drag.current = null)}
+            />
+            <small>
+              <Move size={14} /> Arraste o texto e o logo na arte para posicionar.
+            </small>
+          </>
+        )}
+      </div>
+      <Card title={landing ? 'Página do imóvel' : 'Editar arte'}>
+        <div className="labControls">
+          <Choices
+            items={themes.map((x) => x[0])}
+            value={style}
+            set={(m) => {
+              M(m)
+              A(preset(m))
+            }}
+          />
+          <Pick many={landing} onFiles={(a) => P(landing ? a : [a])}>
+            {landing ? 'Capa e galeria · até 10 fotos' : 'Escolher foto'}
+          </Pick>
+          {landing && (
+            <>
+              <small>A primeira foto vira capa. Toque em outra para destacá-la.</small>
+              <Strip
+                pics={pics}
+                index={0}
+                set={(k) => P([pics[k], ...pics.filter((_, j) => j !== k)])}
+                remove={(k) => P(pics.filter((_, j) => j !== k))}
+              />
+            </>
           )}
-          <div className="fields">
-            {images.length > 0 && (
-              <Field
-                wide
-                label="Imagem do projeto"
-                options={[
-                  [v.src, 'Imagem atual'],
-                  ...images.filter((x) => x.src !== v.src).map((x) => [x.src, x.name]),
-                ]}
-                value={v.src}
-                onChange={(x) => set('src', x)}
-              />
-            )}
-            <label className="wide">
-              <span>Usar imagem do computador</span>
-              <input
-                type="file"
-                accept="image/jpeg,image/webp,image/png"
-                onChange={(e) => {
-                  if (!e.target.files.length) return
-                  if (local.current) URL.revokeObjectURL(local.current)
-                  local.current = URL.createObjectURL(e.target.files[0])
-                  set('src', local.current)
-                }}
-              />
-            </label>
-            {field('brand', 'Assinatura', 'text', { maxLength: 60 })}
-            {field('name', 'Título', 'text', { maxLength: 64 })}
-            {field('copy', 'Texto', 'textarea', { maxLength: landing ? 200 : 125 })}
-            {landing ? (
-              <>
-                {field('action', 'Botão')}
-                {field('url', 'Destino do botão', 'url', { placeholder: 'https://' })}
-              </>
-            ) : (
-              field('shade', 'Contraste', 'range', { min: 15, max: 100, wide: true })
+          <div className="row wrap">
+            <Pick
+              onFiles={(l) => {
+                L(l)
+                I(3)
+              }}
+            >
+              Anexar logo
+            </Pick>
+            {logo && (
+              <Btn icon={null} onClick={() => L('')}>
+                Remover logo
+              </Btn>
             )}
           </div>
-        </fieldset>
-        <div className="actions">
-          {!landing && archive && (
-            <Btn icon={Save} disabled={!ready || busy} onClick={() => produce(true)}>
-              Salvar na biblioteca
-            </Btn>
+          {landing ? (
+            <>
+              {field('brand', 'Marca')}
+              {field('title', 'Nome do projeto')}
+              {field('place', 'Localização')}
+              {field('sub', 'Chamada')}
+              {field('section', 'Título da seção')}
+              {field('text', 'Descrição', 'textarea')}
+              {field('features', 'Diferenciais separados por |')}
+              {field('cta', 'Texto do botão')}
+              {field('url', 'Link ou WhatsApp com DDI e DDD')}
+              {v.url && !page.includes('<a href=') && (
+                <small className="error">Use https:// ou um telefone com DDI.</small>
+              )}
+              <Btn
+                icon={Download}
+                kind="primary"
+                disabled={!!v.url && !page.includes('<a href=')}
+                onClick={() => download(page, 'Meu-projeto.html', 'text/html;charset=utf-8')}
+              >
+                Baixar site em HTML
+              </Btn>
+              <small>As fotos ficam incorporadas. A publicação em um domínio é separada.</small>
+            </>
+          ) : (
+            <>
+              <Choices items={['Feed 4:5', 'Story 9:16', 'Quadrado']} value={fmt} set={F} />
+              <Field label="Escurecer fundo" type="range" value={shade} onChange={S} />
+              <Choices items={labels} value={i} set={I} />
+              {i < 3 ? (
+                <>
+                  {field(['title', 'text', 'brand'][i], labels[i], i === 1 ? 'textarea' : 'text')}
+                  <div className="labPair">
+                    <Field
+                      label="Fonte"
+                      value={a.font}
+                      options={['Georgia', 'Arial', 'Verdana', 'Courier New', 'Trebuchet MS', 'Impact']}
+                      onChange={(font) => change({ font })}
+                    />
+                    <Field label="Cor" type="color" value={a.color} onChange={(color) => change({ color })} />
+                  </div>
+                  <Choices items={['Normal', 'Negrito']} value={+a.bold} set={(j) => change({ bold: !!j })} />
+                </>
+              ) : (
+                !logo && <small>Anexe sua marca acima.</small>
+              )}
+              <Field
+                type="range"
+                label={'Tamanho · ' + a.size + ' px'}
+                min={14}
+                max={i === 3 ? 800 : 175}
+                value={a.size}
+                onChange={(size) => change({ size: +size })}
+              />
+              <div className="labPair">
+                {['x', 'y'].map((key, j) => (
+                  <Field
+                    key={key}
+                    type="range"
+                    label={j ? 'Vertical' : 'Horizontal'}
+                    max={95}
+                    value={a[key]}
+                    onChange={(v) => change({ [key]: +v })}
+                  />
+                ))}
+              </div>
+              {err && <small className="error">{err}</small>}
+              <Btn
+                kind="primary"
+                icon={Download}
+                disabled={!ready || !!err}
+                onClick={async () => download(await blob(ref.current), 'Spatial-Instagram.png')}
+              >
+                Baixar arte · 1080 × {h}
+              </Btn>
+            </>
           )}
-          <Btn icon={Download} kind="primary" disabled={!ready || busy} onClick={() => produce(false)}>
-            {busy ? 'Gerando…' : landing ? 'Baixar site HTML' : video ? 'Gerar vídeo de 6 s' : 'Baixar PNG'}
-          </Btn>
         </div>
-        <p className="hint">
-          {msg ||
-            (landing
-              ? 'A prévia é aproximada. O HTML é responsivo e inclui a foto.'
-              : 'Confira o enquadramento antes de exportar.')}
-        </p>
       </Card>
-      <div className="canvaswrap">
-        <canvas ref={ref} />
-      </div>
     </div>
   )
 }

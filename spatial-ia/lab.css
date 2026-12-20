@@ -1,0 +1,256 @@
+.labGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin: 24px auto 60px;
+}
+.labNote,
+.labMenu button[aria-pressed='true'],
+.labTabs button[aria-pressed='true'] {
+  background: #153f32;
+  color: #fff;
+}
+.labNote {
+  border-radius: 30px;
+  padding: 9px 15px;
+  font-size: 12px;
+}
+.labMenu,
+.labTabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.labMenu button,
+.labTabs button {
+  border: 1px solid #dae2dc;
+  border-radius: 24px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 17px;
+  transition: 0.2s;
+  font-size: 14px;
+  font-weight: 500;
+}
+.labTabs button {
+  padding: 9px 13px;
+  font-size: 13px;
+  flex: 1 1 auto;
+}
+.labMenu button:hover,
+.labTabs button:hover {
+  border-color: #317763;
+}
+.labStage {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  background: #edf0ec;
+  border: 1px solid #dce3dc;
+  padding: 21px;
+  border-radius: 20px;
+}
+.labStage .viewer {
+  width: 100%;
+  margin: 0;
+}
+.labStage > canvas,
+.labMain,
+.labStage > video {
+  max-width: 100%;
+  max-height: 65svh;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.labStage > canvas.postCanvas {
+  touch-action: none;
+  cursor: move;
+  box-shadow: 0 10px 26px #09251715;
+}
+.labStage iframe {
+  width: 100%;
+  height: 68vh;
+  background: white;
+  border: none;
+  border-radius: 12px;
+  transition: 0.3s;
+}
+.labStage .row {
+  justify-content: center;
+}
+.labBlank {
+  width: 100%;
+  text-align: center;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  border: 1px dashed #a9bab0;
+  border-radius: 14px;
+  padding: 16px;
+}
+.labBlank h2 {
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.labBlank p,
+.labControls p {
+  margin: 0;
+  line-height: 1.55;
+  font-size: 14px;
+  color: #526057;
+}
+.labGrid .card {
+  border-radius: 20px;
+  padding: clamp(17px, 1.9vw, 28px);
+}
+.labControls {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.labGrid small {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #56665e;
+  overflow-wrap: anywhere;
+}
+.labGrid small a {
+  text-decoration: underline;
+}
+.labControls input[type='range'] {
+  accent-color: #14553d;
+  padding: 0;
+  min-height: 22px;
+}
+.labControls input[type='color'] {
+  padding: 4px;
+  width: 100%;
+  height: 42px;
+}
+.labGrid label.labPick {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid #c4d3ca;
+  color: #184937;
+  background: white;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  gap: 8px;
+}
+.labPick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.labPick:focus-within {
+  outline: 2px solid #317763;
+}
+.labPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.labPair > * {
+  min-width: 0;
+}
+.labStrip {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.labStrip:empty {
+  display: none;
+}
+.labStrip div {
+  position: relative;
+}
+.labStrip button:first-child {
+  overflow: hidden;
+  border-radius: 10px;
+  padding: 2px;
+  border: 2px solid transparent;
+}
+.labStrip button[aria-pressed='true'] {
+  border-color: #24654e;
+}
+.labStrip img {
+  width: 64px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.labStrip button + button {
+  position: absolute;
+  right: -4px;
+  top: -5px;
+  border-radius: 100%;
+  width: 21px;
+  height: 21px;
+  background: #193c31;
+  color: white;
+}
+@media (max-width: 850px) {
+  .labGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .labStage {
+    position: static;
+    min-height: 230px;
+    padding: 12px;
+  }
+  .labBlank {
+    min-height: 230px;
+  }
+  .labMenu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .labMenu button {
+    padding: 10px 4px;
+    font-size: 12px;
+  }
+  .labStage iframe {
+    height: 480px;
+  }
+  .labGrid .viewer {
+    height: 390px;
+  }
+  .labNote {
+    display: none;
+  }
+  .labStage > canvas {
+    max-height: 50svh;
+  }
+  .labGrid .card {
+    padding: 15px;
+  }
+}

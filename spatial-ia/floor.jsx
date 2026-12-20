@@ -1,239 +1,479 @@
-import { useEffect, useState, useRef } from 'react'
+import { trace } from './trace.mjs'
+import { useState, useRef, useEffect } from 'react'
 import * as T from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import Viewer from './viewer'
-import { Card, Btn, Field, Tabs, download, api } from './common'
-import { Download } from 'lucide-react'
-function build(w, h, r) {
-  const a = (w * r) / 100,
-    b = h * 0.58,
-    door = 0.85,
-    mid = (a + w) / 2
-  const rooms = [
-    [a / 2, h / 2, 'Estar', a * h],
-    [mid, b / 2, 'Quarto', (w - a) * b],
-    [mid, (b + h) / 2, 'Banho', (w - a) * (h - b)],
-  ]
-  const walls = [
-    [0, 0, w, 0.14],
-    [0, h - 0.14, w, 0.14],
-    [0, 0, 0.14, h],
-    [w - 0.14, 0, 0.14, h],
-    [a, 0, 0.12, b - door - 0.3],
-    [a, b - 0.3, 0.12, 0.6],
-    [a, b + 0.3 + door, 0.12, h - b - door - 0.3],
-    [a, b, w - a, 0.12],
-  ]
-  walls[1] = [0, h - 0.14, a * 0.45, 0.14]
-  walls.push([a * 0.45 + door, h - 0.14, w - a * 0.45 - door, 0.14])
-  const rects = [
-    [0, 0, a, h, '#bb956f'],
-    [a, 0, w - a, b, '#c6a483'],
-    [a, b, w - a, h - b, '#7a9f96'],
-  ]
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 ' +
-    (w + 2) +
-    ' ' +
-    (h + 2) +
-    '" width="1200" height="' +
-    (1200 * (h + 2)) / (w + 2) +
-    '"><rect x="-1" y="-1" width="100%" height="100%" fill="#faf9f5"/>' +
-    [...rects, ...walls]
-      .map(
-        ([x, y, W, H, c]) =>
-          '<rect x="' +
-          x +
-          '" y="' +
-          y +
-          '" width="' +
-          W +
-          '" height="' +
-          H +
-          '" fill="' +
-          (c || '#273d36') +
-          '"/>',
-      )
-      .join('') +
-    '<g font-family="Arial" font-size=".26" text-anchor="middle" fill="#263c34">' +
-    rooms
-      .map(
-        ([x, y, name, n]) =>
-          '<text x="' +
-          x +
-          '" y="' +
-          y +
-          '">' +
-          name +
-          '<tspan x="' +
-          x +
-          '" dy=".38">' +
-          n.toFixed(1).replace('.', ',') +
-          ' m²</tspan></text>',
-      )
-      .join('') +
-    '<text x="' +
-    w / 2 +
-    '" y="-.27">' +
-    w +
-    ' m</text><text transform="translate(-.29 ' +
-    h / 2 +
-    ') rotate(-90)">' +
-    h +
-    ' m</text></g></svg>'
-  return { svg, walls, rects }
+import { Card, Btn, Field, download } from './common'
+import { Choices, Pick, Save, bitmap, notice, useDepth } from './media'
+import { interpret } from './rates.mjs'
+import { Box, Download, Trash2 } from 'lucide-react'
+const clamp = (x, max = 50) => Math.max(1, Math.min(+x || 1, max))
+const clean = (x) => Math.round(x * 10) / 10
+const fills = ['#dfcaac', '#b5cdbe', '#c6ced8', '#efe4d4', '#beb39f']
+async function model(rooms, height) {
+  const scene = new T.Group()
+  function block(x, y, w, h, z, t, color) {
+    const m = new T.Mesh(new T.BoxGeometry(w, t, h), new T.MeshStandardMaterial({ color, roughness: 0.78 }))
+    m.position.set(x + w / 2, z + t / 2, y + h / 2)
+    scene.add(m)
+  }
+  for (const { x, y, w, h, color, door } of rooms) {
+    block(x, y, w, h, -0.12, 0.12, color)
+    const mat = '#f3eee6',
+      opening = Math.min(0.9, w * 0.55)
+    block(x, y, w, 0.07, 0, height, mat)
+    block(x, y, 0.07, h, 0, height, mat)
+    block(x + w - 0.07, y, 0.07, h, 0, height, mat)
+    if (door) {
+      const side = (w - opening) / 2
+      for (let a of [0, w - side]) block(x + a, y + h - 0.07, side, 0.07, 0, height, mat)
+      if (height > 2.1) block(x + side, y + h - 0.07, opening, 0.07, 2.1, height - 2.1, mat)
+    } else block(x, y + h - 0.07, w, 0.07, 0, height, mat)
+  }
+  return exportModel(scene)
 }
-export default function Floor({ initial, draft = { text: '' }, onCapture }) {
-  const dim = draft.text
-    .match(/(\d{1,2}(?:[.,]\d+)?)\s*m?\s*(?:x|×|por)\s*(\d{1,2}(?:[.,]\d+)?)\s*m?\b/i)
-    ?.slice(1)
-    .map((v) => +v.replace(',', '.'))
-  const fits = dim && dim[0] >= 6 && dim[0] <= 12 && dim[1] >= 5 && dim[1] <= 11
-  const [sending, B] = useState(false),
-    [sent, Done] = useState(false)
-  const nonce = useRef(crypto.randomUUID())
-  async function share() {
-    B(true)
+async function exportModel(obj) {
+  const data = await new GLTFExporter().parseAsync(obj, { binary: true, maxTextureSize: 2048 })
+  obj.traverse((m) => {
+    m.geometry?.dispose()
+    m.material?.map?.dispose()
+    m.material?.dispose()
+  })
+  return URL.createObjectURL(new Blob([data], { type: 'model/gltf-binary' }))
+}
+async function relief(src, depth) {
+  const im = await bitmap(src),
+    { w, h, out } = await depth(im)
+  const geo = new T.PlaneGeometry(10, (10 * im.height) / im.width, w - 1, h - 1)
+  for (let i = 0; i < out.length; i++) geo.attributes.position.setZ(i, out[i] / 180)
+  geo.computeVertexNormals()
+  const map = new T.Texture(im)
+  map.colorSpace = T.SRGBColorSpace
+  map.needsUpdate = true
+  return exportModel(new T.Mesh(geo, new T.MeshBasicMaterial({ map, side: T.DoubleSide })))
+}
+export default function Floor({ which, draft, onCapture }) {
+  const dim = interpret(draft.text).dims || [10, 8]
+  const [mode, M] = useState(which === 6 && draft.src ? 2 : draft.src ? 1 : 0),
+    [base, B] = useState(draft.src),
+    [w, W] = useState(clamp(dim[0])),
+    [h, H] = useState(clamp(dim[1])),
+    [height, Z] = useState(2.8),
+    [rooms, R] = useState([]),
+    [i, I] = useState(0),
+    [src, S] = useState(''),
+    [err, E] = useState(''),
+    [busy, U] = useState(false),
+    [alpha, A] = useState(70)
+  const svg = useRef(),
+    drag = useRef(),
+    r = rooms[i],
+    depth = useDepth()
+  useEffect(
+    () => () => {
+      if (src) URL.revokeObjectURL(src)
+    },
+    [src],
+  )
+  const edit = (o, id = i) => {
+    S('')
+    R((list) => list.map((room, j) => (j === id ? { ...room, ...o } : room)))
+  }
+  async function detect() {
+    if (rooms.length && !confirm('Substituir os ambientes atuais pela leitura da planta?')) return
     E('')
     try {
-      const buf = await (await fetch(src)).arrayBuffer()
-      let bin = ''
-      for (const b of new Uint8Array(buf)) bin += String.fromCharCode(b)
-      await api('/studio/plan', 'POST', {
-        glb: btoa(bin),
-        nonce: nonce.current,
-        note: w + ' × ' + h + ' m · estar ' + r + '% · ' + draft.text,
-      })
-      Done(true)
+      const im = await bitmap(base),
+        c = document.createElement('canvas')
+      c.width = 560
+      c.height = Math.max(120, Math.round(Math.min(760, (560 * im.height) / im.width)))
+      const g = c.getContext('2d')
+      g.drawImage(im, 0, 0, c.width, c.height)
+      const boxes = trace(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, w, h)
+      if (!boxes.length)
+        throw Error(
+          'Não localizei contornos fechados. Use uma imagem com paredes escuras e fundo branco ou adicione os ambientes manualmente.',
+        )
+      R(
+        boxes.map((o, j) => ({
+          ...o,
+          door: false,
+          color: fills[j % fills.length],
+          name: 'Ambiente ' + (j + 1),
+        })),
+      )
+      I(0)
+      S('')
+    } catch (e) {
+      E(e.message)
+    }
+  }
+  function add() {
+    const last = rooms.at(-1),
+      size = rooms.length ? Math.min(3, w) : Math.max(1, clean(w / 2)),
+      l = rooms.length ? Math.min(3, h) : Math.max(1, clean(h / 2))
+    R([
+      ...rooms,
+      {
+        x: last && last.x + last.w + size <= w ? clean(last.x + last.w) : 0,
+        y: last && last.x + last.w + size > w && last.y + last.h + l <= h ? clean(last.y + last.h) : 0,
+        w: size,
+        h: l,
+        name: 'Ambiente ' + (rooms.length + 1),
+        color: fills[rooms.length % 5],
+        door: true,
+      },
+    ])
+    I(rooms.length)
+    S('')
+  }
+  const overlaps = rooms.some((a, j) =>
+    rooms
+      .slice(j + 1)
+      .some(
+        (b) =>
+          a.x < b.x + b.w - 0.01 && a.x + a.w > b.x + 0.01 && a.y < b.y + b.h - 0.01 && a.y + a.h > b.y + 0.01,
+      ),
+  )
+  function resize(a, b) {
+    W(a)
+    H(b)
+    S('')
+    R(
+      rooms.map((v) => ({
+        ...v,
+        w: Math.min(v.w, a),
+        h: Math.min(v.h, b),
+        x: Math.min(v.x, Math.max(0, a - v.w)),
+        y: Math.min(v.y, Math.max(0, b - v.h)),
+      })),
+    )
+  }
+  async function build() {
+    U(true)
+    E('')
+    try {
+      S(mode === 2 ? await relief(base, depth) : await model(rooms, height))
     } catch (e) {
       E(e.message)
     } finally {
-      B(false)
+      U(false)
     }
   }
-  const [view, V] = useState(initial),
-    [w, W] = useState(fits ? dim[0] : 8),
-    [h, H] = useState(fits ? dim[1] : 7),
-    [r, R] = useState(55),
-    [src, S] = useState(''),
-    [error, E] = useState('')
-  const { svg, walls, rects } = build(w, h, r)
-  useEffect(() => {
-    nonce.current = crypto.randomUUID()
-    Done(false)
-    S('')
-    E('')
-    let active = true,
-      url
-    const timer = setTimeout(async () => {
-      const scene = new T.Scene()
-      function box([x, z, width, depth, color], height, y) {
-        const mesh = new T.Mesh(
-          new T.BoxGeometry(width, height, depth),
-          new T.MeshStandardMaterial({ color: color || '#fff9eb' }),
-        )
-        mesh.position.set(x + width / 2, y + height / 2, z + depth / 2)
-        scene.add(mesh)
-      }
-      rects.forEach((r) => box(r, 0.09, -0.09))
-      walls.forEach((r) => box(r, 1.35, 0))
-      // Volumes indicativos de mobiliário para dar escala aos ambientes.
-      const a = (w * r) / 100,
-        b = h * 0.58,
-        m = (w + a) / 2
-      box([0.27, 0.42, 0.88, 2.15, '#70887d'], 0.34, 0)
-      box([0.27, 0.42, 0.21, 2.15, '#567064'], 0.41, 0.34)
-      for (const z of [0.42, 2.4]) box([0.27, z, 0.88, 0.16, '#567064'], 0.2, 0.34)
-      box([1.48, 0.95, 0.58, 1.08, '#7b5138'], 0.32, 0)
-      box([m - 0.76, 0.22, 1.52, 2, '#816249'], 0.25, 0)
-      box([m - 0.74, 0.23, 1.48, 1.97, '#f6f2eb'], 0.24, 0.25)
-      box([m - 0.74, 0.98, 1.48, 1.19, '#82948c'], 0.06, 0.49)
-      for (const x of [m - 0.67, m + 0.04]) box([x, 0.34, 0.62, 0.36, '#fffaf2'], 0.11, 0.49)
-      box([w - 0.98, b + 0.14, 0.83, 0.9, '#bbc8c7'], 0.09, 0)
-      box([w - 1.53, h - 0.64, 1.38, 0.5, '#e3e3d7'], 0.77, 0)
-      try {
-        const b = await new GLTFExporter().parseAsync(scene, { binary: true })
-        if (active) {
-          url = URL.createObjectURL(new Blob([b], { type: 'model/gltf-binary' }))
-          S(url)
-        }
-      } catch (e) {
-        E(e.message)
-      } finally {
-        scene.traverse((x) => {
-          x.material?.dispose()
-          x.geometry?.dispose()
-        })
-      }
-    }, 180)
-    return () => {
-      clearTimeout(timer)
-      active = false
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [w, h, r])
+  function point(e) {
+    return new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current.getScreenCTM().inverse())
+  }
+  function move(e) {
+    if (!drag.current) return
+    const { p, room, id } = drag.current,
+      q = point(e)
+    edit(
+      {
+        x: clean(Math.max(0, Math.min(w - room.w, room.x + q.x - p.x))),
+        y: clean(Math.max(0, Math.min(h - room.h, room.y + q.y - p.y))),
+      },
+      id,
+    )
+  }
+  function save() {
+    const node = svg.current.cloneNode(true)
+    node.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    node.setAttribute('width', '1400')
+    node.setAttribute('height', Math.round((1400 * h) / w))
+    node.querySelectorAll('image,.guides').forEach((el) => el.remove())
+    node.querySelectorAll('rect[data-room]').forEach((el) => el.setAttribute('stroke', '#253f35'))
+    download(new XMLSerializer().serializeToString(node), 'Spatial-planta.svg', 'image/svg+xml')
+  }
+  const field = (name, n, set, min, max) => (
+    <label>
+      <span>
+        {name} · {clean(n)} m
+      </span>
+      <input
+        aria-label={name}
+        type="range"
+        min={min}
+        max={max}
+        step=".1"
+        value={n}
+        onChange={(e) => set(+e.target.value)}
+      />
+    </label>
+  )
   return (
-    <div className="floor">
-      <Card title="Dimensões">
-        <p>
-          Modelo de três ambientes. As áreas incluem as paredes.{' '}
-          {fits
-            ? 'Medidas lidas da descrição.'
-            : dim
-              ? 'Fora dos limites de 6–12 m por 5–11 m. Usamos 8 × 7 m para começar.'
-              : ''}{' '}
-          {draft.src ? 'A foto não determina as medidas.' : ''}
-        </p>
-        {[
-          ['Largura', w, W, 6, 12, ' m'],
-          ['Profundidade', h, H, 5, 11, ' m'],
-          ['Fração do estar', r, R, 42, 62, '%'],
-        ].map(([n, v, set, min, max, u]) => (
-          <Field
-            key={n}
-            label={n + ' · ' + v + u}
-            type="range"
-            min={min}
-            max={max}
-            step={u === '%' ? 1 : 0.01}
-            value={v}
-            onChange={(x) => set(+x)}
-          />
-        ))}
-        <h3>{(w * h).toLocaleString('pt-BR')} m²</h3>
-        <p>Esboço conceitual para apresentação.</p>
-        <div className="row wrap">
-          <Btn icon={Download} onClick={() => download(svg, 'Planta.svg', 'image/svg+xml')}>
-            SVG 2D
-          </Btn>
-          {src && (
-            <a download="Planta.glb" className="btn primary" href={src}>
-              <Download size={16} />
-              GLB 3D
-            </a>
-          )}
-        </div>
-        <Btn kind="space" icon={null} disabled={sending || sent || !src} onClick={share}>
-          {sent ? 'Enviado ao portal' : sending ? 'Enviando…' : 'Solicitar edição 3D'}
-        </Btn>
-        <small>
-          {sent
-            ? 'Acompanhe em Meus pedidos.'
-            : 'Compartilha a descrição e o modelo com a equipe Spatial. Prévia sem cobrança.'}
-        </small>
-        {error && <p>{error}</p>}
-      </Card>
-      <Card>
-        <Tabs values={['Planta 2D', 'Planta 3D']} value={view} onChange={V} />
-        {view === 'Planta 2D' ? (
-          <img
-            alt="Planta parametrizada"
-            className="planImg"
-            src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)}
-          />
+    <div className="labGrid">
+      <div className="labStage">
+        {src ? (
+          <>
+            <Viewer src={src} onCapture={onCapture} front={mode === 2} />
+            <div className="row wrap">
+              {mode < 2 && (
+                <Btn icon={null} onClick={() => S('')}>
+                  Editar planta
+                </Btn>
+              )}
+              <Save href={src} name="Spatial.glb">
+                Baixar GLB
+              </Save>
+            </div>
+          </>
+        ) : mode < 2 ? (
+          <>
+            <svg
+              ref={svg}
+              style={{ width: '100%', maxHeight: '54vh', touchAction: 'none' }}
+              viewBox={'0 0 ' + w + ' ' + h}
+              onPointerMove={move}
+              onPointerUp={() => (drag.current = null)}
+              onPointerCancel={() => (drag.current = null)}
+            >
+              <defs>
+                <pattern id="meter" width="1" height="1" patternUnits="userSpaceOnUse">
+                  <path d="M0 1V0H1" fill="none" stroke="#9bb6ae" strokeWidth=".02" />
+                </pattern>
+              </defs>
+              <rect width={w} height={h} fill="#fff" />
+              {mode === 1 && base && (
+                <image href={base} width={w} height={h} preserveAspectRatio="none" opacity={alpha / 100} />
+              )}
+              <rect className="guides" width={w} height={h} fill="url(#meter)" />
+              {rooms.map((v, j) => (
+                <g
+                  key={j}
+                  transform={'translate(' + v.x + ' ' + v.y + ')'}
+                  style={{ cursor: 'move' }}
+                  onPointerDown={(e) => {
+                    I(j)
+                    svg.current.setPointerCapture(e.pointerId)
+                    drag.current = { p: point(e), room: v, id: j }
+                  }}
+                >
+                  <rect
+                    data-room=""
+                    width={v.w}
+                    height={v.h}
+                    fill={v.color}
+                    fillOpacity={mode === 1 ? 0.48 : 1}
+                    stroke={i === j ? '#00885c' : '#273d36'}
+                    strokeWidth=".083"
+                  />
+                  {v.door && (
+                    <path
+                      stroke="white"
+                      strokeWidth=".1"
+                      d={
+                        'M' +
+                        (v.w - Math.min(0.9, v.w * 0.55)) / 2 +
+                        ' ' +
+                        v.h +
+                        'h' +
+                        Math.min(0.9, v.w * 0.55)
+                      }
+                    />
+                  )}
+                  <text
+                    textAnchor="middle"
+                    fontSize={Math.min(0.38, v.w / (Math.max(4, v.name.length) * 0.65), v.h / 3)}
+                    fill="#193f34"
+                    x={v.w / 2}
+                    y={v.h / 2}
+                  >
+                    {v.name}
+                    <tspan x={v.w / 2} dy="1.25em">
+                      {clean(v.w * v.h)} m²
+                    </tspan>
+                  </text>
+                </g>
+              ))}
+            </svg>
+            <div className="row wrap">
+              <b>
+                {w} × {h} m
+              </b>
+              <small>
+                {rooms.length ? 'Arraste para posicionar · grade de 1 m' : 'Tela vazia · adicione um ambiente'}
+              </small>
+              {!!rooms.length && (
+                <Btn icon={Download} onClick={save}>
+                  Baixar SVG
+                </Btn>
+              )}
+            </div>
+          </>
+        ) : mode === 2 && base ? (
+          <img className="labMain" src={base} alt="Sua foto" />
         ) : (
-          src && <Viewer src={src} onCapture={onCapture} />
+          <div className="labBlank">
+            <Box size={32} />
+            <h2>{mode === 2 ? 'Escolha uma foto' : 'Abra seu modelo GLB'}</h2>
+          </div>
         )}
+      </div>
+      <Card>
+        <fieldset disabled={busy} className="labControls">
+          <Choices
+            items={['Do zero', 'Importar planta', 'Foto em 3D', 'Abrir GLB']}
+            value={mode}
+            set={(m) => {
+              M(m)
+              S('')
+              E('')
+            }}
+          />
+          {mode === 3 ? (
+            <>
+              <Pick
+                raw
+                accept=".glb"
+                onFiles={async (f) => {
+                  if (new DataView(await f.slice(0, 4).arrayBuffer()).getUint32(0, true) !== 0x46546c67)
+                    throw Error('Escolha um GLB válido.')
+                  S(URL.createObjectURL(f))
+                }}
+              >
+                Importar GLB
+              </Pick>
+              <small>
+                Use um modelo com texturas incorporadas. Gire, ajuste a luz e capture a vista para renderizar.
+              </small>
+            </>
+          ) : (
+            <>
+              {mode > 0 && (
+                <Pick
+                  onFiles={(a) => {
+                    B(a)
+                    S('')
+                    E('')
+                  }}
+                >
+                  {mode === 1 ? 'Abrir planta em JPG, PNG ou WebP' : 'Escolher foto'}
+                </Pick>
+              )}
+              {mode === 2 ? (
+                <>
+                  <p>
+                    Crie uma superfície em relevo da vista fotografada. A profundidade é aproximada e não mostra
+                    o que está atrás dos objetos.
+                  </p>
+                  {notice}
+                  <Btn icon={Box} kind="primary" disabled={!base} onClick={build}>
+                    {busy ? 'Estimando profundidade…' : 'Gerar relevo 3D'}
+                  </Btn>
+                </>
+              ) : (
+                <>
+                  {mode === 1 && (
+                    <>
+                      <small>
+                        Use a planta como guia. Ajuste a escala e desenhe os ambientes por cima. A imagem de
+                        fundo não sai na exportação.
+                      </small>
+                      {base && (
+                        <>
+                          <Btn icon={null} onClick={detect}>
+                            Detectar ambientes
+                          </Btn>
+                          <small>
+                            Leitura experimental de retângulos fechados em plantas de fundo branco. Confira
+                            medidas e inclua as portas.
+                          </small>
+                        </>
+                      )}
+                      <Field type="range" label="Opacidade da referência" value={alpha} onChange={A} />
+                    </>
+                  )}
+                  <div className="labPair">
+                    {['Largura (m)', 'Fundo (m)'].map((label, k) => (
+                      <input
+                        key={k + '-' + mode}
+                        type="number"
+                        aria-label={label}
+                        title={label}
+                        min={1}
+                        max={50}
+                        step=".1"
+                        value={k ? h : w}
+                        onChange={(e) => {
+                          const n = clean(clamp(e.target.value))
+                          resize(k ? w : n, k ? n : h)
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <small>Largura × fundo em metros · até 50 m</small>
+                  <Btn disabled={rooms.length >= 45} onClick={add}>
+                    Adicionar ambiente
+                  </Btn>
+                  {r && (
+                    <>
+                      <Field
+                        label="Ambiente selecionado"
+                        value={i}
+                        onChange={(j) => I(+j)}
+                        options={rooms.map((a, j) => [j, j + 1 + ' · ' + a.name])}
+                      />
+                      <div className="labPair">
+                        <Field label="Nome" maxLength={28} value={r.name} onChange={(name) => edit({ name })} />
+                        <Field
+                          label="Piso"
+                          type="color"
+                          value={r.color}
+                          onChange={(color) => edit({ color })}
+                        />
+                      </div>
+                      <div className="labPair">
+                        {field('Largura', r.w, (v) => edit({ w: v, x: Math.min(r.x, w - v) }), 1, w)}
+                        {field('Comprimento', r.h, (v) => edit({ h: v, y: Math.min(r.y, h - v) }), 1, h)}
+                      </div>
+                      {field(
+                        'Pé-direito',
+                        height,
+                        (v) => {
+                          Z(v)
+                          S('')
+                        },
+                        2,
+                        5,
+                      )}
+                      <div className="between">
+                        <label className="row">
+                          <input
+                            style={{ width: 16 }}
+                            type="checkbox"
+                            checked={r.door}
+                            onChange={(e) => edit({ door: e.target.checked })}
+                          />
+                          Abertura frontal
+                        </label>
+                        <Btn
+                          icon={Trash2}
+                          onClick={() => {
+                            R(rooms.filter((_, j) => j !== i))
+                            I(0)
+                            S('')
+                          }}
+                        >
+                          Excluir
+                        </Btn>
+                      </div>
+                    </>
+                  )}
+                  {overlaps && (
+                    <small className="error">
+                      Ambientes sobrepostos. Redimensione ou arraste para separar.
+                    </small>
+                  )}
+                  <Btn icon={Box} kind="primary" disabled={!rooms.length || overlaps} onClick={build}>
+                    {busy ? 'Construindo…' : 'Gerar 3D'}
+                  </Btn>
+                  <small>Estudo de volumes. Revise medidas, paredes e acessos antes de projetar.</small>
+                </>
+              )}
+            </>
+          )}
+        </fieldset>
+        {err && <p className="error">{err}</p>}
       </Card>
     </div>
   )

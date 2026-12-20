@@ -10,15 +10,15 @@ export const plans = [
   ['Estúdio', 360, 399],
 ]
 export const levels = [
-  ['Inicial', 2, 'Estudo de volume e luz', 'low', 1000],
-  ['Padrão', 3, 'Primeira leitura dos materiais', 'medium', 2500],
-  ['Elevado', 5, 'Texturas e sombras mais definidas', 'high', 5000],
-  ['Realista', 8, 'Apresentação com luz e reflexos detalhados', 'xhigh', 9000],
-  ['Ultrarrealista', 12, 'Acabamento fino para campanha', 'max', 15000],
+  ['Inicial', 10, 'Estudo de volume e luz', 'low', 1000],
+  ['Padrão', 12, 'Primeira leitura dos materiais', 'medium', 2500],
+  ['Elevado', 15, 'Texturas e sombras mais definidas', 'high', 5000],
+  ['Realista', 20, 'Apresentação com luz e reflexos detalhados', 'xhigh', 9000],
+  ['Ultrarrealista', 30, 'Acabamento fino para campanha', 'max', 15000],
 ]
 export const clips = [
-  ['Magi 2', 'magi-2', [85, 170, 255, 510], 10],
-  ['Seedance 2.5', 'seedance-2-5', [425, 850, 1270, 2540], 45],
+  ['Magi 2', 'magi-2', [85, 170, 255, 510], 20],
+  ['Seedance 2.5', 'seedance-2-5', [425, 850, 1270, 2540], 55],
 ]
 export const durations = [5, 10, 15, 30]
 export const names = [
@@ -72,23 +72,27 @@ export function interpret(text) {
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
   const dim = s.match(/(\d{1,2}(?:[.,]\d+)?)\s*m?\s*(?:x|×|por)\s*(\d{1,2}(?:[.,]\d+)?)\s*m?\b/)
-  const which = /avatar|apresentador|corretora|sofia|\byara\b/.test(s)
-    ? 3
-    : /video|reels?|animacao|filmagem|drone/.test(s)
-      ? 2
-      : /landing|pagina|site\b/.test(s)
-        ? 8
-        : /instagram|\bpost\b|story|stories/.test(s)
-          ? 7
-          : /planta|estudo de volume|volumetria/.test(s) || dim
-            ? /3d|volum/.test(s)
-              ? 5
-              : 4
-            : /glb|imersiv|passeio|explorar.*3d/.test(s)
-              ? 6
-              : /interior|interiores|living|sala|suite|cozinha|quarto|banheiro/.test(s)
-                ? 1
-                : 0
+  const which = /render/.test(s)
+    ? /interior|sala|suite|quarto|cozinha/.test(s)
+      ? 1
+      : 0
+    : /avatar|apresentador|corretora|sofia|\byara\b/.test(s)
+      ? 3
+      : /video|reels?|animacao|filmagem|drone/.test(s)
+        ? 2
+        : /landing|pagina|site\b/.test(s)
+          ? 8
+          : /instagram|\bpost\b|story|stories/.test(s)
+            ? 7
+            : /planta|estudo de volume|volumetria/.test(s) || dim
+              ? /3d|volum/.test(s)
+                ? 5
+                : 4
+              : /glb|imersiv|passeio|explorar.*3d/.test(s)
+                ? 6
+                : /interior|interiores|living|sala|suite|cozinha|quarto|banheiro/.test(s)
+                  ? 1
+                  : 0
   const dims = dim?.slice(1).map((x) => +x.replace(',', '.'))
   return {
     which,

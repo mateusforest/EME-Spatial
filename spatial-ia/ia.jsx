@@ -41,20 +41,18 @@ import {
   Video,
   SquareArrowOutUpRight,
 } from 'lucide-react'
-const Creator = lazy(() => import('./creator').then((m) => ({ default: m.Creator })))
+const Lab = lazy(() => import('./lab'))
 import { Btn, Card, Head, Modal, Field, download, Tabs, api, Preview } from './common'
-const Viewer = lazy(() => import('./viewer')),
-  Floor = lazy(() => import('./floor'))
 const catalog = [
-  ['Render realista', 'pavilhao', 'Fachadas, volumes e paisagismo.'],
-  ['Interiores', 'sala', 'Materiais, luz e decoração.'],
-  ['Vídeo com IA', 'mar', 'Movimento de câmera e roteiro.'],
-  ['Apresentador digital', 'apresentador-campanha', 'Escolha um avatar e escreva a fala.'],
-  ['Planta 2D', 'planta-01', 'Dimensione os ambientes e baixe em SVG.'],
+  ['Render realista', 'pavilhao', 'Luz e profundidade em fotos, plantas ou modelos.'],
+  ['Interiores', 'sala', 'Ajuste a iluminação de um ambiente ou de um lote.'],
+  ['Vídeo do imóvel', 'mar', 'Monte uma sequência de fotos com trilha e movimento.'],
+  ['Apresentador digital', 'apresentador-campanha', 'Combine seu vídeo com as fotos do projeto.'],
+  ['Planta 2D', 'planta-01', 'Desenhe ou importe a base da planta.'],
   ['Planta 3D', 'planta-corte', 'Gere um estudo volumétrico em GLB.'],
-  ['3D imersivo', 'sala-modelo', 'Explore seu modelo de qualquer ângulo.'],
+  ['3D imersivo', 'sala-modelo', 'Crie a partir de uma foto, planta ou arquivo GLB.'],
   ['Post para Instagram', 'deck', 'Crie uma imagem pronta para o feed.'],
-  ['Landing page', 'living-mar', 'Transforme uma foto em uma página.'],
+  ['Landing page', 'living-mar', 'Monte sua vitrine com galeria e contato.'],
 ]
 const asset = (n) => {
   if (n === 'spatial-selo') return '/assets/marcas/spatial-selo.webp'
@@ -96,299 +94,6 @@ const go = (i) => {
   location.hash = 'criar-' + i
   window.scrollTo(0, 0)
 }
-function StudioForm({ which, account, shop, draft, update, orders, saveDraft }) {
-  const render = which < 2,
-    avatar = which === 3,
-    video = which === 2,
-    name = catalog[which][0]
-  const defaults = interpret(draft.text)
-  const [tier, T] = useState(draft.tier ?? defaults.tier),
-    [model, Model] = useState(draft.model ?? 0),
-    [prev, Undo] = useState(''),
-    [nonce, Nonce] = useState(() => crypto.randomUUID()),
-    [person, P] = useState(draft.person ?? 0),
-    [out, F] = useState(
-      draft.out ||
-        (!draft.text && !render ? '9:16' : !render && defaults.out === '4:5' ? '9:16' : defaults.out),
-    ),
-    [light, L] = useState(draft.light || defaults.light),
-    [style, Y] = useState(draft.style || 'Preservar referência'),
-    [seconds, S] = useState(draft.seconds || defaults.seconds),
-    [move, M] = useState(draft.move || 'Aproximação suave'),
-    [prompt, W] = useState(draft.text),
-    [src, U] = useState(draft.src),
-    [success, B] = useState(false),
-    [busy, H] = useState(false),
-    [error, E] = useState('')
-  const fields = { which, tier, model, person, seconds, out, move, style, light }
-  const result = quote(fields),
-    cost = result.credits,
-    balance = account?.balance ?? 0
-  useEffect(() => {
-    if (!success) saveDraft({ ...fields, src, text: prompt })
-  }, [src, prompt, tier, model, person, seconds, out, move, style, light])
-  async function refine() {
-    H(true)
-    E('')
-    try {
-      const { text } = await api('/studio/improve', 'POST', { text: prompt })
-      Undo(prompt)
-      W(text)
-    } catch (e) {
-      E(e.message)
-    } finally {
-      H(false)
-    }
-  }
-  const brief = [
-    name,
-    render ? 'Qualidade desejada: ' + levels[tier][0] : 'Duração: ' + seconds + ' s',
-    avatar ? 'Apresentador: ' + people[person][0] : render ? 'Estilo: ' + style : 'Câmera: ' + move,
-    'Luz: ' + light,
-    'Formato: ' + out,
-    avatar ? 'Fala: ' + prompt : 'Direção: ' + prompt,
-    'Preservar as proporções e aberturas da referência.',
-  ].join('\n')
-  async function send() {
-    H(true)
-    E('')
-    try {
-      if (cost > balance) throw Error('Créditos de teste insuficientes.')
-      const response = await api('/studio/order', 'POST', {
-        ...fields,
-        prompt,
-        image: src,
-        nonce,
-        credits: cost,
-      })
-      update(response)
-      B(response.id)
-      saveDraft({ text: '', src: '' })
-    } catch (e) {
-      E(e.message)
-    } finally {
-      H(false)
-    }
-  }
-  const choose = (e) => {
-    const file = e.target.files[0]
-    if (!file) return
-    if (file.size > 2621440 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
-      return E('Use um JPG, PNG ou WebP de até 2,5 MB.')
-    const reader = new FileReader()
-    reader.onload = () => {
-      U(reader.result)
-      E('')
-    }
-    reader.readAsDataURL(file)
-  }
-  if (success)
-    return (
-      <Card cls="success">
-        <Check />
-        <h2>Pedido enviado para revisão</h2>
-        <p>
-          O pedido {success.slice(0, 8)} está no portal da equipe. Reservamos {cost} créditos de teste até a
-          entrega. Se o pedido for cancelado ou a geração falhar, o saldo volta automaticamente.
-        </p>
-        <div className="row wrap">
-          <Btn kind="primary" icon={Clock3} onClick={orders}>
-            Meus pedidos
-          </Btn>
-          <Btn icon={Download} onClick={() => download(brief, 'Briefing-Spatial.txt')}>
-            Baixar briefing
-          </Btn>
-          <Btn
-            onClick={() => {
-              Nonce(crypto.randomUUID())
-              W('')
-              U('')
-              B(false)
-            }}
-          >
-            Novo pedido
-          </Btn>
-        </div>
-      </Card>
-    )
-  return (
-    <div className="iaForm">
-      <div className="iaPre">
-        {src ? (
-          <img alt="Referência selecionada" src={src} />
-        ) : render ? (
-          <Compare outside={which === 0} />
-        ) : avatar ? (
-          <img className="avatarshot" src={asset(people[person][1])} alt={people[person][0]} />
-        ) : (
-          <video
-            controls
-            preload="none"
-            poster={asset('sala-mar')}
-            src="/assets/residencial-atlantico/abertura-15s-m.mp4"
-          />
-        )}
-        <div className="between">
-          <span>
-            {src
-              ? 'Referência do pedido'
-              : avatar
-                ? 'Avatar de exemplo · ' + people[person][0]
-                : video
-                  ? 'Vídeo de exemplo · Spatial'
-                  : 'Exemplo do acervo · arraste para comparar'}
-          </span>
-          {src && (
-            <button className="text" onClick={() => U('')}>
-              Remover
-            </button>
-          )}
-        </div>
-        <label
-          className="upload"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault()
-            choose({ target: e.dataTransfer })
-          }}
-        >
-          <Upload size={22} />
-          <b>{avatar ? 'Adicionar cenário' : 'Adicionar referência'}</b>
-          <small>JPG, PNG ou WebP · até 2,5 MB</small>
-          <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={choose} />
-        </label>
-      </div>
-      <Card title={render ? 'Grau de realismo' : avatar ? 'Escolha o apresentador' : 'Direção de vídeo'}>
-        {render && (
-          <>
-            <div className="levels">
-              {levels.map(([n, c], i) => (
-                <button key={n} onClick={() => T(i)} className={tier === i ? 'on' : ''}>
-                  {n}
-                  <small>{c} cr.</small>
-                </button>
-              ))}
-            </div>
-            <p className="hint">
-              {levels[tier][2]} · {result.size.replace('x', ' × ')} px
-            </p>
-          </>
-        )}
-        {avatar && (
-          <div className="people">
-            {people.map(([n, url, tone], i) => (
-              <button key={n} className={person === i ? 'on' : ''} onClick={() => P(i)}>
-                <img src={asset(url)} />
-                <b>{n}</b>
-                <small>{tone}</small>
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="fields">
-          {!render && (
-            <Field
-              wide
-              label="Vídeo com áudio · 1080p"
-              options={clips.map(([n, , , c], i) => [i, n + ' · ' + c + ' créditos a cada 5 s'])}
-              value={model}
-              onChange={(x) => Model(+x)}
-            />
-          )}
-
-          {render ? (
-            <Field
-              label="Estilo"
-              value={style}
-              options={['Contemporâneo', 'Minimalista', 'Clássico', 'Industrial', 'Preservar referência']}
-              onChange={Y}
-            />
-          ) : (
-            <Field
-              label="Duração"
-              options={durations.map((n) => [n, n + ' segundos'])}
-              value={seconds}
-              onChange={(x) => S(+x)}
-            />
-          )}
-          <Field
-            label="Formato"
-            value={out}
-            options={render ? ['16:9', '9:16', '4:5', '1:1'] : ['16:9', '9:16', '1:1']}
-            onChange={F}
-          />
-          <Field
-            label="Iluminação"
-            wide={!video}
-            value={light}
-            options={['Luz natural', 'Amanhecer', 'Fim de tarde', 'Noturna']}
-            onChange={L}
-          />
-          {video && (
-            <Field
-              label="Câmera"
-              value={move}
-              options={['Aproximação suave', 'Travelling lateral', 'Órbita', 'Voo de drone', 'Câmera fixa']}
-              onChange={M}
-            />
-          )}
-          <Field
-            label={avatar ? 'O que o apresentador deve dizer?' : 'Descreva a cena'}
-            type="textarea"
-            placeholder={
-              avatar ? 'Escreva a fala completa…' : 'Indique o ambiente, os materiais e o que preservar…'
-            }
-            maxLength={2800}
-            value={prompt}
-            onChange={W}
-          />
-        </div>
-        {!avatar && account?.writer && (
-          <div className="row refine">
-            <Btn icon={WandSparkles} onClick={refine} disabled={!prompt.trim() || busy}>
-              Revisar com Claude
-            </Btn>
-            {prev && (
-              <Btn
-                icon={RotateCcw}
-                onClick={() => {
-                  W(prev)
-                  Undo('')
-                }}
-              >
-                Desfazer
-              </Btn>
-            )}
-            <small>Envia o texto à Anthropic e usa a API contratada.</small>
-          </div>
-        )}
-        <div className="between space wrap orderBottom">
-          <div>
-            <b>{cost} créditos</b>
-            <small>{render ? result.size.replace('x', ' × ') : seconds + ' s · 1080p'} · teste</small>
-          </div>
-          {cost > balance ? (
-            <Btn onClick={shop}>Ver planos</Btn>
-          ) : (
-            <Btn
-              kind="primary"
-              icon={ArrowRight}
-              disabled={busy || (!prompt.trim() && !src) || (avatar && !prompt.trim())}
-              onClick={send}
-            >
-              Enviar pedido
-            </Btn>
-          )}
-        </div>
-        <p className="hint">
-          Prévia gratuita. Ao enviar, você compartilha a descrição e a referência com a equipe Spatial para
-          avaliação. A geração depende de revisão. Acompanhe neste navegador por até 30 dias.
-        </p>
-        {error && <p className="error">{error}</p>}
-      </Card>
-    </div>
-  )
-}
 const brl = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const blank = { text: '', src: '' }
 const scenes = [
@@ -407,12 +112,11 @@ function IA() {
     [tab, A] = useState('Pacotes'),
     [selected, D] = useState(null),
     [scene, Scene] = useState(0),
-    [model, S] = useState('/assets/residencial-atlantico/3d/apartamento/planta-mobiliada.glb'),
     [err, E] = useState(''),
     [msg, Msg] = useState(''),
     [busy, Busy] = useState(false),
     [fileName, Name] = useState(''),
-    [sample, Sample] = useState(0),
+    [sample, Sample] = useState(3),
     [filter, Filter] = useState('Todas')
   const rail = useRef(),
     input = useRef()
@@ -469,8 +173,8 @@ function IA() {
     rail.current.scrollBy({ left: step * (rail.current.firstChild.offsetWidth + 18), behavior: 'smooth' })
   const attach = (f) => {
     if (!f) return
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type) || f.size > 2621440)
-      return E('Use JPG, PNG ou WebP de até 2,5 MB.')
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type) || f.size > 12582912)
+      return E('Use JPG, PNG ou WebP de até 12 MB.')
     const reader = new FileReader()
     reader.onload = () => {
       Draft((x) => ({ ...x, src: reader.result }))
@@ -503,20 +207,6 @@ function IA() {
       E(e.message)
     }
   }
-  const chooseModel = async (e) => {
-    try {
-      const file = e.target.files[0]
-      if (!file) return
-      if (new DataView(await file.slice(0, 4).arrayBuffer()).getUint32(0, true) !== 0x46546c67)
-        throw Error('Arquivo GLB inválido.')
-      if (model.startsWith('blob:')) URL.revokeObjectURL(model)
-      S(URL.createObjectURL(file))
-      E('')
-    } catch (e) {
-      E(e.message)
-    }
-  }
-
   const filters = {
     Todas: [0, 1, 2, 3, 4, 5, 6, 7, 8],
     Imagens: [0, 1, 7],
@@ -526,8 +216,8 @@ function IA() {
   }
   const sampleCosts = [
     ...levels.map(([n, c]) => ['Render ' + n.toLowerCase(), c]),
-    ['Vídeo Magi 2 · 5 s', 10],
-    ['Vídeo Seedance 2.5 · 5 s', 45],
+    ['Vídeo Magi 2 · 5 s', clips[0][3]],
+    ['Vídeo Seedance 2.5 · 5 s', clips[1][3]],
   ]
   const navigation = (
     <>
@@ -551,11 +241,11 @@ function IA() {
         <div className="row">
           <button className="balanceBtn" title="Ver saldo de teste" onClick={() => show('saldo')}>
             <Coins size={16} />
-            {account?.balance ?? '—'} <span>créditos</span>
+            {account?.balance ?? '—'} <span>cr. de teste</span>
           </button>
-          <button className="myOrders" onClick={() => show('pedidos')}>
-            <History size={16} />
-            Meus pedidos
+          <button className="myOrders" onClick={() => jump('solucoes')}>
+            <Layers size={16} />
+            Estúdio
           </button>
           <button aria-label="Menu" className="mobileNav" onClick={() => show('nav')}>
             <Menu size={22} />
@@ -584,7 +274,7 @@ function IA() {
                 <br />
                 <em>em cena.</em>
               </h1>
-              <p>Crie renders, vídeos e plantas a partir de uma ideia ou imagem.</p>
+              <p>Edite suas imagens, desenhe plantas e explore seu projeto em 3D.</p>
               <div
                 className="composer"
                 onDragOver={(e) => e.preventDefault()}
@@ -597,7 +287,7 @@ function IA() {
                   rows="2"
                   ref={input}
                   aria-label="Descreva o que quer criar"
-                  placeholder="Ex. Fachada com brises de madeira e luz de fim de tarde…"
+                  placeholder="Ex. Iluminar uma fachada ao pôr do sol ou criar uma planta 3D de 9 × 8 m…"
                   maxLength={2800}
                   value={draft.text}
                   onChange={(e) => Draft({ text: e.target.value, src: draft.src })}
@@ -714,9 +404,7 @@ function IA() {
                           <Play size={17} fill="currentColor" />
                         </span>
                       )}
-                      <span className="priceTag">
-                        {i < 2 ? 'A partir de 2 cr.' : i < 4 ? '10 cr. / 5 s' : 'Grátis'}
-                      </span>
+                      <span className="priceTag">Grátis · local</span>
                     </div>
                     <h3>
                       {n}
@@ -744,18 +432,18 @@ function IA() {
                 </a>
                 <button className="btn glass" onClick={() => start(6)}>
                   <Box size={16} />
-                  Abrir em 3D
+                  Criar meu 3D
                 </button>
               </div>
             </div>
           </section>
           <section id="planos">
             <div className="between wrap">
-              <h2>Créditos e planos</h2>
+              <h2>Planos de IA · simulação</h2>
               <Tabs values={['Pacotes', 'Assinaturas']} value={tab} onChange={A} />
             </div>
             <div className="between wrap estimator">
-              <p>Compare o rendimento dos créditos. Esta prévia usa valores de teste, sem cobrança real.</p>
+              <p>As ferramentas locais são grátis. Simule o custo da geração em nuvem, ainda indisponível.</p>
               <select
                 aria-label="Calcular quantas criações"
                 value={sample}
@@ -779,10 +467,19 @@ function IA() {
                     <b>{c} créditos</b> · {brl(v / c)} por crédito
                   </p>
                   <div className="yield">
-                    {Math.floor(c / sampleCosts[sample][1]) || 'Saldo insuficiente para'}{' '}
-                    {c < sampleCosts[sample][1] ? '1' : null} {sample >= 5 ? 'vídeo' : 'render'}
-                    {Math.floor(c / sampleCosts[sample][1]) > 1 ? 's' : ''} · {c % sampleCosts[sample][1]} cr.
-                    restantes
+                    {c < sampleCosts[sample][1] ? (
+                      'Faltam ' + (sampleCosts[sample][1] - c) + ' cr. para uma geração'
+                    ) : (
+                      <>
+                        <strong>
+                          {Math.floor(c / sampleCosts[sample][1])} × {sampleCosts[sample][0]}
+                        </strong>
+                        <br />
+                        {sampleCosts[sample][1]} cr. por {sample < 5 ? 'imagem' : 'vídeo'} ·{' '}
+                        {brl((v * sampleCosts[sample][1]) / c)} por unidade · saldo de{' '}
+                        {c % sampleCosts[sample][1]} cr.
+                      </>
+                    )}
                   </div>
                   <Btn
                     icon={null}
@@ -814,58 +511,20 @@ function IA() {
             <ArrowLeft size={16} /> Ferramentas
           </button>
           <Head title={catalog[choice][0]} desc={catalog[choice][2]}>
-            {choice < 4 && (
-              <Btn icon={History} onClick={() => show('pedidos')}>
-                Acompanhar pedidos
-              </Btn>
-            )}
+            <span className="labNote">Grátis neste dispositivo</span>
           </Head>
           <Suspense fallback={<p>Carregando estúdio…</p>}>
-            {choice < 4 ? (
-              <StudioForm
-                key={choice}
-                which={choice}
-                account={account}
-                draft={draft}
-                update={Update}
-                saveDraft={Draft}
-                shop={() => show('recarga')}
-                orders={() => show('pedidos')}
-              />
-            ) : choice < 6 ? (
-              <Floor
-                key={choice}
-                initial={catalog[choice][0]}
-                draft={draft}
-                onCapture={(src) => {
-                  Draft({ src, text: draft.text, which: 1, out: '16:9' })
-                  Name('Planta 3D')
-                  go(1)
-                }}
-              />
-            ) : choice === 6 ? (
-              <Card>
-                <label>
-                  <span>Modelo 3D em GLB</span>
-                  <input type="file" accept=".glb" onChange={chooseModel} />
-                </label>
-                <p>{err}</p>
-                <Viewer
-                  src={model}
-                  onCapture={(src) => {
-                    Draft({ src, text: draft.text, which: 1, out: '16:9' })
-                    Name('Vista 3D')
-                    go(1)
-                  }}
-                />
-              </Card>
-            ) : (
-              <Creator
-                key={choice}
-                mode={choice === 7 ? 'Imagem para Instagram' : 'Landing page'}
-                project={{ location: draft.text, cover: draft.src }}
-              />
-            )}
+            <Lab
+              cloud={account?.cloud}
+              capture={(src) => {
+                Draft({ text: draft.text, src, which: 1 })
+                Name('Vista 3D')
+                go(1)
+              }}
+              key={choice}
+              which={choice}
+              draft={draft}
+            />
           </Suspense>
         </div>
       )}
@@ -951,8 +610,8 @@ function IA() {
       {popup === 'saldo' && (
         <Modal title={(account?.balance ?? '—') + ' créditos disponíveis'} close={() => H('')}>
           <p>
-            Saldo de teste deste navegador. Use a mesma sessão para acessar os pedidos. Consultar e exportar
-            modelos 3D é grátis.
+            Saldo de teste deste navegador. A produção local não consome créditos. Baixe seus arquivos antes de
+            sair.
           </p>
           {account?.history.map((r, i) => (
             <div key={i} className="between line">
@@ -968,7 +627,7 @@ function IA() {
           ))}
           <div className="actions">
             <Btn icon={Clock3} onClick={() => show('pedidos')}>
-              Meus pedidos
+              Pedidos anteriores
             </Btn>
             <Btn kind="primary" icon={Coins} onClick={() => (choice >= 0 ? show('recarga') : jump('planos'))}>
               Ver pacotes
@@ -979,9 +638,7 @@ function IA() {
       {popup === 'pedidos' && (
         <Modal title="Meus pedidos" close={() => H('')}>
           {!account?.orders.length && (
-            <p>
-              Ao solicitar uma imagem ou um vídeo, você poderá acompanhar a produção e baixar o resultado aqui.
-            </p>
+            <p>Nenhum pedido anterior. As novas criações locais são baixadas diretamente no editor.</p>
           )}
           {err && <p className="error">{err}</p>}
           {account?.orders.map((o) => (

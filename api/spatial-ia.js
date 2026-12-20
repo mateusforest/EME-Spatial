@@ -7,7 +7,16 @@ const code = (x) => typeof x === 'string' && /^[a-f0-9-]{36}$/.test(x)
 const accountId = (x) => typeof x === 'string' && /^[0-9a-f]{64}$/.test(x)
 const now = () => new Date().toISOString()
 const hits = new Map()
+// The public test balance must never grant access to a paid generation.
+// Each server-issued preview pass is a single use capability, independent of simulated checkout.
+const passes = () =>
+  (process.env.SPATIAL_IA_RENDER_PASSES || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 24)
+const cloud = () => Boolean(process.env.OPENAI_API_KEY && passes().length)
 const blank = () => ({
+  cloud: cloud(),
   balance: 60,
   history: [{ amount: 60, label: 'Boas-vindas · teste', at: now() }],
   orders: [],
@@ -23,6 +32,7 @@ async function load(path) {
 function preview(db) {
   return {
     balance: db.balance,
+    cloud: cloud(),
     history: db.history.slice(0, 30),
     orders: db.orders.map(({ id, at, name, title, credits, status, brief, result }) => ({
       id,
@@ -94,6 +104,61 @@ export default async function handler(req, res) {
     return fail('Acesso restrito.', 403)
   if (post && !req.headers['content-type']?.startsWith('application/json')) return fail()
   try {
+    if (post && action === 'render') {
+      if (!cloud()) return fail('Geração em nuvem ainda não ativada.', 503)
+      if (!passes().includes(input.pass)) return fail('Convite inválido.', 403)
+      if (
+        ![0, 1].includes(input.which) ||
+        !validImage(input.image) ||
+        !input.image.startsWith('data:image/jpeg;') ||
+        typeof input.prompt !== 'string' ||
+        input.prompt.length > 2800 ||
+        input.confirm !== true
+      )
+        return fail()
+      const id = createHash('sha256').update(input.pass).digest('hex')
+      const path = prefix + 'passes/' + id + '.json'
+      if (await load(path)) return fail('Convite já utilizado. Confira a sua imagem antes de repetir.', 409)
+      const form = new FormData()
+      form.append('model', 'gpt-image-2.6-flare')
+      form.append('quality', 'xhigh')
+      form.append('size', 'auto')
+      form.append('output_format', 'jpeg')
+      form.append(
+        'prompt',
+        'Renderize uma fotografia de arquitetura de ' +
+          (input.which ? 'interiores' : 'exteriores') +
+          '. Preserve proporções, enquadramento, arquitetura, aberturas e layout da referência. Sem texto. ' +
+          input.prompt,
+      )
+      form.append(
+        'image[]',
+        new Blob([Buffer.from(input.image.split(',')[1], 'base64')], { type: 'image/jpeg' }),
+        'referencia.jpg',
+      )
+      try {
+        await put(path, JSON.stringify({ at: now() }), { ...fileOpts, allowOverwrite: false })
+      } catch {
+        return fail('Convite em uso ou indisponível.', 409)
+      }
+      try {
+        const r = await fetch('https://api.openai.com/v1/images/edits', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY },
+          body: form,
+          signal: AbortSignal.timeout(160000),
+        })
+        const data = await r.json(),
+          base = data.data?.[0]?.b64_json
+        if (!r.ok || !base || base.length > 4200000) throw Error()
+        return send(200, { image: 'data:image/jpeg;base64,' + base })
+      } catch {
+        return fail(
+          'A geração não retornou uma imagem. A equipe precisa conferir o uso do convite antes de repetir.',
+          502,
+        )
+      }
+    }
     if (admin) {
       if (!(await member(req.headers.authorization)))
         return fail('Entre no Portal com seu acesso de equipe.', 403)
