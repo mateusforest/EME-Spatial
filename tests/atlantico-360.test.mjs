@@ -113,7 +113,7 @@ test('a página carrega seus arquivos, não é indexada e avisa que a perspectiv
   assert.match(html, /Perspectiva ilustrativa/);
   assert.match(html, /href="\.\.\/"/);
   assert.match(html, /role="switch"/);
-  assert.match(html, /<input type="range" id="hora"/);
+  assert.match(html, /id="hora-campo" role="radiogroup"/);       // a hora do sol: uma parada por horário, um toque por hora
   assert.match(html, /id="andar"/);
 });
 

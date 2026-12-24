@@ -12,7 +12,7 @@
   const NOME_HORA = { amanhecer: 'Amanhecer', dia: 'Dia', entardecer: 'Entardecer' };
 
   const estado = $('#estado'), erro = $('#erro'), horasEl = $('#horas'), luzBtn = $('#luz'), mapa = $('#mapa'), folha = $('#ambientes');
-  const estacoesEl = $('#estacoes'), horaIn = $('#hora'), horaTxt = $('#hora-texto'), finaisEl = $('#finais'), andarSel = $('#andar');
+  const estacoesEl = $('#estacoes'), horaEl = $('#hora-campo'), finaisEl = $('#finais'), andarSel = $('#andar');
   const sufixo = h => (typeof h === 'number' ? String(h).padStart(2, '0') : h);
   const horariosDe = est => ((sol.por && sol.por[est]) || sol.horarios).map(sufixo);
   const textoHora = h => +h.slice(0, 2) + 'h' + (h.length > 2 ? h.slice(2) : '');
@@ -37,6 +37,9 @@
   const faces = (p, h, l, t) => [0, 1, 2, 3, 4, 5].map(f => './img/' + t + '/' + p + '__' + imagemDe(p, h) + '__' + l + '__' + f + '.webp?v=' + dados.v);
   const arquivo = (p, h, l) => faces(p, h, l, 'm')[5];       // a face do mar identifica o panorama na fila de espera
   const hfovInicial = () => (innerWidth < innerHeight ? 72 : 98);
+  const SOL_MS = 300;        // a passagem de uma hora do sol para a outra: uma fusão curta, que responde ao toque
+  let vez = 0, comecou = false;      // vez: só o último pedido responde; comecou: a troca dele já está na tela
+  let solAtivo = false;      // a pessoa está mexendo no sol: as outras horas deste ponto passam à frente na fila de espera
 
   function resolver(ponto, hora, luz) {
     const p = dados.pontos[ponto];
@@ -58,8 +61,11 @@
     return para;
   }
 
-  // caminhada filmada de um ponto ao outro; só serve se as duas vistas e o filme forem da mesma hora (a luz não pode mudar no caminho)
+  // caminhada filmada de um ponto ao outro; só serve se as duas vistas e o filme forem da mesma hora (a luz não pode mudar no caminho).
+  // Desligada: a caminhada agora é feita na hora pelo motor, em relevo, igual em todas as horas e com a luz acesa ou apagada
+  const FILMES = false;
   function filmeDe(de, para, hora) {
+    if (!FILMES) return null;
     const h = imagemDe(de, hora), n = de + '__' + para + '__' + h;
     if (atual && atual.luz === 'off') return null;       // os filmes do apartamento são com a luz acesa
     return !reduz && h === imagemDe(para, hora) && dados.filmes && dados.filmes.includes(n) ? './img/anda/' + n + '.mp4?v=' + dados.v : null;
@@ -163,9 +169,32 @@
     const p = dados.pontos[a.ponto], b = dados.pontos[base(a.ponto)];
     return {
       id: idCena(a.ponto, a.hora, a.luz), ponto: a.ponto, faces: faces(a.ponto, a.hora, a.luz, 'm'), facesG: tam === 'g' && p.g ? faces(a.ponto, a.hora, a.luz, 'g') : null,
-      mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null,
-      pos: p.pos || b.pos || null, altura: p.pos ? p.pos[2] - dados.mar_z : 10,
+      mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null, prof: p.prof ? './img/apoio/' + a.ponto + '__prof.png?v=' + dados.v : null,
+      pos: p.pos ? [p.pos[0], p.pos[1], (b.pos || p.pos)[2]] : b.pos || null, altura: p.pos ? p.pos[2] - dados.mar_z : 10,      // para andar, a sacada de qualquer andar fica no piso do apartamento decorado
     };
+  }
+
+  // por onde se passa para ir de um ponto ao vizinho quando o caminho não é reto: as marcas dos dois lados apontam para o mesmo
+  // lugar do chão (o vão da porta, a volta da ilha). Devolve [x, y] na planta, null quando é reto, e false quando as marcas
+  // não dizem por onde (apontam para longe do destino, ou a volta seria grande demais): aí não se anda, a vista vira e funde
+  function viaDe(de, para) {
+    const A = dados.pontos[de], B = dados.pontos[para];
+    if (!A || !B) return null;
+    const a = A.pos || dados.pontos[base(de)].pos, b = B.pos || dados.pontos[base(para)].pos, mA = (A.marcas || []).find(m => m.para === para), mB = (B.marcas || []).find(m => m.para === de);
+    if (!a || !b || !mA) return null;
+    const R = Math.PI / 180, dx = b[0] - a[0], dy = b[1] - a[1], dist = Math.hypot(dx, dy);
+    const fora = Math.abs(((mA.yaw - Math.atan2(dx, dy) / R) % 360 + 540) % 360 - 180);
+    if (dist < 0.6 || fora < 6) return null;
+    if (fora > 75) return false;
+    const ua = [Math.sin(mA.yaw * R), Math.cos(mA.yaw * R)];
+    let t = dist * Math.cos(fora * R);       // sem a marca do outro lado: o ponto do rumo mais perto do destino
+    if (mB) {       // a + t ua = b + v ub
+      const ub = [Math.sin(mB.yaw * R), Math.cos(mB.yaw * R)], det = ub[0] * ua[1] - ua[0] * ub[1];
+      const t2 = (ub[0] * dy - ub[1] * dx) / det, v2 = (ua[0] * dy - ua[1] * dx) / det;
+      if (Math.abs(det) > 0.15 && t2 > 0.3 && v2 > 0.3 && t2 < 2 * dist && v2 < 2 * dist) t = t2;
+    }
+    const v = [a[0] + ua[0] * t, a[1] + ua[1] * t];
+    return t + Math.hypot(b[0] - v[0], b[1] - v[1]) > 1.5 * dist ? false : v;
   }
 
   // ir andando até um ambiente que não é vizinho: passa pelos pontos do meio, um trecho de cada vez, e na chegada vira para a melhor vista
@@ -212,8 +241,13 @@
     if (!o.guiado) { rota = []; depois = []; guiado = false; }
     const alvo = resolver(ponto, pref.hora, pref.luz);
     if (!alvo) return;
-    if (ocupado) { pendente = [ponto, o]; return; }
-    if (atual && alvo.ponto === atual.ponto && alvo.hora === atual.hora && alvo.luz === atual.luz) return;
+    if (ocupado) {
+      const aqui = atual && indo && indo.ponto === atual.ponto && alvo.ponto === atual.ponto;      // outro toque na hora ou na luz deste mesmo ponto
+      // a troca anterior já está na tela: termina logo e a vez passa ao novo pedido. Se ainda estava carregando, o novo pedido toma o lugar dela
+      if (!aqui || comecou) { pendente = [ponto, o]; if (aqui) motor.apressar(); return; }
+      pendente = null;
+    }
+    if (!ocupado && atual && alvo.ponto === atual.ponto && alvo.hora === atual.hora && alvo.luz === atual.luz) return;
     const p = dados.pontos[alvo.ponto], mesmo = !!atual && atual.ponto === alvo.ponto, de = atual;
     if (mesmo && idCena(alvo.ponto, alvo.hora, alvo.luz) === idCena(atual.ponto, atual.hora, atual.luz)) { atual = alvo; atualizar(); return; }      // outra hora com a mesma imagem
     let olhar = () => [p.yaw, p.pitch, atual ? motor.hfov : hfovInicial()];
@@ -225,15 +259,20 @@
     const filme = o.andando && atual ? filmeDe(atual.ponto, alvo.ponto, alvo.hora) : null;
     depois = depois.filter(u => u !== filme);
     clearTimeout(relogio);
-    relogio = setTimeout(() => avisar(!mesmo ? 'Carregando a vista…' : alvo.hora !== atual.hora ? 'Movendo o sol…' : 'Trocando a luz…'), primeira ? 0 : 300);
+    relogio = setTimeout(() => avisar(!mesmo ? 'Carregando a vista…' : alvo.hora !== atual.hora ? 'Movendo o sol…' : 'Trocando a luz…'), primeira ? 0 : mesmo ? 600 : 300);
     if (!mesmo) { camada.textContent = ''; marcasNoAr = []; seta(setaEsq, null); seta(setaDir, null); }
     // a mensagem de espera vale só para o carregamento: quando a troca começa, ela sai
+    const minha = ++vez; comecou = false;
     const aoComecar = () => {
+      comecou = true;
       clearTimeout(relogio); if (!dicaNoAr) calar();
       if (mesmo) return;
       if (o.voltando) passos.pop(); else if (de) { passos.push({ ponto: de.ponto, olhar: [motor.yaw, motor.pitch, motor.hfov] }); if (passos.length > 40) passos.shift(); }
     };
-    motor.ir(cena(alvo), { olhar, andar: !!o.andando, rumo: o.rumo, filme, depois, aoComecar }).then(ok => { if (ok) carregou(); }, falhar);
+    if (!mesmo) solAtivo = false;
+    const dur = mesmo && alvo.hora !== atual.hora ? SOL_MS : 0;
+    const via = o.andando && atual ? viaDe(atual.ponto, alvo.ponto) : null;
+    motor.ir(cena(alvo), { olhar, dur, calma: mesmo ? 400 : 0, andar: !!o.andando, rumo: o.rumo, via: via || null, relevo: via !== false, filme, depois, aoComecar }).then(ok => { if (ok && minha === vez) carregou(); }, e => { if (minha === vez) falhar(e); });
   }
 
   function carregou() {
@@ -298,6 +337,10 @@
     // primeiro para onde dá para andar; depois os filmes do caminho, em fila própria, e as outras luzes, horas e andares
     const p = dados.pontos[a.ponto], perto = (p.marcas || []).filter(m => dados.pontos[m.para]).map(m => destino(a.ponto, m.para)), prox = seguinte(a.ponto);
     perto.sort((x, y) => (y === prox) - (x === prox));
+    if (sol && solAtivo) {       // mexendo no sol: as outras horas deste ponto primeiro, da mais próxima à mais distante
+      const hs = horariosDe(a.hora[0]), i = hs.indexOf(a.hora.slice(1));
+      for (let d = 1; d < hs.length; d++) for (const k of [i + d, i - d]) if (hs[k] !== undefined) por(a.ponto, a.hora[0] + hs[k], a.luz);
+    }
     por(prox, a.hora, a.luz);
     for (const n of perto) por(n, a.hora, a.luz);
     const filmes = [...depois, ...perto.map(n => filmeDe(a.ponto, n, a.hora)).filter(Boolean)], vizinhos = fila.length;
@@ -313,7 +356,7 @@
     let n = 0;
     (function prox1() {
       if (minha !== ficha) return;
-      if (n === vizinhos) motor.guardarFilmes(filmes);
+      if (n === vizinhos) { motor.guardarFilmes(filmes); motor.aquecer([prox, ...perto].filter(Boolean).map(pt => resolver(pt, a.hora, a.luz)).filter(Boolean).map(cena)); }
       if (n >= fila.length) return;
       const u = fila[n++];
       adiantar(u, () => { if (naFila.has(u)) vistos.add(u); prox1(); });
@@ -335,14 +378,7 @@
     }
     luzBtn.hidden = !p.horas[atual.hora].includes('off');
     luzBtn.setAttribute('aria-checked', String(atual.luz === 'on'));
-    if (sol) {
-      const est = atual.hora[0], h = atual.hora.slice(1), e = sol.estacoes.find(x => x.id === est), hs = horariosDe(est);
-      for (const bt of estacoesEl.children) bt.setAttribute('aria-pressed', String(bt.dataset.estacao === est));
-      horaIn.max = hs.length - 1; horaIn.value = hs.indexOf(h);
-      horaTxt.textContent = $('#sol-resumo').textContent = textoHora(h);
-      $('#abrir-sol').setAttribute('aria-label', 'Ajustar sol e luz: ' + textoHora(h) + ', ' + e.nome.toLowerCase());
-      horaIn.setAttribute('aria-valuetext', textoHora(h) + ', ' + e.nome.toLowerCase() + ', ' + e.data);
-    }
+    if (sol) marcarHora(pendente && resolver(atual.ponto, pref.hora, pref.luz) ? pref.hora : atual.hora);      // com outro pedido na fila, a barra já mostra o que a pessoa escolheu
     // onde estou: o lado do apartamento e, na sacada, o andar
     const andares = dados.pontos[b].andares;
     finaisEl.hidden = !p.par;
@@ -459,6 +495,36 @@
     return b;
   }
 
+  // hora do sol: uma linha do tempo, com um ponto por horário da estação; a marca (.hora-bola) desliza até o escolhido e diz a hora
+  function montarHoras(est) {
+    const hs = horariosDe(est);
+    if (horaEl.dataset.est === est) return hs;
+    horaEl.dataset.est = est; horaEl.style.setProperty('--n', hs.length);
+    for (const b of horaEl.querySelectorAll('button')) b.remove();
+    for (const h of hs) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.h = h; b.setAttribute('aria-label', textoHora(h));
+      horaEl.append(b);
+    }
+    return hs;
+  }
+  // só o desenho: a barra responde ao toque na hora, antes de a imagem chegar
+  function marcarHora(hora) {
+    const est = hora[0], h = hora.slice(1), hs = montarHoras(est), i = Math.max(0, hs.indexOf(h)), e = sol.estacoes.find(x => x.id === est);
+    horaEl.style.setProperty('--i', i); horaEl.querySelector('.hora-bola').textContent = textoHora(h);
+    [...horaEl.querySelectorAll('button')].forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+    for (const bt of estacoesEl.children) bt.setAttribute('aria-pressed', String(bt.dataset.estacao === est));
+    $('#sol-resumo').textContent = textoHora(h);
+    $('#abrir-sol').setAttribute('aria-label', 'Ajustar sol e luz: ' + textoHora(h) + ', ' + e.nome.toLowerCase());
+    horaEl.setAttribute('aria-label', 'Hora do sol, ' + e.nome.toLowerCase() + ', ' + e.data);
+  }
+  function escolherHora(hora, foco) {
+    if (hora === pref.hora) return;
+    pref.hora = hora; solAtivo = true; marcarHora(hora);
+    if (foco) { const b = horaEl.querySelector('[aria-checked="true"]'); if (b) b.focus(); }
+    if (atual) mostrar(atual.ponto);
+  }
+
   // nas telas menores o sol e a luz ficam num painel acima da doca, fechado até a pessoa pedir
   function abrirSol(sim) {
     const b = $('#abrir-sol');
@@ -472,16 +538,25 @@
         const b = document.createElement('button');
         b.type = 'button'; b.dataset.estacao = e.id; b.textContent = e.nome; b.title = e.nome + ' · ' + e.data;
         b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => { pref.hora = e.id + maisPerto(horariosDe(e.id), pref.hora.slice(1)); if (atual) mostrar(atual.ponto); });
+        b.addEventListener('click', () => escolherHora(e.id + maisPerto(horariosDe(e.id), pref.hora.slice(1))));
         estacoesEl.append(b);
       }
       estacoesEl.hidden = sol.estacoes.length < 2;
-      horaIn.addEventListener('input', () => {
-        const h = horariosDe(pref.hora[0])[+horaIn.value];
-        horaTxt.textContent = textoHora(h);
-        pref.hora = pref.hora[0] + h;
-        if (atual) mostrar(atual.ponto);
+      horaEl.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) escolherHora(pref.hora[0] + b.dataset.h); });
+      horaEl.addEventListener('keydown', ev => {       // grupo de opções: as setas andam de hora em hora
+        const hs = horariosDe(pref.hora[0]), i = hs.indexOf(pref.hora.slice(1));
+        const k = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: hs.length - 1 }[ev.key];
+        if (k === undefined) return;
+        ev.preventDefault(); escolherHora(pref.hora[0] + hs[Math.max(0, Math.min(hs.length - 1, k))], true);
       });
+      let arrasto = false;       // arrastar o dedo pelas paradas também escolhe
+      horaEl.addEventListener('pointerdown', () => { arrasto = true; });
+      horaEl.addEventListener('pointermove', ev => {
+        if (!arrasto || (ev.pointerType === 'mouse' && !ev.buttons)) return;
+        const b = document.elementFromPoint(ev.clientX, ev.clientY);
+        if (b && b.dataset.h && horaEl.contains(b)) escolherHora(pref.hora[0] + b.dataset.h);
+      });
+      for (const t of ['pointerup', 'pointercancel', 'pointerleave']) horaEl.addEventListener(t, () => { arrasto = false; });
       $('#hora-campo').hidden = dados.horas.length < 2;      // com uma hora só não há o que mover
     }
     for (const f of dados.grupos.filter(g => g.final)) {

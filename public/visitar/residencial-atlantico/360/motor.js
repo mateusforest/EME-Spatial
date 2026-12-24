@@ -1,7 +1,11 @@
 // Motor da visita 360° do Residencial Atlântico (WebGL2, sem biblioteca).
-// Cada panorama é um cubo de seis faces visto do centro; a imagem nunca é deslocada nem esticada. Para ir ao ponto vizinho
-// há dois jeitos: com filme da caminhada, ele toca inteiro; sem filme, a vista vira para o caminho e funde com a do destino,
-// com um leve avanço de abertura. Onde a máscara marca o mar, a imagem escorre devagar para a praia.
+// Cada panorama é um cubo de seis faces visto do centro. Para ir ao ponto vizinho a câmera anda de verdade: cada vista vira
+// um relevo (a distância de cada direção vem de um mapa por ponto) e as duas são desenhadas do mesmo lugar do caminho, a de
+// chegada tapando o que a de saída não via. O caminho é reto ou passa pelo vão da porta, quando o passeio diz por onde.
+// Onde o relevo estica (a borda de um móvel contra a parede do fundo) ele é cortado e quem aparece é a outra vista; o pouco
+// que nenhuma das duas viu é preenchido com uma versão lisa do relevo. Longe demais, em outro andar ou sem mapa de
+// distância, a vista vira para lá, aproxima e funde. Com filme da caminhada, ele toca inteiro. Onde a máscara marca o mar,
+// a imagem escorre devagar para a praia.
 // Eixos: x = leste, y = cima, -z = mar (yaw 0 olha para o mar, positivo gira para o leste).
 (() => {
   'use strict';
@@ -17,8 +21,28 @@
     gl_Position = u_vp * vec4(v_pos, 1.0);
   }`;
 
+  // relevo: um vértice por célula do mapa de distância; a câmera sai do centro (u_desloc) e a perspectiva aparece
+  const VSR = `#version 300 es
+  in vec2 a_ij;
+  uniform sampler2D u_prof;
+  uniform vec2 u_tam;
+  uniform vec3 u_desloc;
+  uniform float u_liso;
+  uniform mat4 u_vp;
+  out vec3 v_pos;
+  out vec3 v_cam;
+  void main() {
+    vec2 rr = texelFetch(u_prof, ivec2(int(a_ij.x) % int(u_tam.x), int(a_ij.y)), 0).rg;
+    float r = u_liso > 0.5 ? rr.g : rr.r;
+    float yaw = ((a_ij.x + 0.5) / u_tam.x - 0.5) * 6.283185307, pit = (0.5 - (a_ij.y + 0.5) / u_tam.y) * 3.141592654;
+    v_pos = vec3(sin(yaw) * cos(pit), sin(pit), -cos(yaw) * cos(pit)) * r;
+    v_cam = v_pos - u_desloc;
+    gl_Position = u_vp * vec4(v_cam, 1.0);
+  }`;
+
   const FS = `#version 300 es
   precision highp float;
+  //RELEVO
   in vec3 v_pos;
   uniform samplerCube u_cubo;
   uniform sampler2D u_mar;
@@ -37,6 +61,15 @@
   }
   void main() {
     vec3 d = normalize(v_pos);
+  #ifdef RELEVO
+    // de que ângulo a vista de origem via esta superfície (sa) e de que ângulo a câmera a vê agora (sb). Quase de perfil na
+    // origem é o lençol que liga o que está perto ao que está longe: sai quando a câmera o vê esticado mais de 3,5 vezes, e ali
+    // aparece a outra vista. Superfície de verdade só sai quando esticou demais. Sem corte (u_corte 0) a vista sai inteira, sem furo
+    vec3 nr = normalize(cross(dFdx(v_pos), dFdy(v_pos)));
+    float sa = abs(dot(nr, d)), sb = abs(dot(nr, normalize(v_cam)));
+    float gr = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));      // a beira do corte sai em grão fino, não em degrau
+    if (u_corte > 0.0 && sb > sa * (sa < u_corte ? 3.5 : 8.0) * u_rigor * (0.85 + 0.3 * gr)) discard;
+  #endif
     vec3 c = texture(u_cubo, d).rgb;
     if (u_temMar > 0.5 && d.y < -0.004) {
       float m = texture(u_mar, eq(d)).r;
@@ -67,13 +100,15 @@
   precision highp float;
   in vec2 v_t; uniform sampler2D u_filme; uniform float u_alfa; out vec4 saida;
   void main() { saida = vec4(texture(u_filme, v_t).rgb, u_alfa); }`;
+  const FSR = FS.replace('//RELEVO', '#define RELEVO\n  in vec3 v_cam;\n  uniform float u_corte, u_rigor;');
+  const CORTE = 0.12, TROCA = 0.12, FOLGA = 0.3, LONGE = 14;      // relevo: é lençol o que a origem via a menos de 7 graus; as duas vistas se cruzam em 24% do caminho, e a de saída some 30 cm antes do que está na frente; além de 14 m não se anda até lá
   const TX = Math.tan(50 * Math.PI / 180), TY = 1, VIRA = 450, CHEGA = 220, PITCH = -4, AVANCO = 0.16;
 
   const RAD = Math.PI / 180, NX = 96, NY = 48, FUNDO = [11 / 255, 22 / 255, 29 / 255];
   const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
   // numa aba em segundo plano o navegador não chama requestAnimationFrame: o relógio garante que a troca de vista termina
   const quadro = () => new Promise(r => { let foi = false; const f = () => { if (!foi) { foi = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 150); });
-  const suave = k => k * k * (3 - 2 * k);
+  const suave = k => k * k * (3 - 2 * k), macio = k => k * k * k * (k * (k * 6 - 15) + 10);
   const volta = g => ((g + 180) % 360 + 360) % 360 - 180;
 
   // rede de celular falha às vezes: tenta mais uma vez antes de desistir
@@ -126,6 +161,27 @@
     if (!gl.getProgramParameter(pf, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pf));
     const UF = { esc: gl.getUniformLocation(pf, 'u_esc'), alfa: gl.getUniformLocation(pf, 'u_alfa') };
     gl.useProgram(pf); gl.uniform1i(gl.getUniformLocation(pf, 'u_filme'), 3); gl.useProgram(prog);
+    // relevo: programa e malha só são montados quando chega o primeiro mapa de distância
+    const fina = !matchMedia('(pointer: coarse)').matches, MW = fina ? 1024 : 512, MH = MW / 2;
+    let pr = null, UR = null, vaoR = null, nR = 0;
+    function montarRelevo() {
+      pr = gl.createProgram();
+      gl.attachShader(pr, compilar(gl.VERTEX_SHADER, VSR)); gl.attachShader(pr, compilar(gl.FRAGMENT_SHADER, FSR)); gl.bindAttribLocation(pr, 0, 'a_ij'); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      UR = {}; for (const n of ['u_vp', 'u_cubo', 'u_prof', 'u_mar', 'u_temMar', 'u_tempo', 'u_alfa', 'u_altura', 'u_desloc', 'u_tam', 'u_corte', 'u_rigor', 'u_liso']) UR[n] = gl.getUniformLocation(pr, n);
+      gl.useProgram(pr); gl.uniform1i(UR.u_cubo, 0); gl.uniform1i(UR.u_prof, 1); gl.uniform1i(UR.u_mar, 2); gl.uniform2f(UR.u_tam, MW, MH); gl.useProgram(prog);
+      const ij = new Float32Array((MW + 1) * MH * 2), id = new Uint32Array(MW * (MH - 1) * 6);
+      for (let j = 0, k = 0; j < MH; j++) for (let i = 0; i <= MW; i++) { ij[k++] = i; ij[k++] = j; }
+      for (let j = 0, k = 0; j < MH - 1; j++) for (let i = 0; i < MW; i++) {
+        const a = j * (MW + 1) + i, b = a + MW + 1;
+        id[k++] = a; id[k++] = b; id[k++] = a + 1; id[k++] = a + 1; id[k++] = b; id[k++] = b + 1;
+      }
+      vaoR = gl.createVertexArray(); gl.bindVertexArray(vaoR); nR = id.length;
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, ij, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, id, gl.STATIC_DRAW);
+      gl.bindVertexArray(vao);
+    }
     const texFilme = gl.createTexture();
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texFilme);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -175,18 +231,69 @@
       return t;
     }
 
-    // a máscara do mar é do ponto (não muda com a hora): fica guardada para os últimos pontos visitados
+    // distância por direção: PNG de 1024 x 512 com 16 bits em R (alto) e G (baixo) de 65535 * 2 / (2 + d); 0 = céu.
+    // Vira uma textura de MW x MH com o mais perto de cada célula (objeto fino não some) e fica também na memória, para medir o caminho
+    async function lerProf(url) {
+      const im = await baixar(url), w = im.width, h = im.height;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); if (im.close) im.close();
+      const px = x.getImageData(0, 0, w, h).data, d = new Float32Array(MW * MH).fill(500);
+      for (let j = 0; j < h; j++) {
+        const J = Math.min(MH - 1, Math.floor(j * MH / h)) * MW;
+        for (let i = 0; i < w; i++) {
+          const q = (j * w + i) * 4, inv = (px[q] * 256 + px[q + 1]) / 65535, k = J + Math.min(MW - 1, Math.floor(i * MW / w));
+          if (inv > 0.004) { const r = Math.max(0.3, 2 / inv - 2); if (r < d[k]) d[k] = r; }
+        }
+      }
+      if (!pr) montarRelevo();
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
+      // versão lisa do mapa (o inverso da distância, borrado): é com ela que se preenche o que nenhuma das duas vistas viu, sem rasgar a imagem em fiapos
+      const liso = new Float32Array(MW * MH), tmp = new Float32Array(MW * MH), R = Math.round(MW / 100), n = 2 * R + 1;
+      for (let k = 0; k < liso.length; k++) liso[k] = 1 / d[k];
+      for (let vez = 0; vez < 2; vez++) {
+        for (let j = 0; j < MH; j++) {       // na horizontal, dando a volta
+          const J = j * MW; let s = 0;
+          for (let i = -R; i <= R; i++) s += liso[J + (i + MW) % MW];
+          for (let i = 0; i < MW; i++) { tmp[J + i] = s / n; s += liso[J + (i + R + 1) % MW] - liso[J + (i - R + MW) % MW]; }
+        }
+        for (let i = 0; i < MW; i++) {       // na vertical, parando nas bordas
+          let s = 0;
+          for (let j = -R; j <= R; j++) s += tmp[limitar(j, 0, MH - 1) * MW + i];
+          for (let j = 0; j < MH; j++) { liso[j * MW + i] = s / n; s += tmp[Math.min(MH - 1, j + R + 1) * MW + i] - tmp[Math.max(0, j - R) * MW + i]; }
+        }
+      }
+      const rg = new Float32Array(MW * MH * 2);
+      for (let k = 0; k < d.length; k++) { rg[2 * k] = d[k]; rg[2 * k + 1] = 1 / liso[k]; }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, MW, MH, 0, gl.RG, gl.FLOAT, rg);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return { t, d };
+    }
+    // o mais perto que há na altura dos olhos, bem na direção do caminho: até onde a câmera pode ir sem atravessar nada
+    function livre(d, dir, cone = 6) {
+      const y0 = Math.atan2(dir[0], -dir[2]) / RAD, p0 = Math.asin(limitar(dir[1] / (Math.hypot(...dir) || 1), -1, 1)) / RAD;
+      let perto = 500;
+      for (let dy = -cone; dy <= cone; dy += cone / 3) for (let dp = -cone; dp <= cone; dp += cone / 3) {
+        const u = ((y0 + dy) / 360 + 1.5) % 1, v = limitar(0.5 - (p0 + dp) / 180, 0, 1);
+        perto = Math.min(perto, d[Math.min(MH - 1, Math.floor(v * MH)) * MW + Math.min(MW - 1, Math.floor(u * MW))]);
+      }
+      return perto;
+    }
+
+    // a máscara do mar e a distância são do ponto (não mudam com a hora): ficam guardadas para os últimos pontos visitados e os vizinhos
     const doPonto = new Map();
     function auxiliares(cena) {
       let a = doPonto.get(cena.ponto);
       if (a) { doPonto.delete(cena.ponto); doPonto.set(cena.ponto, a); return a.pronto; }
-      a = { mar: null };
+      a = { mar: null, prof: null, mapa: null };
       a.pronto = (cena.mar ? lerMar(cena.mar).then(t => { a.mar = t; }, () => {}) : Promise.resolve()).then(() => a);
+      a.relevo = cena.prof ? lerProf(cena.prof).then(m => { a.prof = m.t; a.mapa = m.d; }, () => {}) : Promise.resolve();      // não segura a vista: só a caminhada espera por ele, e pouco
       doPonto.set(cena.ponto, a);
       for (const [k, v] of doPonto) {
-        if (doPonto.size <= 5) break;
+        if (doPonto.size <= 10) break;
         if ((atual && atual.cena.ponto === k) || k === cena.ponto) continue;
-        doPonto.delete(k); v.pronto.then(x => gl.deleteTexture(x.mar));
+        doPonto.delete(k); v.pronto.then(x => gl.deleteTexture(x.mar)); v.relevo.then(() => gl.deleteTexture(v.prof));
       }
       return a.pronto;
     }
@@ -229,6 +336,41 @@
       gl.uniform1f(U.u_tempo, tempo); gl.uniform1f(U.u_alfa, alfa);
       if (alfa < 1) gl.enable(gl.BLEND); else gl.disable(gl.BLEND);
       gl.drawElements(gl.TRIANGLES, ind.length, gl.UNSIGNED_INT, 0);
+    }
+
+    // tela de apoio, do tamanho da tela: onde o quadro da vista de chegada é montado para entrar por cima do da saída
+    let telaApoio = null;
+    function apoio() {
+      const w = tela.width, h = tela.height;
+      if (telaApoio && telaApoio.w === w && telaApoio.h === h) return telaApoio;
+      if (telaApoio) { gl.deleteFramebuffer(telaApoio.fb); gl.deleteTexture(telaApoio.cor); gl.deleteRenderbuffer(telaApoio.z); }
+      const fb = gl.createFramebuffer(), cor = gl.createTexture(), z = gl.createRenderbuffer();
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, cor);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, z); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cor, 0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, texFilme);
+      return telaApoio = { fb, cor, z, w, h };
+    }
+
+    // a vista como relevo, com a câmera fora do centro; inteira = sem cortar o que esticou (serve de fundo sem furos). Meio
+    // transparente, passa duas vezes: a primeira só marca o que está na frente, para que nada de trás se some ao que o tapa
+    function relevoGL(c, desloc, alfa, tempo, inteira, rigor) {
+      gl.useProgram(pr); gl.bindVertexArray(vaoR); gl.uniform1f(UR.u_corte, inteira ? 0 : CORTE); gl.uniform1f(UR.u_rigor, rigor || 1); gl.uniform1f(UR.u_liso, inteira ? 1 : 0);
+      gl.uniformMatrix4fv(UR.u_vp, false, vp); gl.uniform3f(UR.u_desloc, desloc[0], desloc[1], desloc[2]);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_CUBE_MAP, c.cubo);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, c.aux.prof);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, c.aux.mar);
+      gl.uniform1f(UR.u_temMar, c.aux.mar && !reduz ? 1 : 0); gl.uniform1f(UR.u_altura, c.cena.altura || 10);
+      gl.uniform1f(UR.u_tempo, tempo); gl.uniform1f(UR.u_alfa, alfa);
+      gl.disable(gl.BLEND); if (!inteira) gl.enable(gl.CULL_FACE);      // onde vale, a vista não se mostra pelas costas: a parede atravessada some
+      if (alfa < 1) { gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, nR, gl.UNSIGNED_INT, 0); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); }
+      gl.drawElements(gl.TRIANGLES, nR, gl.UNSIGNED_INT, 0);
+      gl.disable(gl.CULL_FACE); gl.bindVertexArray(vao); gl.useProgram(prog);
     }
 
     // filmes baixados inteiros e guardados (poucos MB cada); a caminhada só começa com o filme pronto para tocar
@@ -301,7 +443,7 @@
     // avança um pouco a abertura; a de chegada já entra na direção certa, assentando na abertura da pessoa
     function desenharTroca(k, tempo) {
       const t = trans, anda = t.modo === 'virar', m = k * t.dur, f = limitar((m - t.vira) / (t.dur - t.vira), 0, 1), a = t.vira ? suave(limitar(m / t.vira, 0, 1)) : 1;
-      const alfa = anda ? suave(limitar((f - 0.1) / 0.7, 0, 1)) : suave(f), [y0, p0, h0] = t.olhar0, [y1, p1, h1] = t.mexeu || !t.olhar ? [yaw, pitch, hfov] : t.olhar;
+      const alfa = anda ? suave(limitar((f - 0.3) / 0.45, 0, 1)) : suave(f), [y0, p0, h0] = t.olhar0, [y1, p1, h1] = t.mexeu || !t.olhar ? [yaw, pitch, hfov] : t.olhar;
       if (t.de) {
         if (t.mexeu || !t.olhar) camera(); else if (anda) { t.vista = [volta(y0 + t.giro * a), p0 + (p1 - p0) * a]; camera(t.vista[0], t.vista[1], h0 * (1 - AVANCO * f * f)); } else camera(y0, p0, h0);
         camadaGL(t.de, 1, tempo);
@@ -313,6 +455,40 @@
       if (t.olhar && !t.mexeu) [yaw, pitch, hfov] = t.olhar;
       trans = null;
       if (t.de && t.de.cubo !== t.para.cubo) gl.deleteTexture(t.de.cubo);
+      atual = t.para; sujo = true; t.fim();
+    }
+
+    // caminhada: a câmera vai do centro de uma vista ao da outra (s de 0 a 1) olhando para onde anda. As duas vistas são
+    // desenhadas em relevo do mesmo lugar; a de chegada entra no meio do caminho (w) e cada uma mostra o que a outra não via
+    function desenharAndar(k, tempo) {
+      const t = trans, m = k * t.dur, a = suave(limitar(m / (t.dur * 0.5), 0, 1)), s = macio(limitar((m - t.dur * 0.06) / (t.dur * 0.94), 0, 1));
+      const w = suave(limitar((s - t.lo) / (t.hi - t.lo), 0, 1)), [y0, p0, h0] = t.olhar0;
+      if (t.mexeu || !t.olhar) camera(); else { t.vista = [volta(y0 + (t.giro + t.curva(s)) * a), p0 + (t.olhar[1] - p0) * a]; camera(t.vista[0], t.vista[1], h0); }
+      const dDe = t.pDe(s), dPara = t.pPara(s);
+      // quadro inteiro de uma vista: ela onde vale; nos furos dela, a outra onde vale; no pouco que sobra, ela mesma esticada
+      const quadroDe = (frente, dF, tras, dT) => {
+        gl.clear(gl.DEPTH_BUFFER_BIT); relevoGL(frente, dF, 1, tempo, true);
+        gl.clear(gl.DEPTH_BUFFER_BIT); relevoGL(tras, dT, 1, tempo, false, 0.45);      // a outra só entra onde está bem vista: de longe e de lado ela erra
+        gl.clear(gl.DEPTH_BUFFER_BIT); relevoGL(frente, dF, 1, tempo);
+      };
+      if (w < 1) quadroDe(t.de, dDe, t.para, dPara);
+      if (w > 0) {       // no meio do caminho o quadro da chegada é montado à parte e entra por cima, aos poucos
+        const a = w < 1 ? apoio() : null;
+        if (a) { gl.bindFramebuffer(gl.FRAMEBUFFER, a.fb); gl.clear(gl.COLOR_BUFFER_BIT); }
+        quadroDe(t.para, dPara, t.de, dDe);
+        if (a) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.useProgram(pf); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, a.cor);
+          gl.uniform2f(UF.esc, 1, -1); gl.uniform1f(UF.alfa, w);
+          gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
+          gl.drawElements(gl.TRIANGLES, ind.length, gl.UNSIGNED_INT, 0);
+          gl.enable(gl.DEPTH_TEST); gl.bindTexture(gl.TEXTURE_2D, texFilme); gl.useProgram(prog);
+        }
+      }
+      if (k < 1) return;
+      if (t.olhar && !t.mexeu) [yaw, pitch, hfov] = t.olhar;
+      trans = null;
+      if (t.de.cubo !== t.para.cubo) gl.deleteTexture(t.de.cubo);
       atual = t.para; sujo = true; t.fim();
     }
 
@@ -348,7 +524,7 @@
       gl.clearColor(FUNDO[0], FUNDO[1], FUNDO[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const tempo = (agora / 1000) % 3600;
       if (trans && trans.filme) desenharFilme(agora, tempo);
-      else if (trans) desenharTroca(k, tempo);
+      else if (trans) (trans.modo === 'andar' ? desenharAndar : desenharTroca)(k, tempo);
       else if (atual) { camera(); camadaGL(atual, 1, tempo); }
       if (op.aoDesenhar) op.aoDesenhar();
     }
@@ -363,8 +539,8 @@
     pedido = requestAnimationFrame(laco); relogio = setTimeout(laco, 250);      // o primeiro quadro vem depois: quem criou o motor ainda não o recebeu
 
     // ---------------------------------------------------------------- trocar de panorama
-    // cena: { id, ponto, faces: [6 urls], facesG: [6 urls] | null, mar: url | null, pos: [x, y, z] (mundo), altura: metros acima do mar }
-    // o: { olhar: () => [yaw, pitch, hfov] (lido na hora da troca; sem ele a direção não muda), andar: bool, rumo: yaw da marca, filme: url, depois: [filmes dos próximos passos] }. Resolve quando a nova vista está inteira na tela.
+    // cena: { id, ponto, faces: [6 urls], facesG: [6 urls] | null, prof: url | null, mar: url | null, pos: [x, y, z] (mundo), altura: metros acima do mar }
+    // o: { olhar: () => [yaw, pitch, hfov] (lido na hora da troca; sem ele a direção não muda), relevo: false desliga a caminhada em relevo, via: [x, y] da planta por onde o caminho passa (porta), dur: ms da fusão (300 se faltar), calma: ms de espera antes de pedir a versão nítida, andar: bool, rumo: yaw da marca, filme: url, depois: [filmes dos próximos passos] }. Resolve quando a nova vista está inteira na tela.
     async function ir(cena, o = {}) {
       const minha = ++senha, vivo = () => minha === senha;
       const rodar = o.filme && !reduz && atual ? abrirFilme(o.filme).catch(() => null) : null;
@@ -376,22 +552,64 @@
       const filme = rodar && await Promise.race([rodar, new Promise(r => setTimeout(r, ESPERA_FILME, null))]);      // a vista já chegou: o filme tem pouco tempo, senão vira e funde
       if (!vivo()) { gl.deleteTexture(cubo); return false; }
       const para = { cena, cubo, aux }, de = atual;
-      let modo = 'fundir', delta = null, dur = reduz ? 1 : 300, vira = 0, giro = 0;
+      let modo = 'fundir', delta = null, dur = reduz ? 1 : o.dur || 300, vira = 0, giro = 0;
       if (de && de.cena.pos && cena.pos) { const a = de.cena.pos, b = cena.pos; delta = [b[0] - a[0], b[2] - a[2], -(b[1] - a[1])]; }
       const olhar0 = [yaw, pitch, hfov];
       let olhar = o.olhar ? o.olhar() : null;
-      if (o.andar && de && !reduz && delta && Math.hypot(delta[0], delta[2]) > 0.3) {       // vira para onde está indo e funde
-        modo = 'virar';
-        const rumo = o.rumo === undefined ? Math.atan2(delta[0], -delta[2]) / RAD : o.rumo;
-        giro = volta(rumo - yaw); vira = Math.abs(giro) < 3 ? 0 : limitar(Math.abs(giro) * 6, 200, 700); dur = vira + 450;
+      let passo = null;
+      if (o.andar && de && !reduz && delta && Math.hypot(delta[0], delta[2]) > 0.3) {
+        const reto = Math.atan2(delta[0], -delta[2]) / RAD, rumo = o.rumo === undefined ? reto : o.rumo;
+        giro = volta(rumo - yaw);
         olhar = [rumo, olhar ? olhar[1] : pitch, olhar ? olhar[2] : hfov];
+        const degrau = Math.abs(delta[1]) > 1.2 || Math.hypot(...delta) > LONGE;       // outro andar, ou longe demais: não se anda até lá, a vista vira, aproxima e funde
+        if (!filme && !degrau && o.relevo !== false) await Promise.race([Promise.all([de.aux.relevo, aux.relevo]), new Promise(r => setTimeout(r, 400))]);      // o mapa de distância costuma já estar guardado; se demorar, vai sem ele
+        if (!vivo()) { gl.deleteTexture(cubo); return false; }
+        if (!filme && !degrau && o.relevo !== false && de.aux.prof && aux.prof && !trans) {       // anda de verdade até lá
+          modo = 'andar';
+          const dist = Math.hypot(...delta), u = delta.map(v => v / dist), menos = (a, b) => a.map((v, i) => v - b[i]);
+          let lo, hi, pDe, pPara, curva = () => 0, L = dist;
+          let via = o.via ? [o.via[0] - de.cena.pos[0], 0, -(o.via[1] - de.cena.pos[1])] : null;
+          if (via && Math.hypot(via[0], via[2]) + Math.hypot(delta[0] - via[0], delta[2] - via[2]) > 1.5 * Math.hypot(delta[0], delta[2])) via = null;      // desvio grande demais não é porta: vai reto
+          if (via) {
+            // dois trechos por um ponto de passagem (o vão da porta, a volta da ilha), com a quina arredondada. A vista de saída vale
+            // até a passagem e a de chegada dali em diante: a troca é ali. O olhar acompanha a curva um pouco antes dela
+            const d2v = menos(delta, via), L1 = Math.hypot(via[0], via[2]), L2 = Math.hypot(d2v[0], d2v[2]);
+            const d1 = via.map(v => v / L1), d2 = [d2v[0] / L2, 0, d2v[2] / L2], r = Math.min(0.45, 0.4 * L1, 0.4 * L2), rv = Math.min(1.1, 0.7 * L1, 0.7 * L2);
+            const dobra = volta(Math.atan2(d2[0], -d2[2]) / RAD - Math.atan2(d1[0], -d1[2]) / RAD);
+            L = L1 + L2;
+            pDe = s => {
+              const l = s * L, q = (l - (L1 - r)) / (2 * r), y = delta[1] * s;
+              const p = l <= L1 - r ? d1.map(v => v * l) : l >= L1 + r ? via.map((v, i) => v + d2[i] * (l - L1))
+                : via.map((v, i) => (1 - q) * (1 - q) * (v - r * d1[i]) + 2 * q * (1 - q) * v + q * q * (v + r * d2[i]));
+              return [p[0], y, p[2]];
+            };
+            pPara = s => menos(pDe(s), delta);
+            curva = s => dobra * suave(limitar((s * L - (L1 - 1.3 * rv)) / (2 * rv), 0, 1));
+            giro = volta(Math.atan2(d1[0], -d1[2]) / RAD - yaw);
+            olhar = [volta(Math.atan2(d2[0], -d2[2]) / RAD), olhar[1], olhar[2]];
+            // a troca é na passagem. Com a porta fechada, termina antes de a câmera chegar nela, mas nunca começa a mais de
+            // 90 cm da passagem: de longe e por fora, a vista de chegada não cobre a tela
+            const cDe = livre(de.aux.mapa, d1, 1.5), ate = cDe >= L1 + FOLGA ? L1 / L + TROCA : (cDe - FOLGA) / L;
+            const meio = limitar(Math.min(ate - TROCA, L1 / L), Math.max(TROCA + 0.04, (L1 - 0.9) / L + TROCA), 0.75); lo = meio - TROCA; hi = meio + TROCA;
+          } else {       // em linha reta, inteiro. Se há algo no caminho (uma parede fina, um móvel), a troca termina antes de a câmera chegar nele
+            const aDe = Math.min(1, (livre(de.aux.mapa, u) - FOLGA) / dist), aPara = Math.min(1, livre(aux.mapa, u.map(v => -v)) / dist);
+            const meio = limitar(Math.min(aDe - TROCA, (aDe + 1 - aPara) / 2), TROCA + 0.04, 0.7); lo = meio - TROCA; hi = meio + TROCA;
+            pDe = s => u.map(v => v * s * dist); pPara = s => u.map(v => -v * (1 - s) * dist);
+            giro = volta(reto - yaw); olhar = [reto, olhar[1], olhar[2]];
+          }
+          dur = limitar(650 + 160 * L + 2 * Math.abs(giro), 850, 1600);
+          passo = { lo, hi, pDe, pPara, curva, L };
+        } else {       // sem mapa: vira para onde está indo e funde
+          modo = 'virar';
+          vira = Math.abs(giro) < 3 ? 0 : limitar(Math.abs(giro) * 6, 200, 700); dur = vira + 450;
+        }
       }
       if (olhar && !de) { [yaw, pitch, hfov] = olhar; olhar = null; }
       vel = [0, 0];
       if (filme) modo = 'filme';
       if (o.aoComecar) o.aoComecar(modo);
       await new Promise(fim => {
-        trans = { de, para, modo, dur, vira, giro, t0: performance.now(), olhar, olhar0, mexeu: false, fim };
+        trans = { de, para, modo, dur, vira, giro, t0: performance.now(), olhar, olhar0, mexeu: false, fim, ...passo };
         if (filme) {
           const giro = volta(Math.atan2(delta[0], -delta[2]) / RAD - yaw), asp = palco.clientWidth / palco.clientHeight;
           Object.assign(trans, { filme, giro, vira: Math.max(VIRA * 0.6, Math.abs(giro) * 9), abre: Math.min(hfov, 2 * Math.atan(Math.min(TX, TY * asp) * 0.995) / RAD) });
@@ -399,7 +617,9 @@
         sujo = true;
       });
       if (cena.facesG && vivo()) {          // a versão nítida chega depois e entra no lugar, sem piscar
-        enviarCubo(cena.facesG, false, () => vivo() && atual === para, true).then(t => { if (!t) return; gl.deleteTexture(para.cubo); para.cubo = t; para.nitida = true; sujo = true; }, () => {});
+        const nitida = () => enviarCubo(cena.facesG, false, () => vivo() && atual === para, true).then(t => { if (!t) return; gl.deleteTexture(para.cubo); para.cubo = t; para.nitida = true; sujo = true; }, () => {});
+        // calma: quem está passando de hora em hora não espera a nítida de cada parada; ela só vem quando a pessoa para
+        if (o.calma) setTimeout(() => { if (vivo() && atual === para) nitida(); }, o.calma); else nitida();
       }
       return true;
     }
@@ -463,11 +683,16 @@
     return {
       ir, projetar, virar, maxTex,
       guardarFilmes,
+      aquecer(cenas) {       // adianta o mapa de distância dos vizinhos, um de cada vez, para a caminhada começar no toque
+        const fila = cenas.filter(c => c.prof && !doPonto.has(c.ponto)).slice(0, 8);
+        (function prox() { const c = fila.shift(); if (c && !parado) auxiliares(c).then(() => doPonto.get(c.ponto) ? doPonto.get(c.ponto).relevo : 0).then(() => setTimeout(prox, 120)); })();
+      },
+      apressar() { if (trans && trans.modo === 'fundir') { const e = performance.now() - trans.t0; if (trans.dur - e > 90) { trans.t0 = performance.now() - e / trans.dur * (e + 90); trans.dur = e + 90; } } },      // chegou outro pedido no meio da fusão: ela termina em 90 ms, sem salto
       fixar(k) { fixo = k; sujo = true; },          // para conferência: congela a troca de vista num ponto do caminho (0 a 1); null solta
       olhar(y, p, h) { yaw = volta(y); pitch = limitar(p, -85, 85); if (h) hfov = limitar(h, 55, 110); vel = [0, 0]; sujo = true; },
       get yaw() { return yaw; }, get pitch() { return pitch; }, get hfov() { return hfov; },
       get andando() { return !!trans && trans.modo !== 'fundir'; },
-      estado: () => ({ yaw, pitch, hfov, trans: trans && trans.modo, junto: false, dur: trans && !trans.filme ? trans.dur : 0, filme: trans && trans.filme ? trans.vira + trans.filme.duration * 1000 + CHEGA : 0, buscando: !!(trans && trans.filme && trans.filme.seeking), nitida: !!(atual && atual.nitida), mar: !!(atual && atual.aux.mar), tela: [tela.width, tela.height] }),
+      estado: () => ({ yaw, pitch, hfov, trans: trans && trans.modo, junto: false, dur: trans && !trans.filme ? trans.dur : 0, filme: trans && trans.filme ? trans.vira + trans.filme.duration * 1000 + CHEGA : 0, buscando: !!(trans && trans.filme && trans.filme.seeking), nitida: !!(atual && atual.nitida), mar: !!(atual && atual.aux.mar), prof: !!(atual && atual.aux.prof), passo: trans && trans.modo === 'andar' ? [trans.L, trans.lo, trans.hi, trans.curva(1)].map(v => +v.toFixed(2)) : null, tela: [tela.width, tela.height] }),
     };
   };
 })();
