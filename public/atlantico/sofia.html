@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Residencial Atlântico · Visita com a Sofia</title>
+<style>
+@font-face{font-family:At;src:url(/atlantico/sofia/titulo.ttf)}@font-face{font-family:Ge;src:url(/atlantico/sofia/texto.ttf)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#08232c;color:#fff9ee;font:16px Ge,sans-serif}body{--gold:#efce9f;--pad:clamp(22px,5vw,110px);overflow:hidden}button,a{font:inherit;font-size:clamp(14px,1.14vw,22px);cursor:pointer;background:transparent;border:1px solid #fff6;color:inherit;padding:15px 24px;display:inline-flex;align-items:center;justify-content:center;gap:14px;border-radius:99px;text-decoration:none;transition:.25s}button:hover,a:hover,button:focus-visible,a:focus-visible{background:#fff2;border-color:#fff}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.primary{color:#0d3136;background:#fff9ec;border-color:transparent}.primary:hover,.primary:focus-visible{background:#f6dbb1}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}h1,h2{font:400 clamp(60px,min(8vw,13vh),164px)/.94 At,Georgia,serif;letter-spacing:-.035em;margin:.16em 0 .26em}h2{font-size:clamp(48px,min(6vw,10vh),112px)}p{margin:0;line-height:1.55;color:#fffdf4d9;font-size:clamp(16px,1.35vw,27px)}small{display:block;font-size:clamp(11px,.82vw,17px);font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}[hidden]{display:none!important}.view,video{position:absolute;inset:0;width:100%;height:100%}.view{overflow:auto;animation:show .45s both}video{object-fit:contain;background:#041315}.bar,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}.bar,footer{position:absolute;left:var(--pad);right:var(--pad);z-index:5}.bar{top:5vh}.bar img{width:clamp(116px,10vw,210px)}footer{bottom:5vh}.actions{justify-content:flex-start;flex-wrap:wrap}.copy .actions{margin-top:clamp(22px,4.8vh,64px)}.circle{padding:12px;background:#0c253860;line-height:1}.ghost{border-color:transparent}.icon{display:inline-block;margin-left:3px;border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+#cover{background:linear-gradient(0deg,#031f28f5,#061f2ec4 42%,#0b25322b 85%,#061e3061),url(/atlantico/sofia/capa.jpg) center/cover;display:flex;align-items:flex-end;padding:120px var(--pad) 12vh}#cover .copy{padding-left:2vw}#cover .copy small{display:flex;gap:1.5em;align-items:center}#cover .copy small:before{content:'';background:var(--gold);height:1px;width:44px}
+#selector,#detail{background:radial-gradient(ellipse at 76% 23%,#184756,#0a2b34 59%,#09232b);padding:15vh 8vw 13vh;display:flex;align-items:center;justify-content:space-between;gap:4vw}#selector .copy,#detail .copy{max-width:48vw}.plans{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;flex:1}.plans small{position:absolute;top:-32px;white-space:nowrap}.plans button,.plan{padding:0;border:none;border-radius:0;display:block;position:relative}.plans img,.plan img{display:block;height:min(59vh,39vw);width:auto;filter:drop-shadow(0 15px 20px #0004)}.plans span{position:absolute;top:calc(100% + 11px);left:0;right:0}.plans button:hover{background:none;transform:translateY(-6px)}.plan{margin:auto;background:none}.plan img{height:min(70vh,78vw)}.plan:hover{background:none;transform:scale(1.02)}.plan span{position:absolute;bottom:0;right:-24px;border:1px solid #fff9;border-radius:99px;display:flex;background:#09232bee;padding:13px}#zoom{background:#09252c;z-index:10;text-align:center;padding:38px 0}#zoom img{width:min(90vw,960px)}#zoom button{position:fixed;top:30px;right:30px;background:#0f3036}#player{background:black}#player footer{left:2vw;right:2vw;bottom:2.3vh;opacity:0;pointer-events:none;transition:opacity .3s}#player.active footer,#player footer:focus-within{opacity:1;pointer-events:auto}#player footer button{background:#0c222cef;padding:10px 16px;font-size:14px}#player footer .circle{padding:10px}#fill{position:absolute;bottom:0;left:0;height:3px;background:var(--gold);pointer-events:none}#room{position:absolute;right:3vw;bottom:3vh;background:#0c222cea;z-index:3}#room:hover{background:#184756}#detail p{max-width:33em}#detail .copy small{margin-bottom:20px}#detail .primary{padding:13px 23px}.selected{background:#fcf6ea;color:#11323a}.selected:hover{background:#f6dbb1}
+@keyframes show{from{opacity:0}to{opacity:1}}
+@media(max-aspect-ratio:1/1){#selector,#detail{padding:110px 20px 100px;flex-direction:column;justify-content:flex-start;gap:52px;text-align:center}#selector .copy,#detail .copy{max-width:none}.actions{justify-content:center}#cover .actions{justify-content:flex-start}.bar{top:24px}footer{bottom:22px}#selector footer,#detail footer{position:static;width:100%;flex-wrap:wrap}#detail{gap:20px}.plans img{height:min(39vh,73vw)}.plan img{height:min(41vh,84vw)}.bar img{width:110px}button,a{padding:13px 17px}#player footer button{font-size:12px;padding:9px 11px}#player .actions{gap:5px}.ghost{padding-inline:5px}}
+@media(max-height:530px) and (orientation:landscape){#selector,#detail{padding:80px 5vw 72px}#cover{padding:75px 4vw 26px}.bar{top:12px}footer{bottom:10px}.copy .actions{margin-top:14px}h2{font-size:42px}h1{font-size:52px}button,a{font-size:13px;padding:9px 14px}p{font-size:14px}.plan img{height:58vh}.plans img{height:45vh}.plans small{top:-22px}.plans span{font-size:12px}}
+#recovery{position:absolute;text-align:center;top:50%;left:50%;width:min(475px,94vw);padding:32px 16px;transform:translate(-50%,-50%);border-radius:20px;background:#062327ed}#recovery p{margin:0 0 20px}#recovery button{margin:4px} #player footer:focus-within {opacity:1;pointer-events:auto} @media(max-width:660px){h1{font-size:clamp(43px,13vw,68px)}#cover .actions{gap:9px}#cover button{font-size:14px;padding:12px 14px}#selector .plans img{height:min(34vh,60vw)}.bar{pointer-events:none}.bar button{pointer-events:auto}#selector footer{margin-top:12px}#player footer{flex-wrap:wrap}#detail footer,#selector footer{gap:6px;justify-content:center}#selector h2{font-size:clamp(33px,10vw,48px)}} #thanks{display:grid;place-items:center;text-align:center;background:linear-gradient(0deg,#031f28fc,#052530c9 60%,#051c2f61),url(/atlantico/sofia/capa.jpg) center /cover;padding:110px var(--pad) 55px}#thanks .actions{justify-content:center}#continueTour{display:flex;margin-top:1em;padding-inline:0;color:var(--gold)}#detail .actions{gap:10px}#detail .actions button{padding:13px 18px;font-size:clamp(14px,1.03vw,20px)}#detail .actions .ghost{padding-inline:7px}#detail .actions button.primary{color:#0d3136;background:#fff9ec}#detail .actions button.primary:hover{background:#f6dbb1}
+@media(max-aspect-ratio:1/1){#continueTour{margin-inline:auto}#detail .actions button{padding:11px 13px}#detail .copy .actions{margin-top:20px}}
+@media(max-height:530px) and (orientation:landscape){#detail .actions button{padding:9px 10px;font-size:13px}#detail .actions{gap:5px}#continueTour{margin-top:4px;padding-block:4px}}
+#player{animation:none;background:#0c2933 url(/atlantico/sofia/capa.jpg) center/cover no-repeat;overflow:hidden}
+ #player video{z-index:0;pointer-events:none;opacity:.001;width:100%;height:100%}
+ #player.native video{opacity:1;pointer-events:auto;z-index:2}
+ #player.native #movieView{display:none}
+ #movieView{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#092028;z-index:1;cursor:pointer}
+ #player #recovery{z-index:10}#player footer{z-index:6}#player #fill{z-index:6}
+ #loadScene{z-index:4;position:absolute;bottom:22%;left:50%;transform:translateX(-50%);font-size:15px;white-space:nowrap;background:#0a252ee6;padding:12px 20px;border-radius:60px}
+ #player .viewTools{position:absolute;right:2.2vw;top:2.5vh;z-index:6;display:flex;gap:9px;align-items:center}
+ #player .viewTools button{background:#092732a8;font-size:13px;padding:8px 15px}
+ #player:not(.active) .viewTools:not(:focus-within){opacity:.15}
+ #player .viewTools:hover{opacity:1!important}
+ @media(max-width:560px){#player footer{justify-content:center}#player footer button{padding:9px 11px}}
+ </style></head><body>
+<header class="bar" id="header"><img src="/atlantico/sofia/sonego.png" alt="Sônego"><div class="actions"><button class="ghost" id="home" hidden>Início</button><button class="circle" id="full" aria-label="Alternar tela cheia" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div></header>
+<section id="cover" class="view"><div class="copy"><small>Balneário Rincão · SC</small><h1>Residencial Atlântico</h1><p>Uma visita à beira-mar com a Sofia.</p><div class="actions"><button class="primary" id="play"><span class="icon"></span>Iniciar visita</button><button data-select>Ver as plantas</button></div></div></section>
+<section id="player" hidden class="view"><canvas id="movieView" width="1920" height="1080" hidden aria-label="Visita guiada com a Sofia"></canvas><div id="loadScene" hidden role="status">Carregando a visita…</div><div class="viewTools"><button id="windowFull">Tela cheia</button><button id="outside" title="Reproduzir diretamente no navegador">Abrir vídeo</button></div><video playsinline preload="metadata" src="/atlantico/sofia/sofia.mp4" poster="/atlantico/sofia/capa.jpg" id="intro"></video><video playsinline preload="none" hidden src="/atlantico/sofia/final01.mp4" id="clip1"></video><video playsinline preload="none" hidden src="/atlantico/sofia/final02.mp4" id="clip2"></video><video playsinline preload="none" hidden src="/atlantico/sofia/despedida.mp4" id="clip3"></video><footer><div class="actions"><button id="pause">Pausar</button><button id="again">Reiniciar</button></div><div class="actions"><button id="next">Ver as plantas</button><button class="circle" id="stop" aria-label="Fechar visita">✕</button></div></footer><div id="fill"></div><aside id="recovery" hidden role="status"><p>O vídeo não carregou.</p><button id="retry" class="primary">Tentar novamente</button><button id="skip">Ver as plantas</button></aside></section>
+<section class="view" id="selector" hidden><div class="copy"><small>Pavimento tipo</small><h2>Dois apartamentos<br>por andar.</h2><p>De frente para o mar, as plantas são espelhadas.<br>Por onde você quer começar?</p><div class="actions"><button data-unit="1" class="primary">Final 01</button><button data-unit="2">Final 02</button></div><button class="ghost" id="continueTour" hidden>Suítes do Final 02 e despedida →</button></div><div class="plans"><small>Beira-mar</small><button data-unit="1"><img id="a" alt="Planta do apartamento à esquerda" src="/atlantico/sofia/ap01.png"><span>Final 01</span></button><button data-unit="2"><img id="b" alt="Planta do apartamento à direita" src="/atlantico/sofia/ap02.png"><span>Final 02</span></button></div><footer><button class="ghost" id="replay">Rever a abertura</button><a href="https://www.emespatial.com/visitar/residencial-atlantico/3d/#planta" target="_blank" rel="noopener">Planta em 3D</a></footer></section>
+<section class="view" id="detail" hidden><div class="copy"><small>Residencial Atlântico</small><h2 id="name"></h2><p id="description"></p><div class="actions"><button class="primary" id="swap"></button><button id="closeTour" hidden>Suítes do Final 02 e despedida</button><a id="directContact" hidden href="https://www.emespatial.com/visitar/residencial-atlantico#contato" target="_blank" rel="noopener noreferrer" aria-label="Falar com um corretor no site do Atlântico">Falar com um corretor</a><button class="ghost" data-select>Comparar</button></div></div><button class="plan" id="enlarge" aria-label="Ampliar planta"><img id="single" alt="Planta da unidade"><span><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3 3V7"/></svg></span></button><footer><button class="ghost" id="situate">Rever apartamento</button><a id="tour" href="https://www.emespatial.com/visitar/residencial-atlantico/360/#sacada/v18/on" target="_blank" rel="noopener">Visitar em 360°</a></footer></section>
+<section class="view" id="thanks" hidden><div class="copy"><small>Residencial Atlântico</small><h2>Obrigada pela visita.</h2><p>Qual das duas plantas combina mais com você?</p><div class="actions"><a class="primary" href="https://www.emespatial.com/visitar/residencial-atlantico#contato" target="_blank" rel="noopener noreferrer" aria-label="Falar com um corretor no site do Atlântico">Falar com um corretor</a><button data-select>Comparar os finais</button><button class="ghost" id="returnHome">Voltar ao início</button></div></div></section>
+<section id="zoom" class="view" hidden><img id="large" alt="Planta ampliada"><button id="return">Fechar &nbsp; ✕</button></section>
+<script>
+const $=id=>document.getElementById(id),views=[...document.querySelectorAll('.view')];let screenId='cover',u=0,video=null,timer,seen02=false
+function show(id){endDraw();if(video)video.pause();screenId=id;views.forEach(e=>e.hidden=e.id!==id);$(id).scrollTop=0;$('header').hidden=['player','zoom'].includes(id);$('home').hidden=id==='cover'}
+function full(){if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})}
+function controls(){$('player').classList.add('active');clearTimeout(timer);timer=setTimeout(()=>{if(video&&!video.paused)$('player').classList.remove('active')},1800)}
+function exit(){seen02=false;show('cover');if(parent!==window)parent.postMessage('fechar-sofia',location.origin)}
+function choice(){$('continueTour').hidden=!seen02;show('selector')}
+function finish(){if(!u){choice();return}
+if(u===3){show('thanks');return}
+if(u===2)seen02=true;
+$('closeTour').hidden=!seen02;$('directContact').hidden=seen02||u!==1;
+$('closeTour').classList.toggle('primary',seen02&&u===1);
+$('swap').classList.toggle('primary',!seen02||u===2);
+$('closeTour').textContent=u===1?'Voltar às suítes do Final 02':'Suítes e despedida';
+$("tour").href="https://www.emespatial.com/visitar/residencial-atlantico/360/#"+(u===1?"sacada":"sacada_f2")+"/v18/on";let side=u===1?'esquerda':'direita';$('name').textContent='Final 0'+u;$('swap').textContent='Ver o Final 0'+(3-u);$('description').textContent='Olhando para o mar, a sacada com churrasqueira fica à '+side+'. São três suítes, duas delas com sacada.';$('single').src=$(u===1?'a':'b').src;show('detail')}
+function play(n){$('recovery').hidden=true;show('player');u=n;video=$(u?'clip'+u:'intro');video.muted=false;document.querySelectorAll('video').forEach(v=>v.hidden=v!==video);$('fill').style.width='0';$('next').textContent=u===3?'Concluir':u?'Ver planta':'Ver as plantas';if(video.error)video.load();if(video.currentTime>0)video.currentTime=0;const now=video;beginDraw(now);now.play().catch(e=>{if(now!==video||screenId!=='player'||e.name==='AbortError')return;controls();e.name==='NotAllowedError'?show('cover'):failDraw('O vídeo não carregou.')});controls()}
+function toggle(){if(video.paused)video.play().catch(controls);else video.pause();controls()}
+for(const v of document.querySelectorAll('video')){v.onended=()=>{if(video===v&&screenId==='player')finish()};v.onplay=()=>$('pause').textContent='Pausar';v.onpause=()=>{if(video===v){$('pause').textContent='Continuar';controls()}};v.ontimeupdate=()=>{if(v===video&&v.duration)$('fill').style.width=100*v.currentTime/v.duration+'%'};v.onclick=toggle}
+$('player').onpointermove=controls;$('full').onclick=full;$('home').onclick=exit;$('play').onclick=()=>{seen02=false;play(0)};$('replay').onclick=()=>play(0);$('again').onclick=()=>play(u);$('situate').onclick=()=>play(u);$('next').onclick=finish;$('closeTour').onclick=$('continueTour').onclick=()=>play(3);$('returnHome').onclick=exit;$('stop').onclick=exit;$('pause').onclick=toggle;$('swap').onclick=()=>play(3-u);$('enlarge').onclick=()=>{$('large').src=$('single').src;show('zoom')};$('return').onclick=finish
+document.querySelectorAll('[data-select]').forEach(b=>b.onclick=choice);document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>play(+b.dataset.unit))
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'){if(screenId==='zoom')finish();else if(screenId==='detail')choice();else exit()}else if(e.key==='1'||e.key==='2')play(+e.key);else if(e.key==='3'&&seen02&&['selector','detail'].includes(screenId))play(3);else if(e.key==='ArrowRight'&&screenId==='player')finish();else if(e.key===' '&&screenId==='player'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}})
+$('retry').onclick=()=>{video.load();play(u)};$('skip').onclick=choice;for(const v of document.querySelectorAll('video')){v.onerror=()=>{if(screenId==='player'&&v===video)failDraw('O vídeo não carregou.')};v.onplaying=()=>{if(video===v){$('recovery').hidden=true;v.controls=false;controls()}}} 
+const canvas=$('movieView'),paint=canvas.getContext('2d',{alpha:false,desynchronized:false});
+let tick=0,waitScene=0,stall=0,frameNo=0;
+function endDraw(){
+ frameNo++;cancelAnimationFrame(tick);clearTimeout(waitScene);clearInterval(stall);
+ $('loadScene').hidden=true;canvas.hidden=true;$('player').classList.remove('native');
+}
+function failDraw(msg){
+ $('loadScene').hidden=true;$('recovery').querySelector('p').textContent=msg;
+ $('recovery').hidden=false;controls();
+}
+function beginDraw(v){
+ const key=frameNo;
+ let frame=-1,last=performance.now(),time=-1,rendered=false;
+ const current=()=>key===frameNo&&v===video&&screenId==='player';
+ waitScene=setTimeout(()=>{if(current()&&!rendered&&$('recovery').hidden)$('loadScene').hidden=false},260);
+ function paintFrame(){
+  if(!current())return;
+  if(v.readyState>=2&&v.videoWidth>0&&!v.seeking&&(!rendered||v.currentTime!==time)){
+   time=v.currentTime;
+   if(!v.paused)last=performance.now();
+   if(time+0.07>=v.duration&&v.duration&&!v.paused){finish();return}
+   if(!(v.id==='intro'&&time>23.77&&time<24.12)&&!(v.id==='clip3'&&time>23.65)){
+    try{
+     if(paint){paint.drawImage(v,0,0,1920,1080);canvas.hidden=false}
+     else $('player').classList.add('native');
+     rendered=true;clearTimeout(waitScene);$('loadScene').hidden=true;
+    }catch(e){$('player').classList.add('native');rendered=true;clearTimeout(waitScene);$('loadScene').hidden=true}
+   }
+  }
+  tick=requestAnimationFrame(paintFrame);
+ }
+ stall=setInterval(()=>{
+  if(!current())return;
+  if(v.paused&&rendered){last=performance.now();return}
+  if(performance.now()-last>4400&&document.visibilityState==='visible'){
+   if(v.duration&&v.duration-v.currentTime<.5){finish();return}
+   failDraw('A reprodução parou. Tente novamente ou abra o vídeo.');last=performance.now()
+  }
+ },650);
+ paintFrame()
+}
+canvas.onclick=toggle;
+$('windowFull').onclick=full;
+document.addEventListener('fullscreenchange',()=>{$('windowFull').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia'});
+$('outside').onclick=()=>{if(video){video.pause();window.open(video.currentSrc||video.src,'_blank','noopener,noreferrer')}};
+if(parent!==window){$('home').textContent='Fechar';$('returnHome').textContent='Voltar ao site';play(0)}
+</script></body></html>
+
+
