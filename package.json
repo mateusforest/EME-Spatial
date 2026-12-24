@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prestart": "node tools/montar-sennatower.mjs && node tools/atlantico-sofia/montar.mjs",
-    "prebuild": "node tools/montar-sennatower.mjs && node tools/atlantico-sofia/montar.mjs",
+    "prestart": "node tools/montar-sennatower.mjs && node tools/atlantico-sofia/montar.mjs && node tools/atlantico-85/montar.mjs",
+    "prebuild": "node tools/montar-sennatower.mjs && node tools/atlantico-sofia/montar.mjs && node tools/atlantico-85/montar.mjs",
     "start": "vite --host 127.0.0.1 --port 4195",
     "build": "tsc -b && vite build && node tools/export-terrain-models.mjs",
     "check": "tsc --noEmit && node --check app.js",
