@@ -108,14 +108,15 @@
   // faixa livre da tela, entre o topo e a doca: marca nenhuma fica embaixo dos controles
   let livre = { topo: 0, base: 1e4 };
   function medirLivre() {
-    const a = $('#acoes').getBoundingClientRect(), t = $('.titulo').getBoundingClientRect(), l = $('#lugar').getBoundingClientRect(), s = $('#sol').getBoundingClientRect();
-    livre = { topo: Math.max(t.bottom, innerWidth < 768 ? 0 : l.bottom) + 6, base: a.height ? (s.height && $('#sol').classList.contains('aberto') ? s.top : a.top) - 6 : innerHeight };
+    const a = $('#acoes').getBoundingClientRect(), t = $('.titulo').getBoundingClientRect(), l = $('#lugar').getBoundingClientRect(), s = $('#sol').getBoundingClientRect(), m = $('#mapa').getBoundingClientRect();
+    // dir: até onde vai a vista à direita. Com o cartão da planta na tela, a marca que cairia atrás dele vira seta na borda
+    livre = { topo: Math.max(t.bottom, l.bottom) + 6, base: a.height ? (s.height && $('#sol').classList.contains('aberto') ? s.top : a.top) - 6 : innerHeight, dir: m.width ? m.left - 4 : innerWidth };
   }
 
   const R = 28, JEITOS = [(w, h) => [0, R + 6 + h / 2], (w, h) => [0, -R - 6 - h / 2], w => [R + 8 + w / 2, 0], w => [-R - 8 - w / 2, 0]];      // nome embaixo, em cima, à direita, à esquerda
   function porMarcas() {
     if (!motor) return;
-    const some = motor.andando, W = innerWidth, caixas = [], postas = [];
+    const some = motor.andando, W = livre.dir || innerWidth, caixas = [], postas = [];
     let esq = null, dir = null;
     const bate = (x, y, w, h) => x - w / 2 < 8 || x + w / 2 > W - 8 || y - h / 2 < livre.topo || y + h / 2 > livre.base || caixas.some(c => Math.abs(c[0] - x) < (c[2] + w) / 2 + 2 && Math.abs(c[1] - y) < (c[3] + h) / 2 + 2);
     for (const q of marcasNoAr) {
@@ -161,7 +162,7 @@
     el.dataset.para = para; el.hidden = !q;
     if (!q) return;
     el.alvo = q.m; $('span', el).textContent = curto(para);
-    el.setAttribute('aria-label', 'Virar para ' + dados.pontos[para].nome); el.title = 'Virar para ' + dados.pontos[para].nome;
+    el.setAttribute('aria-label', 'Virar para ' + dados.pontos[para].nome); el.dataset.dica = 'Virar para ' + dados.pontos[para].nome;
     const r = el.getBoundingClientRect(); el.caixa = [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height];
   }
 
@@ -283,6 +284,7 @@
     if (mudou) montarMarcas(atual.ponto);
     if (!pendente) pref.hora = atual.hora;      // se a hora pedida não existia aqui, os controles seguem a que apareceu
     vistos.add(arquivo(atual.ponto, atual.hora, atual.luz));
+    ultimo[areaDe(grupoDe(atual.ponto))] = atual.ponto;
     atualizar();
     const g = grupoDe(atual.ponto), g0 = antes && grupoDe(antes.ponto);
     if (g.estilo && g0 && g0.final && g0.final !== g.final) dizer('Final ' + g.final + ' · ' + g.estilo, 2500);      // trocou de apartamento: diz a decoração
@@ -369,8 +371,9 @@
   function atualizar() {
     const p = dados.pontos[atual.ponto], g = grupoDe(atual.ponto), b = base(atual.ponto);
     const lugarTxt = g.final ? (p.andar || dados.andar || 10) + 'º andar · Final ' + g.final : '';
-    $('#grupo').textContent = g.final ? g.nome + ' · ' + lugarTxt : g.sub ? g.nome + ' · ' + g.sub : g.nome;
-    $('#nome').textContent = innerWidth < 768 ? p.nome : curto(atual.ponto);       // no celular não há a linha do grupo em cima do nome
+    const andares = dados.pontos[b].andares, meta = g.final && !andares ? (p.andar || dados.andar || 10) + 'º andar' : '';      // na sacada o andar está no seletor ao lado
+    $('#grupo').textContent = meta; $('#grupo').hidden = !meta;
+    $('#nome').textContent = p.nome;       // o nome inteiro ("Garagem, térreo"): o título se lê sozinho, sem depender das abas
     document.title = p.nome + (lugarTxt ? ' · ' + lugarTxt : '') + ' · Visita 360° · Residencial Atlântico';
     const padrao = atual.hora === horaPadrao && atual.luz === 'on';
     history.replaceState(null, '', '#' + atual.ponto + (padrao ? '' : '/' + atual.hora + '/' + atual.luz));
@@ -380,9 +383,10 @@
     }
     luzBtn.hidden = !p.horas[atual.hora].includes('off');
     luzBtn.setAttribute('aria-checked', String(atual.luz === 'on'));
+    luzBtn.dataset.dica = atual.luz === 'on' ? 'Apagar a luz interna' : 'Acender a luz interna';
+    $('#sol').classList.toggle('sem-luz', luzBtn.hidden);
     if (sol) marcarHora(pendente && resolver(atual.ponto, pref.hora, pref.luz) ? pref.hora : atual.hora);      // com outro pedido na fila, a barra já mostra o que a pessoa escolheu
     // onde estou: o lado do apartamento e, na sacada, o andar
-    const andares = dados.pontos[b].andares;
     finaisEl.hidden = !p.par;
     for (const bt of finaisEl.children) bt.setAttribute('aria-pressed', String(bt.dataset.final === g.final));
     $('#andar-campo').hidden = !andares;
@@ -396,9 +400,10 @@
     $('#lugar').hidden = !p.par && !andares;
     const sg = seguinte(atual.ponto), gs = grupoDe(sg), aonde = dados.pontos[sg].nome + (gs.final && gs.final !== g.final ? ' · Final ' + gs.final : '');
     $('#proximo-texto').textContent = innerWidth < 1280 ? 'Seguir' : 'Ir para ' + aonde;      // na tela estreita só o verbo; o destino fica no nome acessível
-    $('#proximo').setAttribute('aria-label', innerWidth < 1280 ? 'Seguir para ' + aonde : 'Ir para ' + aonde); $('#proximo').title = 'Ir para ' + aonde;
+    $('#proximo').setAttribute('aria-label', innerWidth < 1280 ? 'Seguir para ' + aonde : 'Ir para ' + aonde);
+    if (innerWidth < 1280) $('#proximo').dataset.dica = 'Ir para ' + aonde; else delete $('#proximo').dataset.dica;
     const ant = passos.length ? dados.pontos[passos[passos.length - 1].ponto].nome : '', av = $('#anterior');
-    av.disabled = !ant; av.title = ant ? 'Voltar para ' + ant : 'Voltar ao ponto anterior'; av.setAttribute('aria-label', av.title);
+    av.disabled = !ant; av.dataset.dica = ant ? 'Voltar para ' + ant : 'Voltar ao ponto anterior'; av.setAttribute('aria-label', av.dataset.dica);
     for (const bt of $('#grupos').children) bt.setAttribute('aria-current', String(areaDe(g) === bt.dataset.area));
     for (const bt of document.querySelectorAll('[data-ponto]')) {
       bt.setAttribute('aria-current', String(bt.dataset.ponto === b));
@@ -406,7 +411,7 @@
     }
     mapa.hidden = !p.planta; medirLivre();
     espelho = g.final === '02'; ultimoYaw = null;
-    if (g.final) $('#mapa-titulo').textContent = 'Planta · Final ' + g.final;
+    if (g.final) mapa.setAttribute('aria-label', 'Planta do apartamento Final ' + g.final);
     for (const pl of document.querySelectorAll('.planta')) {
       pl.classList.toggle('espelho', espelho);
       const im = $('img', pl);
@@ -431,6 +436,13 @@
     requestAnimationFrame(girarCones);
   }
 
+  // nome do ponto da planta: um balão só, fora do cartão (dentro dele a planta é recortada)
+  function nomeNaPlanta(b, nome) {
+    const d = $('#mapa-dica');
+    d.hidden = !b;
+    if (b) { const r = b.getBoundingClientRect(), m = mapa.getBoundingClientRect(); d.textContent = nome; d.style.top = (r.top + r.height / 2 - m.top) + 'px'; }
+  }
+
   function montarPlanta(el) {
     const img = new Image();
     img.src = './planta.webp?v=' + dados.v;
@@ -443,7 +455,8 @@
     for (const [nome, p] of Object.entries(dados.pontos)) {
       if (!p.planta || p.base) continue;
       const b = document.createElement('button');
-      b.type = 'button'; b.dataset.ponto = nome; b.dataset.planta = '1'; b.title = p.nome;
+      b.type = 'button'; b.dataset.ponto = nome; b.dataset.planta = '1';
+      if (mapa.contains(el)) for (const t of ['pointerenter', 'focus', 'pointerleave', 'blur']) b.addEventListener(t, () => nomeNaPlanta(t === 'pointerenter' || t === 'focus' ? b : null, p.nome));
       b.style.left = p.planta[0] * 100 + '%'; b.style.top = p.planta[1] * 100 + '%';
       b.setAttribute('aria-label', 'Ir para ' + p.nome);
       b.addEventListener('click', () => { if (folha.open) folha.close(); levar(nome, 3); });
@@ -455,6 +468,12 @@
   const areaDe = g => g.curto || g.nome;            // os dois finais são a mesma área (Apartamento)
   let vista = { area: '', final: '01' };
   const areas = () => [...new Set(dados.grupos.filter(g => dados.ordem.some(n => dados.pontos[n].grupo === g.id)).map(areaDe))];
+  const ultimo = {};      // último ponto visto em cada área: voltar a ela retoma de onde se estava
+  function irParaArea(a) {
+    if (atual && areaDe(grupoDe(atual.ponto)) === a) { abrirFolha(a); return; }
+    const n = ultimo[a] || dados.ordem.find(k => areaDe(grupoDe(k)) === a);
+    if (n) mostrar(n);
+  }
 
   function listar() {
     const lista = $('#lista'), gs = dados.grupos.filter(g => areaDe(g) === vista.area), g = gs.find(x => x.final === vista.final) || gs[0];
@@ -584,7 +603,7 @@
     for (const a of as) for (const pai of ['#abas', '#grupos']) {
       const b = document.createElement('button');
       b.type = 'button'; b.dataset.area = a; b.textContent = a;
-      b.addEventListener('click', () => { if (folha.open) { vista.area = a; listar(); } else abrirFolha(a); });
+      b.addEventListener('click', () => { if (pai === '#abas') { vista.area = a; listar(); } else irParaArea(a); });
       $(pai).append(b);
     }
     $('#abas').hidden = $('#grupos').hidden = as.length < 2;
@@ -603,7 +622,7 @@
       for (const tc of tcs) { tc.hidden = false; tc.addEventListener('click', () => { folha.close(); if (document.fullscreenElement) document.exitFullscreen(); else raiz.requestFullscreen().catch(() => {}); }); }
       document.addEventListener('fullscreenchange', () => {
         const on = !!document.fullscreenElement, t = on ? 'Sair da tela cheia' : 'Ver em tela cheia';
-        for (const tc of tcs) { tc.setAttribute('aria-pressed', String(on)); if (tc.classList.contains('redondo')) { tc.setAttribute('aria-label', t); tc.title = t; } else tc.textContent = t; }
+        for (const tc of tcs) { tc.setAttribute('aria-pressed', String(on)); if (tc.classList.contains('redondo')) { tc.setAttribute('aria-label', t); tc.dataset.dica = t; } else tc.textContent = t; }
       });
     }
     addEventListener('keydown', ev => {
@@ -633,6 +652,7 @@
     sol = dados.sol || null;
     horaPadrao = pref.hora = sol ? sol.padrao : dados.horas[0];
     ligarControles();
+    if (dados.planta) document.documentElement.style.setProperty('--pa', (dados.planta.w / dados.planta.h).toFixed(4));      // o cartão da planta se mede pela altura da janela
     montarPlanta($('[data-planta]', mapa));
     if (Object.values(dados.pontos).some(p => p.planta)) montarPlanta($('#planta-folha'));
     requestAnimationFrame(girarCones);

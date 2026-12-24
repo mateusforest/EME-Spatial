@@ -1,15 +1,23 @@
-/* Visita 360° do Residencial Atlântico: palco em tela cheia, cartão de título no topo, doca de controles embaixo.
-   Mesmo desenho da página principal: papel creme, tinta verde-petróleo, títulos em Cormorant, textos e botões em Geist, botões em cápsula.
-   Cada controle é uma peça só, com fio de 1 px e sombra leve (sem caixa dentro de caixa). Movimento só em transform e opacity (100/150/200/300 ms). */
+/* Visita 360° do Residencial Atlântico: palco em tela cheia e poucos grupos de controle, cada um no seu canto.
+   Em cima à esquerda, onde estou (ambiente, andar, final); em cima à direita, as áreas do prédio e a tela cheia.
+   Embaixo à esquerda, a lista de ambientes; no centro, o sol e a luz numa cápsula só; à direita, o caminho (voltar e seguir).
+   Na lateral direita, com mouse e janela larga, a planta com os pontos.
+   Mesmo desenho da página principal: papel creme, tinta verde-petróleo, títulos em Cormorant, textos e botões em Geist.
+   Toda peça solta é uma cápsula de 48 px, com fio de 1 px e sombra leve (sem caixa dentro de caixa).
+   Movimento só em transform e opacity (100/150/200/300 ms). */
 :root { --bg: #102e38; --paper: #faf7f1; --paper2: #f0ebe1; --ink: #172e37; --mute: #3f545c; --line: rgba(23,46,55,.12); --line2: rgba(23,46,55,.3);
   --teal: #193843; --teal2: #1b4554; --on-teal: #fff; --on-teal2: #dfe8e9;
   --serif: "Cormorant Garamond", "Times New Roman", serif; --sans: "Geist", system-ui, sans-serif;
-  --sombra: 0 2px 10px rgba(6,23,31,.07); --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-in: cubic-bezier(.7, 0, .84, 0); color-scheme: light; }
+  --sombra: 0 2px 10px rgba(6,23,31,.07); --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-in: cubic-bezier(.7, 0, .84, 0); color-scheme: light;
+  --h: 48px;                                                              /* altura de toda peça solta */
+  --ph: min(440px, calc(100vh - 232px));                                  /* altura da planta no cartão: o que cabe entre o topo e a doca */
+  --mw: max(152px, calc(var(--ph) * var(--pa, .357) + 26px)); }           /* largura do cartão (--pa: largura / altura da planta, posta pelo passeio.js) */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
 button { font: inherit; color: inherit; }
 .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* foco em dois tons: aparece tanto no céu claro quanto na vista da noite */
 :focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 7px var(--teal); }
 
@@ -29,56 +37,76 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) { .marca:hover { background: #fff; } }
 
 /* setas da borda: viram a vista para o caminho mais perto que está fora dela */
-.icone.virar { position: fixed; top: 50%; z-index: 4; padding: 0 18px 0 12px; transform: translateY(-50%); font-size: 14px; }
+.icone.virar { position: fixed; top: 50%; z-index: 4; padding: 0 16px 0 12px; transform: translateY(-50%); font-size: 14px; }
 .virar.esq { left: 24px; }
-.icone.virar.dir { right: 24px; padding: 0 12px 0 18px; }
-.mapa:not([hidden]) ~ .virar.dir { right: 220px; }
+.icone.virar.dir { right: 24px; padding: 0 12px 0 16px; }
+.mapa:not([hidden]) ~ .virar.dir { right: calc(36px + var(--mw)); }
 
-/* topo */
-.topo { position: fixed; top: 0; left: 0; right: 0; padding: 20px 24px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; pointer-events: none; z-index: 5; }
+/* nome de um botão que só tem ícone: aparece ao passar o mouse e ao chegar nele pelo teclado */
+[data-dica] { position: relative; }
+[data-dica]::after { content: attr(data-dica); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 8; transform: translateX(-50%); padding: 8px 12px; border-radius: 10px; background: var(--teal); color: var(--on-teal); font: 500 14px/1.2 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 150ms var(--ease-in); }
+[data-dica]:focus-visible::after { opacity: 1; transition: opacity 150ms var(--ease-out); }
+@media (hover: hover) { [data-dica]:hover::after { opacity: 1; transition: opacity 150ms var(--ease-out) 300ms; } }
+.topo [data-dica]::after { top: calc(100% + 8px); bottom: auto; }
+.topo .voltar[data-dica]::after { left: 0; transform: none; }
+.topo .lado [data-dica]::after { left: auto; right: 0; transform: none; }
+.virar.esq[data-dica]::after { left: 0; transform: none; }
+.virar.dir[data-dica]::after { left: auto; right: 0; transform: none; }
+@media (min-width: 768px) { #abrir-ambientes::after, .virar::after { content: none; } }       /* aqui eles já têm o nome escrito */
+@media (min-width: 1280px) { .luz::after { bottom: calc(100% + 12px); } }
+@media (max-width: 1279.98px) { .luz::after { content: none; } }
+
+/* topo: uma linha só */
+.topo { position: fixed; top: 0; left: 0; right: 0; padding: 16px 24px 0; display: flex; align-items: center; gap: 8px; pointer-events: none; z-index: 5; }
 .topo > * { pointer-events: auto; }
-.topo { flex-wrap: wrap; row-gap: 8px; }
-.topo > .quebra { flex: 0 0 100%; height: 0; pointer-events: none; }
-.lugar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-right: auto; max-width: 100%; }
-.andar { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 6px 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); font: 400 15px/1 var(--sans); color: var(--mute); cursor: pointer; }
-.andar select { min-height: 48px; margin: -1px 0; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 600 15px/1 var(--sans); cursor: pointer; }
-.andar select option { background: var(--paper); color: var(--ink); }
-.titulo { padding: 12px 22px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--sombra); min-width: 0; }
-.voltar { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin: -8px 0 0 -8px; padding: 0 8px; color: var(--ink); font: 500 14px/1 var(--sans); text-decoration: none; border-radius: 999px; }
-@media (hover: hover) { .voltar:hover { text-decoration: underline; text-underline-offset: 4px; } }
-.eyebrow { margin: 0 0 6px; font: 500 12px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
-h1 { margin: 0; font: 400 clamp(30px, 4vw, 44px)/1.05 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+.titulo { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; height: var(--h); padding: 0 20px 0 0; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); }
+.voltar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 46px; height: 46px; color: var(--ink); border-radius: 50%; }
+.voltar::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; }       /* toque de 48 px */
+@media (hover: hover) { .voltar:hover { background: var(--paper2); } }
+h1 { margin: 0; min-width: 0; font: 400 26px/1.2 var(--serif); letter-spacing: -.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 h1 em { font-style: italic; }
-.lado { display: flex; gap: 8px; }
-.grupos { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); }
-.grupos button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; white-space: nowrap; }
+.meta { flex: none; margin: 0 0 0 12px; padding-left: 12px; border-left: 1px solid var(--line2); font: 400 14px/1.3 var(--sans); color: var(--mute); white-space: nowrap; }
+.lugar { display: flex; align-items: center; gap: 8px; flex: none; }
+.andar { display: inline-flex; align-items: center; gap: 4px; height: var(--h); padding: 0 4px 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); font: 400 15px/1 var(--sans); color: var(--mute); cursor: pointer; }
+.andar select { height: var(--h); margin: -1px 0; padding: 0 4px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 600 15px/1 var(--sans); cursor: pointer; }
+.andar select option { background: var(--paper); color: var(--ink); }
+.lado { display: flex; gap: 8px; flex: none; margin-left: auto; }
+.grupos { display: flex; gap: 2px; height: var(--h); padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); }
+.grupos button { position: relative; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; white-space: nowrap; }
+.grupos button::after { content: ""; position: absolute; inset: -4px 0; }       /* área de toque de 48 px */
 .grupos button[aria-current="true"] { background: var(--teal); color: var(--on-teal); }
 @media (hover: hover) { .grupos button:not([aria-current="true"]):hover { background: var(--paper2); } }
 
-.chip, .icone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; box-shadow: var(--sombra); }
+.chip, .icone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--h); padding: 0 20px; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; box-shadow: var(--sombra); }
 @media (hover: hover) { .chip:hover, .icone:not(:disabled):hover { border-color: var(--line2); background: #fff; } }
-.icone.destaque { padding: 0 22px 0 26px; gap: 14px; background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.icone.destaque { padding: 0 20px 0 24px; gap: 12px; background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
 @media (hover: hover) { .icone.destaque:hover { background: var(--teal2); border-color: var(--teal2); } }
 .icone:disabled { color: rgba(23,46,55,.38); cursor: default; }
-.redondo { width: 48px; padding: 0; flex: none; }
+.redondo { width: var(--h); padding: 0; flex: none; }
 .redondo[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
 
-/* doca: uma linha só. Abaixo de 1280 px o sol e a luz ficam num painel que abre acima dela */
-.sol { display: contents; }
-#abrir-sol { display: none; }
-#proximo { min-width: 0; }
-#proximo-texto { overflow: hidden; text-overflow: ellipsis; }
-.base { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 24px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 5; }
-.base > * { pointer-events: auto; }
-.acoes { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
-.finais { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); max-width: 100%; }
-.finais button { min-height: 42px; min-width: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; white-space: nowrap; position: relative; }
+/* escolha entre duas ou três opções (final, estação, área): cápsula com a opção ativa preenchida */
+.finais { display: flex; gap: 2px; height: var(--h); padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); max-width: 100%; }
+.finais button { min-width: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; white-space: nowrap; position: relative; }
 .finais button::after { content: ""; position: absolute; inset: -4px 0; } /* área de toque de 48 px */
 .finais button[aria-pressed="true"] { background: var(--teal); color: var(--on-teal); }
 @media (hover: hover) { .finais button:not([aria-pressed="true"]):not(:disabled):hover { background: var(--paper2); } }
 .finais button small { display: block; margin-top: 3px; font: 400 12px/1.1 var(--sans); color: var(--mute); }
 .finais button[aria-pressed="true"] small { color: var(--on-teal2); }
 .finais button:disabled { color: rgba(23,46,55,.38); cursor: not-allowed; }
+.topo .finais small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }       /* o estilo da decoração é dito ao trocar e na lista de ambientes */
+
+/* doca: três grupos numa linha. À esquerda os ambientes, no centro o sol e a luz, à direita o caminho */
+.base { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 24px calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: stretch; gap: 8px; pointer-events: none; z-index: 5; }
+.acoes { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 16px; min-width: 0; }       /* o centro só sai do meio se um dos lados precisar de mais espaço */
+.acoes > * { pointer-events: auto; }       /* o vão entre os grupos deixa o toque passar para o chão */
+.indice, .rota { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.indice { justify-self: start; }
+.rota { justify-self: end; }
+.meio { display: flex; justify-content: center; min-width: 0; }
+#abrir-sol { display: none; }
+#proximo { min-width: 0; }
+#proximo-texto { overflow: hidden; text-overflow: ellipsis; }
 /* hora do sol: uma linha do tempo. Um ponto por horário e uma marca só, que desliza e diz a hora; toque, arraste ou setas */
 .hora { --r: 10px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(48px, 1fr); min-height: 48px; padding: 0 var(--r); border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); touch-action: none; }
 .hora::before { content: ""; position: absolute; left: calc(var(--r) + (100% - 2 * var(--r)) / var(--n, 7) / 2); right: calc(var(--r) + (100% - 2 * var(--r)) / var(--n, 7) / 2); top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--line2); }
@@ -91,16 +119,34 @@ h1 em { font-style: italic; }
 .luz .chave::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 150ms var(--ease-out); }
 .luz[aria-checked="true"] .chave { background: var(--teal); }
 .luz[aria-checked="true"] .chave::after { transform: translateX(16px); }
-.aviso { margin: 0; padding: 2px 10px; border-radius: 8px; background: rgba(250,247,241,.94); color: var(--ink); font-size: 12px; line-height: 1.45; }
-.aviso .curto { display: none; }
+.aviso { align-self: flex-start; margin: 0; padding: 2px 8px; border-radius: 8px; background: rgba(250,247,241,.94); color: var(--ink); font-size: 12px; line-height: 1.4; }
 
-/* planta com os pontos (cartão no desktop, dentro da folha no celular) */
-.mapa { position: fixed; right: 24px; top: 50%; transform: translateY(-50%); width: 180px; padding: 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--sombra); z-index: 4; }
-.mapa-titulo { margin: 0 0 10px; font: 500 12px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
-.mapa-nota { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 12px; line-height: 1.3; color: var(--mute); }
-.mapa-nota .mar { width: 14px; height: 2px; background: var(--teal); flex: none; }
+/* janela larga: sol e luz numa cápsula só, com a estação, a linha do tempo e a luz interna separadas por um fio curto */
+@media (min-width: 1280px) {
+  .sol { display: flex; align-items: center; height: var(--h); padding: 0 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); box-shadow: var(--sombra); }
+  .sol > * { border: 0; box-shadow: none; background: transparent; }
+  .sol > .finais { height: 40px; padding: 0; }
+  .sol > #estacoes { position: relative; padding-right: 8px; }
+  .sol > #estacoes::after { content: ""; position: absolute; right: 0; top: 50%; height: 20px; margin-top: -10px; border-right: 1px solid var(--line2); }
+  .sol > .hora { --r: 6px; align-self: stretch; min-height: 0; margin: -1px 0; }       /* 48 px de toque: cobre o fio de cima e o de baixo */
+  .sol:not(.sem-luz) > .hora::after { content: ""; position: absolute; right: 0; top: 50%; height: 20px; margin-top: -10px; border-right: 1px solid var(--line2); }
+  .sol > .hora button { min-height: 0; margin: 0; }
+  .sol > .luz { min-height: 40px; margin-left: 4px; padding: 0 10px 0 12px; }
+  .sol > .luz::before { content: ""; position: absolute; inset: -4px 0; }       /* área de toque de 48 px */
+  .sol > .luz:focus-visible { box-shadow: 0 0 0 7px var(--teal); }
+  .sol > .luz .rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #proximo { flex: none; max-width: 100%; }
+}
+
+/* planta com os pontos (cartão na lateral com mouse e janela larga; fora disso, dentro da lista de ambientes) */
+.mapa { position: fixed; right: 24px; top: calc(50% - 12px); transform: translateY(-50%); width: var(--mw); padding: 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--sombra); z-index: 4; }
+.mapa-titulo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font: 500 12px/1.3 var(--sans); color: var(--ink); white-space: nowrap; }
+.mapa-titulo .mar { display: inline-flex; align-items: center; gap: 2px; font-weight: 400; color: var(--mute); }       /* a planta tem a sacada em cima: o mar fica para lá */
+.mapa-titulo .mar .i { width: 12px; height: 12px; }
 .planta { position: relative; border-radius: 10px; overflow: hidden; background: #e7e2d8; }
 .planta img { display: block; width: 100%; height: auto; }
+.mapa .planta { width: calc(var(--ph) * var(--pa, .357)); height: var(--ph); margin: 0 auto; }
+.mapa .planta img { height: 100%; }
 .planta button { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .planta button::before { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: var(--teal); border: 2px solid #fff; }
 .planta button[aria-current="true"]::before { inset: 11px; border-width: 3px; }
@@ -108,13 +154,14 @@ h1 em { font-style: italic; }
 @media (hover: hover) { .planta button:hover::before { background: var(--teal2); inset: 13px; } }
 .planta .cone { position: absolute; width: 0; height: 0; pointer-events: none; }
 .planta .cone::before { content: ""; position: absolute; left: -22px; top: -40px; width: 44px; height: 40px; background: linear-gradient(to top, rgba(25,56,67,.6), rgba(25,56,67,0)); clip-path: polygon(50% 100%, 0 0, 100% 0); }
+.mapa-dica { position: absolute; right: calc(100% + 8px); top: 0; transform: translateY(-50%); padding: 8px 12px; border-radius: 10px; background: var(--teal); color: var(--on-teal); font: 500 14px/1.2 var(--sans); white-space: nowrap; pointer-events: none; }
 .mapa .planta button { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
 .mapa .planta button::before { inset: 9px; }
 .mapa .planta button[aria-current="true"]::before { inset: 6px; }
 .mapa .planta button:hover::before { inset: 8px; }
 .mapa .planta .cone::before { left: -16px; top: -30px; width: 32px; height: 30px; }
-/* o cartão da planta tem pontos de 32 px: só com mouse; no toque a planta fica na folha de ambientes, com pontos de 48 px */
-@media (max-width: 1279.98px), (max-height: 719.98px), (hover: none), (pointer: coarse) { .mapa { display: none; } .mapa:not([hidden]) ~ .virar.dir { right: 24px; } }
+/* o cartão da planta tem pontos de 32 px: só com mouse; no toque a planta fica na lista de ambientes, com pontos de 48 px */
+@media (max-width: 1279.98px), (max-height: 559.98px), (hover: none), (pointer: coarse) { .mapa { display: none; } .mapa:not([hidden]) ~ .virar.dir { right: 24px; } }
 
 /* folha de ambientes */
 dialog { padding: 0; border: 0; background: transparent; color: var(--ink); max-width: none; max-height: none; margin: 0; }
@@ -127,11 +174,12 @@ dialog::backdrop { background: rgba(6,23,31,.32); }
 .folha-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 12px 24px; border-bottom: 1px solid var(--line); }
 .folha-topo h2 { margin: 0; font: 400 34px/1.1 var(--serif); letter-spacing: -.02em; }
 .folha .icone, .folha .finais, .folha .chip { box-shadow: none; }
+.folha-topo [data-dica]::after { top: 50%; bottom: auto; left: auto; right: calc(100% + 8px); transform: translateY(-50%); }
 .folha-corpo { flex: 1; min-height: 0; overflow: hidden auto; padding: 8px 24px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
-.abas { margin: 12px 24px 0; padding: 3px; }
+.abas { height: auto; margin: 12px 24px 0; padding: 3px; }
 .abas button, .escolha button { flex: 1 1 auto; min-height: 48px; padding: 0 8px; }
 .abas button::after, .escolha button::after { content: none; }
-.escolha { margin-top: 8px; border-radius: 20px; }
+.escolha { height: auto; margin-top: 8px; border-radius: 20px; }
 .escolha button { flex: 1 1 0; border-radius: 16px; }
 .folha-corpo ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
 .folha-corpo li button { width: 100%; min-height: 48px; padding: 8px 16px; text-align: left; border: 1px solid var(--line2); border-radius: 14px; background: transparent; color: var(--ink); font: 500 15px/1.25 var(--sans); cursor: pointer; }
@@ -145,11 +193,11 @@ dialog::backdrop { background: rgba(6,23,31,.32); }
 .sobre p { margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--mute); }
 .sobre a { color: var(--ink); }
 .cheia { display: none; width: 100%; margin-top: 12px; }
-/* com mouse e tela larga o cartão da planta já está na tela: a folha fica só com a lista */
-@media (min-width: 1280px) and (min-height: 720px) and (hover: hover) and (pointer: fine) { .folha-planta { display: none; } }
+/* com mouse e janela larga o cartão da planta já está na tela: a folha fica só com a lista */
+@media (min-width: 1280px) and (min-height: 560px) and (hover: hover) and (pointer: fine) { .folha-planta { display: none; } }
 
 /* estado, dica e erro: a única peça escura, para não se confundir com os botões */
-.dica { position: fixed; left: 50%; top: 96px; transform: translateX(-50%); margin: 0; padding: 12px 20px; border-radius: 999px; background: var(--teal); color: var(--on-teal); font-size: 14px; line-height: 1.3; white-space: nowrap; max-width: calc(100% - 32px); z-index: 6; pointer-events: none; transition: opacity 200ms var(--ease-out); }
+.dica { position: fixed; left: 50%; top: 80px; transform: translateX(-50%); margin: 0; padding: 12px 20px; border-radius: 999px; background: var(--teal); color: var(--on-teal); font-size: 14px; line-height: 1.3; white-space: nowrap; max-width: calc(100% - 32px); z-index: 6; pointer-events: none; transition: opacity 200ms var(--ease-out); }
 .dica.some { opacity: 0; }
 .dica a { color: var(--on-teal); pointer-events: auto; }
 .erro { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--line2); border-radius: 20px; background: var(--paper); text-align: center; z-index: 7; }
@@ -157,43 +205,43 @@ dialog::backdrop { background: rgba(6,23,31,.32); }
 .erro button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--teal); color: var(--on-teal); font: 500 15px/1 var(--sans); cursor: pointer; }
 .erro a { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 4px; color: var(--ink); font-size: 14px; }
 
+/* janela média: as áreas ficam na lista de ambientes, e o sol e a luz num painel que abre acima da doca */
 @media (max-width: 1279.98px) {
+  .grupos { display: none; }
+  .acoes { display: flex; gap: 8px; }
+  .indice, .meio, .rota { display: contents; }
+  #anterior { margin-left: auto; }
   #abrir-sol:not([hidden]) { display: inline-flex; }
   #abrir-sol[aria-expanded="true"] { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
   .sol { position: absolute; left: 0; bottom: calc(100% + 8px); display: none; flex-wrap: wrap; gap: 8px; width: max-content; max-width: calc(100vw - 48px); padding: 10px; border: 1px solid var(--line); border-radius: 30px; background: var(--paper); box-shadow: var(--sombra); }
   .sol > * { box-shadow: none; border-color: transparent; }
   .sol .finais, .sol .luz { background: var(--paper2); }
+  .sol > .luz:focus-visible { box-shadow: 0 0 0 7px var(--teal); }
   .sol .hora { background: transparent; }
   .sol.aberto { display: flex; animation: entra-painel 150ms var(--ease-out); }
-  .aviso .curto { display: inline; }
-  .aviso .longo { display: none; }
-  .dica { top: 252px; }
 }
 @keyframes entra-painel { from { transform: translateY(8px); opacity: 0; } }
 
 @media (max-width: 767.98px) {
-  .topo { padding: max(8px, env(safe-area-inset-top)) 8px 0; gap: 8px; flex-wrap: nowrap; justify-content: space-between; }
-  .topo .lado, .topo > .quebra { display: none; }
-  .titulo { display: flex; align-items: center; gap: 0; padding: 0 16px 0 0; border-radius: 999px; min-height: 48px; }
-  .titulo .eyebrow { display: none; }
-  .voltar { width: 48px; min-height: 48px; margin: 0; padding: 0; justify-content: center; flex: none; }
-  .voltar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  h1 { font-size: 24px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topo { padding: max(8px, env(safe-area-inset-top)) 8px 0; }
+  .topo .lado, .titulo .meta { display: none; }
+  .titulo { padding-right: 16px; }
+  h1 { font-size: 24px; }
   /* lado do apartamento e andar: só os números, ao lado do nome; o estilo da decoração aparece ao trocar e na folha */
-  .lugar { flex: none; flex-wrap: nowrap; gap: 4px; margin: 0; }
+  .lugar { gap: 4px; margin-left: auto; }
   .topo .finais { gap: 0; }
-  .topo .finais button { min-width: 44px; padding: 0 8px; }
-  .topo .finais button::after { inset: -4px -2px; }
-  .topo .finais .pal, .topo .finais small, .andar > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .topo .finais button { min-width: 48px; padding: 0 8px; }
+  .topo .finais .pal, .andar > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .andar { padding: 0 4px; }
-  .base { padding: 0 8px calc(6px + env(safe-area-inset-bottom)); align-items: stretch; gap: 4px; }
+  .base { padding: 0 8px calc(6px + env(safe-area-inset-bottom)); gap: 4px; }
   .acoes { gap: 6px; }
-  .acoes > .icone { flex: none; padding: 0 14px; }
-  .acoes > .redondo, #abrir-ambientes { width: 48px; padding: 0; }
+  .acoes .icone { flex: none; padding: 0 14px; }
+  .acoes .redondo, #abrir-ambientes { width: var(--h); padding: 0; }
   #abrir-ambientes .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #abrir-sol { gap: 6px; }
-  .acoes > .destaque { flex: 1 1 0; min-width: 0; padding: 0 18px; justify-content: space-between; }
-  .aviso { align-self: center; padding: 1px 10px; }
+  #anterior { margin-left: 0; }
+  .acoes .destaque { flex: 1 1 0; min-width: 0; padding: 0 18px; justify-content: space-between; }
+  .aviso { align-self: center; padding: 1px 8px; }
   .sol { left: 0; right: 0; width: auto; max-width: none; padding: 10px 6px; }
   .hora { --r: 3px; flex: 1 1 100%; grid-auto-columns: minmax(0, 1fr); }
   #estacoes, #horas, .sol .luz { flex: 1 1 auto; }
@@ -202,7 +250,7 @@ dialog::backdrop { background: rgba(6,23,31,.32); }
   .sol #estacoes { order: -2; }
   .sol .luz > .i { display: none; }
   .dica { top: 72px; white-space: normal; text-align: center; border-radius: 24px; width: max-content; }
-  .virar { width: 48px; padding: 0 !important; }
+  .virar { width: var(--h); padding: 0 !important; }
   .virar.esq { left: 8px; }
   .virar.dir, .mapa:not([hidden]) ~ .virar.dir { right: 8px; }
   .virar span { display: none; }
@@ -221,8 +269,5 @@ dialog::backdrop { background: rgba(6,23,31,.32); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; transition-delay: 0s !important; }
 }
-
-/* o aviso fica por cima da vista, mas não bloqueia o toque no chão */
-.base .aviso { pointer-events: none; }
