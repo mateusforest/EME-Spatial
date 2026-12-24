@@ -1,11 +1,13 @@
 // Motor da visita 360° do Residencial Atlântico (WebGL2, sem biblioteca).
 // Cada panorama é um cubo de seis faces visto do centro. Para ir ao ponto vizinho a câmera anda de verdade: cada vista vira
-// um relevo (a distância de cada direção vem de um mapa por ponto) e as duas são desenhadas do mesmo lugar do caminho, a de
-// chegada tapando o que a de saída não via. O caminho é reto ou passa pelo vão da porta, quando o passeio diz por onde.
-// Onde o relevo estica (a borda de um móvel contra a parede do fundo) ele é cortado e quem aparece é a outra vista; o pouco
-// que nenhuma das duas viu é preenchido com uma versão lisa do relevo. Longe demais, em outro andar ou sem mapa de
-// distância, a vista vira para lá, aproxima e funde. Com filme da caminhada, ele toca inteiro. Onde a máscara marca o mar,
-// a imagem escorre devagar para a praia.
+// um relevo (a distância de cada direção vem de um mapa por ponto) e é desenhada de onde a câmera está no caminho. O caminho
+// é reto ou passa pelo vão da porta, quando o passeio diz por onde. Cada vista só anda até onde enxerga bem (metade do espaço
+// livre à frente, até a beira dos móveis, menos onde há muita beira para abrir buraco). Se as duas juntas cobrem o caminho, a
+// câmera anda ele inteiro e uma preenche o que a outra não via; se não cobrem (trecho longo, porta, parede no meio), a de saída
+// avança a sua parte, a de chegada chega a dela e o meio passa numa fusão curta, sem nada atravessado nem esticado na tela.
+// Onde o relevo estica ele é cortado; o pouco que sobra é preenchido com uma versão lisa do relevo. Longe demais, em outro
+// andar ou sem mapa de distância, a vista vira para lá, aproxima e funde. Com filme da caminhada, ele toca inteiro. Onde a
+// máscara marca o mar, a imagem escorre devagar para a praia.
 // Eixos: x = leste, y = cima, -z = mar (yaw 0 olha para o mar, positivo gira para o leste).
 (() => {
   'use strict';
@@ -101,6 +103,7 @@
   in vec2 v_t; uniform sampler2D u_filme; uniform float u_alfa; out vec4 saida;
   void main() { saida = vec4(texture(u_filme, v_t).rgb, u_alfa); }`;
   const FSR = FS.replace('//RELEVO', '#define RELEVO\n  in vec3 v_cam;\n  uniform float u_corte, u_rigor;');
+  const ALCANCE = 2.6, PARTE = 0.5, BEIRA = 0.5, FURO = 0.45;      // cada vista anda no máximo 2,6 m do seu centro, metade do espaço livre que tem à frente, para 50 cm antes da passagem (o marco da porta, de perto, entorta) e menos onde há muita beira para abrir buraco
   const CORTE = 0.12, TROCA = 0.12, FOLGA = 0.3, LONGE = 14;      // relevo: é lençol o que a origem via a menos de 7 graus; as duas vistas se cruzam em 24% do caminho, e a de saída some 30 cm antes do que está na frente; além de 14 m não se anda até lá
   const TX = Math.tan(50 * Math.PI / 180), TY = 1, VIRA = 450, CHEGA = 220, PITCH = -4, AVANCO = 0.16;
 
@@ -112,29 +115,32 @@
   const volta = g => ((g + 180) % 360 + 360) % 360 - 180;
 
   // rede de celular falha às vezes: tenta mais uma vez antes de desistir
-  const baixar = url => baixarUma(url).catch(() => new Promise(r => setTimeout(r, 700)).then(() => baixarUma(url)));
+  const baixar = (url, prio, sinal) => baixarUma(url, prio, sinal).catch(e => (sinal && sinal.aborted ? Promise.reject(e) : new Promise(r => setTimeout(r, 700)).then(() => baixarUma(url, prio, sinal))));
   // Rede. As vistas vão por uma conexão e os filmes por outra (no navegador, credentials separa as duas): um filme pesado nunca fica na frente da vista que a pessoa pediu.
   // O endereço já leva a versão (?v=), então o que está guardado vale sem perguntar de novo ao servidor.
   const pedir = (url, o) => fetch(url, o).then(r => (r.ok ? r.blob() : Promise.reject(new Error(url))));
   const PACIENCIA = 3000, ESPERA_FILME = 2500;
   // se a vista não chegar em PACIENCIA ms (ou falhar), pede de novo pelo outro caminho e fica com a que chegar primeiro
-  function buscarVista(url) {
+  // prio 'low' é o que pode esperar (a versão nítida); sinal larga o pedido quando a pessoa já foi para outro lugar
+  function buscarVista(url, prio = 'high', sinal) {
     return new Promise((ok, erro) => {
       const a = new AbortController(), b = new AbortController();
       let abertos = 1, reforcado = false, fim = false;
+      if (sinal && sinal.aborted) { erro(new Error('largado')); return; }
+      if (sinal) sinal.addEventListener('abort', () => { if (fim) return; fim = true; clearTimeout(t); a.abort(); b.abort(); erro(new Error('largado')); }, { once: true });
       const certo = outro => v => { if (fim) return; fim = true; clearTimeout(t); outro.abort(); ok(v); };
       const falhou = e => { abertos--; if (fim) return; if (!reforcado) reforcar(); else if (!abertos) { fim = true; erro(e); } };
       const reforcar = () => {
         if (fim || reforcado) return;
         reforcado = true; clearTimeout(t); abertos++;
-        pedir(url, { signal: b.signal, credentials: 'omit', cache: 'no-store', priority: 'high' }).then(certo(a), falhou);
+        pedir(url, { signal: b.signal, credentials: 'omit', cache: 'no-store', priority: prio }).then(certo(a), falhou);
       };
       const t = setTimeout(reforcar, PACIENCIA);
-      pedir(url, { signal: a.signal, cache: 'force-cache', priority: 'high' }).then(certo(b), falhou);
+      pedir(url, { signal: a.signal, cache: 'force-cache', priority: prio }).then(certo(b), falhou);
     });
   }
-  function baixarUma(url) {
-    if (self.createImageBitmap) return buscarVista(url).then(b => createImageBitmap(b));
+  function baixarUma(url, prio, sinal) {
+    if (self.createImageBitmap) return buscarVista(url, prio, sinal).then(b => createImageBitmap(b));
     return new Promise((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => erro(new Error(url)); im.src = url; });
   }
 
@@ -202,8 +208,9 @@
 
     // ---------------------------------------------------------------- texturas
     // seis faces numa textura nova. espalhar = uma face por quadro (a troca pela versão nítida não pode travar a tela)
-    async function enviarCubo(urls, mip, vivo, espalhar) {
-      const imgs = await Promise.all(urls.map(baixar));
+    const ladoDe = new WeakMap();      // lado, em pixels, das faces de cada textura: diz se a tela pede a versão nítida
+    async function enviarCubo(urls, mip, vivo, espalhar, prio, sinal) {
+      const imgs = await Promise.all(urls.map(u => baixar(u, prio, sinal)));
       const largar = () => imgs.forEach(i => i.close && i.close());
       if (!vivo()) { largar(); return null; }
       const tex = gl.createTexture();
@@ -216,6 +223,7 @@
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       if (mip) { gl.generateMipmap(gl.TEXTURE_CUBE_MAP); if (aniso) gl.texParameterf(gl.TEXTURE_CUBE_MAP, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
+      ladoDe.set(tex, imgs[0].width);
       largar();
       return tex;
     }
@@ -280,6 +288,36 @@
       }
       return perto;
     }
+    // quanto do que se vê vira buraco (o que a vista não viu, atrás da beira de cada coisa) por metro andado numa direção: soma,
+    // em cada beira do mapa dentro do campo de visão, o quanto ela abre com o passo. Sala cheia de móveis e fachada de vidro com
+    // montantes abrem muito; corredor e garagem, quase nada
+    function furos(d, dir) {
+      const y0 = Math.atan2(dir[0], -dir[2]), i0 = Math.round((y0 / (2 * Math.PI) + 0.5) * MW), ni = Math.round(50 / 360 * MW), nj = Math.round(45 / 180 * MH), D = 2 * Math.PI / MW;
+      let soma = 0;
+      for (let j = MH / 2 - nj; j < MH / 2 + nj; j++) {
+        const p = -(j - MH / 2 + 0.5) / MH * Math.PI, cp = Math.cos(p);
+        for (let k = -ni; k < ni; k++) {
+          const i = ((i0 + k) % MW + MW) % MW, a = k / MW * 2 * Math.PI, q = j * MW + i, r = d[q], rh = d[j * MW + (i + 1) % MW], rv = d[q + MW];
+          const st = Math.sqrt(Math.max(0, 1 - (Math.cos(a) * cp) ** 2)), rad = Math.hypot(a * cp, p) + 1e-6;
+          if (Math.max(r, rh) > 1.12 * Math.min(r, rh)) soma += Math.abs(1 / r - 1 / rh) * st * Math.abs(a * cp) / rad * D;
+          if (Math.max(r, rv) > 1.12 * Math.min(r, rv)) soma += Math.abs(1 / r - 1 / rv) * st * Math.abs(p) / rad * D * cp;
+        }
+      }
+      return soma / (2 * 50 * RAD * 2 * Math.sin(45 * RAD));
+    }
+    // quanto uma vista pode andar numa direção e continuar inteira: metade do caminho até o que está na altura dos olhos (parede,
+    // porta, armário), e até pouco depois da beira do que é baixo (sofá, mesa, cama): por cima dele a vista não tem o que mostrar.
+    // Mede numa faixa estreita, da cabeça ao piso; o piso em si não conta
+    function alcanceDe(d, dir) {
+      const y0 = Math.atan2(dir[0], -dir[2]) / RAD, chao = Math.min(d[(MH - 1) * MW], d[(MH - 1) * MW + (MW >> 1)], 3);
+      let alto = 500, baixo = 500;
+      for (let dy = -7; dy <= 7; dy += 3.5) for (let dp = -42; dp <= 9; dp += 3) {
+        const u = ((y0 + dy) / 360 + 1.5) % 1, v = 0.5 - dp / 180;
+        const r = d[Math.min(MH - 1, Math.floor(v * MH)) * MW + Math.min(MW - 1, Math.floor(u * MW))], desce = -r * Math.sin(dp * RAD), h = r * Math.cos(dp * RAD);
+        if (desce < 0.55) alto = Math.min(alto, h); else if (desce < chao - 0.25) baixo = Math.min(baixo, h);
+      }
+      return Math.min(ALCANCE, PARTE * alto, baixo + 0.25, FURO / Math.max(furos(d, dir), 1e-3));
+    }
 
     // a máscara do mar e a distância são do ponto (não mudam com a hora): ficam guardadas para os últimos pontos visitados e os vizinhos
     const doPonto = new Map();
@@ -288,10 +326,10 @@
       if (a) { doPonto.delete(cena.ponto); doPonto.set(cena.ponto, a); return a.pronto; }
       a = { mar: null, prof: null, mapa: null };
       a.pronto = (cena.mar ? lerMar(cena.mar).then(t => { a.mar = t; }, () => {}) : Promise.resolve()).then(() => a);
-      a.relevo = cena.prof ? lerProf(cena.prof).then(m => { a.prof = m.t; a.mapa = m.d; }, () => {}) : Promise.resolve();      // não segura a vista: só a caminhada espera por ele, e pouco
+      a.relevo = cena.prof ? lerProf(cena.prof.replace('{n}', MW)).then(m => { a.prof = m.t; a.mapa = m.d; }, () => {}) : Promise.resolve();      // não segura a vista: só a caminhada espera por ele ({n} = 1024 no computador, 512 no celular)
       doPonto.set(cena.ponto, a);
       for (const [k, v] of doPonto) {
-        if (doPonto.size <= 10) break;
+        if (doPonto.size <= 14) break;
         if ((atual && atual.cena.ponto === k) || k === cena.ponto) continue;
         doPonto.delete(k); v.pronto.then(x => gl.deleteTexture(x.mar)); v.relevo.then(() => gl.deleteTexture(v.prof));
       }
@@ -459,22 +497,29 @@
     }
 
     // caminhada: a câmera vai do centro de uma vista ao da outra (s de 0 a 1) olhando para onde anda. As duas vistas são
-    // desenhadas em relevo do mesmo lugar; a de chegada entra no meio do caminho (w) e cada uma mostra o que a outra não via
+    // desenhadas em relevo; a de chegada entra no meio do caminho (w). Quando estão no mesmo lugar, cada uma mostra o que a outra
+    // não via; no salto (t.salto) cada uma está no seu trecho do caminho e só a fusão as junta
     function desenharAndar(k, tempo) {
       const t = trans, m = k * t.dur, a = suave(limitar(m / (t.dur * 0.5), 0, 1)), s = macio(limitar((m - t.dur * 0.06) / (t.dur * 0.94), 0, 1));
       const w = suave(limitar((s - t.lo) / (t.hi - t.lo), 0, 1)), [y0, p0, h0] = t.olhar0;
-      if (t.mexeu || !t.olhar) camera(); else { t.vista = [volta(y0 + (t.giro + t.curva(s)) * a), p0 + (t.olhar[1] - p0) * a]; camera(t.vista[0], t.vista[1], h0); }
+      const livreMao = t.mexeu || !t.olhar, vDe = livreMao ? null : [volta(y0 + (t.giro + t.curva(s)) * a), p0 + (t.olhar[1] - p0) * a];
+      // no salto as duas vistas não estão no mesmo lugar, e cada uma olha para onde ela anda: a de chegada entra já na direção final
+      const vPara = livreMao || !t.salto ? vDe : [volta(t.olhar[0] - t.assenta * (1 - suave(limitar((s - t.lo) / (1 - t.lo), 0, 1)))), vDe[1]];
+      const mirar = v => { if (v) camera(v[0], v[1], h0); else camera(); };
+      if (!livreMao) t.vista = w < 0.5 ? vDe : vPara;
+      mirar(vDe);
       const dDe = t.pDe(s), dPara = t.pPara(s);
       // quadro inteiro de uma vista: ela onde vale; nos furos dela, a outra onde vale; no pouco que sobra, ela mesma esticada
       const quadroDe = (frente, dF, tras, dT) => {
         gl.clear(gl.DEPTH_BUFFER_BIT); relevoGL(frente, dF, 1, tempo, true);
-        gl.clear(gl.DEPTH_BUFFER_BIT); relevoGL(tras, dT, 1, tempo, false, 0.45);      // a outra só entra onde está bem vista: de longe e de lado ela erra
+        if (!t.salto) { gl.clear(gl.DEPTH_BUFFER_BIT); relevoGL(tras, dT, 1, tempo, false, 0.45); }      // a outra só entra onde está bem vista (de longe e de lado ela erra), e só quando as duas estão no mesmo lugar
         gl.clear(gl.DEPTH_BUFFER_BIT); relevoGL(frente, dF, 1, tempo);
       };
       if (w < 1) quadroDe(t.de, dDe, t.para, dPara);
       if (w > 0) {       // no meio do caminho o quadro da chegada é montado à parte e entra por cima, aos poucos
         const a = w < 1 ? apoio() : null;
         if (a) { gl.bindFramebuffer(gl.FRAMEBUFFER, a.fb); gl.clear(gl.COLOR_BUFFER_BIT); }
+        mirar(vPara);
         quadroDe(t.para, dPara, t.de, dDe);
         if (a) {
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -501,6 +546,23 @@
       sujo = true;
     }
 
+    // A versão nítida da vista. Só vem se a tela pede mais do que a leve tem (no celular em pé, a leve já basta), espera os
+    // mapas de distância dos vizinhos (é com eles que a próxima caminhada sai na hora) e é largada se a pessoa for embora antes
+    let largarG = null, aquecendo = 0;
+    function nitidaSeFalta(agora) {
+      const c = atual;
+      if (!c || c.nitida || c.pedindo || !c.cena.facesG || agora < (c.espera || 0) || (aquecendo && agora < (c.espera || 0) + 1500)) return;
+      if (tela.width / (2 * Math.tan(hfov * RAD / 2)) < (ladoDe.get(c.cubo) || 1024) / 2 * (fina ? 1 : 1.12)) return;
+      const s = largarG = new AbortController();
+      c.pedindo = true;
+      enviarCubo(c.cena.facesG, false, () => atual === c && !s.signal.aborted, true, 'low', s.signal).then(t => {
+        c.pedindo = false;
+        if (!t) return;
+        if (atual !== c) { gl.deleteTexture(t); return; }
+        gl.deleteTexture(c.cubo); c.cubo = t; c.nitida = true; sujo = true;
+      }, () => { c.pedindo = false; });
+    }
+
     function desenhar(agora) {
       medir();
       if (virada) { if (mexendo || trans) virada = null; else { const q = suave(limitar((agora - virada.t0) / virada.dur, 0, 1)); yaw = volta(virada.y0 + virada.giro * q); pitch = virada.p0 + (virada.p1 - virada.p0) * q; sujo = true; if (q >= 1) virada = null; } }
@@ -517,6 +579,7 @@
         if (fixo !== null) trans.t0 = agora - fixo * trans.dur;          // ao soltar, a troca continua de onde parou
         sujo = true;
       }
+      if (!trans) nitidaSeFalta(agora);
       const mar = !reduz && atual && atual.aux.mar && !document.hidden;
       if (!sujo && !trans && !(mar && agora - ultimo >= 33)) return;
       ultimo = agora; sujo = false;
@@ -543,9 +606,13 @@
     // o: { olhar: () => [yaw, pitch, hfov] (lido na hora da troca; sem ele a direção não muda), relevo: false desliga a caminhada em relevo, via: [x, y] da planta por onde o caminho passa (porta), dur: ms da fusão (300 se faltar), calma: ms de espera antes de pedir a versão nítida, andar: bool, rumo: yaw da marca, filme: url, depois: [filmes dos próximos passos] }. Resolve quando a nova vista está inteira na tela.
     async function ir(cena, o = {}) {
       const minha = ++senha, vivo = () => minha === senha;
+      if (largarG) { largarG.abort(); largarG = null; }       // a vez é do que a pessoa pediu agora
+      // enquanto a vista de chegada não vem, a câmera já vira para o caminho: o toque responde na hora, com qualquer internet
+      const previa = o.andar && atual && !reduz && o.rumo !== undefined ? setTimeout(() => { if (vivo() && !trans && !mexendo && Math.abs(volta(o.rumo - yaw)) > 4) virar(o.rumo, pitch); }, 150) : 0;
       const rodar = o.filme && !reduz && atual ? abrirFilme(o.filme).catch(() => null) : null;
       if (atual && atual.cena.ponto !== cena.ponto) guardarFilmes([...(o.filme ? [o.filme] : []), ...(o.depois || [])]);      // a vez é deste passo: os outros filmes saem da frente
       const [cubo, aux] = await Promise.all([enviarCubo(cena.faces, true, vivo, false), auxiliares(cena)]);
+      clearTimeout(previa);
       if (!cubo) return false;
       if (!vivo()) { gl.deleteTexture(cubo); return false; }
       while (trans) { await quadro(); if (!vivo()) { gl.deleteTexture(cubo); return false; } }
@@ -554,7 +621,7 @@
       const para = { cena, cubo, aux }, de = atual;
       let modo = 'fundir', delta = null, dur = reduz ? 1 : o.dur || 300, vira = 0, giro = 0;
       if (de && de.cena.pos && cena.pos) { const a = de.cena.pos, b = cena.pos; delta = [b[0] - a[0], b[2] - a[2], -(b[1] - a[1])]; }
-      const olhar0 = [yaw, pitch, hfov];
+      let olhar0 = [yaw, pitch, hfov];
       let olhar = o.olhar ? o.olhar() : null;
       let passo = null;
       if (o.andar && de && !reduz && delta && Math.hypot(delta[0], delta[2]) > 0.3) {
@@ -562,28 +629,33 @@
         giro = volta(rumo - yaw);
         olhar = [rumo, olhar ? olhar[1] : pitch, olhar ? olhar[2] : hfov];
         const degrau = Math.abs(delta[1]) > 1.2 || Math.hypot(...delta) > LONGE;       // outro andar, ou longe demais: não se anda até lá, a vista vira, aproxima e funde
-        if (!filme && !degrau && o.relevo !== false) await Promise.race([Promise.all([de.aux.relevo, aux.relevo]), new Promise(r => setTimeout(r, 400))]);      // o mapa de distância costuma já estar guardado; se demorar, vai sem ele
+        // o mapa de distância é leve e costuma já estar guardado. Se ainda não chegou, espera por ele: a caminhada é sempre a mesma,
+        // com internet boa ou ruim. Só depois de 5 s (ou se ele falhar) a vista vira e funde
+        if (!filme && !degrau && o.relevo !== false) await Promise.race([Promise.all([de.aux.relevo, aux.relevo]), new Promise(r => setTimeout(r, 5000))]);
+        while (virada && vivo()) await quadro();       // a virada de espera termina antes: a caminhada parte dela, sem tranco
+        giro = volta(rumo - yaw);
         if (!vivo()) { gl.deleteTexture(cubo); return false; }
         if (!filme && !degrau && o.relevo !== false && de.aux.prof && aux.prof && !trans) {       // anda de verdade até lá
           modo = 'andar';
           const dist = Math.hypot(...delta), u = delta.map(v => v / dist), menos = (a, b) => a.map((v, i) => v - b[i]);
-          let lo, hi, pDe, pPara, curva = () => 0, L = dist;
+          let lo, hi, pDe, pPara, ponto, curva = () => 0, L = dist, d1 = u, d2 = u, L1 = dist, L2 = dist, dobra = 0, salto = 0;
           let via = o.via ? [o.via[0] - de.cena.pos[0], 0, -(o.via[1] - de.cena.pos[1])] : null;
           if (via && Math.hypot(via[0], via[2]) + Math.hypot(delta[0] - via[0], delta[2] - via[2]) > 1.5 * Math.hypot(delta[0], delta[2])) via = null;      // desvio grande demais não é porta: vai reto
           if (via) {
             // dois trechos por um ponto de passagem (o vão da porta, a volta da ilha), com a quina arredondada. A vista de saída vale
             // até a passagem e a de chegada dali em diante: a troca é ali. O olhar acompanha a curva um pouco antes dela
-            const d2v = menos(delta, via), L1 = Math.hypot(via[0], via[2]), L2 = Math.hypot(d2v[0], d2v[2]);
-            const d1 = via.map(v => v / L1), d2 = [d2v[0] / L2, 0, d2v[2] / L2], r = Math.min(0.45, 0.4 * L1, 0.4 * L2), rv = Math.min(1.1, 0.7 * L1, 0.7 * L2);
-            const dobra = volta(Math.atan2(d2[0], -d2[2]) / RAD - Math.atan2(d1[0], -d1[2]) / RAD);
+            const d2v = menos(delta, via); L1 = Math.hypot(via[0], via[2]); L2 = Math.hypot(d2v[0], d2v[2]);
+            d1 = via.map(v => v / L1); d2 = [d2v[0] / L2, 0, d2v[2] / L2];
+            const r = Math.min(0.45, 0.4 * L1, 0.4 * L2), rv = Math.min(1.1, 0.7 * L1, 0.7 * L2);
+            dobra = volta(Math.atan2(d2[0], -d2[2]) / RAD - Math.atan2(d1[0], -d1[2]) / RAD);
             L = L1 + L2;
-            pDe = s => {
-              const l = s * L, q = (l - (L1 - r)) / (2 * r), y = delta[1] * s;
+            ponto = l => {
+              const q = (l - (L1 - r)) / (2 * r), y = delta[1] * l / L;
               const p = l <= L1 - r ? d1.map(v => v * l) : l >= L1 + r ? via.map((v, i) => v + d2[i] * (l - L1))
                 : via.map((v, i) => (1 - q) * (1 - q) * (v - r * d1[i]) + 2 * q * (1 - q) * v + q * q * (v + r * d2[i]));
               return [p[0], y, p[2]];
             };
-            pPara = s => menos(pDe(s), delta);
+            pDe = s => ponto(s * L); pPara = s => menos(pDe(s), delta);
             curva = s => dobra * suave(limitar((s * L - (L1 - 1.3 * rv)) / (2 * rv), 0, 1));
             giro = volta(Math.atan2(d1[0], -d1[2]) / RAD - yaw);
             olhar = [volta(Math.atan2(d2[0], -d2[2]) / RAD), olhar[1], olhar[2]];
@@ -594,17 +666,31 @@
           } else {       // em linha reta, inteiro. Se há algo no caminho (uma parede fina, um móvel), a troca termina antes de a câmera chegar nele
             const aDe = Math.min(1, (livre(de.aux.mapa, u) - FOLGA) / dist), aPara = Math.min(1, livre(aux.mapa, u.map(v => -v)) / dist);
             const meio = limitar(Math.min(aDe - TROCA, (aDe + 1 - aPara) / 2), TROCA + 0.04, 0.7); lo = meio - TROCA; hi = meio + TROCA;
-            pDe = s => u.map(v => v * s * dist); pPara = s => u.map(v => -v * (1 - s) * dist);
+            ponto = l => u.map(v => v * l); pDe = s => ponto(s * dist); pPara = s => u.map(v => -v * (1 - s) * dist);
             giro = volta(reto - yaw); olhar = [reto, olhar[1], olhar[2]];
           }
-          dur = limitar(650 + 160 * L + 2 * Math.abs(giro), 850, 1600);
-          passo = { lo, hi, pDe, pPara, curva, L };
+          // Cada vista só anda até onde enxerga bem: pouco mais da metade do espaço livre à sua frente, no máximo ALCANCE, e sem
+          // dobrar a passagem. Se as duas juntas cobrem o caminho, a câmera anda ele inteiro, como acima. Se não cobrem (caminho
+          // longo, porta fechada, parede ou móvel no meio), cada uma faz só a sua parte: a de saída avança, a de chegada chega, e o
+          // trecho do meio, que nenhuma das duas viu, passa na fusão. Assim nada aparece atravessado nem esticado na tela
+          const aDe = Math.max(0.2, Math.min(alcanceDe(de.aux.mapa, d1), via ? L1 - BEIRA : L1));
+          const aPara = Math.max(0.2, Math.min(alcanceDe(aux.mapa, d2.map(v => -v)), via ? L2 - BEIRA : L2));
+          if (L - aDe - aPara > 0.25) {
+            salto = L - aDe - aPara;
+            const meio = limitar((aDe * (1 + TROCA) - aPara * TROCA) / (aDe + aPara), 0.42, 0.62); lo = meio - TROCA; hi = meio + TROCA;
+            pDe = s => ponto(Math.min(L, aDe * s / hi));
+            pPara = s => menos(ponto(Math.max(0, L - aPara * (1 - s) / (1 - lo))), delta);
+            curva = () => 0;       // cada vista olha para onde ela mesma anda: a de saída para a passagem, a de chegada já quase na direção final
+          }
+          dur = limitar(650 + 160 * (salto ? aDe + aPara + 1.5 : L) + 2 * Math.abs(giro), 850, 1600);
+          passo = { lo, hi, pDe, pPara, curva, L, salto, alcance: [aDe, aPara], assenta: Math.sign(dobra) * Math.min(Math.abs(dobra) * 0.25, 12) };
         } else {       // sem mapa: vira para onde está indo e funde
           modo = 'virar';
           vira = Math.abs(giro) < 3 ? 0 : limitar(Math.abs(giro) * 6, 200, 700); dur = vira + 450;
         }
       }
       if (olhar && !de) { [yaw, pitch, hfov] = olhar; olhar = null; }
+      olhar0 = [yaw, pitch, hfov];       // a virada de espera pode ter mexido na direção
       vel = [0, 0];
       if (filme) modo = 'filme';
       if (o.aoComecar) o.aoComecar(modo);
@@ -616,11 +702,9 @@
         }
         sujo = true;
       });
-      if (cena.facesG && vivo()) {          // a versão nítida chega depois e entra no lugar, sem piscar
-        const nitida = () => enviarCubo(cena.facesG, false, () => vivo() && atual === para, true).then(t => { if (!t) return; gl.deleteTexture(para.cubo); para.cubo = t; para.nitida = true; sujo = true; }, () => {});
-        // calma: quem está passando de hora em hora não espera a nítida de cada parada; ela só vem quando a pessoa para
-        if (o.calma) setTimeout(() => { if (vivo() && atual === para) nitida(); }, o.calma); else nitida();
-      }
+      // a versão nítida chega depois e entra no lugar, sem piscar (nitidaSeFalta). calma: quem está passando de hora em hora
+      // não espera a nítida de cada parada; ela só vem quando a pessoa para. Fora isso, 60 ms: os mapas dos vizinhos saem na frente
+      para.espera = performance.now() + (o.calma || 60);
       return true;
     }
 
@@ -685,14 +769,15 @@
       guardarFilmes,
       aquecer(cenas) {       // adianta o mapa de distância dos vizinhos, um de cada vez, para a caminhada começar no toque
         const fila = cenas.filter(c => c.prof && !doPonto.has(c.ponto)).slice(0, 8);
-        (function prox() { const c = fila.shift(); if (c && !parado) auxiliares(c).then(() => doPonto.get(c.ponto) ? doPonto.get(c.ponto).relevo : 0).then(() => setTimeout(prox, 120)); })();
+        aquecendo += fila.length;
+        (function prox() { const c = fila.shift(); if (!c) return; if (parado) { aquecendo -= fila.length + 1; return; } auxiliares(c).then(() => doPonto.get(c.ponto) ? doPonto.get(c.ponto).relevo : 0).then(() => { aquecendo--; setTimeout(prox, 30); }); })();
       },
       apressar() { if (trans && trans.modo === 'fundir') { const e = performance.now() - trans.t0; if (trans.dur - e > 90) { trans.t0 = performance.now() - e / trans.dur * (e + 90); trans.dur = e + 90; } } },      // chegou outro pedido no meio da fusão: ela termina em 90 ms, sem salto
       fixar(k) { fixo = k; sujo = true; },          // para conferência: congela a troca de vista num ponto do caminho (0 a 1); null solta
       olhar(y, p, h) { yaw = volta(y); pitch = limitar(p, -85, 85); if (h) hfov = limitar(h, 55, 110); vel = [0, 0]; sujo = true; },
       get yaw() { return yaw; }, get pitch() { return pitch; }, get hfov() { return hfov; },
       get andando() { return !!trans && trans.modo !== 'fundir'; },
-      estado: () => ({ yaw, pitch, hfov, trans: trans && trans.modo, junto: false, dur: trans && !trans.filme ? trans.dur : 0, filme: trans && trans.filme ? trans.vira + trans.filme.duration * 1000 + CHEGA : 0, buscando: !!(trans && trans.filme && trans.filme.seeking), nitida: !!(atual && atual.nitida), mar: !!(atual && atual.aux.mar), prof: !!(atual && atual.aux.prof), passo: trans && trans.modo === 'andar' ? [trans.L, trans.lo, trans.hi, trans.curva(1)].map(v => +v.toFixed(2)) : null, tela: [tela.width, tela.height] }),
+      estado: () => ({ yaw, pitch, hfov, trans: trans && trans.modo, junto: false, dur: trans && !trans.filme ? trans.dur : 0, filme: trans && trans.filme ? trans.vira + trans.filme.duration * 1000 + CHEGA : 0, buscando: !!(trans && trans.filme && trans.filme.seeking), nitida: !!(atual && atual.nitida), mar: !!(atual && atual.aux.mar), prof: !!(atual && atual.aux.prof), aquecendo, pedindo: !!(atual && atual.pedindo), passo: trans && trans.modo === 'andar' ? [trans.L, trans.lo, trans.hi, trans.curva(1), trans.salto, ...trans.alcance].map(v => +v.toFixed(2)) : null, tela: [tela.width, tela.height] }),
     };
   };
 })();

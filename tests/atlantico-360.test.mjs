@@ -37,6 +37,8 @@ test('mar e distância: o que o ponto anuncia existe em disco, e todo ponto tem 
     assert.ok(Array.isArray(p.pos) && p.pos.length === 3, nome);
     if (p.mar) assert.ok(existsSync(join(raiz, 'img', 'apoio', `${nome}__mar.png`)), `${nome}: mar`);
     if (p.prof) assert.ok(existsSync(join(raiz, 'img', 'apoio', `${nome}__prof.png`)), `${nome}: distância`);
+    // o passeio pede a versão leve do mapa de distância: 1024 no computador, 512 no celular (prof_leve.py)
+    if (p.prof) for (const n of [1024, 512]) assert.ok(existsSync(join(raiz, 'img', 'apoio', `${nome}__prof${n}.png`)), `${nome}: distância leve ${n}`);
   }
 });
 

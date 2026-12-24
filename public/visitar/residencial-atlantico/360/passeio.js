@@ -169,7 +169,7 @@
     const p = dados.pontos[a.ponto], b = dados.pontos[base(a.ponto)];
     return {
       id: idCena(a.ponto, a.hora, a.luz), ponto: a.ponto, faces: faces(a.ponto, a.hora, a.luz, 'm'), facesG: tam === 'g' && p.g ? faces(a.ponto, a.hora, a.luz, 'g') : null,
-      mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null, prof: p.prof ? './img/apoio/' + a.ponto + '__prof.png?v=' + dados.v : null,
+      mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null, prof: p.prof ? './img/apoio/' + a.ponto + '__prof{n}.png?v=' + dados.v : null,
       pos: p.pos ? [p.pos[0], p.pos[1], (b.pos || p.pos)[2]] : b.pos || null, altura: p.pos ? p.pos[2] - dados.mar_z : 10,      // para andar, a sacada de qualquer andar fica no piso do apartamento decorado
     };
   }
@@ -353,10 +353,12 @@
     } else for (const h of dados.horas) if (h !== a.hora) por(a.ponto, h, a.luz);
     const andares = dados.pontos[base(a.ponto)].andares;
     if (andares) for (const k of [p.andar + 1, p.andar - 1]) if (andares[k]) por(andares[k], a.hora, a.luz);
+    // antes de tudo, o mapa de distância dos vizinhos (leve): é o que deixa a caminhada sair no toque
+    motor.aquecer([prox, ...perto].filter(Boolean).map(pt => resolver(pt, a.hora, a.luz)).filter(Boolean).map(cena));
     let n = 0;
     (function prox1() {
       if (minha !== ficha) return;
-      if (n === vizinhos) { motor.guardarFilmes(filmes); motor.aquecer([prox, ...perto].filter(Boolean).map(pt => resolver(pt, a.hora, a.luz)).filter(Boolean).map(cena)); }
+      if (n === vizinhos) motor.guardarFilmes(filmes);
       if (n >= fila.length) return;
       const u = fila[n++];
       adiantar(u, () => { if (naFila.has(u)) vistos.add(u); prox1(); });
