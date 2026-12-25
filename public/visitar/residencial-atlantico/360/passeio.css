@@ -261,7 +261,7 @@ dialog::backdrop { background: rgba(6,23,31,.32); }
   .folha-topo { padding: 4px 8px 4px 20px; }
   .folha-topo h2 { font-size: 26px; }
   .abas { margin: 8px 12px 0; }
-  .abas button { padding: 0 6px; font-size: 14px; }
+  .abas button { min-width: 44px; padding: 0 1px; font-size: 14px; }      /* cinco áreas: a sobra da linha é repartida entre as abas (48 px ou mais de 345 px de tela para cima); o mínimo menor só faz a linha caber em 320 px */
   .folha-corpo { padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
   .folha-corpo ul { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .folha-corpo li button { padding: 6px 8px; font-size: 14px; text-align: center; }

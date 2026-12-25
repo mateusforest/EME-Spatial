@@ -1,5 +1,5 @@
 {
- "v": "12232346",
+ "v": "12250813",
  "tamanhos": {
   "m": 1024,
   "g": 2048
@@ -45,6 +45,11 @@
    "curto": "Prédio"
   },
   {
+   "id": "aerea",
+   "nome": "Vista aérea",
+   "curto": "Aérea"
+  },
+  {
    "id": "garagem",
    "nome": "Garagem"
   }
@@ -81,10 +86,18 @@
   "entrada",
   "calcadao",
   "praia",
+  "rua",
   "aerea",
+  "aerea_lateral",
+  "aerea_fundos",
+  "aerea_lateral2",
+  "aerea_topo",
   "garagem",
   "garagem_fundo",
-  "garagem2"
+  "garagem_entrada",
+  "portao_garagem",
+  "garagem2",
+  "portao_rampa"
  ],
  "planta": {
   "w": 539,
@@ -2650,6 +2663,16 @@
      "para": "calcadao",
      "yaw": 22.2,
      "pitch": -3.2
+    },
+    {
+     "para": "rua",
+     "yaw": -102.6,
+     "pitch": -9.4
+    },
+    {
+     "para": "portao_garagem",
+     "yaw": 180.0,
+     "pitch": -5.2
     }
    ],
    "pos": [
@@ -2811,8 +2834,8 @@
    }
   },
   "aerea": {
-   "nome": "Vista aérea",
-   "grupo": "predio",
+   "nome": "Vista aérea, frente",
+   "grupo": "aerea",
    "yaw": 160,
    "pitch": -8,
    "horas": {
@@ -2881,6 +2904,21 @@
      "para": "sacada",
      "yaw": 170.2,
      "pitch": -6.0
+    },
+    {
+     "para": "aerea_lateral",
+     "yaw": -141.6,
+     "pitch": -3.4
+    },
+    {
+     "para": "aerea_lateral2",
+     "yaw": 128.8,
+     "pitch": -4.1
+    },
+    {
+     "para": "aerea_topo",
+     "yaw": 176.1,
+     "pitch": 56.5
     }
    ],
    "pos": [
@@ -3471,6 +3509,11 @@
      "para": "garagem_fundo",
      "yaw": 94.6,
      "pitch": -12.0
+    },
+    {
+     "para": "garagem_entrada",
+     "yaw": -93.4,
+     "pitch": -25.2
     }
    ],
    "pos": [
@@ -3796,6 +3839,11 @@
      "para": "garagem2_leste",
      "yaw": 7.9,
      "pitch": -12.4
+    },
+    {
+     "para": "portao_rampa",
+     "yaw": -95.2,
+     "pitch": -16.3
     }
    ],
    "pos": [
@@ -5421,6 +5469,636 @@
    "base": "sacada_f2",
    "andar": 12,
    "par": "sacada_a12"
+  },
+  "rua": {
+   "nome": "Rua lateral",
+   "grupo": "predio",
+   "yaw": 90,
+   "pitch": 14,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "entrada",
+     "yaw": 77.4,
+     "pitch": -9.4
+    },
+    {
+     "para": "portao_garagem",
+     "yaw": 148.9,
+     "pitch": -5.0
+    }
+   ],
+   "pos": [
+    -22.8,
+    -9.0,
+    1.65
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "i18": "i06"
+   }
+  },
+  "aerea_lateral": {
+   "nome": "Vista aérea, rua lateral",
+   "grupo": "aerea",
+   "yaw": 88,
+   "pitch": -8,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "aerea",
+     "yaw": 38.4,
+     "pitch": 3.4
+    },
+    {
+     "para": "aerea_fundos",
+     "yaw": 142.6,
+     "pitch": 1.3
+    },
+    {
+     "para": "rua",
+     "yaw": 88.4,
+     "pitch": -42.2
+    },
+    {
+     "para": "portao_garagem",
+     "yaw": 108.1,
+     "pitch": -34.2
+    }
+   ],
+   "pos": [
+    -58.0,
+    -10.0,
+    32.0
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "i18": "i06"
+   }
+  },
+  "aerea_fundos": {
+   "nome": "Vista aérea, fundos",
+   "grupo": "aerea",
+   "yaw": 5,
+   "pitch": -9,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "aerea_lateral",
+     "yaw": -37.4,
+     "pitch": -1.3
+    },
+    {
+     "para": "aerea_lateral2",
+     "yaw": 39.5,
+     "pitch": -2.6
+    },
+    {
+     "para": "portao_rampa",
+     "yaw": -9.6,
+     "pitch": -37.3
+    }
+   ],
+   "pos": [
+    -6.0,
+    -78.0,
+    34.0
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "i18": "i06"
+   }
+  },
+  "aerea_lateral2": {
+   "nome": "Vista aérea, outro lado",
+   "grupo": "aerea",
+   "yaw": -88,
+   "pitch": -9,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "aerea_fundos",
+     "yaw": -140.5,
+     "pitch": 2.6
+    },
+    {
+     "para": "aerea",
+     "yaw": -51.2,
+     "pitch": 4.1
+    },
+    {
+     "para": "calcadao",
+     "yaw": -61.6,
+     "pitch": -26.4
+    }
+   ],
+   "pos": [
+    50.0,
+    -10.0,
+    30.0
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "i18": "i06"
+   }
+  },
+  "aerea_topo": {
+   "nome": "Vista aérea, de cima",
+   "grupo": "aerea",
+   "yaw": 148,
+   "pitch": -52,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "aerea",
+     "yaw": -3.9,
+     "pitch": -56.5
+    },
+    {
+     "para": "piscina",
+     "yaw": 143.5,
+     "pitch": -76.4
+    },
+    {
+     "para": "calcadao",
+     "yaw": 67.3,
+     "pitch": -81.5
+    }
+   ],
+   "pos": [
+    -14.0,
+    14.0,
+    80.0
+   ],
+   "mar": true,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "i18": "i06"
+   }
+  },
+  "garagem_entrada": {
+   "nome": "Garagem, entrada lateral",
+   "grupo": "garagem",
+   "yaw": -25,
+   "pitch": -6,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "portao_garagem",
+     "yaw": -90.0,
+     "pitch": -18.1
+    },
+    {
+     "para": "garagem_oeste",
+     "yaw": 86.6,
+     "pitch": -25.2
+    }
+   ],
+   "pos": [
+    -8.3,
+    -24.6,
+    1.72
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "v06": "v08",
+    "v10": "v08",
+    "v12": "v08",
+    "v14": "v08",
+    "v16": "v08",
+    "v18": "v08",
+    "i08": "v08",
+    "i10": "v08",
+    "i12": "v08",
+    "i14": "v08",
+    "i16": "v08",
+    "i18": "i06"
+   }
+  },
+  "portao_garagem": {
+   "nome": "Garagem, portão do térreo",
+   "grupo": "garagem",
+   "yaw": 90,
+   "pitch": 2,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "entrada",
+     "yaw": 0.0,
+     "pitch": -5.2
+    },
+    {
+     "para": "portao_rampa",
+     "yaw": 180.0,
+     "pitch": -9.6
+    },
+    {
+     "para": "rua",
+     "yaw": -31.1,
+     "pitch": -5.0
+    },
+    {
+     "para": "garagem_entrada",
+     "yaw": 90.0,
+     "pitch": -16.7
+    }
+   ],
+   "pos": [
+    -13.4,
+    -24.6,
+    1.65
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "i18": "i06"
+   }
+  },
+  "portao_rampa": {
+   "nome": "Garagem, portão do 2º pavimento",
+   "grupo": "garagem",
+   "yaw": 90,
+   "pitch": 2,
+   "horas": {
+    "v06": [
+     "on"
+    ],
+    "v08": [
+     "on"
+    ],
+    "v10": [
+     "on"
+    ],
+    "v12": [
+     "on"
+    ],
+    "v14": [
+     "on"
+    ],
+    "v16": [
+     "on"
+    ],
+    "v18": [
+     "on"
+    ],
+    "i06": [
+     "on"
+    ],
+    "i08": [
+     "on"
+    ],
+    "i10": [
+     "on"
+    ],
+    "i12": [
+     "on"
+    ],
+    "i14": [
+     "on"
+    ],
+    "i16": [
+     "on"
+    ],
+    "i18": [
+     "on"
+    ]
+   },
+   "marcas": [
+    {
+     "para": "portao_garagem",
+     "yaw": 0.0,
+     "pitch": -9.6
+    },
+    {
+     "para": "garagem2_rampa",
+     "yaw": 90.0,
+     "pitch": -27.4
+    }
+   ],
+   "pos": [
+    -13.4,
+    -34.1,
+    1.65
+   ],
+   "mar": false,
+   "prof": true,
+   "g": true,
+   "usa": {
+    "i18": "i06"
+   }
   }
  },
  "formato": "cubo",
