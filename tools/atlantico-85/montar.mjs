@@ -291,3 +291,34 @@ for (const [name,[offset,size,digest]] of Object.entries(clips)){
   if(bytes.length !== size || createHash('sha256').update(bytes).digest('hex') !== digest) throw Error('Material incompleto em '+name)
   writeFileSync(new URL(name,base),bytes)
 }
+
+// Visita com a Sofia. Verifique cada vídeo completo antes de publicar os dois percursos.
+const visita26 = new URL('../sofia-26/',base)
+mkdirSync(visita26,{recursive:true})
+const filmes26 = {
+  "0.mp4": [
+    4,
+    "f71ff4e8cee2ff4f0045852332217068f18de78238b482e90fa40c76316c6c49"
+  ],
+  "1.mp4": [
+    4,
+    "88ddb4783081a43ede4262aa3ff229e53d7e85ecd2af9f6577f2f3e10b31a4e7"
+  ],
+  "2.mp4": [
+    6,
+    "47abb534ad19d4a6275915b1755dd8ab1a55b49db8dd5cf250b83b47f114de82"
+  ],
+  "3.mp4": [
+    6,
+    "15626a78c20b08d68728891fe29358cc28797f5ac80f402be8863519539bdcf3"
+  ],
+  "4.mp4": [
+    6,
+    "1d4a08437dc6633f2cb5dda359f17995d9a28b464c2720047199ede01d0f779c"
+  ]
+}
+for(const [filme,[n,digest]] of Object.entries(filmes26)){
+  const bytes = Buffer.concat(Array.from({length:n},(_,i)=>read('../atlantico-26/'+filme+'.'+i)))
+  if(createHash('sha256').update(bytes).digest('hex') !== digest) throw Error('Vídeo incompleto em '+filme)
+  writeFileSync(new URL(filme,visita26),bytes)
+}
