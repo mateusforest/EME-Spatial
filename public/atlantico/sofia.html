@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta name="version" content="atlantico-sofia-26.4">
+<meta name="version" content="atlantico-sofia-orla-1">
 <base href="/atlantico/sofia-85/">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#081d2b">
@@ -187,14 +187,54 @@ button.room{padding:0;display:grid;grid-template-rows:64px 1fr;gap:6px;align-ite
  #visit.playing .current h2{font-size:clamp(24px,7.3vw,33px);margin:7px 0 0;line-height:1.05}
 }
 @media(max-width:359px){#visit.playing #player .tools button svg{display:none}}
-@media(max-aspect-ratio: 1/1){#visit:not(.playing) #cover{object-position:60% center}}
+@media(max-aspect-ratio: 1/1){#visit:not(.playing) #cover{object-position:50% center}}
  #visit.playing #movieFrame[hidden]{display:none!important}
- </style>
+ 
+/* Keep the last frame of the moving plan as the selection surface. */
+#sheet.onmap[open]{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;overflow:hidden;box-shadow:none;color:#fff;background:#071b26;transform:none;animation:none}
+#sheet.onmap::backdrop{background:#071b26;backdrop-filter:none}
+#sheet.onmap #sheetTop{position:absolute;inset:0 0 auto 0;height:0;border:0;padding:0;margin:0;background:none;z-index:6}
+#sheet.onmap #sheetTop>div{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#sheet.onmap #close{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));color:#fff;background:#03181f7a;border:1px solid #ffffff70;width:42px;min-height:42px}
+#sheet.onmap #panel,#sheet.onmap #panel>.stack{position:absolute;inset:0;padding:0;border:0;display:block;max-height:none;overflow:visible;margin:0}
+#sheet.onmap .atlas{width:min(100vw,177.77778dvh);height:min(56.25vw,100dvh);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:center/contain no-repeat url('/atlantico/sofia-orla/choice.webp');container-type:size}
+#sheet.onmap .plan{margin:0;padding:0;border:0;position:absolute;top:0;width:50%;height:100%;background:none;border-radius:0;display:block;animation:none}
+#sheet.onmap .plan:first-child{left:0}
+#sheet.onmap .plan:last-child{right:0}
+#sheet.onmap .plan .navy{display:block;position:absolute;inset:0;width:100%;height:100%;min-width:0;border-radius:0;background:none;border:0;padding:0;box-shadow:none;transform:none;color:#0c3038}
+#sheet.onmap .navy span{display:flex;align-items:center;justify-content:center;position:absolute;left:33.5%;top:68%;transform:translate(-50%,-50%);color:#092d36;font:600 clamp(12px,1.05vw,18px)/1.2 Arial,sans-serif;white-space:nowrap;background:#faf9f2;padding:0 1.4em;height:clamp(38px,3.5vw,58px);border-radius:100px;box-shadow:0 4px 25px #0016193b;transition:background .18s ease,box-shadow .18s ease}
+#sheet.onmap .navy span::after{content:'→';font-size:1.25em;margin-left:.7em}
+#sheet.onmap .plan:last-child span{left:66.5%}
+#sheet.onmap .navy:hover span,#sheet.onmap .navy:focus-visible span{background:#fff;box-shadow:0 0 0 5px #ffffff36}
+#sheet.onmap .mapOptions{position:absolute;bottom:max(4.5%,calc(12px + env(safe-area-inset-bottom)));left:5%;display:flex;align-items:center;gap:18px}
+#sheet.onmap .mapOptions button{color:white;border:0;border-bottom:1px solid #ffffff72;border-radius:0;background:none;font-size:clamp(12px,1vw,17px);min-height:35px;padding:0 2px}
+#sheet.onmap .askPlan{display:none}
+@media(max-aspect-ratio:6/5){
+ #sheet.onmap .atlas{top:42%}
+ #sheet.onmap .askPlan{display:block;position:absolute;top:calc(42% - 28.125vw - min(13dvh,100px));margin:auto;left:0;width:100%;font:normal clamp(24px,5.9vw,36px)/1.12 Georgia,serif;text-align:center;color:white}
+ #sheet.onmap .plan .navy{bottom:auto;height:calc(100% + 74px)}
+ #sheet.onmap .navy span,#sheet.onmap .plan:last-child span{left:50%;top:auto;bottom:12px;transform:translateX(-50%);width:92%;max-width:260px;height:48px;font-size:clamp(12px,3.4vw,16px)}
+ #sheet.onmap .mapOptions{justify-content:center;bottom:auto;left:0;right:0;top:calc(42% + 28.125vw + 78px)}
+ #sheet.onmap .mapOptions button{font-size:14px}
+}
+@media(max-aspect-ratio:6/5) and (min-aspect-ratio:1/1){
+ #sheet.onmap .askPlan{display:none}
+}
+@media(min-aspect-ratio:6/5) and (max-height:540px){
+ #sheet.onmap .mapOptions{left:4%;bottom:3%;gap:9px}
+ #sheet.onmap .mapOptions button{font-size:11px;min-height:30px}
+ #sheet.onmap .navy span{padding:0 .9em}
+}
+@media (max-width:600px) and (orientation:portrait) {
+ #visit:not(.playing) #cover{object-position:50% 44%}
+}
+
+</style>
 </head>
 <body>
 <main id="visit">
  <div id="screen">
-  <img id="cover" fetchpriority="high" src="/atlantico/sofia-26/film0.webp" alt="">
+  <img id="cover" fetchpriority="high" src="/atlantico/sofia-orla/cover.webp" alt="">
   <video playsinline webkit-playsinline id="movie" preload="auto" disablepictureinpicture hidden></video>
   <canvas id="movieFrame" width="1920" height="1080" hidden aria-hidden="true"></canvas><div class="veil"></div>
  </div>
@@ -235,7 +275,7 @@ button.room{padding:0;display:grid;grid-template-rows:64px 1fr;gap:6px;align-ite
 
 
 
-<script>const images={"01": "fotos/p15.webp", "02": "fotos/p16.webp", "andar": "fotos/p14.webp", "t\u00e9rreo": "fotos/p17.webp", "lazer": "fotos/p18.webp", "deck": "/atlantico/sofia-26/deck.webp", "sal\u00e3o": "fotos/salao2.webp", "academia": "fotos/academia.webp", "hall": "fotos/hall.webp", "lareira": "fotos/living2.webp", "a\u00e9rea": "fotos/aerea.webp", "quiosque": "fotos/quiosque.webp", "vista": "fotos/vista.webp", "fachada": "fotos/fachada.webp", "entrada": "/atlantico/sofia-26/entrada.webp", "0": "/atlantico/sofia-26/film0.webp", "1": "/atlantico/sofia-26/film1.webp", "2": "/atlantico/sofia-26/film2.webp", "3": "/atlantico/sofia-26/film3.webp", "4": "fotos/film4.webp", "5": "fotos/film5.webp", "capa": "/atlantico/sofia-26/film0.webp"},caps={"1": "/atlantico/sofia-26/cena1.webp", "2": "/atlantico/sofia-26/cena2.webp", "3": "/atlantico/sofia-26/cena3.webp", "4": "fotos/cena4.webp", "5": "fotos/cena5.webp", "6": "/atlantico/sofia-26/cena6.webp", "7": "fotos/cena7.webp", "8": "fotos/cena8.webp", "9": "fotos/cena9.webp", "10": "fotos/cena10.webp", "6-02": "/atlantico/sofia-26/cena6-02.webp", "7-02": "fotos/cena7-02.webp", "8-02": "fotos/cena8-02.webp", "9-02": "fotos/cena9-02.webp", "10-02": "fotos/cena10-02.webp", "11": "fotos/cena11.webp", "12": "/atlantico/sofia-26/cena12.webp", "13": "fotos/cena13.webp", "14": "fotos/cena14.webp", "15": "fotos/cena15.webp", "16": "fotos/cena16.webp", "17": "fotos/cena17.webp"};</script>
+<script>const images={"01": "fotos/p15.webp", "02": "fotos/p16.webp", "andar": "fotos/p14.webp", "t\u00e9rreo": "fotos/p17.webp", "lazer": "fotos/p18.webp", "deck": "/atlantico/sofia-26/deck.webp", "sal\u00e3o": "fotos/salao2.webp", "academia": "fotos/academia.webp", "hall": "fotos/hall.webp", "lareira": "fotos/living2.webp", "a\u00e9rea": "fotos/aerea.webp", "quiosque": "fotos/quiosque.webp", "vista": "fotos/vista.webp", "fachada": "fotos/fachada.webp", "entrada": "/atlantico/sofia-26/entrada.webp", "0": "/atlantico/sofia-orla/film0.webp", "1": "/atlantico/sofia-orla/film1.webp", "2": "/atlantico/sofia-26/film2.webp", "3": "/atlantico/sofia-26/film3.webp", "4": "fotos/film4.webp", "5": "fotos/film5.webp", "capa": "/atlantico/sofia-orla/cover.webp"},caps={"1": "/atlantico/sofia-orla/cena1.webp", "2": "/atlantico/sofia-orla/cena2.webp", "3": "/atlantico/sofia-orla/cena3.webp", "4": "/atlantico/sofia-orla/cena4.webp", "5": "/atlantico/sofia-orla/cena5.webp", "6": "/atlantico/sofia-26/cena6.webp", "7": "fotos/cena7.webp", "8": "fotos/cena8.webp", "9": "fotos/cena9.webp", "10": "fotos/cena10.webp", "6-02": "/atlantico/sofia-26/cena6-02.webp", "7-02": "fotos/cena7-02.webp", "8-02": "fotos/cena8-02.webp", "9-02": "fotos/cena9-02.webp", "10-02": "fotos/cena10-02.webp", "11": "fotos/cena11.webp", "12": "/atlantico/sofia-26/cena12.webp", "13": "fotos/cena13.webp", "14": "fotos/cena14.webp", "15": "fotos/cena15.webp", "16": "fotos/cena16.webp", "17": "fotos/cena17.webp"};</script>
 <script>const settings={phone:'554891590915',demo:false};
 const chapters=[
  [12,"Boas-vindas","entrada",4,[5,7,6,10],0.42,[[2.38,"Oi, eu sou a Sofia."],[6.53,"Hoje eu vou te mostrar o Residencial Atlântico."],[8.64,"Mas, antes de entrar…"],[11.3,"dá uma olhada atrás de você."]]],
@@ -285,7 +325,7 @@ const questions=[
  ['Qual é a posição solar?','As duas plantas têm frente para o mar. A orientação exata deve ser confirmada no projeto da unidade.','sol solar posicao sol manha tarde nasce norte leste iluminacao','living'],
  ['A lareira já vem instalada?','O living tem espera para lareira. A imagem do living ilustra uma possibilidade de instalação. Um dos nossos corretores pode conferir o memorial da unidade com você.','lareira espera inverno fogo lenha aquecimento instalada','contact']
 ];
-const synced={"0": [[0, 13.541666666666666, 23.5], [[3.83, 5.85, "Oi, eu sou a Sofia."], [6.09, 8.93, "Hoje eu vou te mostrar o Residencial Atlântico."], [9.37, 11.58, "Mas, antes de entrar…"], [11.623, 13.376, "dá uma olhada atrás de você."], [14.1, 16.47, "Essa é a praia de Balneário Rincão."], [16.63, 17.9, "Pra chegar na areia,"], [17.94, 19.81, "é só atravessar a avenida."], [20.02, 21.62, "Guarda bem essa vista."]], []], "2": [[0, 12, 25.041666666666664, 34, 42.625, 49.041666666666664], [[0.14, 1.44, "Esse é o final um."], [1.82, 2.89, "De frente pro mar,"], [3.16, 5.89, "a cozinha e a mesa de jantar ficam à esquerda."], [6.06, 7.92, "O estar fica à direita."], [12.42, 15, "Lembra da praia que eu te mostrei lá embaixo?"], [16.86, 20.14, "Agora imagina tomar o primeiro café do dia aqui."], [20.61, 23.39, "E logo ali fica a churrasqueira."], [25.21, 28.73, "Da bancada dá pra conversar com quem tá no sofá."], [29.91, 32.95, "E ficar de olho em quem tá de olho no lanche."], [33.94, 35.53, "São três suítes."], [35.9, 38.86, "A primeira e a terceira têm sacada própria."], [39.72, 42.34, "Agora, quem fica com qual?"], [43.84, 46.88, "Bom, essa parte eu deixo com vocês."]], []], "3": [[0, 12, 25.041666666666664, 34, 42.625, 49.041666666666664], [[0.07, 1.64, "Esse é o final dois."], [1.78, 3.24, "De frente pro mar,"], [3.28, 6.68, "a cozinha e a mesa de jantar ficam à direita."], [6.75, 9.13, "O estar fica à esquerda."], [12.38, 15.22, "Lembra da praia que eu te mostrei lá embaixo?"], [16.79, 20.21, "Agora imagina tomar o primeiro café do dia aqui."], [20.38, 23.41, "E logo ali fica a churrasqueira."], [25.11, 28.88, "Da bancada dá pra conversar com quem tá no sofá."], [29.83, 33.32, "E ficar de olho em quem tá de olho no lanche."], [33.97, 35.64, "São três suítes."], [35.81, 39.05, "A primeira e a terceira têm sacada própria."], [39.65, 42.55, "Agora, quem fica com qual?"], [43.78, 47.05, "Bom, essa parte eu deixo com vocês."]], []], "1": [[0, 7, 19, 29], [[3.41, 6.48, "Disseram que vinham só passar o fim de semana."], [10.46, 12.61, "Olha a altura desse hall."], [13.43, 15.0, "Agora vem por aqui."], [15.07, 16.75, "Enquanto o elevador não chega,"], [16.81, 18.51, "eu quero te mostrar uma coisa."], [18.9, 21.3, "São dois apartamentos por andar."], [21.47, 23.71, "Os dois ficam de frente pro mar."], [23.78, 25.72, "As plantas são espelhadas."], [25.89, 27.92, "Qual você quer conhecer primeiro?"]], []], "4": [[0, 9, 20, 29, 38], [[0.158, 2.808, "A academia já vem equipada."], [3.978, 6.658, "Agora, se você prefere caminhar na praia,"], [6.778, 8.768, "o caminho você já conhece."], [9.098, 10.878, "Aqui no primeiro pavimento,"], [10.948, 14.388, "a piscina tem prainha e vista pro mar."], [15.008, 16.968, "E ali do lado do salão,"], [17.018, 18.698, "fica o quiosque."], [22.238, 25.338, "Eu ia só mostrar a churrasqueira…"], [29.018, 30.938, "Pra reunir a família toda,"], [31.018, 33.698, "o salão de festas já vem mobiliado."], [33.868, 36.648, "E o almoço já tá a caminho."]], []], "5": [[0, 16, 23, 42], [[5.96, 8.63, "Lembra que eu pedi pra guardar essa vista?"], [9.82, 11.82, "Agora imagina ela em julho."], [12.24, 15.64, "O living já vem preparado pra receber uma lareira."], [17.31, 18.38, "E olha só…"], [19.29, 21.85, "Aquele fim de semana virou tradição."], [23.8, 26.16, "Qual planta combina mais com a sua família?"], [26.61, 28.74, "Me conta como você pensa em pagar."], [29.12, 31.7, "Eu preparo a proposta pra você conversar"], [31.71, 33.44, "com um dos nossos corretores."], [33.95, 36.33, "Escolhemos cada um com muito cuidado"], [36.92, 39.17, "pra te receber à altura do Atlântico."]], []]};
+const synced={"0": [[0, 6.32, 14.833333333333334], [[0.78, 2.85, "Oi, eu sou a Sofia."], [2.95, 5.88, "Hoje eu vou te mostrar o Residencial Atlântico."], [6.41, 8.97, "Essa é a praia de Balneário Rincão."], [9.0, 10.28, "Pra chegar na areia,"], [10.32, 12.21, "é só atravessar a avenida."], [12.36, 13.99, "Guarda bem essa vista."]], []], "2": [[0, 12, 25.041666666666664, 34, 42.625, 49.041666666666664], [[0.14, 1.44, "Esse é o final um."], [1.82, 2.89, "De frente pro mar,"], [3.16, 5.89, "a cozinha e a mesa de jantar ficam à esquerda."], [6.06, 7.92, "O estar fica à direita."], [12.42, 15, "Lembra da praia que eu te mostrei lá embaixo?"], [16.86, 20.14, "Agora imagina tomar o primeiro café do dia aqui."], [20.61, 23.39, "E logo ali fica a churrasqueira."], [25.21, 28.73, "Da bancada dá pra conversar com quem tá no sofá."], [29.91, 32.95, "E ficar de olho em quem tá de olho no lanche."], [33.94, 35.53, "São três suítes."], [35.9, 38.86, "A primeira e a terceira têm sacada própria."], [39.72, 42.34, "Agora, quem fica com qual?"], [43.84, 46.88, "Bom, essa parte eu deixo com vocês."]], []], "3": [[0, 12, 25.041666666666664, 34, 42.625, 49.041666666666664], [[0.07, 1.64, "Esse é o final dois."], [1.78, 3.24, "De frente pro mar,"], [3.28, 6.68, "a cozinha e a mesa de jantar ficam à direita."], [6.75, 9.13, "O estar fica à esquerda."], [12.38, 15.22, "Lembra da praia que eu te mostrei lá embaixo?"], [16.79, 20.21, "Agora imagina tomar o primeiro café do dia aqui."], [20.38, 23.41, "E logo ali fica a churrasqueira."], [25.11, 28.88, "Da bancada dá pra conversar com quem tá no sofá."], [29.83, 33.32, "E ficar de olho em quem tá de olho no lanche."], [33.97, 35.64, "São três suítes."], [35.81, 39.05, "A primeira e a terceira têm sacada própria."], [39.65, 42.55, "Agora, quem fica com qual?"], [43.78, 47.05, "Bom, essa parte eu deixo com vocês."]], []], "1": [[0, 7, 19, 31.333333333333332], [[3.39, 6.36, "Disseram que vinham só passar o fim de semana."], [8.16, 10.02, "Olha a altura desse hall."], [10.36, 11.62, "Agora vem por aqui."], [13.44, 15.05, "Enquanto o elevador não chega,"], [15.08, 16.62, "eu quero te mostrar uma coisa."], [18.86, 21.25, "São dois apartamentos por andar."], [21.92, 24.1, "Os dois ficam de frente pro mar."], [24.57, 26.26, "As plantas são espelhadas."], [28.2, 30.04, "Qual você quer conhecer primeiro?"]], []], "4": [[0, 9, 20, 29, 38], [[0.158, 2.808, "A academia já vem equipada."], [3.978, 6.658, "Agora, se você prefere caminhar na praia,"], [6.778, 8.768, "o caminho você já conhece."], [9.098, 10.878, "Aqui no primeiro pavimento,"], [10.948, 14.388, "a piscina tem prainha e vista pro mar."], [15.008, 16.968, "E ali do lado do salão,"], [17.018, 18.698, "fica o quiosque."], [22.238, 25.338, "Eu ia só mostrar a churrasqueira…"], [29.018, 30.938, "Pra reunir a família toda,"], [31.018, 33.698, "o salão de festas já vem mobiliado."], [33.868, 36.648, "E o almoço já tá a caminho."]], []], "5": [[0, 16, 23, 42], [[5.96, 8.63, "Lembra que eu pedi pra guardar essa vista?"], [9.82, 11.82, "Agora imagina ela em julho."], [12.24, 15.64, "O living já vem preparado pra receber uma lareira."], [17.31, 18.38, "E olha só…"], [19.29, 21.85, "Aquele fim de semana virou tradição."], [23.8, 26.16, "Qual planta combina mais com a sua família?"], [26.61, 28.74, "Me conta como você pensa em pagar."], [29.12, 31.7, "Eu preparo a proposta pra você conversar"], [31.71, 33.44, "com um dos nossos corretores."], [33.95, 36.33, "Escolhemos cada um com muito cuidado"], [36.92, 39.17, "pra te receber à altura do Atlântico."]], []]};
 
 'use strict';
 const $=id=>document.getElementById(id);
@@ -302,7 +342,7 @@ function icon(id){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 const img=k=>images[k.replace('planta-','').replace('-mini','')];
 
-function localVideo(k){return k==='5'||k==='5-01'?'5.mp4?v=85r3':'/atlantico/sofia-26/'+k+'.mp4?v=26.4'}
+function localVideo(k){if(k==='0'||k==='1')return '/atlantico/sofia-orla/'+k+'.mp4?v=orla-1';return k==='5'||k==='5-01'?'5.mp4?v=85r3':'/atlantico/sofia-26/'+k+'.mp4?v=26.4'}
 const movie=$('movie'),sheet=$('sheet'),panel=$('panel'),space=$('space'),url=new URL(location.href);
 let idx=-1,final=['01','02'].includes(url.searchParams.get('final'))?url.searchParams.get('final'):'',cc=true,resume=false,deciding=false;
 let draft={},noticeTimer,openedBy=null;
@@ -314,6 +354,7 @@ function btn(label,click,cls='outline'){
  const el=node('button',cls,label);el.type='button';el.onclick=click;return el
 }
 function modal(title,over,wide=false){
+ sheet.classList.remove('onmap');
  if(!sheet.open){resume=idx>=0&&!movie.paused&&!movie.ended;movie.pause();openedBy=document.activeElement}
  $('heading').textContent=title;$('over').textContent=over;sheet.classList.toggle('wide',wide);
  panel.replaceChildren();if(!sheet.open)sheet.showModal();$('heading').focus({preventScroll:true});panel.scrollTop=0;
@@ -321,7 +362,7 @@ function modal(title,over,wide=false){
 }
 function dismiss(keep=true){
  if(!sheet.open)return;
- sheet.close();if(keep&&resume&&idx>=0)play();resume=false;
+ sheet.close();sheet.classList.remove("onmap");if(keep&&resume&&idx>=0)play();resume=false;
  if(openedBy?.isConnected)openedBy.focus({preventScroll:true});
 }
 $('close').onclick=()=>dismiss();
@@ -380,7 +421,9 @@ function actualTiming(){
  const parts=scenes[idx].parts.map((p,i)=>({...p,start:starts[i],end:starts[i+1]}));
  return {parts,duration:starts.at(-1),subs,pos}
 }
+const choicePoster=new Image();
 function go(i,id=0,at=0){
+ if(i===1&&!choicePoster.getAttribute('src'))choicePoster.src='/atlantico/sofia-orla/choice.webp';
  if(i<0)return goHome();
  $('visit').classList.remove('quiet');
  dismiss(false);note('');deciding=false;idx=i;if(isApt())setFinal(i===2?'01':'02');
@@ -416,7 +459,25 @@ function forward(){
  if(idx===4)return go(5);
  offer()
 }
+function chooseOnPlan(){
+ const box=modal('Qual você quer visitar?','Residencial Atlântico');
+ sheet.classList.add('onmap');
+ const map=node('div','atlas');
+ box.append(node('p','askPlan','Qual você quer visitar?'),map);
+ for(const f of ['01','02']){
+  const target=node('article','plan');
+  const open=btn('',()=>visitFinal(f,6),'navy');
+  open.setAttribute('aria-label','Visitar final '+f+' · Cozinha à '+side(f));
+  open.append(node('span','','Visitar final '+f));
+  target.append(open);map.append(target);
+ }
+ const options=node('div','mapOptions');
+ options.append(btn('Comparar plantas',()=>choose(6)),btn('Rever animação',()=>go(1,5,19)));
+ box.append(options)
+}
+
 function decision(){
+ if(idx===1 && movie.ended)return chooseOnPlan();
  if(idx!==5)return forward();
  const box=modal('Qual é o próximo passo?','Residencial Atlântico');
  box.append(btn('Montar proposta',()=>offer(),'navy'),btn('Comparar plantas',()=>choose()),btn('Explorar em 360°',()=>final?open360(final):choose()),btn('Falar com um corretor',()=>contact('Quero conhecer as condições de venda.')),btn('Rever a visita',goHome))
@@ -442,17 +503,17 @@ movie.addEventListener('pause',()=>{$('visit').classList.remove('quiet')});
 movie.addEventListener('playing',revealTitle);
 function time(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 let scrubbing=false;
-const totalTime=4357/24;
+const totalTime=4205/24;
 function updateBar(seconds){
  const u=Math.min(1,seconds/totalTime);
  $('seek').value=Math.round(1000*u);$('seek').style.setProperty('--played',100*u+'%');
- $('clock').textContent=time(seconds)+' / 3:01';
- $('seek').setAttribute('aria-valuetext',time(seconds)+' de 3:01')
+ $('clock').textContent=time(seconds)+' / 2:55';
+ $('seek').setAttribute('aria-valuetext',time(seconds)+' de 2:55')
 }
 function refresh(){
  if(idx<0)return;
  const len=Number.isFinite(movie.duration)?movie.duration:0,t=movie.currentTime,frac=len?t/len:0;
- const offset=[0,564,1260,1260,2437,3349][idx]/24;
+ const offset=[0,356,1108,1108,2285,3197][idx]/24;
  if(!scrubbing)updateBar(offset+(pending??t));
  const scene=actualTiming(),now=pending??frac*scene.duration;
  current=byTime(scene,now);
@@ -484,12 +545,12 @@ $('seek').oninput=()=>{scrubbing=true;updateBar(Number($('seek').value)*totalTim
 $('seek').onpointercancel=()=>{scrubbing=false;refresh()};
 $('seek').onchange=()=>{
  scrubbing=false;
- const t=Math.min(4356/24,Number($('seek').value)*totalTime/1000);
- if(t>=1260/24 && t<2437/24 && !final){
-   refresh();return choose(synced[2][0].slice(1).reduce((id,end)=>id+(t-1260/24>=end?1:0),6));
+ const t=Math.min(4204/24,Number($('seek').value)*totalTime/1000);
+ if(t>=1108/24 && t<2285/24 && !final){
+   refresh();return choose(synced[2][0].slice(1).reduce((id,end)=>id+(t-1108/24>=end?1:0),6));
  }
- const target=t<564/24?0:t<1260/24?1:t<2437/24?last(final):t<3349/24?4:5;
- const at=t-[0,564,1260,1260,2437,3349][target]/24;
+ const target=t<356/24?0:t<1108/24?1:t<2285/24?last(final):t<3197/24?4:5;
+ const at=t-[0,356,1108,1108,2285,3197][target]/24;
  if(target!==idx)return go(target,0,at);
  if(Number.isFinite(movie.duration)){movie.currentTime=at;refresh()}
 };
@@ -674,7 +735,7 @@ else if(parent!==window&&!url.searchParams.has('cena'))go(0);
  }
  if(url.searchParams.get('cena')==='pergunta'){
    $('start').textContent='Assistir à pergunta';
-   $('start').onclick=()=>go(1,5,25.6);
+   $('start').onclick=()=>go(1,5,19);
  }
 </script>
 </body></html>

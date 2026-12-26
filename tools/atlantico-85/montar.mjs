@@ -322,3 +322,22 @@ for(const [filme,[n,digest]] of Object.entries(filmes26)){
   if(createHash('sha256').update(bytes).digest('hex') !== digest) throw Error('Vídeo incompleto em '+filme)
   writeFileSync(new URL(filme,visita26),bytes)
 }
+
+// Abertura sobre a orla e escolha no próprio quadro animado.
+const orla = new URL('../sofia-orla/',base)
+mkdirSync(orla,{recursive:true})
+const visitaOrla = {
+  "0.mp4": [
+    3,
+    "b12939b6897273e77665a801d7c8ec5104a83cf601fbde16327ff6f9686e2b7f"
+  ],
+  "1.mp4": [
+    6,
+    "b14bdf8914785f8bf3a96c3161cf8730715aa38332c1204cffbd05ae9660adc2"
+  ]
+}
+for(const [name,[n,digest]] of Object.entries(visitaOrla)){
+  const clip = Buffer.concat(Array.from({length:n},(_,i)=>read('../atlantico-orla/'+name+'.'+i)))
+  if(createHash('sha256').update(clip).digest('hex') !== digest) throw Error('Vídeo incompleto em '+name)
+  writeFileSync(new URL(name,orla),clip)
+}
