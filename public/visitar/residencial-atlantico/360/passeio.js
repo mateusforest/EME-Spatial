@@ -219,14 +219,9 @@
     let de = atual.ponto;
     depois = [];
     for (const n of c) {
-      const r = resolver(n, pref.hora, pref.luz), u = filmeDe(de, n, atual.hora);
-      if (r && n !== c[0]) for (const f of faces(r.ponto, r.hora, r.luz, 'm')) adiantar(f);
+      const u = filmeDe(de, n, atual.hora);
       if (u && n !== c[0]) depois.push(u);
       de = n;
-    }
-    // Prepare o relevo dos próximos trechos durante o primeiro deslocamento.
-    if (c.length > 1 && !navigator.connection?.saveData) {
-      motor.aquecer(c.slice(1).map(n => resolver(n, pref.hora, pref.luz)).filter(Boolean).map(cena));
     }
     rota = c; passo();
   }
@@ -272,6 +267,7 @@
     const aoComecar = () => {
       comecou = true;
       clearTimeout(relogio); if (!dicaNoAr) calar();
+      if (!pendente) antecipar(alvo, mesmo);
       if (mesmo) return;
       if (o.voltando) passos.pop(); else if (de) { passos.push({ ponto: de.ponto, olhar: [motor.yaw, motor.pitch, motor.hfov] }); if (passos.length > 40) passos.shift(); }
     };
@@ -338,7 +334,45 @@
   }
 
   // Deixa em cache o que a pessoa tende a pedir em seguida: a outra luz, o próximo ambiente, as outras horas e os vizinhos.
-  const adiantar = (u, feito) => { const im = new Image(); im.fetchPriority = 'low'; im.onload = im.onerror = feito || null; im.src = u; };
+  // Uma vista por vez. As seis faces compartilham a latência da conexão.
+  // O motor consome o mesmo pedido em curso se a pessoa tocar antes da chegada.
+  const preparando = new Map();
+  function preparar(r) {
+    if (!r) return Promise.resolve();
+    const c = cena(r), chave = c.faces[5];
+    if (vistos.has(chave)) return Promise.resolve();
+    if (!preparando.has(chave)) {
+      const pedido = Promise.all(c.faces.map(motor.adiantar))
+        .then(ok => { if (ok.every(Boolean)) vistos.add(chave); })
+        .finally(() => preparando.delete(chave));
+      preparando.set(chave, pedido);
+    }
+    return preparando.get(chave);
+  }
+
+  // Seguir pode começar por um corredor ou rampa, não pelo destino final.
+  function proximoTrecho(a) {
+    const fim = seguinte(a.ponto);
+    const via = !reduz && caminho(a.ponto, fim, 4);
+    return resolver(noAndar(via ? via[0] : fim), a.hora, pref.luz);
+  }
+  const outraLuz = a => dados.pontos[a.ponto].horas[a.hora].includes('off')
+    ? resolver(a.ponto, a.hora, a.luz === 'on' ? 'off' : 'on') : null;
+
+  function antecipar(a, mesmo) {
+    if (navigator.connection?.saveData || document.hidden) return;
+    if (rota.length) {
+      const r = resolver(noAndar(rota[0]), a.hora, pref.luz);
+      if (r) { preparar(r); motor.aquecer([cena(r)]); }
+      return;
+    }
+    if (mesmo) return; // durante o ajuste do sol, espere a pessoa parar antes de baixar alternativas
+    const luz = primeira && outraLuz(a);
+    if (luz) { preparar(luz); return; }
+    const r = proximoTrecho(a);
+    if (r) { preparar(r); motor.aquecer([cena(r)]); }
+  }
+
   function precarregar() {
     if (navigator.connection && navigator.connection.saveData) return;
     const minha = ++ficha, a = atual, fila = [], naFila = new Set();
@@ -346,20 +380,24 @@
       const r = resolver(pt, h, l);
       if (!r) return;
       const u = arquivo(r.ponto, r.hora, r.luz);
-      if (!vistos.has(u) && !naFila.has(u)) { naFila.add(u); fila.push(...faces(r.ponto, r.hora, r.luz, 'm')); }
+      if (!vistos.has(u) && !naFila.has(u)) { naFila.add(u); fila.push(r); }
     };
-    // primeiro para onde dá para andar; depois os filmes do caminho, em fila própria, e as outras luzes, horas e andares
+    // Depois da chegada, priorize a outra luz e o controle em uso.
     const p = dados.pontos[a.ponto], perto = (p.marcas || []).filter(m => dados.pontos[m.para]).map(m => destino(a.ponto, m.para)), prox = seguinte(a.ponto);
     perto.sort((x, y) => (y === prox) - (x === prox));
+    const trecho = proximoTrecho(a), luz = outraLuz(a);
+    if (luz) por(luz.ponto, luz.hora, luz.luz);
+    if (trecho && !solAtivo) por(trecho.ponto, trecho.hora, trecho.luz);
     if (sol && solAtivo) {       // mexendo no sol: as outras horas deste ponto primeiro, da mais próxima à mais distante
       const hs = horariosDe(a.hora[0]), i = hs.indexOf(a.hora.slice(1));
       for (let d = 1; d < hs.length; d++) for (const k of [i + d, i - d]) if (hs[k] !== undefined) por(a.ponto, a.hora[0] + hs[k], a.luz);
     }
-    por(prox, a.hora, a.luz);
-    for (const n of perto) por(n, a.hora, a.luz);
+    if (trecho && solAtivo) por(trecho.ponto, trecho.hora, trecho.luz);
+    por(prox, a.hora, pref.luz);
+    for (const n of perto) por(n, a.hora, pref.luz);
     const filmes = [...depois, ...perto.map(n => filmeDe(a.ponto, n, a.hora)).filter(Boolean)], vizinhos = fila.length;
     if (p.par) por(p.par, a.hora, a.luz);
-    por(a.ponto, a.hora, a.luz === 'on' ? 'off' : 'on');
+
     if (sol) {       // a barra do sol anda de parada em parada: as duas vizinhas e a mesma hora na outra estação
       const hs = horariosDe(a.hora[0]), i = hs.indexOf(a.hora.slice(1));
       for (const k of [i + 1, i - 1]) if (hs[k] !== undefined) por(a.ponto, a.hora[0] + hs[k], a.luz);
@@ -367,16 +405,18 @@
     } else for (const h of dados.horas) if (h !== a.hora) por(a.ponto, h, a.luz);
     const andares = dados.pontos[base(a.ponto)].andares;
     if (andares) for (const k of [p.andar + 1, p.andar - 1]) if (andares[k]) por(andares[k], a.hora, a.luz);
-    // antes de tudo, o mapa de distância dos vizinhos (leve): é o que deixa a caminhada sair no toque
-    motor.aquecer([prox, ...perto].filter(Boolean).map(pt => resolver(pt, a.hora, a.luz)).filter(Boolean).map(cena));
+    // Não dispute a rede com toques rápidos, luz ou o próximo passo da caminhada.
     let n = 0;
-    (function prox1() {
-      if (minha !== ficha) return;
+    async function continuar() {
+      if (minha !== ficha || document.hidden) return;
       if (n === vizinhos) motor.guardarFilmes(filmes);
       if (n >= fila.length) return;
-      const u = fila[n++];
-      adiantar(u, () => { if (naFila.has(u)) vistos.add(u); prox1(); });
-    })();
+      const r = fila[n++];
+      if (r.ponto !== a.ponto) motor.aquecer([cena(r)]);
+      await preparar(r);
+      if (minha === ficha) setTimeout(continuar, 180);
+    }
+    setTimeout(continuar, 550);
   }
 
   // ---------------------------------------------------------------- interface
@@ -562,6 +602,11 @@
   function abrirSol(sim) {
     const b = $('#abrir-sol');
     if ((b.getAttribute('aria-expanded') === 'true') === sim) return;
+    if (atual && !ocupado && !navigator.connection?.saveData) {
+      solAtivo = sim;
+      if (sim) preparar(outraLuz(atual));
+      precarregar();
+    }
     b.setAttribute('aria-expanded', String(sim)); $('#sol').classList.toggle('aberto', sim); medirLivre(); porMarcas();
   }
 

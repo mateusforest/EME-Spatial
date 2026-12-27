@@ -139,7 +139,22 @@
       pedir(url, { signal: a.signal, cache: 'force-cache', priority: prio }).then(certo(b), falhou);
     });
   }
+  // Somente as faces da próxima vista. Não decodifique imagens especulativas.
+  const emCurso = new Map();
+  function adiantar(url) {
+    if (!emCurso.has(url)) {
+      const pedido = pedir(url, { cache: 'force-cache', priority: 'low' })
+        .finally(() => emCurso.delete(url));
+      emCurso.set(url, pedido);
+    }
+    return emCurso.get(url).then(() => true, () => false);
+  }
   function baixarUma(url, prio, sinal) {
+    if (self.createImageBitmap && emCurso.has(url)) {
+      const normal = () => buscarVista(url, prio, sinal);
+      return Promise.race([emCurso.get(url), new Promise(r => setTimeout(r, PACIENCIA, null))])
+        .then(b => b || normal(), normal).then(b => createImageBitmap(b));
+    }
     if (self.createImageBitmap) return buscarVista(url, prio, sinal).then(b => createImageBitmap(b));
     return new Promise((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => erro(new Error(url)); im.src = url; });
   }
@@ -243,6 +258,7 @@
     // Vira uma textura de MW x MH com o mais perto de cada célula (objeto fino não some) e fica também na memória, para medir o caminho
     async function lerProf(url) {
       const im = await baixar(url), w = im.width, h = im.height;
+      let inicio = performance.now();
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); if (im.close) im.close();
       const px = x.getImageData(0, 0, w, h).data, d = new Float32Array(MW * MH).fill(500);
@@ -253,9 +269,9 @@
           if (inv > 0.004) { const r = Math.max(0.3, 2 / inv - 2); if (r < d[k]) d[k] = r; }
         }
       }
+      // Em CPUs lentas, distribua o cálculo do relevo sem reduzir a resolução.
+      if (performance.now() - inicio > 6) { await quadro(); inicio = performance.now(); }
       if (!pr) montarRelevo();
-      const t = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
       // versão lisa do mapa (o inverso da distância, borrado): é com ela que se preenche o que nenhuma das duas vistas viu, sem rasgar a imagem em fiapos
       const liso = new Float32Array(MW * MH), tmp = new Float32Array(MW * MH), R = Math.round(MW / 100), n = 2 * R + 1;
       for (let k = 0; k < liso.length; k++) liso[k] = 1 / d[k];
@@ -265,14 +281,18 @@
           for (let i = -R; i <= R; i++) s += liso[J + (i + MW) % MW];
           for (let i = 0; i < MW; i++) { tmp[J + i] = s / n; s += liso[J + (i + R + 1) % MW] - liso[J + (i - R + MW) % MW]; }
         }
+        if (performance.now() - inicio > 6) { await quadro(); inicio = performance.now(); }
         for (let i = 0; i < MW; i++) {       // na vertical, parando nas bordas
           let s = 0;
           for (let j = -R; j <= R; j++) s += tmp[limitar(j, 0, MH - 1) * MW + i];
           for (let j = 0; j < MH; j++) { liso[j * MW + i] = s / n; s += tmp[Math.min(MH - 1, j + R + 1) * MW + i] - tmp[Math.max(0, j - R) * MW + i]; }
         }
       }
+      if (performance.now() - inicio > 6) await quadro();
       const rg = new Float32Array(MW * MH * 2);
       for (let k = 0; k < d.length; k++) { rg[2 * k] = d[k]; rg[2 * k + 1] = 1 / liso[k]; }
+      const t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, MW, MH, 0, gl.RG, gl.FLOAT, rg);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -768,7 +788,7 @@
     tela.addEventListener('webglcontextlost', ev => { ev.preventDefault(); parado = true; if (op.aoErro) op.aoErro(new Error('contexto perdido')); });
 
     return {
-      ir, projetar, virar, maxTex,
+      ir, projetar, virar, maxTex, adiantar,
       guardarFilmes,
       aquecer(cenas) {       // adianta o mapa de distância dos vizinhos, um de cada vez, para a caminhada começar no toque
         const fila = cenas.filter(c => c.prof && !doPonto.has(c.ponto)).slice(0, 8);
