@@ -99,9 +99,10 @@
       const d = document.createElement('div'), b = marca(m, para);
       d.className = 'ponto'; d.append(b); camada.append(d);
       const nome = b.firstChild;
-      marcasNoAr.push({ d, nome, m: { yaw: m.yaw, pitch, para }, w: nome.offsetWidth, h: nome.offsetHeight, lado: 0 });
-      d.hidden = true;
+      marcasNoAr.push({ d, nome, m: { yaw: m.yaw, pitch, para }, lado: 0 });
     }
+    // Meça todas as legendas em um único layout, antes de posicionar as marcas.
+    for (const q of marcasNoAr) { q.w = q.nome.offsetWidth; q.h = q.nome.offsetHeight; }
     marcasNoAr.sort((a, b) => a.m.pitch - b.m.pitch);      // a mais perto primeiro: em aperto, o nome dela tem preferência
   }
 
@@ -478,7 +479,7 @@
       bt.setAttribute('aria-current', String(bt.dataset.ponto === b));
       if (bt.dataset.planta) bt.hidden = dados.pontos[bt.dataset.ponto].grupo !== p.grupo;     // na planta, só os pontos deste final
     }
-    mapa.hidden = !p.planta; medirLivre();
+    mapa.hidden = !p.planta;
     espelho = g.final === '02'; ultimoYaw = null;
     if (g.final) mapa.setAttribute('aria-label', 'Planta do apartamento Final ' + g.final);
     for (const pl of document.querySelectorAll('.planta')) {
@@ -684,7 +685,7 @@
     $('#abrir-sol').hidden = dados.horas.length < 2 && !Object.values(dados.pontos).some(p => Object.values(p.horas).some(l => l.includes('off')));
     $('#abrir-sol').addEventListener('click', () => abrirSol($('#abrir-sol').getAttribute('aria-expanded') !== 'true'));
     $('#abrir-ambientes').addEventListener('click', () => abrirFolha());
-    addEventListener('resize', () => { setaEsq.dataset.para = setaDir.dataset.para = '?'; if (atual) { atualizar(); porMarcas(); } });
+    addEventListener('resize', () => { setaEsq.dataset.para = setaDir.dataset.para = '?'; if (atual) { atualizar(); medirLivre(); porMarcas(); } });
     $('#fechar-ambientes').addEventListener('click', () => folha.close());
     folha.addEventListener('click', ev => { if (ev.target === folha) folha.close(); });
     $('#tentar').addEventListener('click', () => {

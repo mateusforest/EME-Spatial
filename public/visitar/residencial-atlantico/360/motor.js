@@ -110,9 +110,13 @@
   const RAD = Math.PI / 180, NX = 96, NY = 48, FUNDO = [11 / 255, 22 / 255, 29 / 255];
   const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
   // A mesma conta no worker e no modo de compatibilidade.
-  function calcularRelevo(px, w, h, MW, MH) {
+  async function calcularRelevo(px, w, h, MW, MH) {
+    // Sem worker, devolva o controle ao navegador entre blocos do mapa.
+    const local = typeof document !== 'undefined';
+    let inicio = performance.now();
     const d = new Float32Array(MW * MH).fill(500);
     for (let j = 0; j < h; j++) {
+      if (local && j % 32 === 0 && performance.now() - inicio > 6) { await quadro(); inicio = performance.now(); }
       const J = Math.min(MH - 1, Math.floor(j * MH / h)) * MW;
       for (let i = 0; i < w; i++) {
         const q = (j * w + i) * 4, inv = (px[q] * 256 + px[q + 1]) / 65535, k = J + Math.min(MW - 1, Math.floor(i * MW / w));
@@ -124,11 +128,13 @@
     for (let k = 0; k < liso.length; k++) liso[k] = 1 / d[k];
     for (let vez = 0; vez < 2; vez++) {
       for (let j = 0; j < MH; j++) {       // na horizontal, dando a volta
+        if (local && j % 32 === 0 && performance.now() - inicio > 6) { await quadro(); inicio = performance.now(); }
         const J = j * MW; let s = 0;
         for (let i = -R; i <= R; i++) s += liso[J + (i + MW) % MW];
         for (let i = 0; i < MW; i++) { tmp[J + i] = s / n; s += liso[J + (i + R + 1) % MW] - liso[J + (i - R + MW) % MW]; }
       }
       for (let i = 0; i < MW; i++) {       // na vertical, parando nas bordas
+        if (local && i % 32 === 0 && performance.now() - inicio > 6) { await quadro(); inicio = performance.now(); }
         let s = 0;
         for (let j = -R; j <= R; j++) s += tmp[limitar(j, 0, MH - 1) * MW + i];
         for (let j = 0; j < MH; j++) { liso[j * MW + i] = s / n; s += tmp[Math.min(MH - 1, j + R + 1) * MW + i] - tmp[Math.max(0, j - R) * MW + i]; }
@@ -139,11 +145,36 @@
     return { d, rg };
   }
 
-  // O próprio script versionado também funciona como worker. Só a textura final vai para o WebGL.
+  // O mar usa somente o canal vermelho. Extraia-o fora da animação, em faixas
+  // para não manter uma segunda cópia RGBA da máscara inteira de 4096 x 2048.
+  async function canalMar(blob) {
+    const im = await createImageBitmap(blob);
+    try {
+      const { width: w, height: h } = im, linhas = 128;
+      const x = new OffscreenCanvas(w, linhas).getContext('2d', { willReadFrequently: true });
+      const pixels = new Uint8Array(w * h);
+      for (let y = 0; y < h; y += linhas) {
+        const n = Math.min(linhas, h - y);
+        x.drawImage(im, 0, y, w, n, 0, 0, w, n);
+        const rgba = x.getImageData(0, 0, w, n).data;
+        for (let i = 0; i < n * w; i++) pixels[y * w + i] = rgba[i * 4];
+      }
+      return { pixels, w, h };
+    } finally { im.close(); }
+  }
+
+  // O próprio script versionado também funciona como worker.
   if (typeof document === 'undefined') {
-    self.onmessage = ({ data: { id, args } }) => {
-      const { d, rg } = calcularRelevo(...args);
-      self.postMessage({ id, d, rg }, [d.buffer, rg.buffer]);
+    self.onmessage = async ({ data: { id, tipo, args } }) => {
+      try {
+        if (tipo === 'mar') {
+          const { pixels, w, h } = await canalMar(args[0]);
+          self.postMessage({ id, pixels, w, h }, [pixels.buffer]);
+        } else {
+          const { d, rg } = await calcularRelevo(...args);
+          self.postMessage({ id, d, rg }, [d.buffer, rg.buffer]);
+        }
+      } catch { self.postMessage({ id, falhou: true }); }
     };
     return;
   }
@@ -156,7 +187,7 @@
     worker = null;
     for (const terminar of calculos.values()) terminar(null);
   }
-  async function relevoAsync(...args) {
+  async function calcularAsync(tipo, ...args) {
     if (worker === undefined && scriptMotor && window.Worker) {
       try {
         worker = new Worker(scriptMotor);
@@ -164,7 +195,7 @@
         worker.onerror = worker.onmessageerror = pararWorker;
       } catch { pararWorker(); }
     }
-    if (!worker) return calcularRelevo(...args);
+    if (!worker) return null;
     const resultado = await new Promise(resolve => {
       const id = ++proximoId, limite = setTimeout(pararWorker, 3000);
       calculos.set(id, valor => {
@@ -173,9 +204,9 @@
         resolve(valor);
       });
       // Mantenha os pixels originais disponíveis caso o navegador bloqueie o worker.
-      try { worker.postMessage({ id, args }); } catch { pararWorker(); }
+      try { worker.postMessage({ id, tipo, args }); } catch { pararWorker(); }
     });
-    return resultado || calcularRelevo(...args);
+    return resultado?.falhou ? null : resultado;
   }
 
   // numa aba em segundo plano o navegador não chama requestAnimationFrame: o relógio garante que a troca de vista termina
@@ -291,7 +322,7 @@
     const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
 
     // ---------------------------------------------------------------- texturas
-    // seis faces numa textura nova. espalhar = uma face por quadro (a troca pela versão nítida não pode travar a tela)
+    // RGBA mantém os canais do bitmap, sem reempacotar os pixels em RGB a cada face.
     const ladoDe = new WeakMap();      // lado, em pixels, das faces de cada textura: diz se a tela pede a versão nítida
     async function enviarCubo(urls, mip, vivo, porQuadro, prio, sinal) {
       const imgs = await Promise.all(urls.map(u => baixar(u, prio, sinal)));
@@ -301,7 +332,7 @@
       for (let f = 0; f < 6; f++) {
         if (porQuadro && f && f % porQuadro === 0) { await quadro(); if (!vivo()) { largar(); gl.deleteTexture(tex); return null; } }
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
-        gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, imgs[f]);
+        gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, imgs[f]);
       }
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
@@ -313,11 +344,26 @@
     }
 
     async function lerMar(url) {
-      const im = await baixar(url);
-      if (im.width > maxTex) { if (im.close) im.close(); return null; }
+      let mar = null, im;
+      if (self.OffscreenCanvas && self.createImageBitmap && self.Worker) {
+        const blob = await buscarVista(url).catch(() => null);
+        if (blob) {
+          mar = await calcularAsync('mar', blob);
+          if (!mar) im = await createImageBitmap(blob);
+        }
+      }
+      if (!mar && !im) im = await baixar(url);
+      if ((mar ? mar.w : im.width) > maxTex) { im?.close?.(); return null; }
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im); if (im.close) im.close();
+      if (mar) {
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, mar.w, mar.h, 0, gl.RED, gl.UNSIGNED_BYTE, mar.pixels);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      } else {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im);
+        im.close?.();
+      }
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return t;
@@ -330,7 +376,7 @@
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); if (im.close) im.close();
       const px = x.getImageData(0, 0, w, h).data;
-      const { d, rg } = await relevoAsync(px, w, h, MW, MH);
+      const { d, rg } = await calcularAsync('relevo', px, w, h, MW, MH) || await calcularRelevo(px, w, h, MW, MH);
       if (!pr) montarRelevo();
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -675,7 +721,7 @@
       const rodar = o.filme && !reduz && atual ? abrirFilme(o.filme).catch(() => null) : null;
       if (atual && atual.cena.ponto !== cena.ponto) guardarFilmes([...(o.filme ? [o.filme] : []), ...(o.depois || [])]);      // a vez é deste passo: os outros filmes saem da frente
       // Com a vista anterior no ar, divida o envio das seis faces entre quadros.
-      const [cubo, aux] = await Promise.all([enviarCubo(cena.faces, true, vivo, atual && !document.hidden ? 2 : 0), auxiliares(cena)]);
+      const [cubo, aux] = await Promise.all([enviarCubo(cena.faces, true, vivo, atual && !document.hidden ? (fina ? 2 : 1) : 0), auxiliares(cena)]);
       clearTimeout(previa);
       if (!cubo) return false;
       if (!vivo()) { gl.deleteTexture(cubo); return false; }
