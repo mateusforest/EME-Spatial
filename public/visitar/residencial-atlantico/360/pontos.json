@@ -1,5 +1,5 @@
 {
- "v": "12250813",
+ "v": "12270427",
  "tamanhos": {
   "m": 1024,
   "g": 2048
@@ -278,8 +278,8 @@
     },
     {
      "para": "sacada",
-     "yaw": -33.7,
-     "pitch": -23.6
+     "yaw": -21.0,
+     "pitch": -28.0
     },
     {
      "para": "circulacao",
@@ -1311,8 +1311,8 @@
     },
     {
      "para": "sacada_f2",
-     "yaw": 33.7,
-     "pitch": -23.6
+     "yaw": 21.0,
+     "pitch": -28.0
     },
     {
      "para": "circulacao_f2",
