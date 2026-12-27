@@ -230,11 +230,13 @@ button.room{padding:0;display:grid;grid-template-rows:64px 1fr;gap:6px;align-ite
 }
 
 </style>
+<style id="parada">#stop{display:grid;gap:10px;justify-items:start;width:fit-content;max-width:min(100%,600px);margin:0 0 16px;padding:18px;background:#04192af5;border:1px solid #ffffff59;border-radius:20px;color:#fff}#stop[hidden]{display:none}.stopLabel{font-size:14px;font-weight:600;line-height:1.3}.stopLabel+.stopAsk{margin-top:-2px}#stop .primary{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 24px;font-size:18px;margin:0 0 6px}#stop .primary svg{width:22px;height:22px}.stopAsk{display:flex;flex-wrap:wrap;gap:8px}#stop .chip{min-height:48px;padding:8px 16px;margin:0;border:1px solid #ffffff8c;border-radius:14px;background:transparent;color:#fff;font-size:15px;line-height:1.3;text-align:left}.stopped #caption{display:none}@media(max-width:600px){#stop{width:100%;padding:16px;margin-bottom:12px}#stop .primary{width:100%;justify-content:space-between}.stopAsk{display:grid;width:100%}#stop .chip{width:100%}}@media(max-height:580px) and (orientation:landscape){#stop{padding:10px 14px;gap:6px;margin-bottom:6px}#stop .primary{min-height:48px;margin:0}.stopLabel{font-size:12px}}</style>
+<style id="alvo48">button.round,#chapters,.tools button,.mapOptions button,#sheet button{position:relative}button.round::after,#chapters::after,.tools button::after,.mapOptions button::after,#sheet button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,48px);height:max(100%,48px);transform:translate(-50%,-50%)}#seek{height:48px;margin:-22.5px 0;border-radius:0;background:linear-gradient(to right,white var(--played,0%),#ffffff50 var(--played,0%)) center/100% 3px no-repeat}</style>
 </head>
 <body>
 <main id="visit">
  <div id="screen">
-  <img id="cover" fetchpriority="high" src="/atlantico/sofia-orla/cover.webp" alt="">
+  <img id="cover" fetchpriority="high" src="/atlantico/sofia-final/cover.webp" alt="">
   <video playsinline webkit-playsinline id="movie" preload="auto" disablepictureinpicture hidden></video>
   <canvas id="movieFrame" width="1920" height="1080" hidden aria-hidden="true"></canvas><div class="veil"></div>
  </div>
@@ -255,7 +257,7 @@ button.room{padding:0;display:grid;grid-template-rows:64px 1fr;gap:6px;align-ite
  <section id="scene" hidden>
   <div class="current"><span class="kicker" id="chapter"></span><h2 id="where"></h2></div>
   <div id="player">
-   <p id="fireNote" hidden>Espera para lareira · Instalação ilustrativa</p>
+   <div id="stop" role="group" aria-label="Próxima parada" hidden></div>
    <p id="caption"><span id="words"></span></p>
    <div class="rail"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição na visita"></div>
    <div id="deck">
@@ -275,34 +277,32 @@ button.room{padding:0;display:grid;grid-template-rows:64px 1fr;gap:6px;align-ite
 
 
 
-<script>const images={"01": "fotos/p15.webp", "02": "fotos/p16.webp", "andar": "fotos/p14.webp", "t\u00e9rreo": "fotos/p17.webp", "lazer": "fotos/p18.webp", "deck": "/atlantico/sofia-26/deck.webp", "sal\u00e3o": "fotos/salao2.webp", "academia": "fotos/academia.webp", "hall": "fotos/hall.webp", "lareira": "fotos/living2.webp", "a\u00e9rea": "fotos/aerea.webp", "quiosque": "fotos/quiosque.webp", "vista": "fotos/vista.webp", "fachada": "fotos/fachada.webp", "entrada": "/atlantico/sofia-26/entrada.webp", "0": "/atlantico/sofia-orla/film0.webp", "1": "/atlantico/sofia-orla/film1.webp", "2": "/atlantico/sofia-26/film2.webp", "3": "/atlantico/sofia-26/film3.webp", "4": "fotos/film4.webp", "5": "fotos/film5.webp", "capa": "/atlantico/sofia-orla/cover.webp"},caps={"1": "/atlantico/sofia-orla/cena1.webp", "2": "/atlantico/sofia-orla/cena2.webp", "3": "/atlantico/sofia-orla/cena3.webp", "4": "/atlantico/sofia-orla/cena4.webp", "5": "/atlantico/sofia-orla/cena5.webp", "6": "/atlantico/sofia-26/cena6.webp", "7": "fotos/cena7.webp", "8": "fotos/cena8.webp", "9": "fotos/cena9.webp", "10": "fotos/cena10.webp", "6-02": "/atlantico/sofia-26/cena6-02.webp", "7-02": "fotos/cena7-02.webp", "8-02": "fotos/cena8-02.webp", "9-02": "fotos/cena9-02.webp", "10-02": "fotos/cena10-02.webp", "11": "fotos/cena11.webp", "12": "/atlantico/sofia-26/cena12.webp", "13": "fotos/cena13.webp", "14": "fotos/cena14.webp", "15": "fotos/cena15.webp", "16": "fotos/cena16.webp", "17": "fotos/cena17.webp"};</script>
+<script>const images={"01": "fotos/p15.webp", "02": "fotos/p16.webp", "andar": "fotos/p14.webp", "t\u00e9rreo": "fotos/p17.webp", "lazer": "fotos/p18.webp", "deck": "/atlantico/sofia-26/deck.webp", "sal\u00e3o": "fotos/salao2.webp", "academia": "fotos/academia.webp", "hall": "fotos/hall.webp", "lareira": "fotos/living2.webp", "a\u00e9rea": "fotos/aerea.webp", "quiosque": "fotos/quiosque.webp", "vista": "fotos/vista.webp", "fachada": "fotos/fachada.webp", "entrada": "/atlantico/sofia-26/entrada.webp", "0": "/atlantico/sofia-final/film0.webp", "1": "/atlantico/sofia-final/film1.webp", "2": "/atlantico/sofia-final/film2.webp", "3": "/atlantico/sofia-final/film3.webp", "4": "/atlantico/sofia-final/film4.webp", "5": "/atlantico/sofia-final/film5.webp", "capa": "/atlantico/sofia-final/cover.webp"},caps={"1": "/atlantico/sofia-final/cena1.webp", "2": "/atlantico/sofia-final/cena2.webp", "3": "/atlantico/sofia-final/cena3.webp", "4": "/atlantico/sofia-final/cena4.webp", "5": "/atlantico/sofia-final/cena5.webp", "6": "/atlantico/sofia-final/cena6.webp", "7": "/atlantico/sofia-final/cena7.webp", "8": "/atlantico/sofia-final/cena8.webp", "9": "/atlantico/sofia-final/cena9.webp", "10": "/atlantico/sofia-final/cena10.webp", "11": "/atlantico/sofia-final/cena11.webp", "12": "/atlantico/sofia-final/cena12.webp", "13": "/atlantico/sofia-final/cena13.webp", "14": "/atlantico/sofia-final/cena14.webp", "15": "/atlantico/sofia-final/cena15.webp"};</script>
 <script>const settings={phone:'554891590915',demo:false};
 const chapters=[
- [12,"Boas-vindas","entrada",4,[5,7,6,10],0.42,[[2.38,"Oi, eu sou a Sofia."],[6.53,"Hoje eu vou te mostrar o Residencial Atlântico."],[8.64,"Mas, antes de entrar…"],[11.3,"dá uma olhada atrás de você."]]],
+ [16,"Boas-vindas","entrada",4,[5,7,6,10],0.42,[[3.2,"Que bom te ver por aqui."],[4.4,"Eu sou a Sofia."],[8.9,"Vem conhecer o Residencial Atlântico, aqui em Balneário Rincão."],[15.0,"Mas, antes de entrar, dá uma olhada atrás de você."]]],
  [10,"Praia de Balneário Rincão","praia",5,[5,15,7,10],0.16,[[3.18,"Essa é a praia de Balneário Rincão."],[5.09,"Pra chegar na areia,"],[7.44,"é só atravessar a avenida."],[9.5,"Guarda bem essa vista."]]],
  [7,"Garagem","garagem",4,[6,7,5,10],0.82,[[5.35,"Disseram que vinham só passar o fim de semana."]]],
  [12,"Hall de entrada","lobby",4,[7,6,0,1],0.6,[[3.2,"Olha a altura desse hall."],[5.29,"Agora vem por aqui."],[8.3,"Enquanto o elevador não chega,"],[11.32,"eu quero te mostrar uma coisa."]]],
  [10,"As duas plantas","aerea",4,[0,1,2,3],0.14,[[2.6,"São dois apartamentos por andar."],[5.06,"Os dois ficam de frente pro mar."],[7.13,"As plantas são espelhadas."],[9.65,"Qual você quer conhecer primeiro?"]]],
- [12,"Living integrado","living",4,[0,1,16,2],0.2,[[2.36,"Esse é o final um."],[4.52,"De frente pro mar,"],[9.19,"a cozinha e a mesa de jantar ficam à esquerda."],[11.8,"O estar fica à direita."]]],
- [13,"Sacada com churrasqueira","sacada",1,[3,15,0,2],0.3,[[4.51,"Lembra da praia que eu te mostrei lá embaixo?"],[8.96,"Agora imagina tomar o primeiro café do dia aqui."],[12.1,"E logo ali fica a churrasqueira."]]],
- [9,"Cozinha e jantar","cozinha",5,[8,3,0,9],0.18,[[4.56,"Da bancada dá pra conversar com quem tá no sofá."],[8.7,"E ficar de olho em quem tá de olho no lanche."]]],
+ [6,"Living integrado","living",4,[0,1,16,2],0.2,[[1.2,"Chegamos!"],[3.0,"Olha esse living."],[5.8,"A família inteira cabe aqui."]]],
+ [8,"Sacada com churrasqueira","sacada",1,[3,15,0,2],0.3,[[3.2,"Agora imagina tomar o primeiro café do dia aqui."],[5.5,"E logo ali fica a churrasqueira."]]],
+ [12,"Lareira e cozinha","cozinha",5,[16,8,3,0],0.18,[[3.7,"E o living já vem com lareira."],[7.3,"Imagina o inverno aqui."],[12.0,"E a cozinha, bem do lado, junto com todo mundo."]]],
  [9,"As três suítes","suite1",1,[2,1,9,0],0.25,[[2.04,"São três suítes."],[6.04,"A primeira e a terceira têm sacada própria."],[8.65,"Agora, quem fica com qual…"]]],
  [6,"Quarto das crianças","suite2",1,[2,9,1,0],0.33,[[4.32,"…bom, essa parte eu deixo com vocês."]]],
  [9,"Academia","academia",4,[4,5,7,6],0.24,[[3.23,"A academia já vem equipada. Agora,"],[6.21,"se você prefere caminhar na praia…"],[8.6,"o caminho você já conhece."]]],
- [11,"Piscina e prainha","piscina",0,[4,5,7,3],0.18,[[2.89,"Aqui no primeiro pavimento,"],[7.07,"a piscina tem prainha e vista pro mar. E ali,"],[8.96,"do lado do salão,"],[10.76,"fica o quiosque."]]],
+ [11,"Piscina e prainha","piscina",0,[4,5,7,3],0.18,[[2.89,"Aqui no primeiro pavimento,"],[7.07,"a piscina tem vista pro mar. E ali,"],[8.96,"do lado do salão,"],[10.76,"fica o quiosque."]]],
  [9,"Quiosque","deck",0,[4,3,7,5],0.85,[[4.6,"Eu ia só mostrar a churrasqueira…"]]],
- [9,"Salão de festas","salao",0,[4,7,6,3],0.25,[[2.83,"Pra reunir a família toda,"],[6.14,"o salão de festas já vem mobiliado."],[8.8,"E o almoço já tá a caminho."]]],
- [16,"Espera para lareira","living",0,[16,9,15,0],1.2,[[5.79,"Lembra que eu pedi pra guardar essa vista?"],[8.95,"Agora imagina ela em julho."],[14.3,"O living já vem preparado pra receber uma lareira."]]],
- [7,"Um inverno à beira-mar","living",5,[16,0,2,3],0.67,[[2.11,"E olha só…"],[5.9,"aquele fim de semana virou tradição."]]],
- [19,"Sua proposta","jantar",1,[11,12,13,14],0.28,[[3.8,"Qual planta combina mais com a sua família?"],[6.67,"Me conta como você pensa em pagar."],[9.97,"Eu preparo a proposta pra você conversar"],[12.48,"com um dos nossos corretores."],[15.56,"Escolhemos cada um com muito cuidado,"],[18.65,"pra te receber à altura do Atlântico."]]]
+ [5,"Salão de festas","salao",0,[4,7,6,3],0.25,[[2.2,"Pra reunir a família toda,"],[4.9,"o salão de festas já vem mobiliado."]]],
+ [15,"Sua proposta","jantar",1,[11,12,13,14],0.28,[[2.6,"Me conta como você pensa em pagar."],[5.4,"Eu preparo a proposta pra você conversar"],[7.3,"com um dos nossos corretores."],[11.5,"Escolhemos cada um com muito cuidado,"],[14.8,"pra te receber à altura do Atlântico."]]]
 ].map(([duration,title,room,face,faq,voiceIn,subtitles],i)=>({id:i+1,duration,title,room,face,faq,voiceIn,subtitles}));
 const secondIntro=[[2.5,"Esse é o final dois."],[4.63,"De frente pro mar,"],[9.14,"a cozinha e a mesa de jantar ficam à direita."],[11.8,"O estar fica à esquerda."]];
-const scenes=[[1,2],[3,4,5],[6,7,8,9,10],[6,7,8,9,10],[11,12,13,14],[15,16,17]].map((ids,index)=>{
+const scenes=[[1,2],[3,4,5],[6,7,8,9,10],[6,7,8,9,10],[11,12,13,14],[15]].map((ids,index)=>{
  let duration=0;
  const parts=ids.map(n=>{
   const item=chapters[n-1],start=duration;
   duration+=item.duration;
-  return {...item,start,end:duration,subtitles:index===3&&n===6?secondIntro:item.subtitles}
+  return {...item,start,end:duration,subtitles:item.subtitles}
  });
  return {parts,duration}
 });
@@ -312,7 +312,7 @@ const questions=[
  ['Como são as suítes?','São três suítes. A primeira e a terceira têm sacada própria. Na planta do pavimento tipo, os dormitórios medem 12,25 m², 12 m² e 13,26 m², sem contar os banheiros. Há também um lavabo na área social.','quarto quartos suites suite dormitorio dormitorios banheiro banheiros lavabo dormir quantas','suite1'],
  ['Tem churrasqueira na sacada?','Sim. A sacada social tem churrasqueira e acesso pela área de jantar. Além dela, duas das três suítes têm sacada.','sacada varanda churrasqueira churrasco gourmet mar vista sacadas','sacada'],
  ['O que tem no lazer?','No primeiro pavimento estão a piscina com prainha, o deck, o quiosque, a academia e o salão de festas.','piscina lazer clube prainha deck salao festas academia quiosque treino treinar','piscina'],
- ['Onde fica o residencial?','Na Avenida Beira-Mar, em Balneário Rincão, no litoral sul de Santa Catarina. A avenida separa o prédio da praia.','perto localizacao praia endereco rua cidade balneario onde fica distancia bairro litoral avenida','calcadao'],
+ ['Onde fica o residencial?','Na Avenida Waldemar Carlos Petrini, esquina com a Rua Manoel Hipólito da Silva, em Balneário Rincão, no litoral sul de Santa Catarina. A avenida separa o prédio da praia.','perto localizacao praia endereco rua cidade balneario onde fica distancia bairro litoral avenida','calcadao'],
  ['Quantas vagas estão incluídas?','Cada apartamento tipo conta com duas vagas cobertas e um depósito privativo. A equipe confirma a identificação das vagas e do depósito de cada unidade.','garagem vagas carros estacionar estacionamento vaga deposito garagens carro','garagem'],
  ['Como é a chegada ao apartamento?','O acesso principal leva ao hall no térreo. O núcleo de circulação tem dois elevadores e escada. No pavimento tipo há dois apartamentos.','elevador elevadores entrada hall escada chegar andar acesso por andar apartamentos','lobby'],
  ['Como é a área de serviço?','A área de serviço tem 4,08 m² e fica junto à cozinha. O lavabo é separado e tem acesso pela circulação social.','lavanderia servico lavar cozinha integrada bancada planta jantar','cozinha'],
@@ -323,9 +323,9 @@ const questions=[
  ['Qual é a previsão de entrega?','A equipe da construtora confirma o cronograma atualizado e o prazo previsto para a unidade.','obra obras data previsao quando fica pronto entrega prazo chaves','contact'],
  ['Qual é o valor do condomínio?','O custo mensal depende das despesas do condomínio. A equipe pode verificar se já existe uma estimativa para o apartamento escolhido.','taxa condominio mensal manutencao condominial','contact'],
  ['Qual é a posição solar?','As duas plantas têm frente para o mar. A orientação exata deve ser confirmada no projeto da unidade.','sol solar posicao sol manha tarde nasce norte leste iluminacao','living'],
- ['A lareira já vem instalada?','O living tem espera para lareira. A imagem do living ilustra uma possibilidade de instalação. Um dos nossos corretores pode conferir o memorial da unidade com você.','lareira espera inverno fogo lenha aquecimento instalada','contact']
+ ['A lareira já vem instalada?','Sim. O living já vem com lareira, no canto ao lado das poltronas. Um dos nossos corretores pode conferir os detalhes no memorial da unidade com você.','lareira espera inverno fogo lenha aquecimento instalada','contact']
 ];
-const synced={"0": [[0, 6.32, 14.833333333333334], [[0.78, 2.85, "Oi, eu sou a Sofia."], [2.95, 5.88, "Hoje eu vou te mostrar o Residencial Atlântico."], [6.41, 8.97, "Essa é a praia de Balneário Rincão."], [9.0, 10.28, "Pra chegar na areia,"], [10.32, 12.21, "é só atravessar a avenida."], [12.36, 13.99, "Guarda bem essa vista."]], []], "2": [[0, 12, 25.041666666666664, 34, 42.625, 49.041666666666664], [[0.14, 1.44, "Esse é o final um."], [1.82, 2.89, "De frente pro mar,"], [3.16, 5.89, "a cozinha e a mesa de jantar ficam à esquerda."], [6.06, 7.92, "O estar fica à direita."], [12.42, 15, "Lembra da praia que eu te mostrei lá embaixo?"], [16.86, 20.14, "Agora imagina tomar o primeiro café do dia aqui."], [20.61, 23.39, "E logo ali fica a churrasqueira."], [25.21, 28.73, "Da bancada dá pra conversar com quem tá no sofá."], [29.91, 32.95, "E ficar de olho em quem tá de olho no lanche."], [33.94, 35.53, "São três suítes."], [35.9, 38.86, "A primeira e a terceira têm sacada própria."], [39.72, 42.34, "Agora, quem fica com qual?"], [43.84, 46.88, "Bom, essa parte eu deixo com vocês."]], []], "3": [[0, 12, 25.041666666666664, 34, 42.625, 49.041666666666664], [[0.07, 1.64, "Esse é o final dois."], [1.78, 3.24, "De frente pro mar,"], [3.28, 6.68, "a cozinha e a mesa de jantar ficam à direita."], [6.75, 9.13, "O estar fica à esquerda."], [12.38, 15.22, "Lembra da praia que eu te mostrei lá embaixo?"], [16.79, 20.21, "Agora imagina tomar o primeiro café do dia aqui."], [20.38, 23.41, "E logo ali fica a churrasqueira."], [25.11, 28.88, "Da bancada dá pra conversar com quem tá no sofá."], [29.83, 33.32, "E ficar de olho em quem tá de olho no lanche."], [33.97, 35.64, "São três suítes."], [35.81, 39.05, "A primeira e a terceira têm sacada própria."], [39.65, 42.55, "Agora, quem fica com qual?"], [43.78, 47.05, "Bom, essa parte eu deixo com vocês."]], []], "1": [[0, 7, 19, 31.333333333333332], [[3.39, 6.36, "Disseram que vinham só passar o fim de semana."], [8.16, 10.02, "Olha a altura desse hall."], [10.36, 11.62, "Agora vem por aqui."], [13.44, 15.05, "Enquanto o elevador não chega,"], [15.08, 16.62, "eu quero te mostrar uma coisa."], [18.86, 21.25, "São dois apartamentos por andar."], [21.92, 24.1, "Os dois ficam de frente pro mar."], [24.57, 26.26, "As plantas são espelhadas."], [28.2, 30.04, "Qual você quer conhecer primeiro?"]], []], "4": [[0, 9, 20, 29, 38], [[0.158, 2.808, "A academia já vem equipada."], [3.978, 6.658, "Agora, se você prefere caminhar na praia,"], [6.778, 8.768, "o caminho você já conhece."], [9.098, 10.878, "Aqui no primeiro pavimento,"], [10.948, 14.388, "a piscina tem prainha e vista pro mar."], [15.008, 16.968, "E ali do lado do salão,"], [17.018, 18.698, "fica o quiosque."], [22.238, 25.338, "Eu ia só mostrar a churrasqueira…"], [29.018, 30.938, "Pra reunir a família toda,"], [31.018, 33.698, "o salão de festas já vem mobiliado."], [33.868, 36.648, "E o almoço já tá a caminho."]], []], "5": [[0, 16, 23, 42], [[5.96, 8.63, "Lembra que eu pedi pra guardar essa vista?"], [9.82, 11.82, "Agora imagina ela em julho."], [12.24, 15.64, "O living já vem preparado pra receber uma lareira."], [17.31, 18.38, "E olha só…"], [19.29, 21.85, "Aquele fim de semana virou tradição."], [23.8, 26.16, "Qual planta combina mais com a sua família?"], [26.61, 28.74, "Me conta como você pensa em pagar."], [29.12, 31.7, "Eu preparo a proposta pra você conversar"], [31.71, 33.44, "com um dos nossos corretores."], [33.95, 36.33, "Escolhemos cada um com muito cuidado"], [36.92, 39.17, "pra te receber à altura do Atlântico."]], []]};
+const synced={"0": [[0.0, 16.084, 25.5], [[1.75, 3.2, "Que bom te ver por aqui."], [3.38, 4.4, "Eu sou a Sofia."], [4.52, 7.0, "Vem conhecer o Residencial Atlântico,"], [7.0, 8.9, "aqui em Balneário Rincão."], [10.15, 12.66, "Mas, antes de entrar,"], [12.87, 14.7, "dá uma olhada atrás de você."], [17.24, 19.6, "Essa é a praia de Balneário Rincão."], [19.62, 20.9, "Pra chegar na areia,"], [20.92, 23.06, "é só atravessar a avenida."], [23.08, 24.77, "Guarda bem essa vista."]], []], "1": [[0.0, 6.0, 15.917, 25.5], [[2.5, 5.43, "Disseram que vinham só passar o fim de semana."], [7.57, 10.0, "Olha a altura desse hall."], [10.81, 12.37, "Agora vem por aqui."], [12.39, 14.03, "Enquanto o elevador não chega,"], [14.05, 15.81, "eu quero te mostrar uma coisa."], [15.83, 18.25, "São dois apartamentos por andar."], [18.27, 20.31, "Os dois ficam de frente pro mar."], [20.33, 22.51, "As plantas são espelhadas."], [22.53, 24.56, "Qual você quer conhecer primeiro?"]], []], "2": [[0.0, 6.0, 13.792, 26.208, 35.125, 41.542], [[0.15, 1.2, "Chegamos!"], [1.75, 3.0, "Olha esse living."], [3.75, 5.8, "A família inteira cabe aqui."], [6.1, 9.2, "Agora imagina tomar o primeiro café do dia aqui."], [9.25, 11.5, "E logo ali fica a churrasqueira."], [13.89, 17.49, "E o living já vem com lareira."], [18.29, 21.09, "Imagina o inverno aqui."], [21.39, 25.79, "E a cozinha, bem do lado, junto com todo mundo."], [26.64, 28.16, "São três suítes."], [28.18, 31.65, "A primeira e a terceira têm sacada própria."], [32.06, 34.97, "Agora, quem fica com qual?"], [37.52, 41.33, "Bom, essa parte eu deixo com vocês."]], []], "4": [[0.0, 7.833, 13.833, 23.917, 28.833], [[0.94, 3.02, "A academia já vem equipada."], [3.04, 5.52, "Agora, se você prefere caminhar na praia,"], [5.54, 7.75, "o caminho você já conhece."], [8.02, 9.88, "Aqui no primeiro pavimento,"], [9.9, 11.68, "a piscina tem vista pro mar."], [13.67, 16.21, "E ali, do lado do salão,"], [16.23, 17.54, "fica o quiosque."], [18.31, 20.94, "Eu ia só mostrar a churrasqueira…"], [24.36, 26.38, "Pra reunir a família toda,"], [26.4, 28.88, "o salão de festas já vem mobiliado."]], []], "5": [[0.0, 14.917], [[0.17, 2.95, "Me conta como você pensa em pagar."], [2.97, 5.61, "Eu preparo a proposta pra você conversar"], [5.63, 7.68, "com um dos nossos corretores."], [7.99, 10.61, "Escolhemos cada um com muito cuidado"], [10.63, 14.87, "pra te receber à altura do Atlântico."]], []], "3": [[0.0, 6.0, 13.792, 26.208, 35.125, 41.542], [[0.15, 1.2, "Chegamos!"], [1.75, 3.0, "Olha esse living."], [3.75, 5.8, "A família inteira cabe aqui."], [6.1, 9.2, "Agora imagina tomar o primeiro café do dia aqui."], [9.25, 11.5, "E logo ali fica a churrasqueira."], [13.89, 17.49, "E o living já vem com lareira."], [18.29, 21.09, "Imagina o inverno aqui."], [21.39, 25.79, "E a cozinha, bem do lado, junto com todo mundo."], [26.64, 28.16, "São três suítes."], [28.18, 31.65, "A primeira e a terceira têm sacada própria."], [32.06, 34.97, "Agora, quem fica com qual?"], [37.52, 41.33, "Bom, essa parte eu deixo com vocês."]], []]};
 
 'use strict';
 const $=id=>document.getElementById(id);
@@ -342,7 +342,7 @@ function icon(id){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 const img=k=>images[k.replace('planta-','').replace('-mini','')];
 
-function localVideo(k){if(k==='0'||k==='1')return '/atlantico/sofia-orla/'+k+'.mp4?v=orla-1';return k==='5'||k==='5-01'?'5.mp4?v=85r3':'/atlantico/sofia-26/'+k+'.mp4?v=26.4'}
+function localVideo(k){return '/atlantico/sofia-final/'+(k==='5-01'?'5':k==='3'?'2':k)+'.mp4?v=final-2'}
 const movie=$('movie'),sheet=$('sheet'),panel=$('panel'),space=$('space'),url=new URL(location.href);
 let idx=-1,final=['01','02'].includes(url.searchParams.get('final'))?url.searchParams.get('final'):'',cc=true,resume=false,deciding=false;
 let draft={},noticeTimer,openedBy=null;
@@ -370,16 +370,17 @@ sheet.oncancel=e=>{e.preventDefault();dismiss()};
 sheet.onclick=e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}};
 function note(msg,delay=4200){clearTimeout(noticeTimer);$('notice').hidden=!msg;$('notice').textContent=msg;if(msg)noticeTimer=setTimeout(()=>note(''),delay)}
 function goHome(){
+ hideStop();
  final='';$('retry').hidden=true;
- dismiss(false);current=null;pending=null;idx=-1;deciding=false;movie.pause();movie.removeAttribute('src');movie.load();movie.hidden=true;screenFrame.hidden=true;$('cover').hidden=false;
+ dismiss(false);current=null;pending=null;idx=-1;deciding=false;holding=false;movie.pause();movie.removeAttribute('src');movie.load();movie.hidden=true;screenFrame.hidden=true;$('cover').hidden=false;
  $('visit').classList.remove('playing');$('scene').hidden=$('chapters').hidden=true;$('front').hidden=$('fine').hidden=false;note('');$('start').focus();
 }
 // Keep a composited video surface for webviews that show black hardware overlays.
 const screenFrame=$('movieFrame'),ctx=screenFrame.getContext('2d',{alpha:false});
-let pendingFrame=0;
+let pendingFrame=0,holding=false;
 function drawFrame(){
- if(idx<0||movie.hidden||movie.readyState<2||!movie.videoWidth||!ctx){screenFrame.hidden=true;return}
- try{if(screenFrame.width!==movie.videoWidth||screenFrame.height!==movie.videoHeight){screenFrame.width=movie.videoWidth;screenFrame.height=movie.videoHeight}ctx.drawImage(movie,0,0,screenFrame.width,screenFrame.height);screenFrame.hidden=false}catch{screenFrame.hidden=true}
+ if(idx<0||movie.hidden||movie.readyState<2||!movie.videoWidth||!ctx){if(!holding)screenFrame.hidden=true;return}
+ try{if(screenFrame.width!==movie.videoWidth||screenFrame.height!==movie.videoHeight){screenFrame.width=movie.videoWidth;screenFrame.height=movie.videoHeight}ctx.drawImage(movie,0,0,screenFrame.width,screenFrame.height);screenFrame.hidden=false;holding=false}catch{screenFrame.hidden=true;holding=false}
 }
 function cancelPaint(){
  if(pendingFrame){
@@ -389,7 +390,7 @@ function cancelPaint(){
  pendingFrame=0
 }
 function painting(){
- drawFrame();
+ drawFrame();watchStop();
  if(!movie.paused&&!movie.ended&&idx>=0&&ctx){
   pendingFrame=movie.requestVideoFrameCallback?movie.requestVideoFrameCallback(painting):requestAnimationFrame(painting)
  }
@@ -397,8 +398,8 @@ function painting(){
 movie.addEventListener('playing',()=>{cancelPaint();painting()});
 movie.addEventListener('pause',()=>{cancelPaint();drawFrame()});
 movie.addEventListener('seeked',drawFrame);
-movie.addEventListener('emptied',()=>{cancelPaint();screenFrame.hidden=true});
-movie.addEventListener('error',()=>{cancelPaint();screenFrame.hidden=true});
+movie.addEventListener('emptied',()=>{cancelPaint();if(!holding)screenFrame.hidden=true});
+movie.addEventListener('error',()=>{cancelPaint();holding=false;screenFrame.hidden=true});
 function play(){
  if(idx<0||sheet.open||space.open)return;
  if(movie.error){movie.load()}
@@ -406,7 +407,7 @@ function play(){
 }
 function setFinal(f){final=f}
 let current=null, pending=null;
-function chapterThumb(id){return caps[id+(final==='02'&&id>=6&&id<=10?'-02':'')]}
+function chapterThumb(id){return (final==='02'&&caps[id+'-02'])||caps[id]}
 const byTime=(scene,t)=>scene.parts.find(p=>t<p.end)||scene.parts.at(-1);
 function actualTiming(){
  const [starts,subs,pos]=synced[idx]||[];
@@ -422,7 +423,18 @@ function actualTiming(){
  return {parts,duration:starts.at(-1),subs,pos}
 }
 const choicePoster=new Image();
+const stills={},warm=new Map();
+function still(k){if(!stills[k]){const im=new Image();im.decoding='async';im.src=images[k];stills[k]=im}return stills[k]}
+// Adianta o pôster e o começo do(s) próximo(s) filme(s); solta os que já passaram.
+// O navegador reaproveita o que este vídeo de apoio baixou por cerca de 30 s: por isso só adianta perto do fim do filme atual.
+function prepare(...films){
+ for(const [k,v] of warm)if(!films.includes(k)){v.removeAttribute('src');v.load();warm.delete(k)}
+ const lean=navigator.connection&&navigator.connection.saveData;
+ for(const k of films){still(k);if(!lean&&!warm.has(k)){const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=localVideo(String(k));warm.set(k,v)}}
+}
+const upcoming=()=>idx===0?[1]:idx===1?(final?[last(final)]:[2,3]):isApt()?[4]:idx===4?[5]:[];
 function go(i,id=0,at=0){
+ hideStop();
  if(i===1&&!choicePoster.getAttribute('src'))choicePoster.src='/atlantico/sofia-orla/choice.webp';
  if(i<0)return goHome();
  $('visit').classList.remove('quiet');
@@ -434,7 +446,13 @@ function go(i,id=0,at=0){
  movie.pause();movie.hidden=false;
  const cut=actualTiming();current=cut.parts.find(p=>p.id===id)||cut.parts[0];pending=at||current.start;
  const file=i===5&&final==='01'?'5-01':String(i);
- screenFrame.hidden=true;cancelPaint();movie.poster=images[i];movie.src=localVideo(file);movie.load();$('cover').hidden=true; $('retry').hidden=true;refresh();play()
+ cancelPaint();
+ const first=pending?null:still(i);
+ if(ctx&&first&&first.complete&&first.naturalWidth){
+  if(screenFrame.width!==first.naturalWidth||screenFrame.height!==first.naturalHeight){screenFrame.width=first.naturalWidth;screenFrame.height=first.naturalHeight}
+  ctx.drawImage(first,0,0,screenFrame.width,screenFrame.height);screenFrame.hidden=false;holding=true
+ }else{holding=false;screenFrame.hidden=true}
+ movie.poster=pending?chapterThumb(current.id):images[i];movie.src=localVideo(file);movie.load();$('cover').hidden=true; $('retry').hidden=true;refresh();play()
 }
 movie.onloadedmetadata=()=>{
  if(idx<0||pending===null)return;
@@ -448,10 +466,10 @@ function jump(id){
  if(id<=5)return go(1,id);
  if(id<=10){if(!final)return choose(id);return go(last(final),id)}
  if(id<=14)return go(4,id);
- if(id<=17)return go(5,id);
+ if(id<=15)return go(5,id);
  offer()
 }
-function actionName(){return ['Ver garagem','Ver plantas','Ver lazer','Ver lazer','Ver inverno','Proposta'][idx]}
+function actionName(){return ['Ver garagem','Ver plantas','Ver lazer','Ver lazer','Ver proposta','Montar proposta'][idx]}
 function forward(){
  if(idx===0)return go(1);
  if(idx===1)return choose(6);
@@ -472,13 +490,13 @@ function chooseOnPlan(){
   target.append(open);map.append(target);
  }
  const options=node('div','mapOptions');
- options.append(btn('Comparar plantas',()=>choose(6)),btn('Rever animação',()=>go(1,5,19)));
+ options.append(btn('Comparar plantas',()=>choose(6)),btn('Rever a explicação',()=>go(1,5)));
  box.append(options)
 }
 
 function decision(){
  if(idx===1 && movie.ended)return chooseOnPlan();
- if(idx!==5)return forward();
+ if(idx!==5)return showStop(actualTiming().parts.at(-1),true);
  const box=modal('Qual é o próximo passo?','Residencial Atlântico');
  box.append(btn('Montar proposta',()=>offer(),'navy'),btn('Comparar plantas',()=>choose()),btn('Explorar em 360°',()=>final?open360(final):choose()),btn('Falar com um corretor',()=>contact('Quero conhecer as condições de venda.')),btn('Rever a visita',goHome))
 }
@@ -494,6 +512,29 @@ function decision(){
 
 
 let titleTimer;
+// O filme para onde a Sofia muda de lugar: mostra o próximo ambiente e as dúvidas de onde ela está.
+const stopAfter=new Set([3,7,8]);
+let stopped=null,skipStop=0,lastT=0;
+function watchStop(){
+ const t=movie.currentTime,was=lastT;lastT=t;
+ if(idx<0||movie.paused||pending!=null||t<was||t-was>.5)return;
+ for(const p of actualTiming().parts){
+  if(!stopAfter.has(p.id))continue;
+  if(skipStop===p.id){if(t<p.end-1||t>p.end+1)skipStop=0;continue}
+  if(was<p.end-.11&&t>=p.end-.11){movie.pause();showStop(p,false);return}
+ }
+}
+function showStop(p,atEnd){
+ stopped={p,atEnd};skipStop=p.id;
+ const box=$('stop'),goOn=btn('',leaveStop,'primary'),qs=node('div','stopAsk');
+ goOn.append(node('span','',chapters[p.id].title));goOn.insertAdjacentHTML('beforeend',icon('arrow'));
+ for(const j of p.faq.slice(0,2))qs.append(btn(questions[j][0],()=>ask(questions[j][0]),'chip'));
+ box.replaceChildren(node('p','stopLabel','Próxima parada'),goOn,node('p','stopLabel','Dúvidas deste ambiente'),qs);
+ box.hidden=false;$('visit').classList.add('stopped');$('visit').classList.remove('quiet');$('words').textContent='';goOn.focus({preventScroll:true})
+}
+function hideStop(){if(!stopped)return;stopped=null;$('stop').hidden=true;$('visit').classList.remove('stopped')}
+function leaveStop(){const s=stopped;if(!s)return;hideStop();if(s.atEnd)return forward();movie.currentTime=s.p.end+.02;play()}
+movie.addEventListener('playing',hideStop);
 function revealTitle(){
  clearTimeout(titleTimer);
  $('visit').classList.remove('quiet');
@@ -503,21 +544,24 @@ movie.addEventListener('pause',()=>{$('visit').classList.remove('quiet')});
 movie.addEventListener('playing',revealTitle);
 function time(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 let scrubbing=false;
-const totalTime=4205/24;
+const filmLength=k=>synced[k][0].at(-1);
+function offsets(){const a=filmLength(0),b=a+filmLength(1),c=b+filmLength(last(final)),d=c+filmLength(4);return [0,a,b,b,c,d]}
+const totalTime=()=>offsets()[5]+filmLength(5);
 function updateBar(seconds){
- const u=Math.min(1,seconds/totalTime);
+ const total=totalTime(),u=Math.min(1,seconds/total);
  $('seek').value=Math.round(1000*u);$('seek').style.setProperty('--played',100*u+'%');
- $('clock').textContent=time(seconds)+' / 2:55';
- $('seek').setAttribute('aria-valuetext',time(seconds)+' de 2:55')
+ $('clock').textContent=time(seconds)+' / '+time(total);
+ $('seek').setAttribute('aria-valuetext',time(seconds)+' de '+time(total))
 }
 function refresh(){
  if(idx<0)return;
  const len=Number.isFinite(movie.duration)?movie.duration:0,t=movie.currentTime,frac=len?t/len:0;
- const offset=[0,356,1108,1108,2285,3197][idx]/24;
+ const offset=offsets()[idx];
  if(!scrubbing)updateBar(offset+(pending??t));
+ if(len&&!movie.paused&&pending==null){const left=len-t,b=movie.buffered,got=b.length?b.end(b.length-1):0;if(left<8||(left<20&&got>=len-.5))prepare(...upcoming())}
  const scene=actualTiming(),now=pending??frac*scene.duration;
  current=byTime(scene,now);
-  const nextStep=current.id===5?'Escolher planta':current.id===17?'Proposta':chapters[current.id]?.title;
+  const nextStep=current.id===5?'Escolher planta':current.id===15?'Proposta':chapters[current.id]?.title;
  $('next').setAttribute('aria-label',nextStep?'Avançar · '+nextStep:'Avançar');
  $('back').setAttribute('aria-label',current.id===1?'Voltar ao início':'Cena anterior');
  if($('where').textContent!==current.title){
@@ -525,7 +569,6 @@ function refresh(){
    $('action').textContent=actionName();
    revealTitle()
  }
-  $('fireNote').hidden=current.id!==15;
  const pos=scene.pos?.find(([end])=>now<end)?.[1]??50;
  if(movie.style.objectPosition!==pos+'% 40%')movie.style.objectPosition=pos+'% 40%';
  const cue=scene.subs?.find(c=>now>=c[0]&&now<c[1]);
@@ -541,16 +584,16 @@ movie.onplaying=()=>{$('retry').hidden=true;note('');refresh()};
 movie.onwaiting=()=>{if(!movie.paused&&movie.readyState<3)note('Carregando a visita…')};
 movie.onerror=()=>{if(idx>=0){$('retry').hidden=false;note('Este trecho não carregou. Tente novamente ou avance para o próximo ambiente.',7000)}};
 for(const evt of ['pause','timeupdate','loadedmetadata','seeked','play'])movie.addEventListener(evt,refresh);
-$('seek').oninput=()=>{scrubbing=true;updateBar(Number($('seek').value)*totalTime/1000)};
+$('seek').oninput=()=>{scrubbing=true;updateBar(Number($('seek').value)*totalTime()/1000)};
 $('seek').onpointercancel=()=>{scrubbing=false;refresh()};
 $('seek').onchange=()=>{
- scrubbing=false;
- const t=Math.min(4204/24,Number($('seek').value)*totalTime/1000);
- if(t>=1108/24 && t<2285/24 && !final){
-   refresh();return choose(synced[2][0].slice(1).reduce((id,end)=>id+(t-1108/24>=end?1:0),6));
+ scrubbing=false;hideStop();
+ const total=totalTime(),o=offsets(),t=Math.min(total-.05,Number($('seek').value)*total/1000);
+ if(t>=o[2] && t<o[4] && !final){
+   refresh();return choose(synced[2][0].slice(1).reduce((id,end)=>id+(t-o[2]>=end?1:0),6));
  }
- const target=t<356/24?0:t<1108/24?1:t<2285/24?last(final):t<3197/24?4:5;
- const at=t-[0,356,1108,1108,2285,3197][target]/24;
+ const target=t<o[1]?0:t<o[2]?1:t<o[4]?last(final):t<o[5]?4:5;
+ const at=t-o[target];
  if(target!==idx)return go(target,0,at);
  if(Number.isFinite(movie.duration)){movie.currentTime=at;refresh()}
 };
@@ -571,7 +614,7 @@ document.onvisibilitychange=()=>{if(document.hidden)movie.pause()};
 
 $('start').onclick=()=>{
  if(document.fullscreenEnabled&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});
- const key=location.hash.slice(1);if(key==='apartamento'&&!final)return choose();if(key==='hall')return go(1,4);if(key==='mesa')return go(5,17);go(({apartamento:last(final),lazer:4,'final-01':2,'final-02':3})[key]??0)};
+ const key=location.hash.slice(1);if(key==='apartamento'&&!final)return choose();if(key==='hall')return go(1,4);if(key==='mesa')return go(5,15);go(({apartamento:last(final),lazer:4,'final-01':2,'final-02':3})[key]??0)};
 $('compare').onclick=$('plans').onclick=()=>choose();
 $('action').onclick=forward;
 $('next').onclick=()=>{if(!current)return;if(current.id===5)return choose();jump(current.id+1)};
@@ -579,7 +622,7 @@ $('back').onclick=()=>{if(!current||current.id===1)return goHome();if(current.id
 $('ask').onclick=()=>ask();
 Object.assign(images,{'vista-piscina':'/atlantico/sofia-26/vista-piscina.webp',frente:'/atlantico/sofia-26/frente.webp',suite:'fotos/suite.webp',banho:'fotos/banho.webp',cozinha:'fotos/cozinha.webp',varanda:'fotos/varanda.webp',estar:'fotos/estar.webp'});
 const refs={frente:'Torre',estar:'Living',varanda:'Sacada',cozinha:'Cozinha',suite:'Suíte',banho:'Banheiro','vista-piscina':'Prainha',fachada:'Letreiro',entrada:'Entrada',vista:'Vista do living',quiosque:'Quiosque',andar:'Pavimento tipo','térreo':'Térreo e garagem',lazer:'Planta do lazer',deck:'Piscina e deck','salão':'Salão de festas',academia:'Academia',hall:'Hall de entrada',lareira:'Living e lareira','aérea':'Implantação na orla'};
-const smallNote={suite:'A primeira e a terceira suítes têm sacada própria.',cozinha:'De frente para o mar, a cozinha fica à esquerda no final 01 e à direita no final 02.',lazer:'Na planta, o mar está acima. A piscina afunila em direção à prainha e ao quiosque, ao lado do salão.',lareira:'O living tem espera para lareira na parede lateral, ao lado da poltrona. A instalação é ilustrativa.',aérea:'Perspectiva do projeto inserida na foto da orla.',andar:'O mar está na parte superior da planta. O final 01 fica à esquerda e o final 02 à direita.'};
+const smallNote={suite:'A primeira e a terceira suítes têm sacada própria.',cozinha:'De frente para o mar, a cozinha fica à esquerda no final 01 e à direita no final 02.',lazer:'Na planta, o mar está acima. A piscina afunila em direção à prainha e ao quiosque, ao lado do salão.',lareira:'O living já vem com lareira, no canto ao lado das poltronas.',aérea:'Perspectiva do projeto inserida na foto da orla.',andar:'O mar está na parte superior da planta. O final 01 fica à esquerda e o final 02 à direita.'};
 function refButtons(box){
  const nav=node('div','tabs');
  for(const k of Object.keys(refs))nav.append(btn(refs[k],()=>guide(k)));
@@ -727,15 +770,17 @@ function open360(unit){
 $('return').onclick=()=>space.close();
 space.onclose=()=>{$('frame').removeAttribute('src')};
 $('retry').onclick=()=>$('toggle').click();
+still(0);
+addEventListener('load',()=>{if(idx<0)prepare(0)});
 if(url.searchParams.get('escolha')==='1')choose(6);
 else if(parent!==window&&!url.searchParams.has('cena'))go(0);
  if(url.searchParams.get('cena')==='elevador'){
    $('start').textContent='Assistir à escolha';
-   $('start').onclick=()=>go(1,4,16.8);
+   $('start').onclick=()=>go(1,4,12.3);
  }
  if(url.searchParams.get('cena')==='pergunta'){
    $('start').textContent='Assistir à pergunta';
-   $('start').onclick=()=>go(1,5,19);
+   $('start').onclick=()=>go(1,5);
  }
 </script>
 </body></html>
