@@ -209,13 +209,13 @@
     // ---------------------------------------------------------------- texturas
     // seis faces numa textura nova. espalhar = uma face por quadro (a troca pela versão nítida não pode travar a tela)
     const ladoDe = new WeakMap();      // lado, em pixels, das faces de cada textura: diz se a tela pede a versão nítida
-    async function enviarCubo(urls, mip, vivo, espalhar, prio, sinal) {
+    async function enviarCubo(urls, mip, vivo, porQuadro, prio, sinal) {
       const imgs = await Promise.all(urls.map(u => baixar(u, prio, sinal)));
       const largar = () => imgs.forEach(i => i.close && i.close());
       if (!vivo()) { largar(); return null; }
       const tex = gl.createTexture();
       for (let f = 0; f < 6; f++) {
-        if (espalhar && f) { await quadro(); if (!vivo()) { largar(); gl.deleteTexture(tex); return null; } }
+        if (porQuadro && f && f % porQuadro === 0) { await quadro(); if (!vivo()) { largar(); gl.deleteTexture(tex); return null; } }
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
         gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, imgs[f]);
       }
@@ -555,7 +555,7 @@
       if (tela.width / (2 * Math.tan(hfov * RAD / 2)) < (ladoDe.get(c.cubo) || 1024) / 2 * (fina ? 1 : 1.12)) return;
       const s = largarG = new AbortController();
       c.pedindo = true;
-      enviarCubo(c.cena.facesG, false, () => atual === c && !s.signal.aborted, true, 'low', s.signal).then(t => {
+      enviarCubo(c.cena.facesG, false, () => atual === c && !s.signal.aborted, 1, 'low', s.signal).then(t => {
         c.pedindo = false;
         if (!t) return;
         if (atual !== c) { gl.deleteTexture(t); return; }
@@ -606,12 +606,15 @@
     // o: { olhar: () => [yaw, pitch, hfov] (lido na hora da troca; sem ele a direção não muda), relevo: false desliga a caminhada em relevo, via: [x, y] da planta por onde o caminho passa (porta), dur: ms da fusão (300 se faltar), calma: ms de espera antes de pedir a versão nítida, andar: bool, rumo: yaw da marca, filme: url, depois: [filmes dos próximos passos] }. Resolve quando a nova vista está inteira na tela.
     async function ir(cena, o = {}) {
       const minha = ++senha, vivo = () => minha === senha;
+      // Não retome a textura nítida da vista de saída enquanto a próxima carrega.
+      if (atual) atual.espera = Infinity;
       if (largarG) { largarG.abort(); largarG = null; }       // a vez é do que a pessoa pediu agora
       // enquanto a vista de chegada não vem, a câmera já vira para o caminho: o toque responde na hora, com qualquer internet
       const previa = o.andar && atual && !reduz && o.rumo !== undefined ? setTimeout(() => { if (vivo() && !trans && !mexendo && Math.abs(volta(o.rumo - yaw)) > 4) virar(o.rumo, pitch); }, 150) : 0;
       const rodar = o.filme && !reduz && atual ? abrirFilme(o.filme).catch(() => null) : null;
       if (atual && atual.cena.ponto !== cena.ponto) guardarFilmes([...(o.filme ? [o.filme] : []), ...(o.depois || [])]);      // a vez é deste passo: os outros filmes saem da frente
-      const [cubo, aux] = await Promise.all([enviarCubo(cena.faces, true, vivo, false), auxiliares(cena)]);
+      // Com a vista anterior no ar, divida o envio das seis faces entre quadros.
+      const [cubo, aux] = await Promise.all([enviarCubo(cena.faces, true, vivo, atual && !document.hidden ? 2 : 0), auxiliares(cena)]);
       clearTimeout(previa);
       if (!cubo) return false;
       if (!vivo()) { gl.deleteTexture(cubo); return false; }

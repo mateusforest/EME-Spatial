@@ -224,6 +224,10 @@
       if (u && n !== c[0]) depois.push(u);
       de = n;
     }
+    // Prepare o relevo dos próximos trechos durante o primeiro deslocamento.
+    if (c.length > 1 && !navigator.connection?.saveData) {
+      motor.aquecer(c.slice(1).map(n => resolver(n, pref.hora, pref.luz)).filter(Boolean).map(cena));
+    }
     rota = c; passo();
   }
   function passo() {
@@ -261,6 +265,7 @@
     depois = depois.filter(u => u !== filme);
     clearTimeout(relogio);
     relogio = setTimeout(() => avisar(!mesmo ? 'Carregando a vista…' : alvo.hora !== atual.hora ? 'Movendo o sol…' : 'Trocando a luz…'), primeira ? 0 : mesmo ? 600 : 300);
+    if (!mesmo) $('#proximo').disabled = true;
     if (!mesmo) { camada.textContent = ''; marcasNoAr = []; seta(setaEsq, null); seta(setaDir, null); }
     // a mensagem de espera vale só para o carregamento: quando a troca começa, ela sai
     const minha = ++vez; comecou = false;
@@ -281,6 +286,13 @@
     calar();
     const mudou = !atual || atual.ponto !== indo.ponto, antes = atual;
     ocupado = false; atual = indo;
+    // Um ponto de passagem não troca o destino do botão nem inicia a fila de imagens dos vizinhos.
+    if (!pendente && rota.length) {
+      vistos.add(arquivo(atual.ponto, atual.hora, atual.luz));
+      passo();
+      return;
+    }
+    $('#proximo').disabled = false;
     if (mudou) montarMarcas(atual.ponto);
     if (!pendente) pref.hora = atual.hora;      // se a hora pedida não existia aqui, os controles seguem a que apareceu
     vistos.add(arquivo(atual.ponto, atual.hora, atual.luz));
@@ -295,9 +307,8 @@
       dizer('Arraste para olhar. Toque no chão para andar.', 5000);
     }
     medirLivre(); porMarcas();
-    precarregar();
+    if (!pendente) precarregar();
     if (pendente) { const [p, o] = pendente; pendente = null; mostrar(p, o); }
-    else if (rota.length) passo();
     else if (guiado) { guiado = false; const p = dados.pontos[atual.ponto]; requestAnimationFrame(() => motor.virar(p.yaw, p.pitch)); }
   }
 
@@ -318,7 +329,8 @@
   function falhar() {
     clearTimeout(relogio);
     calar();
-    ocupado = false; pendente = null;
+    ocupado = false; pendente = null; rota = []; guiado = false;
+    $('#proximo').disabled = false;
     $('#erro-texto').textContent = !motor ? 'Este navegador não abre a vista em 360°. Abra a visita em outro navegador ou aparelho.'
       : navigator.onLine === false ? 'A conexão caiu e esta vista não carregou.' : 'Esta vista não carregou.';
     erro.hidden = false;
@@ -596,7 +608,7 @@
     }
     horasEl.hidden = !!sol || dados.horas.length < 2;   // com uma hora só não há o que escolher
     luzBtn.addEventListener('click', () => { if (!atual) return; pref.luz = atual.luz === 'on' ? 'off' : 'on'; mostrar(atual.ponto); });
-    $('#proximo').addEventListener('click', () => { if (atual) levar(seguinte(atual.ponto), 4); });
+    $('#proximo').addEventListener('click', () => { if (atual && !ocupado && !rota.length) levar(seguinte(atual.ponto), 4); });
     $('#anterior').addEventListener('click', () => { const a = passos[passos.length - 1]; if (a && !ocupado) mostrar(a.ponto, { voltando: true, olhar: a.olhar }); });
     for (const el of [setaEsq, setaDir]) el.addEventListener('click', () => { if (el.alvo) motor.virar(el.alvo.yaw, Math.max(el.alvo.pitch * 0.5, -12)); });
     const as = areas();
