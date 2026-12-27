@@ -366,11 +366,31 @@
       if (r) { preparar(r); motor.aquecer([cena(r)]); }
       return;
     }
-    if (mesmo) return; // durante o ajuste do sol, espere a pessoa parar antes de baixar alternativas
+    if (mesmo) {
+      // Aproveite a fusão entre luzes para adiantar uma opção da barra do sol.
+      if (sol && solAtivo && !preparando.size) {
+        for (const hora of opcoesSol(a)) {
+          const r = resolver(a.ponto, hora, a.luz);
+          if (r && !vistos.has(arquivo(r.ponto, r.hora, r.luz)) && idCena(r.ponto, r.hora, r.luz) !== idCena(a.ponto, a.hora, a.luz)) {
+            preparar(r);
+            break;
+          }
+        }
+      }
+      return;
+    }
     const luz = primeira && outraLuz(a);
     if (luz) { preparar(luz); return; }
     const r = proximoTrecho(a);
     if (r) { preparar(r); motor.aquecer([cena(r)]); }
+  }
+
+  function opcoesSol(a) {
+    const est = a.hora[0], hs = horariosDe(est), i = hs.indexOf(a.hora.slice(1));
+    // Vizinhas, extremos da barra e o mesmo horário na outra estação.
+    const opcoes = [hs[i + 1], hs[i - 1], hs[0], hs[hs.length - 1]].filter(Boolean).map(h => est + h);
+    for (const e of sol.estacoes) if (e.id !== est) opcoes.push(e.id + maisPerto(horariosDe(e.id), a.hora.slice(1)));
+    return [...new Set([...opcoes, ...hs.map(h => est + h)])];
   }
 
   function precarregar() {
@@ -388,10 +408,7 @@
     const trecho = proximoTrecho(a), luz = outraLuz(a);
     if (luz) por(luz.ponto, luz.hora, luz.luz);
     if (trecho && !solAtivo) por(trecho.ponto, trecho.hora, trecho.luz);
-    if (sol && solAtivo) {       // mexendo no sol: as outras horas deste ponto primeiro, da mais próxima à mais distante
-      const hs = horariosDe(a.hora[0]), i = hs.indexOf(a.hora.slice(1));
-      for (let d = 1; d < hs.length; d++) for (const k of [i + d, i - d]) if (hs[k] !== undefined) por(a.ponto, a.hora[0] + hs[k], a.luz);
-    }
+    if (sol && solAtivo) for (const h of opcoesSol(a)) por(a.ponto, h, a.luz);
     if (trecho && solAtivo) por(trecho.ponto, trecho.hora, trecho.luz);
     por(prox, a.hora, pref.luz);
     for (const n of perto) por(n, a.hora, pref.luz);

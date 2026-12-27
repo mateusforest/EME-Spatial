@@ -109,6 +109,75 @@
 
   const RAD = Math.PI / 180, NX = 96, NY = 48, FUNDO = [11 / 255, 22 / 255, 29 / 255];
   const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+  // A mesma conta no worker e no modo de compatibilidade.
+  function calcularRelevo(px, w, h, MW, MH) {
+    const d = new Float32Array(MW * MH).fill(500);
+    for (let j = 0; j < h; j++) {
+      const J = Math.min(MH - 1, Math.floor(j * MH / h)) * MW;
+      for (let i = 0; i < w; i++) {
+        const q = (j * w + i) * 4, inv = (px[q] * 256 + px[q + 1]) / 65535, k = J + Math.min(MW - 1, Math.floor(i * MW / w));
+        if (inv > 0.004) { const r = Math.max(0.3, 2 / inv - 2); if (r < d[k]) d[k] = r; }
+      }
+    }
+    // versão lisa do mapa (o inverso da distância, borrado): é com ela que se preenche o que nenhuma das duas vistas viu, sem rasgar a imagem em fiapos
+    const liso = new Float32Array(MW * MH), tmp = new Float32Array(MW * MH), R = Math.round(MW / 100), n = 2 * R + 1;
+    for (let k = 0; k < liso.length; k++) liso[k] = 1 / d[k];
+    for (let vez = 0; vez < 2; vez++) {
+      for (let j = 0; j < MH; j++) {       // na horizontal, dando a volta
+        const J = j * MW; let s = 0;
+        for (let i = -R; i <= R; i++) s += liso[J + (i + MW) % MW];
+        for (let i = 0; i < MW; i++) { tmp[J + i] = s / n; s += liso[J + (i + R + 1) % MW] - liso[J + (i - R + MW) % MW]; }
+      }
+      for (let i = 0; i < MW; i++) {       // na vertical, parando nas bordas
+        let s = 0;
+        for (let j = -R; j <= R; j++) s += tmp[limitar(j, 0, MH - 1) * MW + i];
+        for (let j = 0; j < MH; j++) { liso[j * MW + i] = s / n; s += tmp[Math.min(MH - 1, j + R + 1) * MW + i] - tmp[Math.max(0, j - R) * MW + i]; }
+      }
+    }
+    const rg = new Float32Array(MW * MH * 2);
+    for (let k = 0; k < d.length; k++) { rg[2 * k] = d[k]; rg[2 * k + 1] = 1 / liso[k]; }
+    return { d, rg };
+  }
+
+  // O próprio script versionado também funciona como worker. Só a textura final vai para o WebGL.
+  if (typeof document === 'undefined') {
+    self.onmessage = ({ data: { id, args } }) => {
+      const { d, rg } = calcularRelevo(...args);
+      self.postMessage({ id, d, rg }, [d.buffer, rg.buffer]);
+    };
+    return;
+  }
+
+  const scriptMotor = document.currentScript?.src;
+  let worker, proximoId = 0;
+  const calculos = new Map();
+  function pararWorker() {
+    worker?.terminate();
+    worker = null;
+    for (const terminar of calculos.values()) terminar(null);
+  }
+  async function relevoAsync(...args) {
+    if (worker === undefined && scriptMotor && window.Worker) {
+      try {
+        worker = new Worker(scriptMotor);
+        worker.onmessage = ({ data }) => calculos.get(data.id)?.(data);
+        worker.onerror = worker.onmessageerror = pararWorker;
+      } catch { pararWorker(); }
+    }
+    if (!worker) return calcularRelevo(...args);
+    const resultado = await new Promise(resolve => {
+      const id = ++proximoId, limite = setTimeout(pararWorker, 3000);
+      calculos.set(id, valor => {
+        clearTimeout(limite);
+        calculos.delete(id);
+        resolve(valor);
+      });
+      // Mantenha os pixels originais disponíveis caso o navegador bloqueie o worker.
+      try { worker.postMessage({ id, args }); } catch { pararWorker(); }
+    });
+    return resultado || calcularRelevo(...args);
+  }
+
   // numa aba em segundo plano o navegador não chama requestAnimationFrame: o relógio garante que a troca de vista termina
   const quadro = () => new Promise(r => { let foi = false; const f = () => { if (!foi) { foi = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 150); });
   const suave = k => k * k * (3 - 2 * k), macio = k => k * k * k * (k * (k * 6 - 15) + 10);
@@ -258,39 +327,11 @@
     // Vira uma textura de MW x MH com o mais perto de cada célula (objeto fino não some) e fica também na memória, para medir o caminho
     async function lerProf(url) {
       const im = await baixar(url), w = im.width, h = im.height;
-      let inicio = performance.now();
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); if (im.close) im.close();
-      const px = x.getImageData(0, 0, w, h).data, d = new Float32Array(MW * MH).fill(500);
-      for (let j = 0; j < h; j++) {
-        const J = Math.min(MH - 1, Math.floor(j * MH / h)) * MW;
-        for (let i = 0; i < w; i++) {
-          const q = (j * w + i) * 4, inv = (px[q] * 256 + px[q + 1]) / 65535, k = J + Math.min(MW - 1, Math.floor(i * MW / w));
-          if (inv > 0.004) { const r = Math.max(0.3, 2 / inv - 2); if (r < d[k]) d[k] = r; }
-        }
-      }
-      // Em CPUs lentas, distribua o cálculo do relevo sem reduzir a resolução.
-      if (performance.now() - inicio > 6) { await quadro(); inicio = performance.now(); }
+      const px = x.getImageData(0, 0, w, h).data;
+      const { d, rg } = await relevoAsync(px, w, h, MW, MH);
       if (!pr) montarRelevo();
-      // versão lisa do mapa (o inverso da distância, borrado): é com ela que se preenche o que nenhuma das duas vistas viu, sem rasgar a imagem em fiapos
-      const liso = new Float32Array(MW * MH), tmp = new Float32Array(MW * MH), R = Math.round(MW / 100), n = 2 * R + 1;
-      for (let k = 0; k < liso.length; k++) liso[k] = 1 / d[k];
-      for (let vez = 0; vez < 2; vez++) {
-        for (let j = 0; j < MH; j++) {       // na horizontal, dando a volta
-          const J = j * MW; let s = 0;
-          for (let i = -R; i <= R; i++) s += liso[J + (i + MW) % MW];
-          for (let i = 0; i < MW; i++) { tmp[J + i] = s / n; s += liso[J + (i + R + 1) % MW] - liso[J + (i - R + MW) % MW]; }
-        }
-        if (performance.now() - inicio > 6) { await quadro(); inicio = performance.now(); }
-        for (let i = 0; i < MW; i++) {       // na vertical, parando nas bordas
-          let s = 0;
-          for (let j = -R; j <= R; j++) s += tmp[limitar(j, 0, MH - 1) * MW + i];
-          for (let j = 0; j < MH; j++) { liso[j * MW + i] = s / n; s += tmp[Math.min(MH - 1, j + R + 1) * MW + i] - tmp[Math.max(0, j - R) * MW + i]; }
-        }
-      }
-      if (performance.now() - inicio > 6) await quadro();
-      const rg = new Float32Array(MW * MH * 2);
-      for (let k = 0; k < d.length; k++) { rg[2 * k] = d[k]; rg[2 * k + 1] = 1 / liso[k]; }
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, MW, MH, 0, gl.RG, gl.FLOAT, rg);
