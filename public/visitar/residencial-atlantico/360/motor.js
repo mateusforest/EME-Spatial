@@ -105,7 +105,7 @@
   const FSR = FS.replace('//RELEVO', '#define RELEVO\n  in vec3 v_cam;\n  uniform float u_corte, u_rigor;');
   const ALCANCE = 2.6, PARTE = 0.5, BEIRA = 0.5, FURO = 0.45;      // cada vista anda no máximo 2,6 m do seu centro, metade do espaço livre que tem à frente, para 50 cm antes da passagem (o marco da porta, de perto, entorta) e menos onde há muita beira para abrir buraco
   const CORTE = 0.12, TROCA = 0.12, FOLGA = 0.3, LONGE = 14;      // relevo: é lençol o que a origem via a menos de 7 graus; as duas vistas se cruzam em 24% do caminho, e a de saída some 30 cm antes do que está na frente; além de 14 m não se anda até lá
-  const TX = Math.tan(50 * Math.PI / 180), TY = 1, VIRA = 450, CHEGA = 220, PITCH = -4, AVANCO = 0.16;
+  const TX = Math.tan(50 * Math.PI / 180), TY = 1, VIRA = 450, CHEGA = 220, PITCH = -4, AVANCO = 0.22;
 
   const RAD = Math.PI / 180, NX = 96, NY = 48, FUNDO = [11 / 255, 22 / 255, 29 / 255];
   const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -796,7 +796,12 @@
           passo = { lo, hi, pDe, pPara, curva, L, salto, alcance: [aDe, aPara], assenta: Math.sign(dobra) * Math.min(Math.abs(dobra) * 0.25, 12) };
         } else {       // sem mapa: vira para onde está indo e funde
           modo = 'virar';
-          vira = Math.abs(giro) < 3 ? 0 : limitar(Math.abs(giro) * 6, 200, 700); dur = vira + 450;
+          // passagem com porta no caminho: a vista de saída vira para a porta e a de chegada já entra olhando para onde o caminho segue
+          if (o.via && !degrau) {
+            const v = [o.via[0] - de.cena.pos[0], -(o.via[1] - de.cena.pos[1])], w = [delta[0] - v[0], delta[2] - v[1]], lv = Math.hypot(...v), lw = Math.hypot(...w);
+            if (lv > 0.3 && lw > 0.3 && lv + lw <= 1.5 * Math.hypot(delta[0], delta[2])) { giro = volta(Math.atan2(v[0], -v[1]) / RAD - yaw); olhar = [volta(Math.atan2(w[0], -w[1]) / RAD), olhar[1], olhar[2]]; }
+          }
+          vira = Math.abs(giro) < 3 ? 0 : limitar(Math.abs(giro) * 6, 200, 700); dur = vira + 600;
         }
       }
       if (olhar && !de) { [yaw, pitch, hfov] = olhar; olhar = null; }

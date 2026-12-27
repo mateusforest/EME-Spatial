@@ -64,6 +64,9 @@
   // caminhada filmada de um ponto ao outro; só serve se as duas vistas e o filme forem da mesma hora (a luz não pode mudar no caminho).
   // Desligada: a caminhada agora é feita na hora pelo motor, em relevo, igual em todas as horas e com a luz acesa ou apagada
   const FILMES = false;
+  // Desligada também a caminhada em relevo: esticar a imagem entorta o que é fino (pé de cadeira, luminária, poste). A vista vira
+  // para o caminho, avança e funde na seguinte, sem deformar nada. Com RELEVO = true o motor volta a andar em relevo
+  const RELEVO = false;
   function filmeDe(de, para, hora) {
     if (!FILMES) return null;
     const h = imagemDe(de, hora), n = de + '__' + para + '__' + h;
@@ -171,7 +174,7 @@
     const p = dados.pontos[a.ponto], b = dados.pontos[base(a.ponto)];
     return {
       id: idCena(a.ponto, a.hora, a.luz), ponto: a.ponto, faces: faces(a.ponto, a.hora, a.luz, 'm'), facesG: tam === 'g' && p.g ? faces(a.ponto, a.hora, a.luz, 'g') : null,
-      mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null, prof: p.prof ? './img/apoio/' + a.ponto + '__prof{n}.png?v=' + dados.v : null,
+      mar: p.mar ? './img/apoio/' + a.ponto + '__mar.png?v=' + dados.v : null, prof: RELEVO && p.prof ? './img/apoio/' + a.ponto + '__prof{n}.png?v=' + dados.v : null,
       pos: p.pos ? [p.pos[0], p.pos[1], (b.pos || p.pos)[2]] : b.pos || null, altura: p.pos ? p.pos[2] - dados.mar_z : 10,      // para andar, a sacada de qualquer andar fica no piso do apartamento decorado
     };
   }
@@ -277,7 +280,7 @@
     if (!mesmo) solAtivo = false;
     const dur = mesmo && alvo.hora !== atual.hora ? SOL_MS : 0;
     const via = o.andando && atual ? viaDe(atual.ponto, alvo.ponto) : null;
-    motor.ir(cena(alvo), { olhar, dur, calma: mesmo ? 400 : 0, andar: !!o.andando, rumo: o.rumo, via: via || null, relevo: via !== false, curto: atual && CURTAS.has(atual.ponto + '>' + alvo.ponto) ? 0.3 : 0, filme, depois, aoComecar }).then(ok => { if (ok && minha === vez) carregou(); }, e => { if (minha === vez) falhar(e); });
+    motor.ir(cena(alvo), { olhar, dur, calma: mesmo ? 400 : 0, andar: !!o.andando, rumo: o.rumo, via: via || null, relevo: RELEVO && via !== false, curto: atual && CURTAS.has(atual.ponto + '>' + alvo.ponto) ? 0.3 : 0, filme, depois, aoComecar }).then(ok => { if (ok && minha === vez) carregou(); }, e => { if (minha === vez) falhar(e); });
   }
 
   function carregou() {
