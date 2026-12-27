@@ -783,8 +783,8 @@
           // dobrar a passagem. Se as duas juntas cobrem o caminho, a câmera anda ele inteiro, como acima. Se não cobrem (caminho
           // longo, porta fechada, parede ou móvel no meio), cada uma faz só a sua parte: a de saída avança, a de chegada chega, e o
           // trecho do meio, que nenhuma das duas viu, passa na fusão. Assim nada aparece atravessado nem esticado na tela
-          const aDe = Math.max(0.2, Math.min(alcanceDe(de.aux.mapa, d1), via ? L1 - BEIRA : L1));
-          const aPara = Math.max(0.2, Math.min(alcanceDe(aux.mapa, d2.map(v => -v)), via ? L2 - BEIRA : L2));
+          const aDe = Math.max(0.2, Math.min(alcanceDe(de.aux.mapa, d1), via ? L1 - BEIRA : L1, o.curto || Infinity));
+          const aPara = Math.max(0.2, Math.min(alcanceDe(aux.mapa, d2.map(v => -v)), via ? L2 - BEIRA : L2, o.curto || Infinity));
           if (L - aDe - aPara > 0.25) {
             salto = L - aDe - aPara;
             const meio = limitar((aDe * (1 + TROCA) - aPara * TROCA) / (aDe + aPara), 0.42, 0.62); lo = meio - TROCA; hi = meio + TROCA;

@@ -235,6 +235,8 @@
   const noAndar = n => { const a = dados.pontos[n] && dados.pontos[n].andares; return a && pref.andar && a[pref.andar] ? a[pref.andar] : n; };
   const andarDe = n => dados.pontos[n].andar || 0;
 
+  // passagens em que a vista esticada entorta (porta estreita, parede rente): a câmera anda pouco e a fusão faz o resto
+  const CURTAS = new Set(['living>sacada', 'living_f2>sacada_f2', 'sacada>jantar', 'sacada_f2>jantar_f2', 'circulacao>living', 'circulacao_f2>living_f2', 'salao>deck']);
   function mostrar(ponto, o = {}) {
     if (!dados || !motor) return;
     if (dados.pontos[ponto] && dados.pontos[ponto].base) pref.andar = andarDe(ponto);
@@ -275,7 +277,7 @@
     if (!mesmo) solAtivo = false;
     const dur = mesmo && alvo.hora !== atual.hora ? SOL_MS : 0;
     const via = o.andando && atual ? viaDe(atual.ponto, alvo.ponto) : null;
-    motor.ir(cena(alvo), { olhar, dur, calma: mesmo ? 400 : 0, andar: !!o.andando, rumo: o.rumo, via: via || null, relevo: via !== false, filme, depois, aoComecar }).then(ok => { if (ok && minha === vez) carregou(); }, e => { if (minha === vez) falhar(e); });
+    motor.ir(cena(alvo), { olhar, dur, calma: mesmo ? 400 : 0, andar: !!o.andando, rumo: o.rumo, via: via || null, relevo: via !== false, curto: atual && CURTAS.has(atual.ponto + '>' + alvo.ponto) ? 0.3 : 0, filme, depois, aoComecar }).then(ok => { if (ok && minha === vez) carregou(); }, e => { if (minha === vez) falhar(e); });
   }
 
   function carregou() {
