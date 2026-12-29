@@ -40,3 +40,39 @@ unpack(base,parts(base),manifest(base))
 unpack(compat,parts(compat),manifest(compat),true)
 unpack(base,fs.readdirSync(base).filter(n=>/^low[0-9]+-[0-9]+\.bin$/.test(n)).sort(),manifest(base,'low.json'))
 console.log('Atlântico: mídia e compatibilidade verificadas')
+
+
+// The garage occupies a complete set of closed GOPs (frames 501..668).
+// Reuse the unchanged media from the previous release, including the audio.
+// Each version is a complete fast-start MP4, so playback never switches files
+// at a scene change. Existing URLs stay valid for tabs that are already open.
+const garage=new URL('garagem/',base)
+for(const {name,fromHash,sha,total,head,oldHead,cut,after,parts:chunks} of manifest(garage,'index.json')){
+ if(!/^(filme(L|P|4K)|leve(L|P))\.mp4$/.test(name)||!/^[a-f0-9]{12}$/.test(fromHash)||!/^[a-f0-9]{64}$/.test(sha))throw Error('Mídia inválida')
+ const patch=Buffer.concat(chunks.map(file=>{
+   if(!/^[A-Za-z0-9-]+\.bin$/.test(file))throw Error(file)
+   return fs.readFileSync(new URL(file,garage))
+ }))
+ const folder=new URL(sha.slice(0,12)+'/',media)
+ fs.mkdirSync(folder,{recursive:true})
+ const input=fs.openSync(new URL(fromHash+'/'+name,media),'r')
+ const output=fs.openSync(new URL(name,folder),'w')
+ const hasher=createHash('sha256'),buf=Buffer.allocUnsafe(2**20)
+ const put=data=>{hasher.update(data);fs.writeFileSync(output,data)}
+ const copy=(offset,end)=>{
+   while(offset<end){
+     const count=fs.readSync(input,buf,0,Math.min(end-offset,buf.length),offset)
+     if(!count)throw Error('Leitura interrompida: '+name)
+     put(buf.subarray(0,count))
+     offset+=count
+   }
+ }
+ try{
+   put(patch.subarray(0,head))
+   copy(oldHead,cut)
+   put(patch.subarray(head))
+   copy(after,fs.fstatSync(input).size)
+   if(fs.fstatSync(output).size!==total||hasher.digest('hex')!==sha)throw Error('Erro na atualização: '+name)
+ }finally{fs.closeSync(input);fs.closeSync(output)}
+}
+console.log('Atlântico: garagem sincronizada nas cinco versões')

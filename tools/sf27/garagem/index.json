@@ -1,0 +1,73 @@
+[
+  {
+    "name": "filmeL.mp4",
+    "fromHash": "a638439827e7",
+    "sha": "0a42d9f092f6561019d3f52d575ebb25b6a05163d9d75d8d1fdc6dddf1b589d4",
+    "total": 189829418,
+    "head": 152816,
+    "oldHead": 152808,
+    "cut": 21505624,
+    "after": 27529794,
+    "parts": [
+      "filmeL-0.bin",
+      "filmeL-1.bin"
+    ]
+  },
+  {
+    "name": "filmeP.mp4",
+    "fromHash": "728477c1834c",
+    "sha": "cfac1f6a002054777180be2a739c2f538984cc43331f660da13f952f51f84336",
+    "total": 162480450,
+    "head": 151888,
+    "oldHead": 151920,
+    "cut": 17907945,
+    "after": 23633441,
+    "parts": [
+      "filmeP-0.bin",
+      "filmeP-1.bin"
+    ]
+  },
+  {
+    "name": "filme4K.mp4",
+    "fromHash": "33359a445e69",
+    "sha": "fec2e8de8e41430abb37c098613e8023990aee9b63d3611cb64fd53d0310b642",
+    "total": 486546787,
+    "head": 152319,
+    "oldHead": 152319,
+    "cut": 55121602,
+    "after": 68816068,
+    "parts": [
+      "filme4K-0.bin",
+      "filme4K-1.bin",
+      "filme4K-2.bin",
+      "filme4K-3.bin",
+      "filme4K-4.bin"
+    ]
+  },
+  {
+    "name": "leveL.mp4",
+    "fromHash": "ee1d86d43012",
+    "sha": "34f34e7ab4cb06eaa0ec65922689607fb690ec1a9dc52e44f4443fa9f5e58d57",
+    "total": 49245439,
+    "head": 137050,
+    "oldHead": 137050,
+    "cut": 5787643,
+    "after": 7557606,
+    "parts": [
+      "leveL-0.bin"
+    ]
+  },
+  {
+    "name": "leveP.mp4",
+    "fromHash": "7dadf777d5f7",
+    "sha": "f221fc1b4032868b19873200d3763b066374d683e2ecde61d9fa8cf3264a61d7",
+    "total": 50471924,
+    "head": 137066,
+    "oldHead": 137058,
+    "cut": 5798531,
+    "after": 7442133,
+    "parts": [
+      "leveP-0.bin"
+    ]
+  }
+]
