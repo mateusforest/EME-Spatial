@@ -6,6 +6,7 @@ import {Activity, Building2, CheckCircle2, Download, ExternalLink, FileText, Fil
 import {FORMA, REPASSE, STATUS, financas, linkMaterial, materiaisDoSite, salvarFinanceiro, salvarVenda, tamanho, carregarPainel, compactoPreco, demo, desempenho, duracao, formatarPreco, formatarWhats, lerPreco, listarEmpreendimentos, normalizarWhats, removerContato, resumoAcessos, resumoUnidades, salvarContato, salvarUnidade, supabase, valores} from './dados';
 import type {Contato, Empreendimento, Forma, Linha, Material, Painel, Repasse, Status, Unidade, Venda} from './dados';
 import {FACHADAS, FachadaPredio} from './fachada';
+import {divulgacao, type Divulgacao} from './dados';
 import './construtora.css';
 
 const data = (iso: string) => new Date(iso).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
@@ -242,6 +243,7 @@ function Unidades({p, mudou}: {p: Painel; mudou: () => void}) {
   const visiveis = p.unidades.filter(u => filtro === 'todas' || u.status === filtro);
   const foco = temFachada ? (visiveis.find(u => u.codigo === alvo) ?? visiveis[0])?.codigo ?? null : alvo;
   return <div className="grade">
+    {!demo && p.emp.slug==='residencial-atlantico' && p.papel==='gestor' && <AcessoSofia p={p}/>}
     <section className="bloco largo">
       <div className="bloco-topo">
         <div className="filtros" role="group" aria-label="Mostrar">
@@ -300,6 +302,58 @@ function Dialogo({titulo, fechar, children}: {titulo: string; fechar: () => void
   </dialog>;
 }
 
+function AcessoSofia({p}: {p:Painel}) {
+  const [aberto, abrir] = useState(false);
+  const [atual, atualizar] = useState<Divulgacao|null>(null);
+  const [precos, selecionar] = useState<Record<string,number>>({});
+  const [destino, escolher] = useState('');
+  const [erro, falhou] = useState(''), [aviso, avisar] = useState('');
+  const [ocupado, aguardar] = useState(false);
+  const livres = p.unidades.filter(u=>u.status==='disponivel' && u.preco);
+  const ativos = p.contatos.filter(c=>c.ativo);
+  const n = Object.keys(precos).length;
+  async function executar(modo:string) {
+    aguardar(true); falhou(''); avisar('');
+    try {
+      const d = await divulgacao(modo,{precos,contatoId:destino,confirmar:modo==='publicar'});
+      atualizar(d);
+      if (modo==='painel') {
+        const valida = d.ate>Date.now();
+        selecionar(valida?Object.fromEntries(livres.filter(u=>d.precos[u.codigo]===u.preco).map(u=>[u.codigo,u.preco!])):{});
+        escolher(valida && ativos.some(c=>c.id===d.contato?.id)?d.contato!.id:'');
+      } else {
+        avisar(modo==='retirar'?'Divulgação retirada. A Sofia voltou ao contato padrão.':'Seleção publicada até '+data(new Date(d.ate).toISOString())+'.');
+        abrir(false);
+      }
+    } catch(e) { falhou((e as Error).message); } finally { aguardar(false); }
+  }
+  return <section className="bloco largo">
+    <div className="bloco-topo"><h2>Atendimento da Sofia</h2><button className="btn" onClick={()=>{atualizar(null); abrir(true); void executar('painel');}}>Preços e WhatsApp</button></div>
+    <p className="nota" role="status">{aviso || 'A Sofia consulta a disponibilidade no mapa. Escolha quais valores e qual contato podem aparecer no chat.'}</p>
+    {aberto && <Dialogo titulo="Preços e WhatsApp" fechar={()=>{if(!ocupado) abrir(false);}}>
+      {ocupado && <p role="status">Aguarde…</p>}
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      {atual && <form onSubmit={e=>{e.preventDefault(); void executar('publicar');}}>
+        <p className="nota">{atual.ate>Date.now()?'Divulgação ativa até '+data(new Date(atual.ate).toISOString())+'.':'Nenhuma divulgação ativa.'} A publicação substitui a seleção anterior por 24 horas. Editar uma unidade ou contato retira esse item do chat.</p>
+        <label>WhatsApp do corretor<select disabled={ocupado} value={destino} onChange={e=>escolher(e.target.value)}>
+          <option value="">Equipe comercial · (48) 99643-9567</option>
+          {ativos.map(c=><option key={c.id} value={c.id}>{c.nome} · {formatarWhats(c.whatsapp)}</option>)}
+        </select></label>
+        <fieldset disabled={ocupado}><legend>Unidades com preço autorizado</legend>
+          {livres.length===0?<p className="nota">Cadastre o valor de venda nas unidades disponíveis para poder selecioná-las.</p>:
+          <div className="sofia-valores">{livres.map(u=><label key={u.codigo}>
+            <input type="checkbox" checked={!!precos[u.codigo]} onChange={e=>{
+              const v={...precos}; if(e.target.checked) v[u.codigo]=u.preco!; else delete v[u.codigo]; selecionar(v);
+            }}/>{u.codigo}<span>{formatarPreco(u.preco)}</span></label>)}</div>}
+        </fieldset>
+        <p className="nota">Somente os valores selecionados e o contato escolhido ficarão públicos. Observações e dados de venda continuam privados.</p>
+        <div className="acoes">{atual.ate>Date.now() && <button className="btn perigo" disabled={ocupado} type="button" onClick={()=>void executar('retirar')}>Retirar divulgação</button>}
+          <button className="btn primario" disabled={ocupado || (!n && !destino)}>{n?'Publicar seleção por 24 h':'Publicar contato por 24 h'}</button></div>
+      </form>}
+    </Dialogo>}
+  </section>;
+}
+
 function EditarUnidade({u, p, fechar, salvo}: {u: Unidade; p: Painel; fechar: () => void; salvo: () => void}) {
   const inicial = u.preco ? u.preco.toLocaleString('pt-BR', {minimumFractionDigits: 0, maximumFractionDigits: 2}) : '';
   const [status, setStatus] = useState<Status>(u.status), [obs, setObs] = useState(u.observacao || ''), [preco, setPreco] = useState(inicial);
@@ -321,7 +375,7 @@ function EditarUnidade({u, p, fechar, salvo}: {u: Unidade; p: Painel; fechar: ()
         <div className="opcoes">
           {(Object.keys(STATUS) as Status[]).map(s => <label key={s} className={'opcao st-' + s}><input type="radio" name="status" checked={status === s} onChange={() => setStatus(s)} />{STATUS[s]}</label>)}
         </div>
-        <label>Valor de venda <span className="opc">(interno, não aparece no site)</span>
+        <label>Valor de venda <span className="opc">{p.emp.slug==='residencial-atlantico'?'(interno até ser liberado para a Sofia)':'(interno, não aparece no site)'}</span>
           <span className="campo-moeda"><span aria-hidden="true">R$</span><input inputMode="decimal" value={preco} aria-invalid={!!erroPreco} aria-describedby={erroPreco ? 'preco-erro' : undefined}
             onChange={e => { setPreco(e.target.value); setErroPreco(''); }} onBlur={() => { const v = lerPreco(preco); if (v === 'erro') setErroPreco('Escreva só o valor, como 1.250.000.'); else setPreco(v === null ? '' : v.toLocaleString('pt-BR', {maximumFractionDigits: 2})); }} placeholder="1.250.000" /></span>
           {erroPreco && <span className="erro" id="preco-erro">{erroPreco}</span>}
@@ -624,7 +678,7 @@ function Contatos({p, mudou}: {p: Painel; mudou: () => void}) {
       <p>{formatarWhats(removendo.whatsapp)} deixa de receber leads deste empreendimento. Para só parar por um tempo, use “Pausado”.</p>
       <div className="acoes">
         <button className="btn" onClick={() => setRemovendo(null)}>Manter contato</button>
-        <button className="btn perigo" onClick={async () => { try { await removerContato(removendo.id); setRemovendo(null); mudou(); } catch (x) { setErro((x as Error).message); setRemovendo(null); } }}>Remover {removendo.nome}</button>
+        <button className="btn perigo" onClick={async () => { try { await removerContato(removendo.id,p.emp.slug); setRemovendo(null); mudou(); } catch (x) { setErro((x as Error).message); setRemovendo(null); } }}>Remover {removendo.nome}</button>
       </div>
     </Dialogo>}
   </section></div>;

@@ -1,6 +1,17 @@
 import { contato, temas, iniciais, responder } from './sofia-respostas.js'
+import { instalarVoz } from './sofia-voz.js'
+
+async function consultar(dados, signal) {
+  const r=await fetch('/api/sofia',{method:'POST',signal,cache:'no-store',
+    headers:{'Content-Type':'application/json','X-Sofia':'atlantico'},body:JSON.stringify(dados)})
+  if (!r.ok) throw Error('Serviço indisponível')
+  return r.json()
+}
 
 const paths = {
+  ouvir:'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
+  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6',
+  estoque:'M4 21V4h11v17m0-12h5v12H2m6-13h3m-3 4h3m-3 4h3',
   chat:'M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4.1-.9L3 21l1.4-4.8A9 9 0 1 1 21 11.5Z M8.5 10h7 M8.5 14H13',
   fechar:'M6 6l12 12M6 18 18 6', voltar:'M20 12H4m7-7-7 7 7 7',
   enviar:'M12 20V4m-7 7 7-7 7 7', seta:'M4 12h16m-7-7 7 7-7 7',
@@ -39,21 +50,26 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
       <header>
         <button id="voltar" hidden aria-label="Voltar à conversa">${icone('voltar')}</button>
         ${foto}
-        <div><h2 id="nome">Sofia</h2><small id="subtitulo">Guia virtual · Residencial Atlântico</small></div>
+        <div><h2 id="nome">Sofia</h2><small id="subtitulo">Guia com IA · Residencial Atlântico</small></div>
+        <button id="ouvir" type="button" aria-pressed="false" aria-label="Ouvir as respostas">${icone('ouvir')}</button>
         <button id="fechar" aria-label="Fechar conversa" autofocus>${icone('fechar')}</button>
       </header>
       <div id="historico">
         <div id="mensagens" role="log" aria-label="Conversa com a Sofia" aria-live="polite"></div>
+        <div id="aguarde" role="status" hidden>Sofia está digitando<span>…</span></div>
         <div id="atalhos" role="group" aria-label="Sugestões"></div>
       </div>
       <footer>
+        <small id="estado" role="status" hidden></small>
         <form>
           <textarea id="pergunta" aria-label="Pergunta para a Sofia" placeholder="Pergunte à Sofia…" rows="1" maxlength="600" enterkeyhint="send" required></textarea>
+          <button id="mic" type="button" aria-label="Ditar pergunta" title="Ditar pergunta" aria-pressed="false">${icone('mic')}</button>
           <button class="enviar" disabled aria-label="Enviar pergunta">${icone('enviar')}</button>
         </form>
         <button id="corretor">${icone('pessoa')} Falar com um corretor</button>
       </footer>
       <div id="revisao" hidden>
+        <small id="responsavel"></small>
         <label for="texto">Confira sua mensagem</label>
         <textarea id="texto" maxlength="850" rows="6"></textarea>
         <small>Você pode editar a mensagem aqui. O envio só acontece quando você confirmar no WhatsApp.</small>
@@ -63,7 +79,10 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
   const modal = raiz.querySelector('dialog')
   const entrada = el('pergunta'), log = el('mensagens'), historico = el('historico')
   const atalhos = el('atalhos'), texto = el('texto'), whats = el('whats')
-  const form = raiz.querySelector('form'), botao = form.querySelector('button')
+  const form = raiz.querySelector('form'), botao = form.querySelector('.enviar')
+  let pendente=null, destino=numero, buscaDestino
+  const voz=instalarVoz({ouvir:el('ouvir'),mic:el('mic'),estado:el('estado'),entrada,
+    ler:()=>conversa.mensagens.at(-1)?.[1],ajustar:ajustarEntrada})
   const desktop = () => matchMedia('(pointer:fine) and (min-width:701px)').matches
   const fim = () => { historico.scrollTop = historico.scrollHeight }
   const focar = elemento => elemento.focus({preventScroll:true})
@@ -88,7 +107,7 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
   function sugerir() {
     atalhos.replaceChildren()
     const acao = conversa.acao
-    if (['contato','oferta','revisar'].includes(acao)) atalho('Preparar mensagem', revisar, 'chat', true)
+    if (['contato','oferta','revisar'].includes(acao)) atalho('Continuar no WhatsApp', revisar, 'chat', true)
     if (acao === 'oferta' && noFilme) atalho('Montar proposta', () => sair('offer'))
     if (acao === 'planta') atalho('Comparar plantas', () => sair('map'), 'planta',true)
     if (acao === 'local' && !noFilme) atalho('Ver no mapa', () => sair('local'), 'local',true)
@@ -101,56 +120,109 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
   function ajustarEntrada() {
     entrada.style.height = 'auto'
     entrada.style.height = entrada.scrollHeight+'px'
-    botao.disabled = !entrada.value.trim()
+    botao.disabled = !!pendente || !entrada.value.trim()
     conversa.rascunho = entrada.value
   }
 
-  function perguntar(pergunta) {
+  function cancelarEnvio() {
+    if (!pendente) return
+    pendente.abort()
+    pendente=null
+    el('aguarde').hidden=true
+    log.lastElementChild?.remove()
+    entrada.value=conversa.rascunho
+    entrada.disabled=el('mic').disabled=false
+    ajustarEntrada()
+    sugerir()
+  }
+
+  async function perguntar(pergunta) {
     const q = pergunta.trim()
-    if (!q) return
-    const resultado = responder(q,conversa.contexto)
+    if (!q || pendente) return
+    voz.enviar()
+    const controle=pendente=new AbortController()
+    const tempo=setTimeout(()=>controle.abort(),17500)
+    conversa.rascunho=entrada.value.trim() || q
+    entrada.value=''
+    entrada.style.height='40px'
+    entrada.disabled=botao.disabled=el('mic').disabled=true
+    atalhos.replaceChildren()
+    balao(q,true)
+    el('aguarde').hidden=false
+    fim()
+    let resultado, falha=false
+    try {
+      resultado=await consultar({pergunta:q,historico:conversa.mensagens.slice(-4)},controle.signal)
+      if (!resultado?.mensagem || !resultado.contexto || !Array.isArray(resultado.sugestoes)) throw Error()
+    } catch {
+      falha=true
+      resultado=responder(q,conversa.contexto)
+    } finally {clearTimeout(tempo)}
+    if (pendente!==controle) return
+    pendente=null
+    el('aguarde').hidden=true
+    entrada.disabled=el('mic').disabled=false
+    ajustarEntrada()
+    el('subtitulo').textContent=falha?'Guia rápida · IA indisponível':'Guia com IA · Residencial Atlântico'
     const { mensagem, acao, contexto, sugestoes } = resultado
     if (!['social','contato'].includes(contexto.tema) && acao !== 'revisar') conversa.duvida = q
+    if (!['contato','revisar','social'].includes(contexto.tema)) conversa.resumo=resultado.resumo || ''
     Object.assign(conversa,{acao,contexto,sugestoes})
     conversa.mensagens.push([q,mensagem])
     if (conversa.mensagens.length > 40) conversa.mensagens.shift()
     if (log.childElementCount > 79) { log.children[1].remove(); log.children[1].remove() }
-    balao(q,true)
     const resposta = balao(mensagem)
     sugerir()
     fim()
     if (resposta.getBoundingClientRect().top < historico.getBoundingClientRect().top)
       historico.scrollTop -= historico.getBoundingClientRect().top - resposta.getBoundingClientRect().top + 12
-    if (acao === 'revisar') revisar()
-    else if (desktop()) focar(entrada)
-    else if (!raiz.activeElement) { resposta.tabIndex = -1; focar(resposta) }
+    if (acao === 'revisar') return revisar()
+    voz.falar(mensagem)
+    if (desktop()) focar(entrada)
   }
 
   function atualizarLink() {
     const msg = texto.value.trim()
-    if (msg) whats.href = 'https://wa.me/'+numero+'?text='+encodeURIComponent(msg.toWellFormed ? msg.toWellFormed() : msg)
+    if (msg && destino) whats.href = 'https://wa.me/'+destino+'?text='+encodeURIComponent(msg.toWellFormed ? msg.toWellFormed() : msg)
     else whats.removeAttribute('href')
-    whats.setAttribute('aria-disabled',String(!msg))
+    whats.setAttribute('aria-disabled',String(!msg || !destino))
   }
 
   function painel(revisao) {
     historico.hidden = raiz.querySelector('footer').hidden = revisao
     el('revisao').hidden = el('voltar').hidden = !revisao
     el('nome').textContent = revisao ? 'Corretor' : 'Sofia'
-    el('subtitulo').textContent = revisao ? 'Residencial Atlântico' : 'Guia virtual · Residencial Atlântico'
+    el('subtitulo').textContent = revisao ? 'Residencial Atlântico' : 'Guia com IA · Residencial Atlântico'
+    el('ouvir').hidden=revisao || !window.speechSynthesis
   }
 
-  function revisar() {
-    const { contexto, duvida, rascunho } = conversa
+  async function revisar() {
+    voz.cancelar()
+    cancelarEnvio()
+    const { contexto, duvida, rascunho, resumo } = conversa
     const interesse = contexto.final ? ' Tenho interesse no Final '+contexto.final+'.' : contexto.cobertura ? ' Tenho interesse na cobertura.' : ''
-    const detalhe = rascunho.trim() || (contexto.tema === 'visita' ? 'Gostaria de agendar uma visita. Quais horários estão disponíveis?' : duvida)
-    texto.value = 'Olá! Estou conhecendo o Residencial Atlântico, em Balneário Rincão.'+interesse+'\n\n'+(detalhe || 'Gostaria de conversar com um corretor sobre as unidades disponíveis.')
+    const detalhe = rascunho.trim() || (contexto.tema === 'visita' ? 'Gostaria de agendar uma visita. Quais horários estão disponíveis?' : resumo || duvida)
+    texto.value = 'Olá! Estou conhecendo o Residencial Atlântico, em Balneário Rincão.'+(resumo?'':interesse)+'\n\n'+(detalhe || 'Gostaria de conversar com um corretor sobre as unidades disponíveis.')
+    destino=''
+    el('responsavel').textContent='Consultando o contato…'
     atualizarLink()
     painel(true)
     focar(el('voltar'))
+    const controle=buscaDestino=new AbortController()
+    const tempo=setTimeout(()=>controle.abort(),3500)
+    const c=await consultar({modo:'destino'},controle.signal).catch(()=>null)
+    clearTimeout(tempo)
+    if (controle!==buscaDestino) return
+    const valido=/^55[1-9]\d{9,10}$/.test(c?.whatsapp)
+    destino=valido?c.whatsapp:numero
+    const formatado=destino.replace(/^55(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3')
+    el('responsavel').textContent=(valido?c.nome:'Equipe comercial da Sônego')+' · '+formatado
+    atualizarLink()
   }
 
   function voltar() {
+    buscaDestino?.abort()
+    buscaDestino=null
     painel(false)
     fim()
     focar(el('corretor'))
@@ -185,6 +257,10 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
   }
 
   function sair(acao) {
+    voz.fechar()
+    buscaDestino?.abort()
+    buscaDestino=null
+    cancelarEnvio()
     modal.close()
     host.removeAttribute('aberto')
     window.visualViewport?.removeEventListener('resize',ajustarTela)
@@ -208,8 +284,6 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     e.preventDefault()
     const q = entrada.value.trim()
     if (!q) return
-    entrada.value = ''
-    ajustarEntrada()
     perguntar(q)
   }
   modal.onkeydown = e => e.stopPropagation()

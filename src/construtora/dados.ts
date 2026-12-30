@@ -155,6 +155,15 @@ export async function linkMaterial(id: string) {
   if (!r.ok) throw Error('Não foi possível abrir o arquivo agora. Tente de novo em instantes.');
   return (await r.json()).url as string;
 }
+export type Divulgacao = {ate: number; precos: Record<string, number>; contato: {id: string; nome: string; whatsapp: string} | null};
+export async function divulgacao(modo: string, opcoes: Record<string, unknown> = {}): Promise<Divulgacao> {
+  const s = (await supabase?.auth.getSession())?.data.session;
+  if (!s) throw Error('Entre no portal para administrar a Sofia.');
+  const r = await fetch('/api/sofia', {method:'POST', headers:{'Content-Type':'application/json', 'X-Sofia':'atlantico', Authorization:'Bearer '+s.access_token}, body:JSON.stringify({modo,...opcoes})});
+  if (r.status === 409) throw Error('Os dados mudaram. Atualize a página e confira a seleção.');
+  if (!r.ok) throw Error('Não foi possível atualizar a divulgação da Sofia. Tente de novo.');
+  return r.json();
+}
 export async function salvarUnidade(slug: string, codigo: string, status: Status, observacao: string | null, preco: number | null) {
   if (!supabase) {
     const u = memoria!.unidades.find(x => x.codigo === codigo)!;
@@ -162,6 +171,7 @@ export async function salvarUnidade(slug: string, codigo: string, status: Status
     Object.assign(u, {status, observacao, preco, atualizado: new Date().toISOString(), atualizado_por: 'demonstração'});
     return;
   }
+  if (slug==='residencial-atlantico') await divulgacao('remover-unidade',{codigo});
   const {data, error} = await supabase.from('spatial_unidades').update({status, observacao, preco}).eq('slug', slug).eq('codigo', codigo).select('codigo');
   if (error || !data?.length) falha('Não foi possível salvar a unidade. Tente de novo; se continuar, fale com a equipe Spatial.')(error);
 }
@@ -174,13 +184,15 @@ export async function salvarContato(slug: string, c: Omit<Contato, 'id'> & {id?:
     return;
   }
   const {id, ...campos} = c;
+  if (id && slug==='residencial-atlantico') await divulgacao('remover-contato',{contatoId:id});
   const r = id ? await supabase.from('spatial_contatos_lead').update(campos).eq('id', id).select('id') : await supabase.from('spatial_contatos_lead').insert({...campos, slug}).select('id');
   if (r.error?.code === '23505') throw Error('Este WhatsApp já está na lista.');
   if (r.error || !r.data?.length) falha('Não foi possível salvar o contato. Tente de novo.')(r.error);
 }
 
-export async function removerContato(id: string) {
+export async function removerContato(id: string, slug: string) {
   if (!supabase) { memoria!.contatos = memoria!.contatos.filter(x => x.id !== id); return; }
+  if (slug==='residencial-atlantico') await divulgacao('remover-contato',{contatoId:id});
   const {data, error} = await supabase.from('spatial_contatos_lead').delete().eq('id', id).select('id');
   if (error || !data?.length) falha('Não foi possível remover o contato. Tente de novo.')(error);
 }

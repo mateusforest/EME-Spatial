@@ -30,7 +30,25 @@ header {display:flex; align-items:center; gap:13px; padding:20px 18px 18px 22px;
 header img {width:49px; height:49px}
 h2 {font:400 26px/1.1 Georgia,serif; letter-spacing:-.7px; margin:0 0 3px}
 small {display:block; font-size:12px; line-height:1.4; color:var(--muted)}
-#fechar,#voltar {border-radius:50%; width:40px; height:40px; flex:none; margin-left:auto}
+#fechar,#voltar,#ouvir,#mic {border-radius:50%; width:40px; height:40px; flex:none}
+#ouvir,#ouvir[hidden]+#fechar {margin-left:auto}
+#ouvir {margin-right:-8px}
+#mic {margin-right:-3px}
+#ouvir:hover,#mic:hover {background:#e4efed}
+#ouvir[aria-pressed=true],#mic[aria-pressed=true] {background:var(--azul);color:white}
+#estado,#aguarde,#responsavel {font-size:13px; color:var(--muted)}
+#aguarde {margin-top:13px}
+#responsavel {margin-bottom:10px}
+#estado {margin:0 6px 8px}
+#whats[aria-disabled=true] {pointer-events:none}
+#pergunta:disabled {background:transparent;opacity:.75}
+@media(max-width:400px) {
+  header {gap:8px!important;padding-inline:13px!important}
+  header img {width:41px!important;height:41px!important}
+  header small {font-size:11px}
+  #ouvir {margin-right:-5px}
+  #atalhos button {font-size:13px!important}
+}
 #voltar {margin:0 0 0 -10px}
 #fechar:hover,#voltar:hover {background:#153c4710}
 #historico {min-height:0; flex:auto; overflow-y:auto; overscroll-behavior:contain; padding:22px; scrollbar-width:thin; scrollbar-color:#a6b8bb transparent}

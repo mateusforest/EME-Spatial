@@ -1,6 +1,7 @@
 // Dados da apresentação e da ficha do Residencial Atlântico. A conversa é local.
 export const contato = '5548996439567'
 export const temas = {
+  estoque: 'Quais unidades estão disponíveis?',
   planta: 'Qual a diferença entre as plantas?',
   apartamento: 'Como é o apartamento?',
   lazer: 'O que tem na área de lazer?',
@@ -18,7 +19,7 @@ export const temas = {
   sacada: 'Tem churrasqueira?',
   vista: 'Os dois têm vista para o mar?'
 }
-export const iniciais = ['planta','lazer','valores','local']
+export const iniciais = ['planta','estoque','valores','lazer']
 const fichas = [
   ['eletrico', /\b(eletric\w*|recarga|carregador)\b/, 'Há espera para instalação de carregador de carro elétrico.', ['vagas','acabamento']],
   ['vagas', /\b(vaga\w*|garage\w*|estacion\w*|carros?|box|veiculos?)\b/, 'Cada apartamento tem duas vagas cobertas.', ['apartamento','lazer']],

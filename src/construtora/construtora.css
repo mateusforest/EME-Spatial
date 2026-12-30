@@ -173,6 +173,10 @@ textarea{resize:vertical}input[aria-invalid=true]{border-color:var(--vend);box-s
 /* diálogo */
 .dialogo{width:min(500px,calc(100% - 32px));max-height:calc(100dvh - 32px);border:1px solid var(--linha);border-radius:var(--r3);padding:24px;background:var(--sup);color:var(--txt);box-shadow:0 24px 64px rgb(0 0 0 / .2)}
 .dialogo::backdrop{background:rgb(12 45 54 / .5)}
+.sofia-valores{max-height:32dvh;overflow:auto;overscroll-behavior:contain}
+.sofia-valores label{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--linha);cursor:pointer}
+.sofia-valores input{width:20px;min-height:20px;margin:0;accent-color:var(--txt)}
+.sofia-valores span{margin-left:auto;font-variant-numeric:tabular-nums}
 .dialogo form{display:grid;gap:16px;margin-top:8px}.dialogo>p{margin:8px 0 16px}
 .dlg-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-8px -8px 0 0}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:16px;min-width:0}legend{font-weight:600;margin-bottom:8px;padding:0}
