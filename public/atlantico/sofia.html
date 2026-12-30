@@ -393,7 +393,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 <button class="centered" id="centerplay" aria-label="Reproduzir" data-icon="play" hidden></button>
 <div class="hud" id="hud"><div class="top topplay">
 <div class="brand"><button data-go="home" class="circ glass" data-icon="back" aria-label="Início"></button><strong>Atlântico</strong><span class="tag">Sônego</span></div>
-<div class="flex"><button class="nav" data-go="chapters" data-icon="chap">Ambientes</button><button class="nav" data-go="map" data-icon="map">Plantas</button><button class="nav" data-go="ask" data-icon="ask"><span class="desktop">Tirar dúvidas</span><span class="mobile">Dúvidas</span></button><button class="nav solid" data-go="offer" data-icon="pen" aria-label="Minha proposta"><span class="desktop">Minha proposta</span><span class="mobile">Proposta</span></button></div></div>
+<div class="flex"><button class="nav" data-go="chapters" data-icon="chap">Ambientes</button><button class="nav" data-go="map" data-icon="map">Plantas</button><button class="nav" data-go="ask" data-icon="chat" aria-label="Chat com a Sofia" aria-haspopup="dialog"><span class="desktop">Chat com a Sofia</span><span class="mobile">Chat</span></button><button class="nav solid" data-go="offer" data-icon="pen" aria-label="Minha proposta"><span class="desktop">Minha proposta</span><span class="mobile">Proposta</span></button></div></div>
 <div class="bottom"><div class="line"><div class="now"><span class="num" id="which"></span><span id="room" aria-live="polite"></span></div><button data-go="pano" class="nav" data-icon="orbit" aria-label="Explorar em 360°"><span class="desktop">Explorar em 360°</span><span class="mobile">Ver em 360°</span></button></div>
 <div id="passagem" hidden role="group" aria-label="Escolha como continuar">
  <button type="button" id="avancar"><span></span><span data-icon="arr" class="flex"></span></button><div id="choose" role="group" aria-label="Por onde começar?" hidden><button type="button" data-unit="01">Final 01</button><button type="button" data-unit="02">Final 02</button><button type="button" id="compareFloors">Ver plantas</button></div>
@@ -410,7 +410,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 <div class="facts"><span>157,43 m² privativos</span><i></i><span>3 suítes</span><i></i><span>2 vagas</span></div>
 <div class="flex"><button id="start" class="play"><span class="sofia"><img id="portrait" alt=""></span>Visitar com a Sofia <small>3 min 11 s</small><span data-icon="play" class="flex"></span></button>
 <button class="btn glass" data-go="pano" data-icon="orbit">Explorar em 360°</button></div></div>
-<div class="footer"><div class="flex"><button class="link" data-go="map" data-icon="map">Ver plantas</button><button class="link" data-go="ask" data-icon="ask">Tirar dúvidas</button><button class="link" data-go="offer" data-icon="pen">Proposta</button></div><div class="fine">Imagens ilustrativas do projeto</div></div>
+<div class="footer"><div class="flex"><button class="link" data-go="map" data-icon="map">Ver plantas</button><button class="link" data-go="ask" data-icon="chat" aria-haspopup="dialog">Chat com a Sofia</button><button class="link" data-go="offer" data-icon="pen">Proposta</button></div><div class="fine">Imagens ilustrativas do projeto</div></div>
 </section></main>
 <div class="shade" id="shade" hidden></div>
 <aside id="sheet" role="dialog" aria-labelledby="title" class="sheet" hidden>
@@ -776,7 +776,7 @@ function closeAll(restore=true){
  resume=false
 }
 function remember(){
- if(sheet.hidden&&pan.hidden&&maps.hidden){prevEl=document.activeElement;resume=began&&!V.paused}
+ if(side!=='chat'&&sheet.hidden&&pan.hidden&&maps.hidden){prevEl=document.activeElement;resume=began&&!V.paused}
 }
 function openSheet(kind,auto=false){
  remember();if(!auto){wasRunning=playIntent=false;stopProbe();V.pause()}side=kind;show(sheet);sheet.setAttribute('aria-modal',String(!auto));show($('shade'),!auto);document.body.classList.toggle('split',auto);stage.inert=!auto;
@@ -786,7 +786,13 @@ function openSheet(kind,auto=false){
  if(!auto)$('leave').focus({preventScroll:true});
  if(kind==='chapters'){$('replayRoom').setAttribute('aria-label','Rever '+seeAgain[chapter]);const target=$('chaplist').children[chapter];$('contents').scrollTop=Math.max(0,target.getBoundingClientRect().top-$('contents').getBoundingClientRect().top-$('contents').clientHeight*.35)}
 }
+// Sem o módulo, o botão continua abrindo as perguntas frequentes originais.
+let chatSofia;
 function route(what){
+ if(what==='ask'&&chatSofia){
+  remember();side='chat';wasRunning=playIntent=false;stopProbe();V.pause();ui(true);
+  chatSofia.abrir();return
+ }
  if(what==='home')return parent!==window?exitSF():goHome();
  if(what==='pano'){let k=began?chap[chapter].key:'aerea';if(began&&chapter>secondApt&&chapter<gym&&val('unit')==='Final 02'&&tour[k+'_f2'])k+='_f2';return open360(k,false)}
  if(what==='map')return openMap(!began||side==='ask'||chapter===both?'tipo':chapter>secondApt&&chapter<gym&&val('unit')==='Final 02'?'f2':floorFor(chap[chapter].key));
@@ -967,6 +973,7 @@ $('pick').onchange=e=>explore(e.target.value);$('pclose').onclick=()=>mapBack?op
 $('goFilm').onclick=()=>jump(filmChapter(current));$('toMap').onclick=()=>openMap(floorFor(current));
 window.addEventListener('resize',()=>{fit();paint()});
 document.addEventListener('keydown',e=>{
+ if(side==='chat')return;
  if(e.key==='Tab'){
   const dialog=!pan.hidden?pan:!maps.hidden?maps:side&&stage.inert?sheet:null;
   if(dialog){
@@ -1007,4 +1014,12 @@ function startSF(){
  if(embeddedSF&&!began)play()
 }
 startSF();
+</script>
+<script type="module">
+import { montarChat } from './sofia-chat.js';
+chatSofia=montarChat({noFilme:true,numero:data.wpp,fechar(acao){
+ if(acao==='map')return openMap('tipo');
+ if(acao==='offer')return openSheet('offer');
+ closeAll()
+}});
 </script></body></html>
