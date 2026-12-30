@@ -9,6 +9,7 @@ async function consultar(dados, signal) {
 }
 
 const paths = {
+  nova:'M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M17.5 3.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z',
   ouvir:'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
   mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6',
   estoque:'M4 21V4h11v17m0-12h5v12H2m6-13h3m-3 4h3m-3 4h3',
@@ -22,8 +23,12 @@ const paths = {
   local:'M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z'
 }
 const icone = nome => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[nome]+'"/></svg>'
-const foto = '<img src="/atlantico/sf27/img-rosto.webp" width="48" height="48" alt="">'
+const foto = '<span class="perfil-sofia" aria-hidden="true"></span>'
 const saudacao = 'Oi, eu sou a Sofia! O que você gostaria de saber sobre o Residencial Atlântico?'
+
+function conversaVazia() {
+  return { mensagens: [], contexto: {}, sugestoes: iniciais, acao: '', rascunho: '', duvida: '', resumo: '' }
+}
 
 function conversaAtual() {
   // A página e o player incorporado compartilham só a memória desta visita.
@@ -33,7 +38,7 @@ function conversaAtual() {
       if (conversa) return conversa
     }
   } catch { /* Outras incorporações têm uma conversa independente. */ }
-  return { mensagens: [], contexto: {}, sugestoes: iniciais, acao: '', rascunho: '', duvida: '' }
+  return conversaVazia()
 }
 
 export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
@@ -43,9 +48,7 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
   const el = id => raiz.getElementById(id)
   raiz.innerHTML = `
     <link rel="stylesheet" href="${new URL('./sofia-chat.css',import.meta.url)}">
-    <button id="abrir" type="button" hidden aria-label="Falar com a Sofia" aria-haspopup="dialog">
-      ${foto}<span>Falar com a Sofia</span>${icone('chat')}
-    </button>
+    <button id="abrir" class="acesso-sofia" type="button" hidden aria-label="Abrir chat da Sofia, online" aria-haspopup="dialog">${foto}</button>
     <dialog aria-labelledby="nome" aria-describedby="subtitulo">
       <header>
         <button id="voltar" hidden aria-label="Voltar à conversa">${icone('voltar')}</button>
@@ -66,7 +69,10 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
           <button id="mic" type="button" aria-label="Ditar pergunta" title="Ditar pergunta" aria-pressed="false">${icone('mic')}</button>
           <button class="enviar" disabled aria-label="Enviar pergunta">${icone('enviar')}</button>
         </form>
-        <button id="corretor">${icone('pessoa')} Falar com um corretor</button>
+        <div id="acoes">
+          <button id="nova" type="button">${icone('nova')} Nova conversa</button>
+          <button id="corretor" type="button">${icone('pessoa')} Falar com corretor</button>
+        </div>
       </footer>
       <div id="revisao" hidden>
         <small id="responsavel"></small>
@@ -223,6 +229,8 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
   function voltar() {
     buscaDestino?.abort()
     buscaDestino=null
+    texto.value=''
+    whats.removeAttribute('href')
     painel(false)
     fim()
     focar(el('corretor'))
@@ -237,20 +245,32 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     if (raiz.activeElement === entrada) fim()
   }
 
-  function abrir() {
-    if (modal.open) return
+  function mostrarConversa() {
     painel(false)
     log.replaceChildren()
     balao(saudacao)
     for (const [q,r] of conversa.mensagens) { balao(q,true); balao(r) }
     sugerir()
     entrada.value = conversa.rascunho
-    host.setAttribute('aberto','')
-    modal.showModal()
     ajustarEntrada()
     if (conversa.mensagens.length) fim()
     else historico.scrollTop = 0
     if (desktop()) focar(entrada)
+  }
+
+  function novaConversa() {
+    voz.cancelar()
+    cancelarEnvio()
+    // Mantém a referência compartilhada entre a página e a visita em vídeo.
+    Object.assign(conversa, conversaVazia())
+    mostrarConversa()
+  }
+
+  function abrir() {
+    if (modal.open) return
+    host.setAttribute('aberto','')
+    modal.showModal()
+    mostrarConversa()
     window.visualViewport?.addEventListener('resize',ajustarTela)
     window.visualViewport?.addEventListener('scroll',ajustarTela)
     ajustarTela()
@@ -262,6 +282,9 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     buscaDestino=null
     cancelarEnvio()
     modal.close()
+    log.replaceChildren()
+    entrada.value = texto.value = ''
+    whats.removeAttribute('href')
     host.removeAttribute('aberto')
     window.visualViewport?.removeEventListener('resize',ajustarTela)
     window.visualViewport?.removeEventListener('scroll',ajustarTela)
@@ -269,6 +292,7 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
   }
 
   el('abrir').onclick = abrir
+  el('nova').onclick = novaConversa
   el('corretor').onclick = revisar
   el('voltar').onclick = voltar
   el('fechar').onclick = () => sair()
@@ -297,7 +321,9 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     el('abrir').hidden = noFilme
     if (modal.open) { ajustarEntrada(); fim() }
   }
-  document.body.append(host)
+  const agendar = !noFilme && document.querySelector('body > header > a:last-child')
+  if (agendar) agendar.before(host)
+  else document.body.append(host)
   return { abrir }
 }
 
@@ -305,16 +331,20 @@ if (document.getElementById('go-iara')) {
   const estilo = document.createElement('style')
   estilo.textContent = `
     body:has(sofia-atlantico[aberto]){overflow:hidden}
-    body:has(dialog[open],#menu-toggle[aria-expanded="true"]) sofia-atlantico{display:none}
-    @media(max-aspect-ratio:1/1),(max-width:760px){
-      #inicio footer{right:calc(5vw + 68px);gap:8px}
-      #inicio .info{gap:8px}
-      #inicio .info i{width:clamp(10px,5vw,46px)}
-      #inicio .control{gap:6px}
+    body>header>sofia-atlantico{order:1;flex:none;display:flex;margin-left:14px}
+    @media(max-width:1150px),(max-aspect-ratio:1/1){
+      body>header>sofia-atlantico{margin-left:0}
     }
-    @media(max-width:374px){#inicio .info i,#inicio .info #label{display:none}}
-    @media(max-width:760px) and (min-width:701px),(min-width:701px) and (max-aspect-ratio:1/1){#inicio footer{right:calc(4vw + 250px)}}
-    @media(max-height:540px) and (orientation:landscape) and (min-width:600px){#inicio footer{right:auto}}
+    @media(max-width:430px){
+      body>header{padding-inline:4vw;gap:8px}
+      body>header img{width:clamp(82px,26vw,108px)}
+      body>header>a:last-child{padding-inline:12px;white-space:nowrap}
+    }
+    @media(max-width:355px){
+      body>header{gap:6px}
+      body>header>a:last-child{padding-inline:9px}
+      body>header>a:last-child svg{display:none}
+    }
   `
   document.head.append(estilo)
   montarChat({ fechar(acao) {

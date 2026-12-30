@@ -383,7 +383,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 #chaplist{margin-top:4px}
 @media(max-width:365px){#chapters .playback-row{gap:6px}#chapters .playback-row button{font-size:12px;gap:5px}#replayRoom{padding:8px 11px}}
 @media(prefers-reduced-motion:reduce){#pauseRooms span,#pauseRooms span:before{transition:none}}
-</style></head>
+#start .perfil-sofia{width:41px}
+@media(max-height:440px){#start .perfil-sofia{width:30px}}
+</style><link rel="stylesheet" href="/atlantico/sofia-perfil.css"></head>
 <body>
 <main class="stage" id="stage">
 <section class="film" id="film" aria-label="Filme do Residencial Atlântico">
@@ -393,7 +395,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 <button class="centered" id="centerplay" aria-label="Reproduzir" data-icon="play" hidden></button>
 <div class="hud" id="hud"><div class="top topplay">
 <div class="brand"><button data-go="home" class="circ glass" data-icon="back" aria-label="Início"></button><strong>Atlântico</strong><span class="tag">Sônego</span></div>
-<div class="flex"><button class="nav" data-go="chapters" data-icon="chap">Ambientes</button><button class="nav" data-go="map" data-icon="map">Plantas</button><button class="nav" data-go="ask" data-icon="chat" aria-label="Chat com a Sofia" aria-haspopup="dialog"><span class="desktop">Chat com a Sofia</span><span class="mobile">Chat</span></button><button class="nav solid" data-go="offer" data-icon="pen" aria-label="Minha proposta"><span class="desktop">Minha proposta</span><span class="mobile">Proposta</span></button></div></div>
+<div class="flex"><button class="nav" data-go="chapters" data-icon="chap">Ambientes</button><button class="nav" data-go="map" data-icon="map">Plantas</button><button class="acesso-sofia" data-go="ask" aria-label="Abrir chat da Sofia, online" aria-haspopup="dialog"><span class="perfil-sofia" aria-hidden="true"></span></button><button class="nav solid" data-go="offer" data-icon="pen" aria-label="Minha proposta"><span class="desktop">Minha proposta</span><span class="mobile">Proposta</span></button></div></div>
 <div class="bottom"><div class="line"><div class="now"><span class="num" id="which"></span><span id="room" aria-live="polite"></span></div><button data-go="pano" class="nav" data-icon="orbit" aria-label="Explorar em 360°"><span class="desktop">Explorar em 360°</span><span class="mobile">Ver em 360°</span></button></div>
 <div id="passagem" hidden role="group" aria-label="Escolha como continuar">
  <button type="button" id="avancar"><span></span><span data-icon="arr" class="flex"></span></button><div id="choose" role="group" aria-label="Por onde começar?" hidden><button type="button" data-unit="01">Final 01</button><button type="button" data-unit="02">Final 02</button><button type="button" id="compareFloors">Ver plantas</button></div>
@@ -408,9 +410,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 <div class="top"><img class="logo" id="logo" alt="Sônego Construtora"><span class="place" data-icon="pin">Balneário Rincão · SC</span></div>
 <div class="lead"><div class="eyebrow">Residencial</div><h1>Atlântico</h1>
 <div class="facts"><span>157,43 m² privativos</span><i></i><span>3 suítes</span><i></i><span>2 vagas</span></div>
-<div class="flex"><button id="start" class="play"><span class="sofia"><img id="portrait" alt=""></span>Visitar com a Sofia <small>3 min 11 s</small><span data-icon="play" class="flex"></span></button>
+<div class="flex"><button id="start" class="play"><span class="perfil-sofia" aria-hidden="true"></span>Visitar com a Sofia <small>3 min 11 s</small><span data-icon="play" class="flex"></span></button>
 <button class="btn glass" data-go="pano" data-icon="orbit">Explorar em 360°</button></div></div>
-<div class="footer"><div class="flex"><button class="link" data-go="map" data-icon="map">Ver plantas</button><button class="link" data-go="ask" data-icon="chat" aria-haspopup="dialog">Chat com a Sofia</button><button class="link" data-go="offer" data-icon="pen">Proposta</button></div><div class="fine">Imagens ilustrativas do projeto</div></div>
+<div class="footer"><div class="flex"><button class="link" data-go="map" data-icon="map">Ver plantas</button><button class="acesso-sofia" data-go="ask" aria-label="Abrir chat da Sofia, online" aria-haspopup="dialog"><span class="perfil-sofia" aria-hidden="true"></span></button><button class="link" data-go="offer" data-icon="pen">Proposta</button></div><div class="fine">Imagens ilustrativas do projeto</div></div>
 </section></main>
 <div class="shade" id="shade" hidden></div>
 <aside id="sheet" role="dialog" aria-labelledby="title" class="sheet" hidden>
@@ -430,7 +432,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 <details><summary>Como consultar valores e condições?</summary><p>O corretor confirma a disponibilidade e os valores de cada unidade. Você pode enviar sua preferência e as condições que gostaria de propor.</p><button data-go="offer" class="btn">Montar minha proposta</button></details>
 <form id="questions"><label for="question">O que você gostaria de perguntar?</label><textarea id="question" maxlength="760" required placeholder="Escreva sua dúvida para o corretor"></textarea><button class="btn ink" type="submit" data-icon="arr">Revisar pergunta</button></form>
 </section>
-<section id="offer" hidden><div class="stack line"><div class="flex"><div class="sofia"><img alt="" id="sofia2"></div><p class="dim">Como você gostaria de comprar o apartamento?</p></div></div>
+<section id="offer" hidden><div class="stack line"><div class="flex"><div class="sofia perfil-sofia" aria-hidden="true"></div><p class="dim">Como você gostaria de comprar o apartamento?</p></div></div>
 <form id="proposal">
 <label>Seu nome<input id="customer" autocomplete="given-name" placeholder="Como podemos chamar você?" maxlength="68" required></label>
 <label>Planta de preferência<select id="unit"><option value="Indiferente">Quero comparar os dois</option><option>Final 01</option><option>Final 02</option></select></label>
@@ -469,7 +471,7 @@ all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i
 const data=JSON.parse($('data').textContent),meta=data.meta,chap=meta.chapters,tour=data.views,V=$('video'),hud=$('hud'),stage=$('stage'),sheet=$('sheet'),cover=$('cover'),maps=$('maps'),pan=$('pano');
 $('data').remove();
 const pic=x=>data.img[x];
-$('photo').style.backgroundImage='url("'+pic('dia')+'")';$('logo').src='data:image/svg+xml;base64,'+data.logo;$('portrait').src=$('sofia2').src=pic('rosto');
+$('photo').style.backgroundImage='url("'+pic('dia')+'")';$('logo').src='data:image/svg+xml;base64,'+data.logo;
 let began=false,side='',resume=false,cc=false,cued=false,chapter=0,hideTimer,prevEl,returnEl,waiting=false,visID,errmsg;
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0');
 function note(t){$('notice').textContent=t;show($('notice'));clearTimeout(errmsg);errmsg=setTimeout(()=>show($('notice'),false),5700)}

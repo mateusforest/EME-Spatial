@@ -1,4 +1,5 @@
 /* Isolado no shadow root para não alterar a página ou os comandos do vídeo. */
+@import url('./sofia-perfil.css');
 :host {
   --tinta:#123744; --muted:#506970; --areia:#faf8f3; --linha:#16384624;
   --azul:#133f4b; --fonte:G, "Segoe UI", Arial, sans-serif;
@@ -11,15 +12,7 @@ button,a {border:0; padding:0; display:inline-flex; align-items:center; justify-
 button,a {transition:background-color .18s,box-shadow .18s,transform .18s}
 button:focus-visible,a:focus-visible {outline:3px solid #b88842; outline-offset:2px}
 svg {width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0}
-img {object-fit:cover; border-radius:50%; background:#dbded9}
-#abrir {position:fixed; z-index:25; bottom:max(32px,env(safe-area-inset-bottom)); right:max(3.2vw,24px);
-  height:58px; gap:11px; padding:6px 19px 6px 6px; border-radius:32px; background:var(--areia);
-  color:var(--tinta); box-shadow:0 5px 26px #06222f30,0 1px 3px #06222f16; border:1px solid #fff9;
-  font-size:14px; font-weight:500}
-#abrir img {width:44px; height:44px}
-#abrir:hover {transform:translateY(-2px); box-shadow:0 7px 32px #06222f40}
-#abrir svg {width:19px}
-dialog {position:fixed; inset:auto max(22px,2.4vw) max(22px,env(safe-area-inset-bottom)) auto;
+dialog {position:fixed; inset:clamp(22px,100dvh - 598px,90px) 5vw auto auto;
   width:min(402px,calc(100% - 36px)); height:min(576px,calc(100dvh - 44px)); max-width:none; max-height:none;
   border:0; margin:0; padding:0; overflow:hidden; border-radius:25px;
   background:var(--areia); color:var(--tinta); box-shadow:0 18px 75px #071f323d,0 2px 7px #071f3214}
@@ -27,7 +20,7 @@ dialog[open] {display:flex; flex-direction:column; animation:subir .24s ease-out
 dialog::backdrop {background:#051c282e}
 @keyframes subir {from {opacity:.4; transform:translateY(12px)}}
 header {display:flex; align-items:center; gap:13px; padding:20px 18px 18px 22px; flex:none; background:#fffefb; border-bottom:1px solid var(--linha)}
-header img {width:49px; height:49px}
+header .perfil-sofia {width:49px}
 h2 {font:400 26px/1.1 Georgia,serif; letter-spacing:-.7px; margin:0 0 3px}
 small {display:block; font-size:12px; line-height:1.4; color:var(--muted)}
 #fechar,#voltar,#ouvir,#mic {border-radius:50%; width:40px; height:40px; flex:none}
@@ -44,7 +37,7 @@ small {display:block; font-size:12px; line-height:1.4; color:var(--muted)}
 #pergunta:disabled {background:transparent;opacity:.75}
 @media(max-width:400px) {
   header {gap:8px!important;padding-inline:13px!important}
-  header img {width:41px!important;height:41px!important}
+  header .perfil-sofia {width:41px}
   header small {font-size:11px}
   #ouvir {margin-right:-5px}
   #atalhos button {font-size:13px!important}
@@ -70,9 +63,12 @@ textarea::placeholder {color:#627478}
 #pergunta {height:40px; max-height:106px; min-width:0}
 .enviar {background:var(--azul); color:white; border-radius:50%; width:40px; height:40px; flex:none}
 .enviar:disabled {background:#e3eae9; color:#637980; cursor:default}
-#corretor {display:flex; margin:3px auto 0; gap:7px; font-size:13px; font-weight:500; min-height:41px}
-#corretor svg {width:17px}
-#corretor:hover {text-decoration:underline; text-underline-offset:4px}
+#acoes {display:flex; align-items:center; justify-content:space-evenly; margin-top:3px}
+#acoes::before {content:""; height:15px; width:1px; background:var(--linha)}
+#nova {order:-1}
+#acoes button {gap:7px; font-size:13px; font-weight:500; min-height:41px}
+#acoes svg {width:17px}
+#acoes button:hover {text-decoration:underline; text-underline-offset:4px}
 #revisao {overflow-y:auto; overscroll-behavior:contain; flex:1; padding:24px 22px max(24px,env(safe-area-inset-bottom))}
 #revisao label {font-weight:500}
 #texto {margin:12px 0; padding:15px; background:white; border:1px solid #153c4740; border-radius:15px; height:clamp(110px,25dvh,188px)}
@@ -80,10 +76,6 @@ textarea::placeholder {color:#627478}
 #whats {display:flex; gap:10px; margin-top:20px; padding:14px 16px; font-weight:500; border-radius:28px; background:var(--azul); color:white}
 #whats:not([href]) {opacity:.55; cursor:default}
 @media(max-width:700px), (max-height:490px){
-  #abrir {width:52px; height:52px; padding:0; bottom:max(16px,env(safe-area-inset-bottom)); right:5vw; border:2px solid white}
-  #abrir span {display:none}
-  #abrir img {width:100%; height:100%}
-  #abrir svg {position:absolute; right:-4px; bottom:-3px; width:25px; height:25px; padding:4px; background:var(--azul); color:white; border-radius:50%; border:1.5px solid white}
   dialog {inset:auto 0 0 auto; width:min(100%,440px); height:min(626px,calc(100dvh - max(26px,env(safe-area-inset-top)))); border-radius:24px 24px 0 0}
   dialog::backdrop {background:#051c2855}
   header {padding:15px 15px 14px 19px}
@@ -93,18 +85,15 @@ textarea::placeholder {color:#627478}
 @media(max-height:510px){
   dialog {height:100dvh; border-radius:0}
   header {padding:6px 16px}
-  header img {height:36px; width:36px}
+  header .perfil-sofia {width:36px}
   h2 {font-size:21px; margin:0}
   header small {font-size:11px}
   #historico,#revisao {padding:12px 18px}
   footer {padding-block:5px}
-  #corretor {min-height:32px}
+  #acoes button {min-height:32px}
 }
-@media(max-height:650px) and (orientation:portrait) {
-  #abrir {top:max(79px,calc(env(safe-area-inset-top) + 65px)); bottom:auto}
-}
-@media(min-width:701px) and (max-aspect-ratio:1/1){
-  #abrir {bottom:14px}
+@media(max-width:355px) {
+  #acoes button {gap:4px;font-size:12px}
 }
 @media(max-height:400px){
   #revisao {padding-block:9px}
