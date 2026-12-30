@@ -1,6 +1,5 @@
 import { get, put } from '@vercel/blob'
 import { slug, mensagens, interpretar, mapa, comercial, resposta } from '../serverless/sofia-atlantico.mjs'
-import { autorizarFala, validaFala, validaGravacao, sintetizar, transcrever } from '../serverless/sofia-voz.mjs'
 
 const pasta = 'sofia/residencial-atlantico/'
 const arquivo = pasta+'divulgacao.json'
@@ -42,19 +41,18 @@ function permitir(ip, maximo, periodo) {
   }
   return ++v.n<=maximo
 }
-const lotes = new Map()
-async function cota(tipo='') {
-  const lote = lotes.get(tipo)
+let lote = {dia:'',saldo:0}
+async function cota() {
   const dia = new Date().toISOString().slice(0,10)
-  if (lote?.dia===dia && lote.saldo>0) {lote.saldo--; return true}
-  const path = pasta+'cota'+tipo+'.json'
+  if (lote.dia===dia && lote.saldo>0) {lote.saldo--; return true}
+  const path = pasta+'cota.json'
   for (let i=0;i<3;i++) {
     const atual = await ler(path)
     const n = atual?.data.dia===dia ? atual.data.n : 0
     if (n>=100) return false
     try {
       await gravar(path,{dia,n:n+4},atual?.etag)
-      lotes.set(tipo,{dia,saldo:3})
+      lote = {dia,saldo:3}
       return true
     } catch(e) { if (i===2) throw e }
   }
@@ -123,7 +121,7 @@ export default async function handler(req,res) {
   if (!['www.emespatial.com','emespatial.com'].includes(req.headers.host) ||
       req.headers.origin!=='https://'+req.headers.host || req.headers['sec-fetch-site']==='cross-site' ||
       req.headers['x-sofia']!=='atlantico' || !req.headers['content-type']?.startsWith('application/json')) return res.status(403).end()
-  if (!req.body || JSON.stringify(req.body).length>(req.body.modo==='transcrever'?960100:8500)) return res.status(400).end()
+  if (!req.body || JSON.stringify(req.body).length>8500) return res.status(400).end()
   try {
     const ip = req.headers['x-vercel-forwarded-for'] || req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'geral'
     if (!permitir(ip,60,60000)) return res.status(429).end()
@@ -132,19 +130,10 @@ export default async function handler(req,res) {
       const c=tabela?.ate>Date.now() && tabela.contato
       return res.json(c?{nome:c.nome,whatsapp:c.whatsapp}:{})
     }
-    const token=req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN
-    const {modo}=req.body
-    if (modo==='falar' || modo==='transcrever') {
-      const falar=modo==='falar'
-      if (falar ? !validaFala(req.body.fala) : !validaGravacao(req.body.audio)) return res.status(400).end()
-      if (!token || !process.env.SOFIA_VOZ) return res.status(503).end()
-      if (!permitir(modo+':'+ip,20,600000) || !await cota('-'+modo)) return res.status(429).end()
-      if (falar) return res.json({audio:await sintetizar(token,req.body.fala)})
-      return res.json({texto:await transcrever(token,req.body.audio)})
-    }
-    if (modo) return await gerenciar(req,res)
+    if (req.body.modo) return await gerenciar(req,res)
     const lista=mensagens(req.body)
     if (!lista) return res.status(400).end()
+    const token=req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN
     if (!token) return res.status(503).end()
     if (!permitir('ia:'+ip,20,600000) || !await cota()) return res.status(429).end()
     const info=await interpretar(lista,token)
@@ -155,9 +144,7 @@ export default async function handler(req,res) {
         texto=comercial(info,livres,tabela?.data)
       } catch { /* Um mapa indisponível não significa estoque esgotado. */ }
     }
-    const resultado=resposta(info,texto)
-    resultado.fala=autorizarFala(resultado.mensagem)
-    return res.json(resultado)
+    return res.json(resposta(info,texto))
   } catch {
     return res.status(503).json({erro:'indisponivel'})
   }

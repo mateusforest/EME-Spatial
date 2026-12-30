@@ -23,23 +23,17 @@ header {display:flex; align-items:center; gap:13px; padding:20px 18px 18px 22px;
 header .perfil-sofia {width:49px}
 h2 {font:400 26px/1.1 Georgia,serif; letter-spacing:-.7px; margin:0 0 3px}
 small {display:block; font-size:12px; line-height:1.4; color:var(--muted)}
-#fechar,#voltar,#ouvir,#mic {border-radius:50%; width:40px; height:40px; flex:none}
-#ouvir,#ouvir[hidden]+#fechar {margin-left:auto}
-#ouvir {margin-right:-8px}
-#mic {margin-right:-3px}
-#ouvir:hover,#mic:hover {background:#e4efed}
-#ouvir[aria-pressed=true],#mic[aria-pressed=true] {background:var(--azul);color:white}
-#estado,#aguarde,#responsavel {font-size:13px; color:var(--muted)}
+#fechar,#voltar {border-radius:50%; width:40px; height:40px; flex:none}
+#fechar {margin-left:auto}
+#aguarde,#responsavel {font-size:13px; color:var(--muted)}
 #aguarde {margin-top:13px}
 #responsavel {margin-bottom:10px}
-#estado {margin:0 6px 8px}
 #whats[aria-disabled=true] {pointer-events:none}
 #pergunta:disabled {background:transparent;opacity:.75}
 @media(max-width:400px) {
   header {gap:8px!important;padding-inline:13px!important}
   header .perfil-sofia {width:41px}
   header small {font-size:11px}
-  #ouvir {margin-right:-5px}
   #atalhos button {font-size:13px!important}
 }
 #voltar {margin:0 0 0 -10px}
@@ -61,34 +55,7 @@ form:focus-within,#texto:focus {border-color:#346272; box-shadow:0 0 0 3px #3462
 textarea {display:block; width:100%; resize:none; background:none; padding:9px 0; font-size:16px; line-height:22px; border:none; outline:none}
 textarea::placeholder {color:#627478}
 #pergunta {height:40px; max-height:106px; min-width:0}
-.enviar,#conversar {background:var(--azul); color:white; border-radius:50%; width:40px; height:40px; flex:none}
-#conversar:hover,#iniciarVoz:hover {background:#235666}
-#conversar:disabled {opacity:.45; cursor:default}
-#inicioVoz {position:relative; padding:15px 17px; background:white; border-radius:20px; border:1px solid var(--linha)}
-#inicioVoz strong {font-size:16px; font-weight:500}
-#inicioVoz small {margin:5px 17px 13px 0; font-size:13px}
-#inicioVoz>div,#chamada {display:flex;align-items:center;gap:12px}
-#cancelarVoz {position:absolute;right:4px;top:4px;width:40px;height:40px;border-radius:50%}
-#iniciarVoz,#soDitar {border-radius:22px; min-height:40px; padding:0 17px;gap:9px;font-size:14px}
-#iniciarVoz {background:var(--azul);color:white}
-#iniciarVoz svg {width:17px}
-#soDitar:hover,#cancelarVoz:hover {background:#e4efed}
-#chamada {background:var(--azul);color:white;border-radius:30px;padding:7px 7px 7px 18px;font-size:14px}
-#desligar {flex:none;width:42px;height:42px;border-radius:50%;background:#bf4141;margin-left:auto;color:white}
-#desligar:hover {background:#a23333}
-#desligar svg {width:23px;height:23px}
-#interromper {font-size:12px;color:#fff;border:1px solid #fff6;padding:0 11px;height:36px;border-radius:20px}
-#interromper:hover {background:#ffffff16}
-.ondas {display:flex;gap:3px;align-items:center;height:26px}
-.ondas i {width:3px;height:5px;background:#a9e6d6;border-radius:3px;animation:pulso .85s ease-in-out infinite alternate}
-.ondas i:nth-child(2n){animation-delay:-.55s;height:11px}
-.ondas i:nth-child(3){animation-delay:-.3s;height:17px}
-#chamada[data-etapa=pensando] i {height:4px;animation-duration:1.3s}
-@keyframes pulso {from {transform:scaleY(.55);opacity:.65}to{transform:scaleY(1.45);opacity:1}}
-@media(max-width:370px){
-  #chamada {gap:7px;font-size:13px;padding-left:12px}
-  #interromper {padding:0 8px}
-}
+.enviar {background:var(--azul); color:white; border-radius:50%; width:40px; height:40px; flex:none}
 .enviar:disabled {background:#e3eae9; color:#637980; cursor:default}
 #acoes {display:flex; align-items:center; justify-content:space-evenly; margin-top:3px}
 #acoes::before {content:""; height:15px; width:1px; background:var(--linha)}

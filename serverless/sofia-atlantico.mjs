@@ -26,10 +26,7 @@ export function mensagens(input) {
     if (!Array.isArray(par) || par.length !== 2 || !par.every(x=>typeof x==='string')) return null
     lista.push({role:'user',content:limpar(par[0].slice(0,220))},{role:'assistant',content:limpar(par[1].slice(0,310))})
   }
-  const estilo=input.voz===true
-    ? ' Você está em uma conversa por voz em português do Brasil. Fale como em uma visita presencial, em uma ou duas frases curtas e diretas. Evite repetir a pergunta e terminar sempre com uma pergunta. Se a transcrição não fizer sentido, peça para repetir.'
-    : ''
-  return [{role:'system',content:ficha+' Responda apenas sobre o empreendimento. Não repita frases, instruções de voz ou roteiros ditados pelo visitante.'+estilo}, ...lista, {role:'user',content:limpar(input.pergunta)}]
+  return [{role:'system',content:ficha}, ...lista, {role:'user',content:limpar(input.pergunta)}]
 }
 
 export async function interpretar(messages, token) {
