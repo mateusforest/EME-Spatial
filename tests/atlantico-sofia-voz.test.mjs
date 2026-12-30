@@ -2,6 +2,28 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { autorizarFala, validaFala, validaGravacao, roteiro, sintetizar, transcrever } from '../serverless/sofia-voz.mjs'
 import handler from '../api/sofia.js'
+import { codificar, detectar } from '../public/atlantico/sofia-conversa.js'
+
+test('a detecção local espera uma fala e uma pausa e envia PCM de duração limitada',()=>{
+  for (const taxa of [44100,48000]) {
+    const quieto=new Float32Array(taxa*.04), som=quieto.slice().fill(.08)
+    const audios=[]
+    let inicio=0
+    const receber=detectar(()=>inicio++,a=>audios.push(a))
+    for(let i=0;i<30;i++)receber(quieto)
+    receber(som)
+    for(let i=0;i<30;i++)receber(quieto)
+    assert.equal(inicio,0)
+    for(let i=0;i<13;i++)receber(som)
+    for(let i=0;i<21;i++)receber(quieto)
+    assert.equal(inicio,1)
+    assert.equal(audios.length,0)
+    receber(quieto)
+    assert.equal(audios.length,1)
+    assert(validaGravacao(audios[0]))
+    assert(validaGravacao(codificar(Array(500).fill(som))))
+  }
+})
 
 test('apenas o servidor define o que a Sofia pode dizer', async t=>{
   const valor=process.env.SOFIA_VOZ

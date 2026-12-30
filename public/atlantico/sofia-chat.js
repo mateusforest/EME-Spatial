@@ -9,6 +9,8 @@ async function consultar(dados, signal) {
 }
 
 const paths = {
+  som:'M3 10v4m4-9v14M12 2v20m5-16v12m4-9v6',
+  desligar:'M2.5 15.5 2 12.7C4.6 8 19.4 8 22 12.7l-.5 2.8-5.2-.4-.7-2.5a13 13 0 0 0-7.2 0l-.7 2.5Z',
   nova:'M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M17.5 3.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z',
   ouvir:'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
   mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6',
@@ -27,7 +29,7 @@ const foto = '<span class="perfil-sofia" aria-hidden="true"></span>'
 const saudacao = 'Oi, eu sou a Sofia! O que você gostaria de saber sobre o Residencial Atlântico?'
 
 function conversaVazia() {
-  return { mensagens: [], contexto: {}, sugestoes: iniciais, acao: '', rascunho: '', duvida: '', resumo: '' }
+  return { mensagens: [], contexto: {}, sugestoes: iniciais, acao: '', rascunho: '', duvida: '', resumo: '', fala:null }
 }
 
 function conversaAtual() {
@@ -66,9 +68,22 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
         <small id="estado" role="status" hidden></small>
         <form>
           <textarea id="pergunta" aria-label="Pergunta para a Sofia" placeholder="Pergunte à Sofia…" rows="1" maxlength="600" enterkeyhint="send" required></textarea>
+          <button id="conversar" type="button" hidden aria-label="Conversar por voz" title="Conversar por voz">${icone('mic')}</button>
           <button id="mic" type="button" aria-label="Ditar pergunta" title="Ditar pergunta" aria-pressed="false">${icone('mic')}</button>
           <button class="enviar" disabled aria-label="Enviar pergunta">${icone('enviar')}</button>
         </form>
+        <div id="inicioVoz" hidden>
+          <button id="cancelarVoz" aria-label="Voltar ao texto">${icone('fechar')}</button>
+          <strong>Conversa por voz</strong>
+          <small>Suas perguntas em áudio vão para a IA. O microfone volta a ouvir após cada resposta.</small>
+          <div><button id="iniciarVoz">${icone('som')} Iniciar</button><button id="soDitar">Só ditar</button></div>
+        </div>
+        <div id="chamada" hidden>
+          <div class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <span id="situacao" role="status"></span>
+          <button id="interromper" hidden>Interromper</button>
+          <button id="desligar" title="Encerrar conversa por voz" aria-label="Encerrar conversa por voz">${icone('desligar')}</button>
+        </div>
         <div id="acoes">
           <button id="nova" type="button">${icone('nova')} Nova conversa</button>
           <button id="corretor" type="button">${icone('pessoa')} Falar com corretor</button>
@@ -87,8 +102,7 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
   const atalhos = el('atalhos'), texto = el('texto'), whats = el('whats')
   const form = raiz.querySelector('form'), botao = form.querySelector('.enviar')
   let pendente=null, destino=numero, buscaDestino
-  const voz=instalarVoz({ouvir:el('ouvir'),mic:el('mic'),estado:el('estado'),entrada,
-    ler:()=>conversa.mensagens.at(-1)?.[1],ajustar:ajustarEntrada})
+  const voz=instalarVoz({el,consultar,perguntar,entrada,ler:()=>conversa,ajustar:ajustarEntrada})
   const desktop = () => matchMedia('(pointer:fine) and (min-width:701px)').matches
   const fim = () => { historico.scrollTop = historico.scrollHeight }
   const focar = elemento => elemento.focus({preventScroll:true})
@@ -128,6 +142,7 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     entrada.style.height = entrada.scrollHeight+'px'
     botao.disabled = !!pendente || !entrada.value.trim()
     conversa.rascunho = entrada.value
+    voz.atualizar()
   }
 
   function cancelarEnvio() {
@@ -152,13 +167,14 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     entrada.value=''
     entrada.style.height='40px'
     entrada.disabled=botao.disabled=el('mic').disabled=true
+    voz.atualizar()
     atalhos.replaceChildren()
     balao(q,true)
     el('aguarde').hidden=false
     fim()
     let resultado, falha=false
     try {
-      resultado=await consultar({pergunta:q,historico:conversa.mensagens.slice(-4)},controle.signal)
+      resultado=await consultar({pergunta:q,historico:conversa.mensagens.slice(-4),voz:voz.ativa()},controle.signal)
       if (!resultado?.mensagem || !resultado.contexto || !Array.isArray(resultado.sugestoes)) throw Error()
     } catch {
       falha=true
@@ -173,7 +189,7 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     const { mensagem, acao, contexto, sugestoes } = resultado
     if (!['social','contato'].includes(contexto.tema) && acao !== 'revisar') conversa.duvida = q
     if (!['contato','revisar','social'].includes(contexto.tema)) conversa.resumo=resultado.resumo || ''
-    Object.assign(conversa,{acao,contexto,sugestoes})
+    Object.assign(conversa,{acao,contexto,sugestoes,fala:resultado.fala || null})
     conversa.mensagens.push([q,mensagem])
     if (conversa.mensagens.length > 40) conversa.mensagens.shift()
     if (log.childElementCount > 79) { log.children[1].remove(); log.children[1].remove() }
@@ -183,8 +199,8 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     if (resposta.getBoundingClientRect().top < historico.getBoundingClientRect().top)
       historico.scrollTop -= historico.getBoundingClientRect().top - resposta.getBoundingClientRect().top + 12
     if (acao === 'revisar') return revisar()
-    voz.falar(mensagem)
-    if (desktop()) focar(entrada)
+    voz.falar(mensagem,conversa.fala)
+    if (desktop() && !voz.ativa()) focar(entrada)
   }
 
   function atualizarLink() {
@@ -199,7 +215,7 @@ export function montarChat({ noFilme = false, fechar, numero = contato } = {}) {
     el('revisao').hidden = el('voltar').hidden = !revisao
     el('nome').textContent = revisao ? 'Corretor' : 'Sofia'
     el('subtitulo').textContent = revisao ? 'Residencial Atlântico' : 'Guia com IA · Residencial Atlântico'
-    el('ouvir').hidden=revisao || !window.speechSynthesis
+    el('ouvir').hidden=revisao || !voz.disponivel
   }
 
   async function revisar() {

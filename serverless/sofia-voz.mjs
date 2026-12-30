@@ -60,11 +60,13 @@ async function gateway(token,tipo,modelo,dados) {
     method:'POST',signal:AbortSignal.timeout(12500),headers:{
       Authorization:'Bearer '+token,'Content-Type':'application/json',
       'ai-gateway-protocol-version':'0.0.1',['ai-'+tipo+'-model-specification-version']:'4',
-      'ai-model-id':'mistral/'+modelo
+      'ai-model-id':modelo
     },body:JSON.stringify(dados)
   })
   if (!r.ok) {
-    console.warn('Sofia áudio',tipo,r.status)
+    const falha=await r.json().catch(()=>null)
+    const codigo=falha?.error?.code || falha?.error?.type
+    console.warn('Sofia áudio',tipo,r.status,/^[a-zA-Z0-9_-]{1,55}$/.test(codigo)?codigo:'')
     throw Error('Áudio indisponível')
   }
   return r.json()
@@ -72,7 +74,7 @@ async function gateway(token,tipo,modelo,dados) {
 
 export async function sintetizar(token,fala) {
   if (!validaFala(fala)) throw Error('Fala inválida')
-  const r=await gateway(token,'speech','voxtral-mini-tts-3.1',{
+  const r=await gateway(token,'speech','mistral/voxtral-mini-tts-3.1',{
     text:fala.texto,outputFormat:'mp3',providerOptions:{mistral:{refAudio:config()[1]}}
   })
   if (typeof r.audio!=='string' || r.audio.length<400 || r.audio.length>2500000) throw Error('Sem áudio')
@@ -80,8 +82,8 @@ export async function sintetizar(token,fala) {
 }
 
 export async function transcrever(token,audio) {
-  const r=await gateway(token,'transcription','voxtral-mini-transcribe-3.1',{
-    audio,mediaType:'audio/wav',providerOptions:{mistral:{language:'pt'}}
+  const r=await gateway(token,'transcription','openai/gpt-transcribe',{
+    audio,mediaType:'audio/wav',providerOptions:{openai:{language:'pt'}}
   })
   return typeof r.text==='string'?r.text.trim().slice(0,600):''
 }
