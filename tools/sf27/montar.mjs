@@ -76,3 +76,7 @@ for(const {name,fromHash,sha,total,head,oldHead,cut,after,parts:chunks} of manif
  }finally{fs.closeSync(input);fs.closeSync(output)}
 }
 console.log('Atlântico: garagem sincronizada nas cinco versões')
+
+// Visita contínua com Sofia, em HD e modo econômico.
+const visita12=new URL('./visita-31/',base)
+unpack(visita12,parts(visita12),manifest(visita12))
