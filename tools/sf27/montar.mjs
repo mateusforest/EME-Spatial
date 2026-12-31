@@ -9,11 +9,11 @@ const parts=dir=>fs.readdirSync(dir).filter(s=>/^part[0-9]+[.]bin$/.test(s)).sor
 const clips=new Set(['filmeL.mp4','filmeP.mp4','filme4K.mp4'])
 // Never change bytes behind an existing media URL. A tab can seek for the
 // first time hours after opening, even after a different release goes live.
-function unpack(dir,keys,files,legacy=false){
+function unpack(dir,keys,files,legacy=false,mediaDir=media){
  let part=Buffer.alloc(0),offset=0,index=0
  for(const [name,length,sha] of files){
   if(!/^[A-Za-z0-9_.-]+$/.test(name)||!Number.isSafeInteger(length)||length<=0||!/^[a-f0-9]{64}$/.test(sha))throw Error(name)
-  const folder=name.endsWith('.mp4')?new URL(sha.slice(0,12)+'/',media):dest
+  const folder=name.endsWith('.mp4')?new URL(sha.slice(0,12)+'/',mediaDir):dest
   const skip=legacy&&!clips.has(name)
   if(!skip)fs.mkdirSync(folder,{recursive:true})
   const h=createHash('sha256'),fd=skip?null:fs.openSync(new URL(name,folder),'w')
@@ -80,3 +80,9 @@ console.log('Atlântico: garagem sincronizada nas cinco versões')
 // Visita contínua com Sofia, em HD e modo econômico.
 const visita12=new URL('./visita-31/',base)
 unpack(visita12,parts(visita12),manifest(visita12))
+
+const v15Media=new URL('../sofia-v15/',dest)
+for(const mode of ['hd','low','phone','small','uhd']){
+ const folder=new URL('./visita-v15/'+mode+'/',base)
+ unpack(folder,parts(folder),manifest(folder),false,v15Media)
+}

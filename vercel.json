@@ -5,6 +5,7 @@
   "headers": [
     {"source": "/atlantico/sofia.html", "headers": [{"key": "Cache-Control", "value": "no-store, max-age=0"}]},
     {"source": "/atlantico/sofia-v12/:path*", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
+    {"source": "/atlantico/sofia-v15/:path*", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
     {"source": "/visita-modelos/:modelo.usdz", "headers": [{"key": "Content-Type", "value": "model/vnd.usdz+zip"}]}],
   "redirects": [
     {
