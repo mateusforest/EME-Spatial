@@ -22,7 +22,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #choose [data-unit]{background:#fcf9f3;color:#12293e;font-weight:600}
 #choose [data-unit]:hover{background:#e5d8bd}
 #choose[hidden],body.split #choose{display:none!important}
-.portrait .film video{object-fit:cover;object-position:50% 20%}
+.portrait .film video{object-fit:contain;object-position:center}
 .portrait .stage .cap{bottom:max(9%,calc(20px + env(safe-area-inset-bottom)));font-size:clamp(15px,3.65vw,21px);line-height:1.55;left:6%;right:6%}
 .portrait .stage:not(.quiet) .cap{bottom:calc(164px + env(safe-area-inset-bottom))}
 .portrait #choose{bottom:calc(236px + env(safe-area-inset-bottom))}
@@ -347,7 +347,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .film #centerplay.starter:after{content:attr(aria-label);font-size:15px;font-weight:600}
 .film #centerplay.starter svg.ic{height:21px;width:21px}
 @media(orientation:landscape) and (max-height:520px){
- body:not(.split) .film video{object-fit:cover;object-position:50% 31%}
+ body:not(.split) .film video{object-fit:contain;object-position:center}
  body:not(.split) .film video.ending{object-position:50% 50%}
  .film #centerplay.starter{top:47%;height:46px}
 }
@@ -393,14 +393,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 @media(orientation:landscape) and (min-height:530px){
  #stage:not(.quiet):not(.at-stop) #caps{bottom:clamp(146px,20vh,196px);left:12%;right:12%}
 }
-body.portrait:not(.split) #stage #film video#video{object-fit:cover!important;object-position:50% 50%!important;width:100%;height:100%}
-body.portrait.split #stage #film video#video{object-fit:cover!important;object-position:50% 21%!important}
+body.portrait #stage #film video#video{width:100%;height:100%;background:#000}
 body.portrait:not(.split) #stage .hud.faint{opacity:0!important;pointer-events:none!important}
 body.portrait:not(.split) #stage .hud.faint *{pointer-events:none!important}
 body.portrait:not(.split) #stage .hud .bottom>.line .now #room{line-height:1.1}
-body.portrait:not(.split) #stage #caps{top:auto!important;bottom:calc(9% + env(safe-area-inset-bottom));left:5%;right:5%;font-size:clamp(14px,3.8vw,19px);line-height:1.35}
-body.portrait:not(.split) #stage:not(.quiet) #caps{bottom:calc(180px + env(safe-area-inset-bottom))}
-body.portrait:not(.split) #stage:not(.quiet) #caps.area{bottom:35%}
+body.portrait:not(.split) #stage #caps{top:calc(50% + 28.125vw + 16px);bottom:auto;left:5%;right:5%;font-size:clamp(14px,3.8vw,19px);line-height:1.35}
+@media(orientation:portrait) and (min-aspect-ratio:3/5), (orientation:portrait) and (max-height:710px){
+ body.portrait:not(.split) #stage #caps{top:auto;bottom:calc(50% + 28.125vw + 8px)}
+}
 </style><link rel="stylesheet" href="/atlantico/sofia-perfil.css"></head>
 <body>
 <main class="stage" id="stage">
@@ -492,7 +492,7 @@ let began=false,side='',resume=false,cc=false,cued=false,chapter=0,hideTimer,pre
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0');
 function note(t){$('notice').textContent=t;show($('notice'));clearTimeout(errmsg);errmsg=setTimeout(()=>show($('notice'),false),5700)}
 const tall=window.matchMedia('(orientation:portrait)');
-const videos={"L":"/atlantico/sofia-v15/0baaaf3c748c/hd.mp4","VL":"/atlantico/sofia-v15/9764798fee1a/low.mp4","P":"/atlantico/sofia-v15/cfd1b8097367/phone.mp4","VP":"/atlantico/sofia-v15/020fe1f44fd3/small.mp4","U":"/atlantico/sofia-v15/82ca802f310b/uhd.mp4"};
+const videos={"L":"/atlantico/sofia-v15/0baaaf3c748c/hd.mp4","VL":"/atlantico/sofia-v15/9764798fee1a/low.mp4","U":"/atlantico/sofia-v15/6da3da2e2729/uhd.mp4"};
 const filmURL=id=>videos[id];
 let orient='',turning=false,timeoutTurn,turnId=0,desired=0,wasRunning=false;
 const economy=$('economy'),loading=$('reloading');
@@ -500,12 +500,16 @@ const qualityArg=new URLSearchParams(location.search).get('quality');
 const net=navigator.connection;
 const slow=!!(net&&(net.saveData||/^(slow-2g|2g|3g)$/.test(net.effectiveType)||(net.downlink>0&&net.downlink<3.6)));
 const uhdButton=$('qualityChoice');
-let ultra=qualityArg==='4k',lite=!ultra&&(qualityArg==='leve'||(qualityArg!=='hd'&&slow));
+// Usar o mesmo filme 16:9 nas duas orientações evita recarregar ao girar o aparelho.
+const mobileDevice=!!navigator.userAgentData?.mobile||/Android|iPhone|iPod|iPad/i.test(navigator.userAgent)||
+ (navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches);
+let ultra=qualityArg==='4k'||(!mobileDevice&&!net?.saveData&&qualityArg!=='leve'&&qualityArg!=='hd');
+let lite=!ultra&&(qualityArg==='leve'||(qualityArg!=='hd'&&slow));
 let playIntent=false,lastSeen=0,lastPosition=0,lastChange=0,probe=0,retries=0,blocked=false;
 function markQuality(){
  economy.textContent=lite?'Assistir em HD':'Economizar dados';
  uhdButton.textContent=orient==='U'?'Voltar ao HD':'Assistir em 4K';
- uhdButton.hidden=tall.matches;
+ uhdButton.hidden=mobileDevice&&tall.matches;
 }
 function stopProbe(){
  clearInterval(probe);probe=0;show(loading,false)
@@ -529,7 +533,8 @@ function monitor(){
    }
    const elapsed=now-lastChange;
    if(elapsed>950)show(loading);
-   if(elapsed>(lite?6500:orient==='U'?2800:3100))recoverFilm();
+   const firstFrame=V.readyState<2&&V.currentTime<.1;
+   if(elapsed>(lite?6500:orient==='U'?(firstFrame?4000:1600):3100))recoverFilm();
  },350)
 }
 function playSource(id){
@@ -549,9 +554,9 @@ function playSource(id){
  })
 }
 function setFilm(initial=false,force=false){
- const dir=tall.matches?(lite?'VP':'P'):(lite?'VL':ultra?'U':'L');
+ const dir=lite?'VL':ultra?'U':'L';
  document.body.classList.toggle('portrait',tall.matches);
- if(!force&&dir===orient)return;
+ if(!force&&dir===orient){markQuality();return}
  stopProbe();
  if(!turning){
    desired=V.currentTime||lastSeen||0;
@@ -593,7 +598,7 @@ economy.onclick=()=>chooseMode(!lite);
 uhdButton.onclick=()=>chooseMode(false,orient!=='U');
 function orientChange(){clearTimeout(timeoutTurn);timeoutTurn=setTimeout(()=>setFilm(false),175)}
 if(tall.addEventListener)tall.addEventListener('change',orientChange);else tall.addListener(orientChange);
-function recoverFilm(){
+function recoverFilm(starved=false){
  if(blocked)return;
  stopProbe();
  if(!turning){
@@ -602,8 +607,8 @@ function recoverFilm(){
     turning=true
  }
  if(orient==='U'){
-    ultra=false;lite=false;
-    if(began)note('Continuando em HD.')
+    ultra=false;lite=starved&&slow;
+    if(began)note(lite?'Continuando no modo econômico.':'Continuando em HD.')
  }else if(!lite){
     ultra=false;lite=true;
     if(began)note('Continuando no modo econômico.')
@@ -622,7 +627,14 @@ function recoverFilm(){
 }
 V.addEventListener('error',()=>{if(!blocked)recoverFilm()});
 V.addEventListener('playing',()=>{playIntent=true;monitor()});
-V.addEventListener('waiting',()=>{if(!probe)monitor()});
+// Evita várias pausas curtas em sequência quando a rede não sustenta o 4K.
+// Não reduzir a qualidade por causa de uma busca ou mudança de capítulo.
+V.addEventListener('waiting',()=>{
+ if(orient==='U'&&!turning&&!V.seeking&&needVideo()&&V.currentTime>desired+.25&&V.currentTime<meta.duration-1){
+   recoverFilm(true);return
+ }
+ if(!probe)monitor()
+});
 V.addEventListener('pause',()=>{
  if(turning||V.error)return;
  playIntent=false;stopProbe()

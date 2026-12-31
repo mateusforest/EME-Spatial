@@ -82,7 +82,8 @@ const visita12=new URL('./visita-31/',base)
 unpack(visita12,parts(visita12),manifest(visita12))
 
 const v15Media=new URL('../sofia-v15/',dest)
-for(const mode of ['hd','low','phone','small','uhd']){
+// Mantém os endereços das versões anteriores para visitas já abertas.
+for(const mode of ['hd','low','phone','small','uhd','uhd-sr']){
  const folder=new URL('./visita-v15/'+mode+'/',base)
  unpack(folder,parts(folder),manifest(folder),false,v15Media)
 }
